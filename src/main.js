@@ -2,7 +2,7 @@
 
 import { TICK, ECON, LABEL, DAMAGE, ARMOR_TYPES, ATTACK_TYPES } from './rules.js';
 import {
-  newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford,
+  newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford, STATE_VERSION,
   faction, bdef, udef, cellAt, buildingAt, unitRadius,
 } from './sim/game.js';
 import { stepOpponent } from './sim/opponent.js';
@@ -53,7 +53,7 @@ function frame(now) {
   if (s && view) {
     draw(ctx, view, s, ui);
     hud();
-    if (ui.mode !== 'idle' || ui.selected) refreshDock(false);
+    refreshDock();
   }
   requestAnimationFrame(frame);
 }
@@ -124,24 +124,24 @@ function buildingLine(team, key) {
 }
 
 // ---------- dock ----------
-let dockKey = '';
+// The dock is refreshed every frame, but its buttons are only rebuilt when what they show
+// changes. Rebuilding them under a finger would swallow taps.
+let curActions = [], infoHTML = '', actionsHTML = '';
 function setDock(info, actions) {
-  $('info').innerHTML = info;
-  $('actions').innerHTML = actions.map((a, i) =>
+  curActions = actions;
+  if (info !== infoHTML) { infoHTML = info; $('info').innerHTML = info; }
+  const html = actions.map((a, i) =>
     `<button class="act ${a.cls || ''}" data-i="${i}" ${a.disabled ? 'disabled' : ''}><span class="n">${a.label}</span>${a.sub || ''}</button>`).join('');
-  $('actions').onclick = (e) => {
-    const b = e.target.closest('.act');
-    if (b && !b.disabled) actions[+b.dataset.i].go();
-  };
+  if (html !== actionsHTML) { actionsHTML = html; $('actions').innerHTML = html; }
 }
+$('actions').addEventListener('click', (e) => {
+  const b = e.target.closest('.act');
+  if (b && !b.disabled) curActions[+b.dataset.i]?.go();
+});
 
-function refreshDock(force = true) {
+function refreshDock() {
   if (!s) return;
   const p = s.players[0];
-  const key = [ui.mode, ui.cell?.cx, ui.cell?.cy, ui.card, ui.selected, ui.aim?.x, Math.floor(p.gold), Math.floor(p.lumber), p.cheese, p.strikes, speed,
-    selectedState()].join('|');
-  if (!force && key === dockKey) return;
-  dockKey = key;
 
   if (ui.mode === 'strike') {
     setDock(ui.aim ? `Strike destroys every enemy unit in the circle. You have ${p.strikes}.` : 'Tap your half of the field to aim the strike.', [
@@ -210,12 +210,6 @@ function refreshDock(force = true) {
   ]);
 }
 
-function selectedState() {
-  const e = ui.selected && (s.buildings.find((x) => x.id === ui.selected) || s.units.find((x) => x.id === ui.selected));
-  if (!e) return '';
-  return [Math.ceil(e.hp), Math.floor((e.progress ?? 1) * 100), Math.ceil(e.spawnT ?? 0), e.upgrading?.key, e.key].join(',');
-}
-
 function clearSel() {
   ui.mode = 'idle'; ui.cell = null; ui.ghost = null; ui.selected = 0; ui.aim = null; ui.card = null;
   refreshDock();
@@ -246,14 +240,7 @@ function tap(x, y) {
     else toast('Aim at your half of the field');
     return;
   }
-  // units first (small targets get a generous radius)
-  let best = null, bd = 0.45;
-  for (const u of s.units) {
-    const dd = Math.hypot(u.x - x, u.y - y) - unitRadius(udef(s, u));
-    if (dd < bd) { bd = dd; best = u; }
-  }
-  if (best) { ui.mode = 'idle'; ui.cell = null; ui.ghost = null; ui.card = null; ui.selected = best.id; refreshDock(); return; }
-
+  // your own grid wins over units walking across it, so building is never blocked
   const mine = cellAt(0, x, y);
   if (mine) {
     const b = buildingAt(s, 0, mine.cx, mine.cy);
@@ -263,10 +250,16 @@ function tap(x, y) {
     refreshDock();
     return;
   }
+  // then units (small targets get a generous radius)
+  let best = null, bd = 0.45;
+  for (const u of s.units) {
+    const dd = Math.hypot(u.x - x, u.y - y) - unitRadius(udef(s, u));
+    if (dd < bd) { bd = dd; best = u; }
+  }
+  if (best) { ui.mode = 'idle'; ui.cell = null; ui.ghost = null; ui.card = null; ui.selected = best.id; refreshDock(); return; }
   // enemy buildings and castles
-  const hitB = s.buildings.find((b) => b.castle
-    ? Math.abs(b.x - x) < 1.1 && Math.abs(b.y - y) < 0.6
-    : Math.abs(b.x - x) < 0.5 && Math.abs(b.y - y) < 0.5);
+  const hitB = s.buildings.find((b) => !b.castle && Math.abs(b.x - x) < 0.5 && Math.abs(b.y - y) < 0.5)
+    || s.buildings.find((b) => b.castle && Math.abs(b.x - x) < 1.1 && Math.abs(b.y - y) < 0.6);
   if (hitB) { ui.mode = 'idle'; ui.cell = null; ui.ghost = null; ui.card = null; ui.selected = hitB.id; refreshDock(); return; }
   clearSel();
 }
@@ -308,18 +301,29 @@ function openMenu() {
 $('menuBtn').addEventListener('click', openMenu);
 
 function gameOver() {
-  const won = s.over.winner === 0;
+  const result = s.over.winner === 0 ? 'Victory' : s.over.winner === 1 ? 'Defeat' : 'Draw';
   const p = s.players[0], m = Math.floor(s.t / 60), sec = Math.floor(s.t % 60);
-  overlay(`${won ? 'Victory' : 'Defeat'} after ${m}:${String(sec).padStart(2, '0')}. You trained ${p.spawned} units, killed ${p.kills}, and ended on +${Math.floor(netIncome(p))} income.`, [
+  overlay(`${result} after ${m}:${String(sec).padStart(2, '0')}. You trained ${p.spawned} units, killed ${p.kills}, and ended on +${Math.floor(netIncome(p))} income.`, [
     { label: 'Play again', go: startMatch },
   ]);
 }
 
+// A saved match only comes back if it was made by this version and every key still exists.
+function restorable(saved) {
+  if (saved.version !== STATE_VERSION) return false;
+  try {
+    for (const b of saved.buildings) if (!b.castle && !bdef(saved, b)) return false;
+    for (const u of saved.units) if (!udef(saved, u)) return false;
+    return true;
+  } catch { return false; }
+}
+
 // ---------- boot (keeps the match through a page update when hosted on Claude) ----------
 function boot(data) {
-  if (data?.s) {
+  if (data?.s && restorable(data.s)) {
     s = data.s; speed = data.speed || 1; difficulty = s.difficulty;
     paused = true;
+    clearSel();
     openMenu();
   } else {
     overlay('Build. Out-earn. Break their castle. Tap a square in your grid to place buildings; your army fights on its own.', [

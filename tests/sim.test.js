@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, step, build, cancel, strike } from '../src/sim/game.js';
+import { newGame, step, build, cancel, strike, cellCenter } from '../src/sim/game.js';
+import { FIELD, GRID } from '../src/rules.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 import { TICK } from '../src/rules.js';
 
@@ -24,6 +25,38 @@ test('build, pay, and cancel refunds', () => {
   assert.equal(s.players[0].gold, 350);
 });
 
+test('a cancelled building is gone and cannot pay out again', () => {
+  const s = newGame({ seed: 4 });
+  s.players[0].gold = 1000;
+  assert.equal(build(s, 0, 'arena', 2, 2), null);
+  const b = s.buildings.at(-1);
+  step(s);
+  assert.equal(cancel(s, 0, b.id), null);
+  assert.equal(cancel(s, 0, b.id), 'nothing to cancel');
+  for (let i = 0; i < 200; i++) step(s);
+  assert.ok(!s.buildings.some((x) => x.key === 'arena'));
+  assert.equal(s.players[0].cheese, 1);
+  assert.ok(s.players[0].gold <= 1000 + 10, 'only income since the cancel');
+  assert.equal(s.players[0].baseIncome, 10);
+});
+
+test('the two build grids mirror each other', () => {
+  for (let cy = 0; cy < GRID.rows; cy++) for (let cx = 0; cx < GRID.cols; cx++) {
+    const a = cellCenter(0, cx, cy), b = cellCenter(1, cx, cy);
+    assert.equal(a.y, FIELD.h - b.y);
+  }
+});
+
+test('units killed by a strike do not act afterwards', () => {
+  const s = newGame({ seed: 5 });
+  s.units.push({ id: 999, team: 1, key: 'champion', x: 4, y: 14, hp: 1900, cd: 0, target: 0, think: 0 });
+  strike(s, 0, 4, 14);
+  const hp = s.buildings[0].hp;
+  step(s);
+  assert.equal(s.units.length, 0);
+  assert.ok(s.buildings[0].hp >= hp);
+});
+
 test('finished trainer adds income and lumber, then spawns', () => {
   const s = newGame({ seed: 2 });
   build(s, 0, 'barracks', 3, 1);
@@ -44,7 +77,8 @@ test('AI vs AI matches finish', () => {
   const lengths = [];
   for (const seed of [11, 22, 33, 44, 55]) {
     const s = run(seed);
-    lengths.push(s.over ? (s.over.t / 60).toFixed(1) + 'm w' + s.over.winner : 'unfinished');
+    assert.ok(s.over, `seed ${seed} did not finish within 40 minutes`);
+    lengths.push((s.over.t / 60).toFixed(1) + 'm w' + s.over.winner);
   }
   console.log('match lengths:', lengths.join(', '));
 });

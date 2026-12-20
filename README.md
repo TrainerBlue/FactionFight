@@ -30,7 +30,7 @@ in the browser; the page title reports the results.
   build. Tap your own building to upgrade it or cancel construction. Tap anything else
   to see its stats. For the Strike, tap the button, tap your half to aim, then tap Fire.
 - **Economy:** gold income is paid every 10 s. Each finished building adds a share of its
-  cost to your income (2% for unit buildings). Unit buildings also pay lumber equal to
+  cost to your income (2% for unit buildings, 1.8% for siege buildings). Unit buildings also pay lumber equal to
   their gold cost. Treasure Boxes multiply income, and income is taxed progressively in
   25-gold bands (0%, 10% … up to 80%).
 - **Combat:** damage is attack × a multiplier from the attack-vs-armor table in

@@ -9,7 +9,7 @@ export const GRID_Y = [
   // team 0 (bottom): rows go from the lane (y = 10.5) toward the castle
   (row) => 10.5 + row,
   // team 1 (top): rows go from the lane (y = 5.5) toward the castle
-  (row) => 4.5 - row,
+  (row) => 5.5 - row,
 ];
 export const CASTLE_POS = [{ x: 4, y: 15.15 }, { x: 4, y: 0.85 }];
 export const CASTLE = { hp: 8000, regen: 3, armor: 'fortified', w: 2.2, h: 1.2, bounty: 0 };

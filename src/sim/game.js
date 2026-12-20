@@ -10,11 +10,13 @@ import { netIncome, incomeGain, lumberGain } from './economy.js';
 import { rng } from './rng.js';
 
 export const BUILDING_R = 0.42;
+// Bump when saved matches can no longer be restored (renamed keys, new state shape).
+export const STATE_VERSION = 1;
 const CASTLE_R = 0.95;
 
 export function newGame({ seed = Date.now() % 2147483647, factions = ['proving', 'proving'], difficulty = 'normal' } = {}) {
   const s = {
-    seed, t: 0, nextId: 1, over: null, difficulty, firstBuilds: 0,
+    version: STATE_VERSION, seed, t: 0, nextId: 1, over: null, difficulty, firstBuilds: 0,
     players: [0, 1].map((team) => ({
       team, faction: factions[team],
       gold: ECON.startGold, lumber: ECON.startLumber, cheese: ECON.startCheese,
@@ -99,6 +101,8 @@ export function step(s, dt = TICK) {
   // deaths
   for (const u of s.units) if (u.hp <= 0) onDeath(s, u);
   for (const b of s.buildings) if (b.hp <= 0) onDeath(s, b);
+  const dead = s.buildings.filter((b) => b.castle && b.hp <= 0).map((b) => b.team);
+  if (dead.length) s.over = { winner: dead.length === 2 ? -1 : 1 - dead[0], t: s.t };
   s.units = s.units.filter((u) => u.hp > 0);
   s.buildings = s.buildings.filter((b) => b.hp > 0);
 
@@ -107,6 +111,7 @@ export function step(s, dt = TICK) {
 }
 
 function stepBuilding(s, b, dt, idx) {
+  if (b.hp <= 0) return;
   if (b.castle) { b.hp = Math.min(b.max, b.hp + CASTLE.regen * dt); return; }
   const d = bdef(s, b);
 
@@ -206,6 +211,7 @@ function pickTarget(s, u, d, idx) {
 }
 
 function stepUnit(s, u, dt, idx) {
+  if (u.hp <= 0) return;
   const d = udef(s, u);
   u.cd -= dt;
   u.think -= dt;
@@ -270,7 +276,7 @@ function towerAttack(s, b, d, dt, idx) {
     t = null;
     let bd = Infinity;
     for (const u of s.units) {
-      if (u.team === b.team || !canHit(s, d, u)) continue;
+      if (u.team === b.team || u.hp <= 0 || !canHit(s, d, u)) continue;
       const dd = dist(b, u);
       if (dd <= d.range && dd < bd) { bd = dd; t = u; }
     }
@@ -314,10 +320,7 @@ function hit(s, team, d, t, dmg) {
 
 function onDeath(s, e) {
   const killer = e.killedBy ? e.killedBy - 1 : null;
-  if (e.castle) {
-    s.over = { winner: 1 - e.team, t: s.t };
-    return;
-  }
+  if (e.castle) return; // the winner is decided in step(), after every death this tick
   let bounty;
   if (e.cx !== undefined) bounty = Math.round((e.invested?.gold || 0) * 0.2);
   else bounty = udef(s, e).bounty || 0;
@@ -344,7 +347,7 @@ function pay(p, cost, sign = -1) {
 export function build(s, team, key, cx, cy) {
   const p = s.players[team], d = faction(s, team).buildings[key];
   if (s.over || !d || d.upgradeOnly) return 'unknown building';
-  if (cx < 0 || cx >= GRID.cols || cy < 0 || cy >= GRID.rows) return 'outside your grid';
+  if (!Number.isInteger(cx) || !Number.isInteger(cy) || cx < 0 || cx >= GRID.cols || cy < 0 || cy >= GRID.rows) return 'outside your grid';
   if (buildingAt(s, team, cx, cy)) return 'cell taken';
   if (!canAfford(p, d.cost)) return 'not enough resources';
   pay(p, d.cost);
@@ -358,7 +361,7 @@ export function build(s, team, key, cx, cy) {
 
 export function upgrade(s, team, id, key) {
   const p = s.players[team], b = s.buildings.find((x) => x.id === id && x.team === team);
-  if (!b || b.castle || b.progress < 1 || b.upgrading) return 'not ready';
+  if (s.over || !b || b.castle || b.progress < 1 || b.upgrading) return 'not ready';
   const d = bdef(s, b), nd = faction(s, team).buildings[key];
   if (!d.upgrades?.includes(key)) return 'not an upgrade';
   if (!canAfford(p, nd.cost)) return 'not enough resources';
@@ -372,7 +375,7 @@ export function upgrade(s, team, id, key) {
 // Cancel a building under construction (refund shrinks with damage taken) or an upgrade (full refund).
 export function cancel(s, team, id) {
   const p = s.players[team], b = s.buildings.find((x) => x.id === id && x.team === team);
-  if (!b || b.castle) return 'nothing to cancel';
+  if (s.over || !b || b.castle || b.hp <= 0) return 'nothing to cancel';
   if (b.upgrading) {
     const nd = faction(s, team).buildings[b.upgrading.key];
     pay(p, nd.cost, +1);
@@ -387,8 +390,8 @@ export function cancel(s, team, id) {
   p.gold += Math.floor((d.cost.gold || 0) * ratio);
   p.lumber += Math.floor((d.cost.lumber || 0) * ratio);
   p.cheese += d.cost.cheese || 0;
-  b.hp = 0;
-  b.killedBy = 0;
+  s.buildings = s.buildings.filter((x) => x !== b); // removed now, so it can never finish or be cancelled twice
+  s.fx.push({ kind: 'death', x: b.x, y: b.y, team: b.team, t: 0, life: 0.5, big: true });
   return null;
 }
 
