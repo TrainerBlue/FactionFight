@@ -20,7 +20,8 @@ versions may differ a little):
 | Lumber buildings: a mix of tower, support, "killing" (bombards the enemy base) and legendary; not every race has each kind (Chaos: 4 killing, no tower; Naga: no tower; Mech, Nature, Night Elves: no killing building) | 4–6 | 4 |
 
 Every race also shared the Treasure Box and the castle shop. Food ("cheese") caps legendaries:
-you start with 1 and can buy more (1500 gold), and a destroyed legendary gives its food back.
+you start with 1 and can buy more (1500 gold), and a legendary destroyed once finished gives its
+food back (one destroyed while still being built does not).
 8 of the 12 races have two legendary options, so food forces a choice: usually a lumber
 building and a top-tier upgrade (Chaos has two lumber buildings; Elemental has an upgrade and
 Linker). The other 4 have one.

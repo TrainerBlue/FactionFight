@@ -37,10 +37,22 @@ export const STRIKE = { radius: 2.4, charges: 1 };
 export const UPGRADE_TIME = 5; // every upgrade takes the same time, as in the genre
 export const UNIT_CAP = 90; // per team; spawners wait while the cap is reached
 
+// Genre rule: each spawn's next timer is its base plus 1 s for every SPAWN_SLOWDOWN seconds of
+// match time (+4 s at 10 minutes). It slows armies late in a match, so a big economy goes into
+// tech and upgrades rather than raw numbers. 0 turns it off.
+export const SPAWN_SLOWDOWN = 125;
+
+// Splash damage by distance from the impact, as a share of the splash radius (genre: 45 / 100 / 175
+// units at 100% / 65% / 25%). Measured to the edge of what is hit.
+export const SPLASH = [[0.26, 1], [0.57, 0.65], [1, 0.25]];
+
 // Global multipliers for balancing passes. Set from AI-vs-AI runs aiming at 8-12 minute matches.
 export const TUNE = { speed: 0.75, buildingHp: 1.5 };
 
-export const AI_RANGES = { acquire: 3.2, pursue: 5.2, think: 0.3, stickiness: 0.6 };
+// Unit targeting (genre: acquire 900, pursue 1600, think 0.3 s, at about 280 genre units per cell).
+// stickiness: how much closer (in cells) the current target counts when choosing between
+// buildings; between units the nearest always wins, as in the genre.
+export const AI_RANGES = { acquire: 3.2, pursue: 5.2, think: 0.3, stickiness: 0.7 };
 
 export const ATTACK_TYPES = ['normal', 'pierce', 'magic', 'siege', 'chaos'];
 export const ARMOR_TYPES = ['unarmored', 'light', 'medium', 'heavy', 'fortified'];

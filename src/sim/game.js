@@ -4,6 +4,7 @@
 
 import {
   FIELD, GRID, GRID_Y, CASTLE_POS, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE_TIME,
+  SPAWN_SLOWDOWN, SPLASH,
 } from '../rules.js';
 import { FACTIONS } from '../factions/index.js';
 import { netIncome, grossIncome, incomeGain, lumberGain } from './economy.js';
@@ -43,6 +44,8 @@ export function bdef(s, b) {
   return faction(s, b.team).buildings[b.key];
 }
 export const udef = (s, u) => faction(s, u.team).units[u.key];
+// a trainer's timer right now: its base plus 1 s per SPAWN_SLOWDOWN seconds of match time
+export const spawnEvery = (s, d) => d.every + (SPAWN_SLOWDOWN ? Math.floor(s.t / SPAWN_SLOWDOWN) : 0);
 export const unitRadius = (d) => 0.2 * (d.size || 1);
 const radiusOf = (s, e) => (e.castle ? CASTLE_R : e.cx !== undefined ? BUILDING_R : unitRadius(udef(s, e)));
 const armorOf = (s, e) => (e.cx !== undefined || e.castle ? 'fortified' : udef(s, e).armor);
@@ -106,8 +109,11 @@ export function step(s, dt = TICK) {
     }
   }
 
+  // Everything alive at the start of the step acts in it, even if it is killed partway through,
+  // so the order of the lists (who spawned first) never decides who strikes first.
+  const units = s.units.filter((u) => u.hp > 0);
   for (const b of s.buildings) stepBuilding(s, b, dt, idx);
-  for (const u of s.units) stepUnit(s, u, dt, idx);
+  for (const u of units) stepUnit(s, u, dt, idx);
   separate(s);
   stepShots(s, dt, idx);
 
@@ -156,7 +162,7 @@ function stepBuilding(s, b, dt, idx) {
       const n = Math.min(d.count || 1, room);
       if (n > 0) { // at the cap, the building waits
         for (let i = 0; i < n; i++) spawnUnit(s, b, d.unit);
-        b.spawnT = d.every;
+        b.spawnT = spawnEvery(s, d);
       }
     }
   }
@@ -175,7 +181,7 @@ function completed(s, b, d, cost) {
   p.lumber += lumberGain(d);
   if (d.box) p.boxes += 1;
   b.spawnT = d.every || 0; // the first unit comes one full timer after completion
-  if (p.built === 0 && !b.upgradedFrom) {
+  if (p.built === 0) {
     const bonus = ECON.firstBuildBonus[s.firstBuilds++] || 0;
     p.gold += bonus;
   }
@@ -219,8 +225,10 @@ function pickTarget(s, u, d, idx) {
     if (e.team === u.team || e.hp <= 0 || !canHit(s, d, e)) return;
     const dd = edgeDist(s, u, e);
     if (dd > radius) return;
-    let score = priority(s, e) * 100 - dd;
-    if (e.id === u.target) score += AI_RANGES.stickiness;
+    const pri = priority(s, e);
+    let score = pri * 100 - dd;
+    // stick with the current target only among buildings (genre: units always take the nearest unit)
+    if (e.id === u.target && pri < 3) score += AI_RANGES.stickiness;
     if (score > bestScore) { bestScore = score; best = e; }
   };
   for (const e of s.units) consider(e);
@@ -229,7 +237,6 @@ function pickTarget(s, u, d, idx) {
 }
 
 function stepUnit(s, u, dt, idx) {
-  if (u.hp <= 0) return;
   const d = udef(s, u);
   u.cd -= dt;
   u.think -= dt;
@@ -284,8 +291,11 @@ function separate(s) {
 
 // ---------- combat ----------
 
+// Melee attacks land at once; everything else fires a projectile that homes on the target.
+const isMelee = (d) => d.range <= 0.8 && !d.splash;
+
 function attack(s, src, d, t) {
-  if (d.range <= 0.8 && !d.splash) {
+  if (isMelee(d)) {
     hit(s, src.team, d, t, d.dmg);
     return;
   }
@@ -307,7 +317,7 @@ function towerAttack(s, b, d, dt, idx) {
     }
     b.target = t ? t.id : 0;
   }
-  if (t && b.cd <= 0) { attack(s, b, { ...d, range: 9 }, t); b.cd = d.cd; }
+  if (t && b.cd <= 0) { attack(s, b, d, t); b.cd = d.cd; } // tower range is above melee, so it always shoots
 }
 
 function stepShots(s, dt, idx) {
@@ -333,7 +343,8 @@ function splash(s, sh) {
     if (fly && !sh.air) continue;
     if (!fly && !sh.ground && !e.castle) continue;
     const dd = edgeDist(s, p, e);
-    if (dd <= sh.splash) hit(s, sh.team, sh, e, dd <= sh.splash / 2 ? sh.dmg : sh.dmg * 0.5);
+    const ring = SPLASH.find(([r]) => dd <= r * sh.splash);
+    if (ring) hit(s, sh.team, sh, e, sh.dmg * ring[1]);
   }
 }
 
@@ -348,22 +359,27 @@ function onDeath(s, e) {
   if (e.castle) return; // the winner is decided in step(), after every death this tick; draw.js shows the ruins
   let bounty;
   if (e.cx !== undefined) {
-    bounty = (e.invested?.gold || 0) * 0.2;
+    // a building's own bounty if its faction file sets one, else 20% of the gold put into it (the
+    // genre sets each by hand; 20% is what most of its base buildings pay). Paid even mid-construction.
+    const d = bdef(s, e);
+    bounty = d.bounty ?? (e.invested?.gold || 0) * 0.2;
     // a destroyed building takes its income (and Treasure Box bonus) with it
     const owner = s.players[e.team];
     owner.baseIncome = cents(owner.baseIncome - (e.incomeValue || 0));
-    if (e.progress >= 1 && bdef(s, e).box) owner.boxes = Math.max(0, owner.boxes - 1);
-    // a legendary gives its food back when destroyed, finished or not, so it can be rebuilt (as in
-    // the genre); otherwise one lost under construction would end legendaries for the match
+    // (the genre's code means to do this too, but a wrong name check leaves the bonus in place)
+    if (e.progress >= 1 && d.box) owner.boxes = Math.max(0, owner.boxes - 1);
+    // A destroyed legendary gives its food back. The genre does so only for a finished one, and
+    // sells more food in its shop; with no shop here, losing it unfinished would end legendaries
+    // for the match, so it is refunded either way (docs/open-questions.md).
     if (e.invested?.cheese) owner.cheese += e.invested.cheese;
   } else bounty = udef(s, e).bounty || 0;
   if (killer !== null && killer !== e.team) {
-    // bounty is taxed at the killer's current income tax rate
+    // bounty is taxed at the killer's current income tax rate (not rounded, like income)
     const kp = s.players[killer], gross = grossIncome(kp);
-    bounty = Math.floor(bounty * (gross > 0 ? netIncome(kp) / gross : 1));
+    bounty *= gross > 0 ? netIncome(kp) / gross : 1;
     kp.gold += bounty;
     if (e.cx === undefined) s.players[killer].kills++;
-    if (bounty && killer === 0) s.fx.push({ kind: 'text', x: e.x, y: e.y, text: `+${bounty}`, color: 'gold', t: 0, life: 0.9 });
+    if (bounty >= 1 && killer === 0) s.fx.push({ kind: 'text', x: e.x, y: e.y, text: `+${Math.floor(bounty)}`, color: 'gold', t: 0, life: 0.9 });
   }
   s.fx.push({ kind: 'death', x: e.x, y: e.y, team: e.team, t: 0, life: 0.5, big: e.cx !== undefined });
 }
@@ -378,6 +394,11 @@ function pay(p, cost, sign = -1) {
   p.gold += sign * (cost.gold || 0);
   p.lumber += sign * (cost.lumber || 0);
   p.cheese += sign * (cost.cheese || 0);
+}
+
+// what has been put into a building, upgrades included (bounty, food refund, a future sell)
+function invest(b, cost, sign) {
+  for (const k of ['gold', 'lumber', 'cheese']) if (cost[k]) b.invested[k] = (b.invested[k] || 0) + sign * cost[k];
 }
 
 export function build(s, team, key, cx, cy) {
@@ -404,8 +425,7 @@ export function upgrade(s, team, id, key) {
   if (!d.upgrades?.includes(key) || !nd) return 'not an upgrade';
   if (!canAfford(p, nd.cost)) return 'not enough resources';
   pay(p, nd.cost);
-  b.invested.gold = (b.invested.gold || 0) + (nd.cost.gold || 0);
-  b.upgradedFrom = b.key;
+  invest(b, nd.cost, +1);
   b.upgrading = { key, t: 0 };
   return null;
 }
@@ -417,15 +437,17 @@ export function cancel(s, team, id) {
   if (b.upgrading) {
     const nd = faction(s, team).buildings[b.upgrading.key];
     pay(p, nd.cost, +1);
-    b.invested.gold -= nd.cost.gold || 0;
+    invest(b, nd.cost, -1);
     b.upgrading = null;
     return null;
   }
   if (b.progress >= 1) return 'already built';
   const d = bdef(s, b);
-  const expected = b.max * (0.1 + 0.9 * b.progress);
-  // floating-point drift leaves an undamaged building a hair under `expected`: treat that as undamaged
-  const ratio = b.hp >= expected - 1e-6 * b.max ? 1 : Math.max(0, b.hp / expected);
+  // Genre rule: the refund is the share of the HP added by construction so far that is still
+  // there (the free 10% it starts with does not count), between 0 and 1. Floating-point drift
+  // leaves an undamaged building a hair short: within 1e-6 of max counts as undamaged.
+  const added = b.max * 0.9 * b.progress, lost = b.max * (0.1 + 0.9 * b.progress) - b.hp;
+  const ratio = lost <= 1e-6 * b.max ? 1 : added > 0 ? Math.max(0, 1 - lost / added) : 0;
   p.gold += Math.floor((d.cost.gold || 0) * ratio);
   p.lumber += Math.floor((d.cost.lumber || 0) * ratio);
   p.cheese += d.cost.cheese || 0;

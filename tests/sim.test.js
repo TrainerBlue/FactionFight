@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, step, build, cancel, strike, cellCenter } from '../src/sim/game.js';
+import { newGame, step, build, upgrade, cancel, strike, cellCenter } from '../src/sim/game.js';
 import { FIELD, GRID } from '../src/rules.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 import { TICK } from '../src/rules.js';
@@ -190,4 +190,66 @@ test('the simulation uses no Math function that engines may round differently', 
     const code = fs.readFileSync(new URL(f, dir), 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
     assert.doesNotMatch(code, inexact, f);
   }
+});
+
+test('same seed, same match: the simulation is deterministic', () => {
+  const a = run(21, 'hard', 15), b = run(21, 'hard', 15);
+  assert.equal(JSON.stringify(a), JSON.stringify(b));
+});
+
+test('cancelling a damaged building: the free starting 10% does not count toward the refund', () => {
+  const s = newGame({ seed: 30 });
+  const p = s.players[0];
+  build(s, 0, 'workshop', 3, 1); // 300 gold, 4 s
+  const b = s.buildings.at(-1);
+  for (let i = 0; i < 2 / TICK; i++) step(s); // half built: 10% + 45% of max HP
+  b.hp -= b.max * 0.1; // 2/9 of the 45% added so far
+  const g = p.gold;
+  assert.equal(cancel(s, 0, b.id), null);
+  assert.equal(p.gold - g, Math.floor(300 * 7 / 9)); // 233; counting the free 10% would give 245
+  // damage beyond what construction added refunds nothing (never a negative refund)
+  const s2 = newGame({ seed: 30 });
+  build(s2, 0, 'workshop', 3, 1);
+  const b2 = s2.buildings.at(-1);
+  step(s2);
+  b2.hp = 1;
+  const g2 = s2.players[0].gold;
+  cancel(s2, 0, b2.id);
+  assert.equal(s2.players[0].gold, g2);
+});
+
+test('spawn timers grow by 1 s per 125 s of match time', () => {
+  const s = newGame({ seed: 31 });
+  build(s, 0, 'barracks', 3, 1);
+  const b = s.buildings.at(-1);
+  for (let i = 0; i < 4 / TICK; i++) step(s);
+  s.t = 600; // as if 10 minutes in
+  b.spawnT = 0;
+  step(s);
+  assert.ok(Math.abs(b.spawnT - (20 + 4)) < 1e-9, `timer ${b.spawnT}`);
+});
+
+test('two units that kill each other in the same step both die, whichever acts first', () => {
+  for (const order of [[0, 1], [1, 0]]) {
+    const s = newGame({ seed: 32 });
+    const mk = (id, team, y) => ({ id, team, key: 'soldier', x: 4, y, hp: 1, cd: 0, target: 0, think: 0 });
+    const us = [mk(900, 0, 8.2), mk(901, 1, 7.8)];
+    s.units.push(us[order[0]], us[order[1]]);
+    step(s);
+    assert.equal(s.units.length, 0, `order ${order}`);
+  }
+});
+
+test('an upgrade counts all of its cost as invested, and cancelling it takes that back out', () => {
+  const s = newGame({ seed: 33 });
+  const p = s.players[0];
+  p.gold = 2000;
+  build(s, 0, 'barracks', 3, 1);
+  const b = s.buildings.at(-1);
+  for (let i = 0; i < 4 / TICK; i++) step(s);
+  assert.equal(b.invested.gold, 100);
+  assert.equal(upgrade(s, 0, b.id, 'hall'), null);
+  assert.equal(b.invested.gold, 230);
+  assert.equal(cancel(s, 0, b.id), null);
+  assert.equal(b.invested.gold, 100);
 });

@@ -1,0 +1,95 @@
+// The dock under (or beside) the field: an info line and up to eight action buttons.
+// show() may be called every frame; buttons are only touched when what they show changes,
+// because replacing a button under a finger swallows the tap. Whether a click runs is decided
+// by the tap-safety rules in dock-guard.js.
+
+import { createDockGuard } from './dock-guard.js';
+
+const RELEASE_AFTER_UP_MS = 500; // a press that ends without a click is forgotten this long after pointerup
+
+/**
+ * @param {{ info: HTMLElement, actions: HTMLElement, toast: (msg: string) => void, now?: () => number }} o
+ * An action is { id?, label, sub?, cls?, disabled?, go }. `id` names what it does (default: its label);
+ * a slot whose id changes counts as a different button for the tap-safety rules.
+ */
+export function createDock({ info, actions: box, toast, now = () => performance.now() }) {
+  const guard = createDockGuard();
+  let current = [], infoHTML = null, pending = null;
+
+  const inner = (a) => `<span class="n">${a.label}</span>${a.sub || ''}`;
+
+  function show(infoText, actions) {
+    if (guard.held(now())) { pending = [infoText, actions]; return; }
+    pending = null;
+    guard.show(actions.map((a) => a.id || a.label), now());
+    current = actions;
+    if (infoText !== infoHTML) { infoHTML = infoText; info.innerHTML = infoText; }
+    box.classList.toggle('few', actions.length <= 2);
+    const focused = box.contains(document.activeElement) ? +document.activeElement.dataset.i : -1;
+    if (box.children.length !== actions.length) {
+      // a different number of buttons: rebuild (never mid-press, because of the hold rule)
+      box.replaceChildren(...actions.map((a, i) => {
+        const b = document.createElement('button');
+        b.dataset.i = i;
+        return b;
+      }));
+    }
+    // update in place, so a button under a finger is never replaced
+    actions.forEach((a, i) => {
+      const el = box.children[i], cls = `act ${a.cls || ''}`, html = inner(a);
+      if (el.className !== cls) el.className = cls;
+      if (el.disabled !== !!a.disabled) el.disabled = !!a.disabled;
+      if (el.dataset.inner !== html) { el.dataset.inner = html; el.innerHTML = html; }
+    });
+    keepFocus(focused);
+  }
+
+  // Keep keyboard focus in the dock when buttons are rebuilt or the focused one is disabled:
+  // the same slot if it can take focus, else the first button that can.
+  function keepFocus(i) {
+    if (i < 0) return;
+    const a = document.activeElement;
+    if (box.contains(a) && !a.disabled) return;
+    const btns = [...box.children], same = btns[Math.min(i, btns.length - 1)];
+    (same && !same.disabled ? same : btns.find((b) => !b.disabled))?.focus({ preventScroll: true });
+  }
+
+  const flush = () => { if (pending && !guard.held(now())) show(...pending); };
+  const release = (pointerId, press) => { if (guard.release(pointerId, press)) flush(); };
+
+  box.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return; // right or middle button: no click follows
+    const b = e.target.closest('.act');
+    guard.press(e.pointerId, b ? +b.dataset.i : -1, now());
+  });
+  // The click comes after pointerup (on iOS, possibly after a short delay) and ends the press
+  // itself; this timer only catches a press that ends without a click (finger slid off, disabled
+  // button). It is bound to this press, so it cannot release a later press with the same id.
+  window.addEventListener('pointerup', (e) => {
+    const press = guard.pressOf(e.pointerId);
+    if (press) setTimeout(() => release(e.pointerId, press), RELEASE_AFTER_UP_MS);
+  });
+  window.addEventListener('pointercancel', (e) => release(e.pointerId));
+  const releaseAll = () => { guard.releaseAll(); flush(); };
+  window.addEventListener('blur', releaseAll);
+  box.addEventListener('contextmenu', releaseAll);
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('.act');
+    if (!b) return;
+    const i = +b.dataset.i;
+    try {
+      const verdict = guard.click(i, now());
+      if (b.disabled) return;
+      if (verdict === 'changed') toast('That button changed. Tap again.');
+      else if (verdict === 'run') current[i]?.go();
+    } finally {
+      flush();
+    }
+  });
+
+  return {
+    show,
+    /** The person just acted elsewhere (field tap, match start or resume): see dock-guard.js. */
+    exempt() { guard.exempt(now()); },
+  };
+}
