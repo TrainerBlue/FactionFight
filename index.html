@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Faction Fight</title>
+<meta name="claude:search" content="Faction Fight is a portrait lane strategy game: tap squares in your grid to place buildings that train units on timers, and the units march and fight on their own to destroy the enemy castle. It has gold, lumber, income tax, treasure boxes, an armor and attack counter triangle, and a one-shot strike. Played against a computer opponent, styled as a top-down field with blue and red armies. Similar to the castle fight genre of custom strategy maps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="res">
+      <span class="r" aria-label="Gold"><i class="ic g"></i><b id="gold">0</b></span>
+      <span class="r" aria-label="Lumber"><i class="ic l"></i><b id="lumber">0</b></span>
+      <span class="r" aria-label="Food"><i class="ic f"></i><b id="cheese">0</b></span>
+    </div>
+    <div class="inc" aria-label="Income">
+      <span id="income">+0</span>
+      <span class="bar"><i id="incbar"></i></span>
+    </div>
+    <span id="clock">0:00</span>
+    <button id="menuBtn" aria-label="Menu"><span></span><span></span></button>
+  </header>
+  <main id="stage"><canvas id="cv"></canvas><div id="toast" role="status"></div></main>
+  <footer id="dock">
+    <p id="info">Tap a square in your grid to build.</p>
+    <div id="actions"></div>
+  </footer>
+</div>
+
+<div id="overlay" hidden>
+  <div class="panel">
+    <h1>Faction Fight</h1>
+    <p id="ovText"></p>
+    <div id="ovButtons"></div>
+    <div class="diff" id="diffRow" role="group" aria-label="Difficulty">
+      <span>Opponent</span>
+      <button data-diff="easy">Easy</button><button data-diff="normal">Normal</button><button data-diff="hard">Hard</button>
+    </div>
+    <details id="howto">
+      <summary>How to play</summary>
+      <ul>
+        <li>Tap a square in your grid (bottom), then tap a building twice to place it.</li>
+        <li>Buildings train units on a timer. Units march and fight on their own.</li>
+        <li>Every finished building raises your income, paid every 10 seconds. Unit buildings also give lumber equal to their gold cost.</li>
+        <li>Lumber pays for towers and Treasure Boxes. Each box multiplies income, but high income is taxed.</li>
+        <li>Counters: Normal beats Medium armor, Pierce beats Light, Magic beats Heavy, Siege beats buildings. Tap any unit to see its types.</li>
+        <li>Strike: once per match, wipe out enemy units in a circle on your half.</li>
+        <li>Destroy the enemy castle to win.</li>
+      </ul>
+    </details>
+    <p class="note">Prototype. Both sides use a placeholder faction while the real factions are designed.</p>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

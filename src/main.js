@@ -1,0 +1,331 @@
+// Boot, game loop, touch input and the dock UI.
+
+import { TICK, ECON, LABEL, DAMAGE, ARMOR_TYPES, ATTACK_TYPES } from './rules.js';
+import {
+  newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford,
+  faction, bdef, udef, cellAt, buildingAt, unitRadius,
+} from './sim/game.js';
+import { stepOpponent } from './sim/opponent.js';
+import { netIncome, incomeGain, lumberGain } from './sim/economy.js';
+import { makeView } from './render/view.js';
+import { draw } from './render/draw.js';
+
+const $ = (id) => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+
+let s = null;          // simulation state
+let view = null;
+let speed = 1;
+let paused = true;
+let difficulty = load('ff.difficulty') || 'normal';
+const ui = { mode: 'idle', cell: null, ghost: null, selected: 0, aim: null, card: null };
+
+// ---------- persistence helpers ----------
+function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function save(k, v) { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } }
+
+// ---------- layout ----------
+function resize() {
+  const r = $('stage').getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv.width = Math.round(r.width * dpr);
+  cv.height = Math.round(r.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  view = makeView(r.width, r.height);
+}
+const ro = new ResizeObserver(resize);
+ro.observe($('stage'));
+
+// ---------- loop ----------
+let last = performance.now(), acc = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (s && !paused && !s.over) {
+    acc += dt * speed;
+    while (acc >= TICK) {
+      stepOpponent(s, 1, TICK);
+      step(s, TICK);
+      acc -= TICK;
+      if (s.over) { gameOver(); break; }
+    }
+  }
+  if (s && view) {
+    draw(ctx, view, s, ui);
+    hud();
+    if (ui.mode !== 'idle' || ui.selected) refreshDock(false);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+document.addEventListener('visibilitychange', () => { if (document.hidden && s && !s.over) openMenu(); });
+
+// ---------- HUD ----------
+const fmt = (n) => Math.floor(n).toLocaleString();
+let hudCache = '';
+function hud() {
+  const p = s.players[0];
+  const net = netIncome(p);
+  const key = [Math.floor(p.gold), Math.floor(p.lumber), p.cheese, Math.floor(net), Math.floor(s.t)].join();
+  if (key !== hudCache) {
+    hudCache = key;
+    $('gold').textContent = fmt(p.gold);
+    $('lumber').textContent = fmt(p.lumber);
+    $('cheese').textContent = p.cheese;
+    $('income').textContent = `+${Math.floor(net)} / ${ECON.incomeInterval}s`;
+    const m = Math.floor(s.t / 60), sec = Math.floor(s.t % 60);
+    $('clock').textContent = `${m}:${String(sec).padStart(2, '0')}`;
+  }
+  $('incbar').style.width = `${(1 - p.incomeT / ECON.incomeInterval) * 100}%`;
+}
+
+let toastT = 0;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('on'), 1600);
+}
+
+// ---------- describing things ----------
+const costHTML = (c) =>
+  `<span class="c">${c.gold ? `<span class="g">${c.gold}</span>` : ''}${c.lumber ? `<span class="l">${c.lumber}</span>` : ''}${c.cheese ? `<span class="f">${c.cheese} food</span>` : ''}</span>`;
+
+function strongWeak(d) {
+  const strong = ARMOR_TYPES.filter((a) => (DAMAGE[d.atk][a] ?? 1) >= 1.5).map((a) => LABEL[a]);
+  const weak = ATTACK_TYPES.filter((a) => (DAMAGE[a][d.armor] ?? 1) >= 1.5).map((a) => LABEL[a]);
+  const parts = [];
+  if (strong.length) parts.push(`strong vs ${strong.join(', ')}`);
+  if (weak.length) parts.push(`weak to ${weak.join(', ')}`);
+  return parts.length ? parts.join(', ').replace(/^./, (c) => c.toUpperCase()) + '.' : '';
+}
+
+function unitLine(d) {
+  const reach = d.fly ? 'flying, ' : '';
+  const hits = (d.air ?? false) ? ((d.ground ?? true) ? 'hits ground + air' : 'hits air only') : 'hits ground only';
+  return `<b>${d.name}</b> ${d.hp} HP · ${LABEL[d.armor]} armor · ${LABEL[d.atk]} ${d.dmg}${d.splash ? ' splash' : ''} · range ${d.range} · ${reach}${hits}. ${strongWeak(d)}`;
+}
+
+function buildingLine(team, key) {
+  const f = faction(s, team), d = f.buildings[key];
+  const gains = [];
+  const inc = incomeGain(d);
+  if (inc) gains.push(`+${inc.toFixed(1)} income`);
+  const lum = lumberGain(d);
+  if (lum) gains.push(`+${lum} lumber`);
+  if (d.box) gains.push('income ×');
+  let what = '';
+  if (d.unit) what = `every ${d.every}s${d.count > 1 ? ` ×${d.count}` : ''} → ${unitLine(f.units[d.unit])}`;
+  else if (d.kind === 'tower') what = `Shoots units in range ${d.range}: ${LABEL[d.atk]} ${d.dmg} every ${d.cd}s.`;
+  else if (d.box) what = 'Multiplies your income: +25% for the first box, a little less for each one after.';
+  return `<b>${d.name}</b>${d.legendary ? ' (legendary, uses food)' : ''}: ${what} ${gains.length ? `<span style="color:var(--gold)">${gains.join(', ')}.</span>` : ''}`;
+}
+
+// ---------- dock ----------
+let dockKey = '';
+function setDock(info, actions) {
+  $('info').innerHTML = info;
+  $('actions').innerHTML = actions.map((a, i) =>
+    `<button class="act ${a.cls || ''}" data-i="${i}" ${a.disabled ? 'disabled' : ''}><span class="n">${a.label}</span>${a.sub || ''}</button>`).join('');
+  $('actions').onclick = (e) => {
+    const b = e.target.closest('.act');
+    if (b && !b.disabled) actions[+b.dataset.i].go();
+  };
+}
+
+function refreshDock(force = true) {
+  if (!s) return;
+  const p = s.players[0];
+  const key = [ui.mode, ui.cell?.cx, ui.cell?.cy, ui.card, ui.selected, ui.aim?.x, Math.floor(p.gold), Math.floor(p.lumber), p.cheese, p.strikes, speed,
+    selectedState()].join('|');
+  if (!force && key === dockKey) return;
+  dockKey = key;
+
+  if (ui.mode === 'strike') {
+    setDock(ui.aim ? `Strike destroys every enemy unit in the circle. You have ${p.strikes}.` : 'Tap your half of the field to aim the strike.', [
+      { label: 'Fire', cls: 'danger', disabled: !ui.aim, go: fireStrike },
+      { label: 'Cancel', go: clearSel },
+    ]);
+    return;
+  }
+
+  if (ui.mode === 'build' && ui.cell) {
+    const f = faction(s, 0);
+    const keys = f.buildOrder;
+    const info = ui.card ? buildingLine(0, ui.card) : 'Tap a building once for details, twice to build. Tap the field to close.';
+    setDock(info, keys.map((k) => {
+      const d = f.buildings[k], ok = canAfford(p, d.cost);
+      return {
+        label: d.name, sub: ui.card === k ? `<span class="c">${ok ? 'Tap to build' : 'Not enough'}</span>` : costHTML(d.cost), cls: (ui.card === k ? 'sel ' : '') + (ok ? '' : 'short'),
+        go: () => {
+          if (ui.card === k) {
+            const err = build(s, 0, k, ui.cell.cx, ui.cell.cy);
+            if (err) toast(err[0].toUpperCase() + err.slice(1));
+            else clearSel();
+          } else { ui.card = k; ui.ghost = k; refreshDock(); }
+        },
+      };
+    }));
+    return;
+  }
+
+  if (ui.selected) {
+    const e = s.buildings.find((x) => x.id === ui.selected) || s.units.find((x) => x.id === ui.selected);
+    if (!e) { clearSel(); return; }
+    if (e.cx === undefined && !e.castle) {
+      setDock(`${e.team === 0 ? 'Your' : 'Enemy'} ${unitLine(udef(s, e))} Current HP ${Math.ceil(e.hp)}.`, [{ label: 'Close', go: clearSel }]);
+      return;
+    }
+    const d = bdef(s, e);
+    if (e.castle) {
+      setDock(`<b>${e.team === 0 ? 'Your' : 'Enemy'} castle</b>: ${Math.ceil(e.hp)} / ${e.max} HP, Fortified. Lose it and you lose the match.`, [{ label: 'Close', go: clearSel }]);
+      return;
+    }
+    let status;
+    if (e.progress < 1) status = `Building ${Math.floor(e.progress * 100)}%.`;
+    else if (e.upgrading) status = `Upgrading to ${faction(s, e.team).buildings[e.upgrading.key].name}.`;
+    else if (d.unit) status = `Next unit in ${Math.ceil(Math.max(0, e.spawnT))}s.`;
+    else status = '';
+    const info = `${e.team === 0 ? '' : 'Enemy '}${buildingLine(e.team, e.key)} HP ${Math.ceil(e.hp)} / ${Math.ceil(e.max)}. ${status}`;
+    const acts = [];
+    if (e.team === 0) {
+      if (e.progress >= 1 && !e.upgrading) for (const k of d.upgrades || []) {
+        const nd = faction(s, 0).buildings[k];
+        acts.push({ label: `Upgrade: ${nd.name}`, sub: costHTML(nd.cost), cls: 'primary', disabled: !canAfford(p, nd.cost),
+          go: () => { const err = upgrade(s, 0, e.id, k); if (err) toast(err); refreshDock(); } });
+      }
+      if (e.progress < 1 || e.upgrading) acts.push({ label: e.upgrading ? 'Cancel upgrade' : 'Cancel build', cls: 'danger',
+        go: () => { const err = cancel(s, 0, e.id); if (err) toast(err); if (!e.upgrading) clearSel(); else refreshDock(); } });
+    }
+    acts.push({ label: 'Close', go: clearSel });
+    setDock(info, acts);
+    return;
+  }
+
+  setDock(`Tap a square in your grid to build. Tap any unit or building for details.`, [
+    { label: `Strike (${p.strikes})`, cls: 'danger', disabled: p.strikes <= 0, go: () => { clearSel(); ui.mode = 'strike'; refreshDock(); } },
+    { label: `Speed ${speed}×`, go: () => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; refreshDock(); } },
+  ]);
+}
+
+function selectedState() {
+  const e = ui.selected && (s.buildings.find((x) => x.id === ui.selected) || s.units.find((x) => x.id === ui.selected));
+  if (!e) return '';
+  return [Math.ceil(e.hp), Math.floor((e.progress ?? 1) * 100), Math.ceil(e.spawnT ?? 0), e.upgrading?.key, e.key].join(',');
+}
+
+function clearSel() {
+  ui.mode = 'idle'; ui.cell = null; ui.ghost = null; ui.selected = 0; ui.aim = null; ui.card = null;
+  refreshDock();
+}
+
+function fireStrike() {
+  const err = strike(s, 0, ui.aim.x, ui.aim.y);
+  if (err) toast(err);
+  clearSel();
+}
+
+// ---------- input ----------
+let down = null;
+cv.addEventListener('pointerdown', (e) => { down = { x: e.offsetX, y: e.offsetY, id: e.pointerId }; });
+cv.addEventListener('pointerup', (e) => {
+  if (!down || down.id !== e.pointerId) return;
+  const moved = Math.hypot(e.offsetX - down.x, e.offsetY - down.y);
+  down = null;
+  if (moved > 14 || !s || !view || s.over) return;
+  const [x, y] = view.toWorld(e.offsetX, e.offsetY);
+  tap(x, y);
+});
+cv.addEventListener('pointercancel', () => { down = null; });
+
+function tap(x, y) {
+  if (ui.mode === 'strike') {
+    if (strikeAllowed(0, y)) { ui.aim = { x, y }; refreshDock(); }
+    else toast('Aim at your half of the field');
+    return;
+  }
+  // units first (small targets get a generous radius)
+  let best = null, bd = 0.45;
+  for (const u of s.units) {
+    const dd = Math.hypot(u.x - x, u.y - y) - unitRadius(udef(s, u));
+    if (dd < bd) { bd = dd; best = u; }
+  }
+  if (best) { ui.mode = 'idle'; ui.cell = null; ui.ghost = null; ui.card = null; ui.selected = best.id; refreshDock(); return; }
+
+  const mine = cellAt(0, x, y);
+  if (mine) {
+    const b = buildingAt(s, 0, mine.cx, mine.cy);
+    ui.card = null; ui.ghost = null;
+    if (b) { ui.mode = 'idle'; ui.cell = null; ui.selected = b.id; }
+    else { ui.mode = 'build'; ui.cell = mine; ui.selected = 0; }
+    refreshDock();
+    return;
+  }
+  // enemy buildings and castles
+  const hitB = s.buildings.find((b) => b.castle
+    ? Math.abs(b.x - x) < 1.1 && Math.abs(b.y - y) < 0.6
+    : Math.abs(b.x - x) < 0.5 && Math.abs(b.y - y) < 0.5);
+  if (hitB) { ui.mode = 'idle'; ui.cell = null; ui.ghost = null; ui.card = null; ui.selected = hitB.id; refreshDock(); return; }
+  clearSel();
+}
+
+// ---------- screens ----------
+function overlay(text, buttons) {
+  $('ovText').textContent = text;
+  $('ovButtons').innerHTML = buttons.map((b, i) => `<button data-i="${i}" class="${b.alt ? 'alt' : ''}">${b.label}</button>`).join('');
+  $('ovButtons').onclick = (e) => { const b = e.target.closest('button'); if (b) buttons[+b.dataset.i].go(); };
+  for (const b of document.querySelectorAll('[data-diff]')) b.setAttribute('aria-pressed', String(b.dataset.diff === difficulty));
+  $('overlay').hidden = false;
+}
+const hideOverlay = () => { $('overlay').hidden = true; };
+
+document.querySelector('#diffRow').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-diff]');
+  if (!b) return;
+  difficulty = b.dataset.diff;
+  save('ff.difficulty', difficulty);
+  if (s) s.difficulty = difficulty;
+  for (const x of document.querySelectorAll('[data-diff]')) x.setAttribute('aria-pressed', String(x.dataset.diff === difficulty));
+});
+
+function startMatch() {
+  s = newGame({ difficulty });
+  speed = 1; paused = false; acc = 0;
+  clearSel();
+  hideOverlay();
+}
+
+function openMenu() {
+  if (!s || s.over) return;
+  paused = true;
+  overlay('Paused.', [
+    { label: 'Resume', go: () => { paused = false; hideOverlay(); } },
+    { label: 'Restart match', alt: true, go: startMatch },
+  ]);
+}
+$('menuBtn').addEventListener('click', openMenu);
+
+function gameOver() {
+  const won = s.over.winner === 0;
+  const p = s.players[0], m = Math.floor(s.t / 60), sec = Math.floor(s.t % 60);
+  overlay(`${won ? 'Victory' : 'Defeat'} after ${m}:${String(sec).padStart(2, '0')}. You trained ${p.spawned} units, killed ${p.kills}, and ended on +${Math.floor(netIncome(p))} income.`, [
+    { label: 'Play again', go: startMatch },
+  ]);
+}
+
+// ---------- boot (keeps the match through a page update when hosted on Claude) ----------
+function boot(data) {
+  if (data?.s) {
+    s = data.s; speed = data.speed || 1; difficulty = s.difficulty;
+    paused = true;
+    openMenu();
+  } else {
+    overlay('Build. Out-earn. Break their castle. Tap a square in your grid to place buildings; your army fights on its own.', [
+      { label: 'Start match', go: startMatch },
+    ]);
+  }
+}
+window.claude?.hot?.snapshot?.(() => (s && !s.over ? { s, speed } : {}));
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><body><canvas id="c" width="390" height="690"></canvas>
+<script type="module">
+// Render smoke test: simulates AI vs AI matches and draws every 20th step, in both orientations.
+import { newGame, step } from '../src/sim/game.js';
+import { stepOpponent } from '../src/sim/opponent.js';
+import { draw } from '../src/render/draw.js';
+import { makeView } from '../src/render/view.js';
+const ctx = document.getElementById('c').getContext('2d');
+const views = [makeView(390, 690), makeView(690, 390)];
+const results = [];
+for (const seed of [5, 6]) {
+  const s = newGame({ seed });
+  let i = 0, maxUnits = 0;
+  while (!s.over && s.t < 1500) {
+    stepOpponent(s, 0, 0.05); stepOpponent(s, 1, 0.05); step(s);
+    maxUnits = Math.max(maxUnits, s.units.length);
+    if (i++ % 20 === 0) draw(ctx, views[i % 2], s, { mode: 'strike', aim: { x: 4, y: 12 }, cell: { cx: 1, cy: 1 }, ghost: 'tower', selected: s.units[0]?.id || 0 });
+  }
+  results.push({ seed, minutes: +(s.t / 60).toFixed(1), winner: s.over?.winner, maxUnits });
+}
+document.title = 'done ' + JSON.stringify(results);
+</script></body></html>

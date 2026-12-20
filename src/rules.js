@@ -1,0 +1,55 @@
+// Global rules. Distances are in field cells (the field is 8 x 16 cells), times in seconds.
+// Economy numbers start from the Castle Fight genre's known values and are meant to be tuned.
+
+export const FIELD = { w: 8, h: 16 };
+
+// Build grids: 8 columns x 4 rows per side. Row 0 is nearest the lane.
+export const GRID = { cols: 8, rows: 4 };
+export const GRID_Y = [
+  // team 0 (bottom): rows go from the lane (y = 10.5) toward the castle
+  (row) => 10.5 + row,
+  // team 1 (top): rows go from the lane (y = 5.5) toward the castle
+  (row) => 4.5 - row,
+];
+export const CASTLE_POS = [{ x: 4, y: 15.15 }, { x: 4, y: 0.85 }];
+export const CASTLE = { hp: 8000, regen: 3, armor: 'fortified', w: 2.2, h: 1.2, bounty: 0 };
+
+export const TICK = 1 / 20; // simulation step
+
+export const ECON = {
+  startGold: 350,
+  startLumber: 125,
+  startCheese: 1,
+  startIncome: 10,
+  incomeInterval: 10,
+  // share of a building's gold cost added to base income when it is finished
+  incomePct: { trainer: 0.02, siege: 0.018, support: 0.012, tower: 0.008, econ: 0.012 },
+  box: { first: 0.25, decay: 0.15 },
+  tax: { band: 25, step: 0.1, max: 0.8 },
+  firstBuildBonus: [20, 15],
+};
+
+export const STRIKE = { radius: 2.4, charges: 1 };
+export const UNIT_CAP = 90; // per team; spawners wait while the cap is reached
+
+// Global multipliers for balancing passes. Set from AI-vs-AI runs aiming at 8-12 minute matches.
+export const TUNE = { speed: 0.75, buildingHp: 1.5 };
+
+export const AI_RANGES = { acquire: 3.2, pursue: 5.2, think: 0.3, stickiness: 0.6 };
+
+export const ATTACK_TYPES = ['normal', 'pierce', 'magic', 'siege', 'chaos'];
+export const ARMOR_TYPES = ['unarmored', 'light', 'medium', 'heavy', 'fortified'];
+
+// attack -> armor multiplier. The triangle: normal > medium, pierce > light, magic > heavy.
+export const DAMAGE = {
+  normal: { unarmored: 1.05, light: 0.7, medium: 1.75, heavy: 1.0, fortified: 0.5 },
+  pierce: { unarmored: 1.05, light: 1.75, medium: 1.0, heavy: 0.7, fortified: 0.45 },
+  magic: { unarmored: 1.05, light: 1.0, medium: 0.7, heavy: 1.75, fortified: 0.4 },
+  siege: { unarmored: 1.0, light: 0.7, medium: 0.7, heavy: 0.7, fortified: 1.6 },
+  chaos: { unarmored: 1, light: 1, medium: 1, heavy: 1, fortified: 1 },
+};
+
+export const LABEL = {
+  normal: 'Normal', pierce: 'Pierce', magic: 'Magic', siege: 'Siege', chaos: 'Chaos',
+  unarmored: 'Unarmored', light: 'Light', medium: 'Medium', heavy: 'Heavy', fortified: 'Fortified',
+};
