@@ -3,8 +3,9 @@
 
 import { FIELD } from '../rules.js';
 
-export function makeView(cssW, cssH) {
-  const portrait = cssH >= cssW * 1.1;
+// portrait: whether to show the lane bottom-to-top. The game passes the page layout's own answer
+// (dock below the field, or beside it), so the field never turns sideways under a bottom dock.
+export function makeView(cssW, cssH, portrait = cssH >= cssW) {
   if (portrait) {
     const s = Math.min(cssW / FIELD.w, cssH / FIELD.h);
     const ox = (cssW - FIELD.w * s) / 2, oy = (cssH - FIELD.h * s) / 2;

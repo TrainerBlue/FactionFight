@@ -14,6 +14,15 @@ import { FACTIONS } from './factions/index.js';
 
 const $ = (id) => document.getElementById(id);
 
+// Web fonts are added from here, not from the page head: a stylesheet in the head holds back this
+// script until it loads, so a slow or blocked font server would stop the game from starting.
+{
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap';
+  document.head.append(l);
+}
+
 // ---------- images ----------
 // Everything in the asset catalog loads in the background; until it does, procedural stand-ins are drawn.
 loadSprites();
@@ -36,16 +45,24 @@ function load(k) { try { return localStorage.getItem(k); } catch { return null; 
 function save(k, v) { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } }
 
 // ---------- layout ----------
+// The field's orientation follows the page layout (the same media query as css/style.css): dock
+// below means the lane runs bottom-to-top, dock beside means it runs left-to-right.
+const wide = window.matchMedia('(min-aspect-ratio: 1/1)');
+let dprSeen = 0;
 function resize() {
   const r = $('stage').getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  dprSeen = window.devicePixelRatio || 1;
+  const dpr = Math.min(dprSeen, 2.5);
   cv.width = Math.round(r.width * dpr);
   cv.height = Math.round(r.height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  view = makeView(r.width, r.height);
+  view = makeView(r.width, r.height, !wide.matches);
 }
 const ro = new ResizeObserver(resize);
 ro.observe($('stage'));
+// A change of pixel density alone (window moved to another screen, browser zoom) does not resize
+// the stage, so the frame loop also checks the density (see frame()).
+
 
 // ---------- loop ----------
 let last = performance.now(), acc = 0;
@@ -55,6 +72,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   if (crashed) return;
+  if ((window.devicePixelRatio || 1) !== dprSeen) resize();
   try {
     if (s && !paused && !s.over) {
       acc += dt * speed;
@@ -152,15 +170,24 @@ function buildingLine(team, key) {
 // changes. Rebuilding them under a finger would swallow taps.
 // Two more guards against a tap landing on something the person did not mean to press:
 // - while a finger is down on the dock, the dock is not changed at all; the latest version is
-//   applied when it lifts, so the press always runs the action it started on;
+//   applied when it lifts. Each press also remembers which action was under it, and a click is
+//   ignored if that slot now holds a different action, so a press never runs an action it did
+//   not start on (even after the 3 s limit on holding the dock still);
 // - a slot whose action just changed ignores taps for a moment, so a quick second tap cannot hit
 //   the button that replaced the first (Upgrade, then Cancel upgrade in the same place).
 //   Changes caused by a tap on the field, or a dock shown fresh when a match starts or resumes, are
 //   exempt: the person is already looking at the new dock.
 const SLOT_GUARD_MS = 350;
-let curActions = [], infoHTML = '', slotIds = [], slotChanged = [], pressedAt = 0, pending = null, exemptAt = -1e9;
+let curActions = [], infoHTML = '', slotIds = [], slotChanged = [], pending = null, exemptAt = -1e9;
+const presses = new Map(); // pointerId -> { i, id, at }: fingers down on the dock
+const HOLD_MS = 3000;
+function dockHeld() {
+  const now = performance.now();
+  for (const p of presses.values()) if (now - p.at < HOLD_MS) return true;
+  return false;
+}
 function setDock(info, actions) {
-  if (pressedAt && performance.now() - pressedAt < 3000) { pending = [info, actions]; return; }
+  if (dockHeld()) { pending = [info, actions]; return; }
   pending = null;
   const now = performance.now(), guard = now - exemptAt > 100;
   actions.forEach((a, i) => { const id = a.id || a.label; if (slotIds[i] !== id) { slotIds[i] = id; slotChanged[i] = guard ? now : -Infinity; } });
@@ -168,6 +195,8 @@ function setDock(info, actions) {
   curActions = actions;
   if (info !== infoHTML) { infoHTML = info; $('info').innerHTML = info; }
   const box = $('actions');
+  box.classList.toggle('few', actions.length <= 2);
+  const focused = box.contains(document.activeElement) ? +document.activeElement.dataset.i : -1;
   // Same number of buttons: update them in place, so a button under a finger is never replaced.
   if (box.children.length === actions.length) {
     actions.forEach((a, i) => {
@@ -176,6 +205,7 @@ function setDock(info, actions) {
       if (el.disabled !== !!a.disabled) el.disabled = !!a.disabled;
       if (el.dataset.inner !== inner) { el.dataset.inner = inner; el.innerHTML = inner; }
     });
+    keepFocus(box, focused);
     return;
   }
   box.innerHTML = actions.map((a, i) => {
@@ -183,18 +213,49 @@ function setDock(info, actions) {
     return `<button class="act ${a.cls || ''}" data-i="${i}" ${a.disabled ? 'disabled' : ''}>${inner}</button>`;
   }).join('');
   actions.forEach((a, i) => { box.children[i].dataset.inner = `<span class="n">${a.label}</span>${a.sub || ''}`; });
+  keepFocus(box, focused);
 }
-$('actions').addEventListener('pointerdown', () => { pressedAt = performance.now(); });
-// release after the click that follows pointerup has run (it is dispatched before this timeout)
-const release = () => { if (pressedAt) setTimeout(() => { pressedAt = 0; if (pending) setDock(...pending); }, 0); };
-window.addEventListener('pointerup', release);
-window.addEventListener('pointercancel', release);
+// Keep keyboard focus in the dock when its buttons are rebuilt or the focused one is disabled:
+// same slot if it can take focus, else the first button that can.
+function keepFocus(box, i) {
+  if (i < 0) return;
+  const a = document.activeElement;
+  if (box.contains(a) && !a.disabled) return;
+  const btns = [...box.children], same = btns[Math.min(i, btns.length - 1)];
+  (same && !same.disabled ? same : btns.find((b) => !b.disabled))?.focus({ preventScroll: true });
+}
+function releaseDock(pointerId) {
+  if (!presses.delete(pointerId)) return;
+  if (!dockHeld() && pending) setDock(...pending);
+}
+$('actions').addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return; // right or middle button: no click follows
+  const b = e.target.closest('.act');
+  const i = b ? +b.dataset.i : -1;
+  presses.set(e.pointerId, { i, id: slotIds[i], at: performance.now() });
+});
+// The click comes after pointerup (on iOS, possibly after a short delay), and the click handler
+// releases the press itself; this timer only catches a press that ends without a click.
+window.addEventListener('pointerup', (e) => { if (presses.has(e.pointerId)) setTimeout(() => releaseDock(e.pointerId), 500); });
+window.addEventListener('pointercancel', (e) => releaseDock(e.pointerId));
+const releaseAll = () => { for (const id of [...presses.keys()]) releaseDock(id); };
+window.addEventListener('blur', releaseAll);
+$('actions').addEventListener('contextmenu', releaseAll);
 $('actions').addEventListener('click', (e) => {
   const b = e.target.closest('.act');
-  if (!b || b.disabled) return;
+  if (!b) return;
   const i = +b.dataset.i;
-  if (performance.now() - (slotChanged[i] ?? -Infinity) < SLOT_GUARD_MS) return;
-  curActions[i]?.go();
+  // which press this click ends: the one that started on this button (clicks do not reliably say)
+  const press = [...presses.entries()].find(([, p]) => p.i === i);
+  if (press) presses.delete(press[0]);
+  try {
+    if (b.disabled) return;
+    if (press && press[1].id !== slotIds[i]) { toast('That button changed. Tap again.'); return; }
+    if (performance.now() - (slotChanged[i] ?? -Infinity) < SLOT_GUARD_MS) return;
+    curActions[i]?.go();
+  } finally {
+    if (!dockHeld() && pending) setDock(...pending);
+  }
 });
 
 function refreshDock() {
@@ -294,9 +355,12 @@ cv.addEventListener('pointerdown', (e) => { down = { x: e.offsetX, y: e.offsetY,
 cv.addEventListener('pointerup', (e) => {
   if (!down || down.id !== e.pointerId) return;
   const moved = Math.hypot(e.offsetX - down.x, e.offsetY - down.y);
+  const at = down;
   down = null;
   if (moved > 14 || !s || !view || s.over) return;
-  const [x, y] = view.toWorld(e.offsetX, e.offsetY);
+  // the square under the finger when it went down, not where it lifted: on small squares a few
+  // pixels of drift would otherwise pick the neighbour
+  const [x, y] = view.toWorld(at.x, at.y);
   exemptAt = performance.now();
   slotChanged.fill(-Infinity); // the next dock tap is a fresh decision
   tap(x, y);
@@ -334,8 +398,21 @@ function tap(x, y) {
   clearSel();
 }
 
+// ---------- keyboard ----------
+// Escape backs out one step: closes a sheet or selection, else opens the menu; in the menu, resumes.
+let usingKeys = false, onEscape = null;
+window.addEventListener('keydown', (e) => {
+  usingKeys = true;
+  if (e.key !== 'Escape' || e.repeat) return;
+  if (!$('overlay').hidden) { onEscape?.(); return; }
+  if (!s || s.over) return;
+  if (ui.mode !== 'idle' || ui.selected || ui.cell) clearSel(); else openMenu();
+});
+window.addEventListener('pointerdown', () => { usingKeys = false; }, true);
+
 // ---------- screens ----------
-function overlay(text, buttons) {
+function overlay(text, buttons, escape = null) {
+  onEscape = escape;
   $('ovText').textContent = text;
   $('ovButtons').innerHTML = buttons.map((b, i) => `<button data-i="${i}" class="${b.alt ? 'alt' : ''}">${b.label}</button>`).join('');
   $('ovButtons').onclick = (e) => { const b = e.target.closest('button'); if (b) buttons[+b.dataset.i].go(); };
@@ -350,7 +427,8 @@ function overlay(text, buttons) {
 const hideOverlay = () => {
   const hadFocus = $('overlay').contains(document.activeElement);
   $('overlay').hidden = true; $('app').inert = false;
-  if (hadFocus) $('menuBtn').focus({ preventScroll: true }); // focus returns to the game, not a hidden dialog
+  // focus returns to the game, not a hidden dialog; after a tap, let it go (no focus ring on the game)
+  if (hadFocus) { if (usingKeys) $('menuBtn').focus({ preventScroll: true }); else document.activeElement.blur(); }
   exemptAt = performance.now();
   refreshDock();
 };
@@ -376,10 +454,11 @@ function startMatch() {
 function openMenu() {
   if (!s || s.over || crashed) return; // the crash screen stays until a new match starts
   paused = true;
+  const resume = () => { paused = false; hideOverlay(); };
   overlay('Paused.', [
-    { label: 'Resume', go: () => { paused = false; hideOverlay(); } },
+    { label: 'Resume', go: resume },
     { label: 'Restart match', alt: true, go: startMatch },
-  ]);
+  ], resume);
 }
 $('menuBtn').addEventListener('click', openMenu);
 
@@ -391,17 +470,23 @@ function gameOver() {
   ]);
 }
 
-// A saved match only comes back if it was made by this version and every key still exists.
+// A saved match only comes back if it was made by this version, is still being played, and every
+// key and setting in it still exists.
+const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
+const SPEEDS = [0.5, 1, 2];
 function restorable(saved) {
-  if (saved.version !== STATE_VERSION) return false;
+  if (saved?.version !== STATE_VERSION || saved.over) return false;
   try {
-    if (!saved.players.every((p) => FACTIONS[p.faction])) return false;
-    const has = (team, key) => Object.hasOwn(faction(saved, team).buildings, key);
+    if (!Array.isArray(saved.players) || saved.players.length !== 2) return false;
+    if (!saved.players.every((p) => own(FACTIONS, p.faction))) return false;
+    if (!DIFFICULTIES.includes(saved.difficulty)) return false;
+    if (!['units', 'buildings', 'shots', 'fx'].every((k) => Array.isArray(saved[k]))) return false;
+    const has = (team, key) => own(faction(saved, team).buildings, key);
     for (const b of saved.buildings) {
       if (!b.castle && !has(b.team, b.key)) return false;
       if (b.upgrading && !has(b.team, b.upgrading.key)) return false;
     }
-    for (const u of saved.units) if (!Object.hasOwn(faction(saved, u.team).units, u.key)) return false;
+    for (const u of saved.units) if (!own(faction(saved, u.team).units, u.key)) return false;
     for (const [team, ai] of Object.entries(saved.ai || {})) if (ai?.plan && !has(+team, ai.plan.key)) return false;
     return true;
   } catch { return false; }
@@ -410,7 +495,7 @@ function restorable(saved) {
 // ---------- boot (keeps the match through a page update when hosted on Claude) ----------
 function boot(data) {
   if (data?.s && restorable(data.s)) {
-    s = data.s; speed = data.speed || 1; difficulty = s.difficulty;
+    s = data.s; speed = SPEEDS.includes(data.speed) ? data.speed : 1; difficulty = s.difficulty;
     paused = true;
     clearSel();
     openMenu();
@@ -420,5 +505,6 @@ function boot(data) {
     ]);
   }
 }
-window.claude?.hot?.snapshot?.(() => (s && !s.over ? { s, speed } : {}));
+// a copy, so the saved match cannot change after the host asks for it
+window.claude?.hot?.snapshot?.(() => (s && !s.over ? JSON.parse(JSON.stringify({ s, speed })) : {}));
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
