@@ -17,10 +17,22 @@ npm run serve        # python3 -m http.server 8080
 # open http://localhost:8080
 npm test             # economy rules, commands, and AI-vs-AI matches
 node tools/batch.mjs # AI-vs-AI match lengths for seeds 1-40 (the tuning notes below)
+npm run assets       # check image files against the catalog, rewrite docs/assets.md
+npm run placeholders # redraw placeholder images (needs Playwright + Chromium)
 ```
 
 Open `tests/render-smoke.html` through the server to run AI-vs-AI matches in the browser,
-drawn every 20th step; the page title reports the results.
+drawn every 20th step; the page title reports the results. `tests/sprites-compare.html` draws
+one scene twice, from the drawn stand-ins and from the image files, side by side.
+
+## Art and sound
+
+Every image and sound is listed in `src/assets/catalog.js`; units and buildings take their
+description from the `art` field in the faction file. The images in `assets/` are placeholders
+generated from the same shapes the game draws when an image is missing, so the game runs with
+or without them. [`docs/assets.md`](docs/assets.md) is the tracker: status of each asset, exact
+pixel sizes, the team-colour mask rule, and a ready-to-use brief per asset for an image
+generator or an artist. Sounds are catalogued but not played yet.
 
 ## How it plays
 
@@ -66,6 +78,12 @@ src/sim/game.js             deterministic simulation: step() and the player comm
 src/sim/opponent.js         computer opponent; uses the same commands as a player
 src/sim/economy.js          income, tax, and Treasure Box formulas
 src/render/                 canvas drawing and the portrait/landscape view mapping
+  draw.js                   draws the match: image if loaded, else procedural.js
+  sprites.js                image loading, team-colour tinting, animation frames
+  procedural.js             drawn stand-ins (also used to make the placeholder images)
+src/assets/catalog.js       list of every image and sound, sizes, briefs, status
+assets/                     image files (placeholders for now)
+tools/                      batch runner, asset audit, placeholder generator
 src/main.js                 loop, touch input, dock UI, screens
 ```
 

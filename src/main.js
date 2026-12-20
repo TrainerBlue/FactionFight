@@ -9,9 +9,18 @@ import { stepOpponent } from './sim/opponent.js';
 import { netIncome, incomeGain, lumberGain } from './sim/economy.js';
 import { makeView } from './render/view.js';
 import { draw } from './render/draw.js';
+import { loadSprites, whenLoaded } from './render/sprites.js';
 import { FACTIONS } from './factions/index.js';
 
 const $ = (id) => document.getElementById(id);
+
+// ---------- images ----------
+// Everything in the asset catalog loads in the background; until it does, procedural stand-ins are drawn.
+loadSprites();
+for (const [id, cls] of [['icon/gold', 'g'], ['icon/lumber', 'l'], ['icon/food', 'f']]) {
+  whenLoaded(id, (img) => { for (const el of document.querySelectorAll(`.ic.${cls}`)) { el.classList.add('img'); el.style.backgroundImage = `url("${img.src}")`; } });
+}
+whenLoaded('ui/logo', (img) => { $('ovTitle').classList.add('logo'); $('ovTitle').style.backgroundImage = `url("${img.src}")`; });
 const cv = $('cv'), ctx = cv.getContext('2d');
 
 let s = null;          // simulation state

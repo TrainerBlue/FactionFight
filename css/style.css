@@ -67,3 +67,6 @@ details ul{margin:6px 0 0;padding-left:18px;font-size:14px;display:grid;gap:4px}
   #info{height:auto;min-height:5.6em}
 }
 @media (prefers-reduced-motion: reduce){#toast{transition:none}}
+/* images from the asset catalog replace the drawn icons and the title text once they load */
+.ic.img{background:center/contain no-repeat;border-radius:0;transform:none;width:16px;height:16px}
+#ovTitle.logo{background:left center/contain no-repeat;color:transparent;height:1.05em;max-width:100%}

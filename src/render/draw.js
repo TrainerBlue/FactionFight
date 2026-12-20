@@ -1,12 +1,22 @@
-// Canvas drawing. Everything is procedural: no image assets.
+// Canvas drawing. Each thing is drawn from its image in the asset catalog when that image has
+// loaded (src/render/sprites.js), and from the procedural stand-in (src/render/procedural.js)
+// otherwise. The game's own overlays (grid, selection, progress rings, HP bars, text) are
+// always drawn here.
 
 import { FIELD, GRID, CASTLE, CASTLE_POS, STRIKE, UPGRADE_TIME } from '../rules.js';
-import { bdef, udef, faction, cellCenter, unitRadius, BUILDING_R } from '../sim/game.js';
+import { bdef, udef, faction, cellCenter, unitRadius } from '../sim/game.js';
+import { TEAM, TEAM_DARK, ATK, TEXT, GOLD } from './palette.js';
+import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape } from './procedural.js';
+import { drawSprite, drawWorld } from './sprites.js';
+import { SPEC } from '../assets/catalog.js';
 
-const TEAM = ['#3f8cff', '#e5484d'];
-const TEAM_DARK = ['#1d4fa8', '#8e1f26'];
-const ATK = { normal: '#f1f1f1', pierce: '#9be36b', magic: '#c39bff', siege: '#ffb347', chaos: '#ff5d8a' };
-const TEXT = { gold: '#ffd257', lumber: '#8ee6c8', white: '#ffffff' };
+// A unit's image box is this many times its body diameter (art needs room around the body).
+export const UNIT_ART_SCALE = 1.45;
+const ATTACK_ANIM = 0.2; // seconds the attack frames show after each attack
+
+const teamPal = (team) => ({ main: TEAM[team], dark: TEAM_DARK[team], gold: GOLD, goldDark: '#8a6412' });
+const unitId = (s, u) => `unit/${s.players[u.team].faction}/${u.key}`;
+const buildingId = (s, team, key) => `building/${s.players[team].faction}/${key}`;
 
 export function draw(ctx, v, s, ui) {
   const { s: k } = v;
@@ -14,11 +24,7 @@ export function draw(ctx, v, s, ui) {
   ctx.fillRect(0, 0, v.w, v.h);
 
   // field
-  rectW(ctx, v, 0, 0, FIELD.w, FIELD.h, '#4f6b3f');
-  rectW(ctx, v, 0, 5.5, FIELD.w, 5, '#5d7a49'); // lane
-  rectW(ctx, v, 2.6, 5.5, 2.8, 5, '#7a6a4a'); // dirt road
-  rectW(ctx, v, 2.75, 0, 2.5, 5.5, '#6f6146');
-  rectW(ctx, v, 2.75, 10.5, 2.5, 5.5, '#6f6146');
+  if (!drawWorld(ctx, v, 'terrain/field', 0, 0, FIELD.w, FIELD.h)) fieldShape((x, y, w, h, fill) => rectW(ctx, v, x, y, w, h, fill));
 
   // strike zone shading
   if (ui.mode === 'strike') rectW(ctx, v, 0, FIELD.h / 2, FIELD.w, FIELD.h / 2, 'rgba(255,80,80,0.12)');
@@ -34,16 +40,16 @@ export function draw(ctx, v, s, ui) {
     }
   }
 
-  // selected cell
+  // selected cell, with a ghost of the building about to be placed
   if (ui.cell) {
     const c = cellCenter(0, ui.cell.cx, ui.cell.cy);
     const [x, y] = v.toScreen(c.x, c.y);
-    ctx.strokeStyle = '#ffd257';
+    ctx.strokeStyle = GOLD;
     ctx.lineWidth = 3;
     ctx.strokeRect(x - k * 0.47, y - k * 0.47, k * 0.94, k * 0.94);
     if (ui.ghost) {
       ctx.globalAlpha = 0.45;
-      drawBuildingShape(ctx, s, x, y, k, 0, faction(s, 0).buildings[ui.ghost], 1);
+      drawBuilding(ctx, s, x, y, k, 0, ui.ghost, 1);
       ctx.globalAlpha = 1;
     }
   }
@@ -57,16 +63,16 @@ export function draw(ctx, v, s, ui) {
     if (b.castle) { drawCastle(ctx, v, b); continue; }
     const d = bdef(s, b);
     ctx.globalAlpha = b.progress < 1 ? 0.55 + 0.45 * b.progress : 1;
-    drawBuildingShape(ctx, s, x, y, k, b.team, d, b.progress);
+    drawBuilding(ctx, s, x, y, k, b.team, b.key, b.progress);
     ctx.globalAlpha = 1;
     if (ui.selected === b.id) {
-      ctx.strokeStyle = '#ffd257'; ctx.lineWidth = 3;
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 3;
       ctx.strokeRect(x - k * 0.47, y - k * 0.47, k * 0.94, k * 0.94);
     }
     // progress: construction, upgrade, or next spawn (own side only)
     let prog = null, col = '#ffffff';
     if (b.progress < 1) prog = b.progress;
-    else if (b.upgrading) { prog = b.upgrading.t / UPGRADE_TIME; col = '#ffd257'; }
+    else if (b.upgrading) { prog = b.upgrading.t / UPGRADE_TIME; col = GOLD; }
     else if (d.unit && b.team === 0) prog = 1 - Math.max(0, b.spawnT) / d.every;
     if (prog !== null) {
       ctx.strokeStyle = col; ctx.lineWidth = 2.5;
@@ -77,13 +83,19 @@ export function draw(ctx, v, s, ui) {
     if (b.hp < b.max * 0.999) hpBar(ctx, x, y + k * 0.42, k * 0.8, b.hp / b.max, b.team);
   }
 
-  // units: ground first, then flyers
+  // units: ground first, then flyers. Targets are looked up so a unit can face the one it fights.
+  const byId = new Map();
+  for (const e of s.units) byId.set(e.id, e);
+  for (const e of s.buildings) byId.set(e.id, e);
   const sorted = [...s.units].sort((a, b) => (udef(s, a).fly ? 1 : 0) - (udef(s, b).fly ? 1 : 0));
-  for (const u of sorted) drawUnit(ctx, v, s, u, ui.selected === u.id);
+  for (const u of sorted) drawUnit(ctx, v, s, u, ui.selected === u.id, byId);
 
   // shots
   for (const sh of s.shots) {
     const [x, y] = v.toScreen(sh.x, sh.y);
+    const [tx, ty] = v.toScreen(sh.tx, sh.ty);
+    const size = (sh.splash ? 0.3 : 0.18) * k;
+    if (drawSprite(ctx, `projectile/${sh.atk}`, x, y, size, size, { rot: Math.atan2(ty - y, tx - x) })) continue;
     ctx.fillStyle = ATK[sh.atk] || '#fff';
     ctx.beginPath();
     ctx.arc(x, y, sh.splash ? k * 0.09 : k * 0.05, 0, Math.PI * 2);
@@ -109,48 +121,16 @@ function rectW(ctx, v, x, y, w, h, fill) {
   ctx.fillRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay));
 }
 
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h);
+// A building's image fills one cell, upright.
+function drawBuilding(ctx, s, x, y, k, team, key, progress) {
+  if (drawSprite(ctx, buildingId(s, team, key), x, y, k, k, { team, anim: 'idle', t: s.t })) return;
+  const f = faction(s, team), d = f.buildings[key];
+  ctx.save(); ctx.translate(x, y);
+  buildingShape(ctx, d, d.unit ? f.units[d.unit].role : null, k, { ...teamPal(team), atk: ATK[d.atk] }, progress >= 1);
+  ctx.restore();
 }
 
-function drawBuildingShape(ctx, s, x, y, k, team, d, progress) {
-  const half = k * BUILDING_R;
-  roundRect(ctx, x - half, y - half, half * 2, half * 2, k * 0.1);
-  ctx.fillStyle = TEAM_DARK[team];
-  ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = TEAM[team];
-  ctx.stroke();
-  if (progress < 1) return;
-  // emblem by kind
-  ctx.fillStyle = TEAM[team];
-  const e = k * 0.17;
-  if (d.kind === 'tower') {
-    ctx.beginPath(); ctx.arc(x, y, e, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = ATK[d.atk]; ctx.beginPath(); ctx.arc(x, y, e * 0.45, 0, Math.PI * 2); ctx.fill();
-  } else if (d.box) {
-    ctx.fillStyle = '#ffd257'; ctx.fillRect(x - e, y - e * 0.7, e * 2, e * 1.4);
-    ctx.fillStyle = '#8a6412'; ctx.fillRect(x - e, y - e * 0.1, e * 2, e * 0.2);
-  } else if (d.unit) {
-    if (d.legendary) { ctx.strokeStyle = '#ffd257'; ctx.lineWidth = 2; ctx.strokeRect(x - half + 3, y - half + 3, half * 2 - 6, half * 2 - 6); }
-    glyph(ctx, faction(s, team).units[d.unit].role, x, y, e, TEAM[team], d.upgradeOnly);
-  }
-}
-
-function glyph(ctx, role, x, y, r, fill, star) {
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  if (role === 'ranged') { ctx.moveTo(x, y - r); ctx.lineTo(x + r, y + r * 0.8); ctx.lineTo(x - r, y + r * 0.8); ctx.closePath(); }
-  else if (role === 'caster') { ctx.moveTo(x, y - r * 1.15); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r * 1.15); ctx.lineTo(x - r, y); ctx.closePath(); }
-  else if (role === 'siege') ctx.rect(x - r * 0.9, y - r * 0.9, r * 1.8, r * 1.8);
-  else if (role === 'flyer') { ctx.moveTo(x - r * 1.3, y - r * 0.2); ctx.lineTo(x, y + r * 0.5); ctx.lineTo(x + r * 1.3, y - r * 0.2); ctx.lineTo(x, y - r * 0.7); ctx.closePath(); }
-  else ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-  if (star) { ctx.strokeStyle = '#ffd257'; ctx.lineWidth = 1.5; ctx.stroke(); }
-}
-
-function drawUnit(ctx, v, s, u, selected) {
+function drawUnit(ctx, v, s, u, selected, byId) {
   const d = udef(s, u), k = v.s;
   const [x, y0] = v.toScreen(u.x, u.y);
   const r = unitRadius(d) * k;
@@ -160,32 +140,40 @@ function drawUnit(ctx, v, s, u, selected) {
     ctx.beginPath(); ctx.ellipse(x, y0 + r * 0.6, r * 0.9, r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
     y = y0 - k * 0.25;
   }
-  ctx.save();
-  // point ranged units toward the enemy
-  const [fx, fy] = v.toScreen(u.x, u.y + (u.team === 0 ? -1 : 1));
-  ctx.translate(x, y);
-  ctx.rotate(Math.atan2(fy - y0, fx - x) + Math.PI / 2);
-  ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 2;
-  glyph(ctx, d.role, 0, 0, r, TEAM[u.team]);
-  ctx.stroke();
-  ctx.fillStyle = ATK[d.atk];
-  ctx.beginPath(); ctx.arc(0, 0, Math.max(1.5, r * 0.35), 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-  if (selected) { ctx.strokeStyle = '#ffd257'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 4, 0, Math.PI * 2); ctx.stroke(); }
+  // face the target if it is clearly left or right on screen, else the way this team marches
+  const t = byId.get(u.target);
+  const [ex] = v.toScreen(u.x, u.y + (u.team === 0 ? -1 : 1));
+  let dx = t ? v.toScreen(t.x, t.y)[0] - x : ex - x;
+  if (Math.abs(dx) < 2) dx = u.team === 0 ? 1 : -1;
+  const sinceAttack = d.cd - (u.cd ?? 0);
+  const attacking = !!t && sinceAttack >= 0 && sinceAttack < ATTACK_ANIM;
+  const box = r * 2 * UNIT_ART_SCALE;
+  const drawn = drawSprite(ctx, unitId(s, u), x, y, box, box, {
+    team: u.team, flip: dx < 0, anim: attacking ? 'attack' : 'walk',
+    progress: attacking ? sinceAttack / ATTACK_ANIM : undefined, t: s.t + (u.id % 7) * 0.13,
+  });
+  if (!drawn) {
+    // procedural: the glyph points toward the enemy
+    const [fx, fy] = v.toScreen(u.x, u.y + (u.team === 0 ? -1 : 1));
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.atan2(fy - y0, fx - x) + Math.PI / 2);
+    unitShape(ctx, d.role, r, { main: TEAM[u.team], atk: ATK[d.atk] });
+    ctx.restore();
+  }
+  if (selected) { ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 4, 0, Math.PI * 2); ctx.stroke(); }
   if (u.hp < d.hp) hpBar(ctx, x, y - r - 5, Math.max(14, r * 2.2), u.hp / d.hp, u.team);
 }
 
 function drawCastle(ctx, v, b) {
   const [x, y] = v.toScreen(b.x, b.y);
   const [w, h] = v.box(CASTLE.w, CASTLE.h);
-  ctx.fillStyle = TEAM_DARK[b.team];
-  ctx.fillRect(x - w / 2, y - h / 2, w, h);
-  ctx.strokeStyle = TEAM[b.team]; ctx.lineWidth = 3;
-  ctx.strokeRect(x - w / 2, y - h / 2, w, h);
-  // towers at the corners
-  ctx.fillStyle = TEAM[b.team];
-  const t = Math.min(w, h) * 0.32;
-  for (const [cx, cy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) ctx.fillRect(x + cx * w / 2 - t / 2, y + cy * h / 2 - t / 2, t, t);
+  const [bw, bh] = SPEC.castle.box;
+  if (!drawWorld(ctx, v, 'castle', b.x - bw / 2, b.y - bh / 2, bw, bh, { team: b.team, turn: b.team === 1 })) {
+    ctx.save(); ctx.translate(x, y);
+    castleShape(ctx, w, h, teamPal(b.team));
+    ctx.restore();
+  }
   hpBar(ctx, x, y, w * 0.7, b.hp / b.max, b.team, 7);
   ctx.fillStyle = '#fff';
   ctx.font = '600 12px Inter, system-ui, sans-serif';
@@ -195,17 +183,13 @@ function drawCastle(ctx, v, b) {
 
 function drawRuins(ctx, v, team) {
   const c = CASTLE_POS[team];
+  const [bw, bh] = SPEC.ruins.box;
+  if (drawWorld(ctx, v, 'ruins', c.x - bw / 2, c.y - bh / 2, bw, bh, { turn: team === 1 })) return;
   const [x, y] = v.toScreen(c.x, c.y);
   const [w, h] = v.box(CASTLE.w, CASTLE.h);
-  ctx.fillStyle = 'rgba(20,20,20,0.55)';
-  ctx.fillRect(x - w / 2, y - h / 2, w, h);
-  ctx.strokeStyle = TEAM_DARK[team]; ctx.lineWidth = 2;
-  ctx.setLineDash([6, 5]);
-  ctx.strokeRect(x - w / 2, y - h / 2, w, h);
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#3a3a3a';
-  const t = Math.min(w, h) * 0.22; // scattered rubble
-  for (const [rx, ry] of [[-0.35, -0.2], [0.1, 0.25], [0.3, -0.3], [-0.1, 0.05], [0.38, 0.2]]) ctx.fillRect(x + rx * w - t / 2, y + ry * h - t / 2, t, t * 0.7);
+  ctx.save(); ctx.translate(x, y);
+  ruinsShape(ctx, w, h, TEAM_DARK[team]);
+  ctx.restore();
 }
 
 function hpBar(ctx, x, y, w, frac, team, h = 4) {
@@ -216,21 +200,29 @@ function hpBar(ctx, x, y, w, frac, team, h = 4) {
 }
 
 function drawFx(ctx, v, f) {
-  const [x, y] = v.toScreen(f.x, f.y), a = 1 - f.t / f.life, k = v.s;
-  ctx.globalAlpha = Math.max(0, a);
+  const [x, y] = v.toScreen(f.x, f.y), p = f.t / f.life, a = 1 - p, k = v.s;
   if (f.kind === 'text') {
+    ctx.globalAlpha = Math.max(0, a);
     ctx.fillStyle = TEXT[f.color] || '#fff';
     ctx.font = '700 13px Inter, system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 3;
     const yy = y - f.t * 18;
     ctx.strokeText(f.text, x, yy); ctx.fillText(f.text, x, yy);
-  } else if (f.kind === 'ring') {
-    ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x, y, f.r * k * (0.5 + f.t / f.life / 2), 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+    return;
+  }
+  // effect images play through their frames over the effect's life
+  const img = { ring: 'effect/splash', strike: 'effect/strike', death: f.big ? 'effect/death-building' : 'effect/death-unit' }[f.kind];
+  const size = f.kind === 'death' ? (f.big ? 2 : 0.8) * k : f.r * 2 * k;
+  if (img && drawSprite(ctx, img, x, y, size, size, { team: f.team, anim: 'play', progress: p })) return;
+  ctx.globalAlpha = Math.max(0, a);
+  if (f.kind === 'ring') {
+    ctx.strokeStyle = ATK.siege; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, f.r * k * (0.5 + p / 2), 0, Math.PI * 2); ctx.stroke();
   } else if (f.kind === 'strike') {
     ctx.fillStyle = 'rgba(255,240,200,0.55)';
-    ctx.beginPath(); ctx.arc(x, y, f.r * k * (0.3 + 0.7 * (f.t / f.life)), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, f.r * k * (0.3 + 0.7 * p), 0, Math.PI * 2); ctx.fill();
   } else if (f.kind === 'death') {
     ctx.fillStyle = TEAM[f.team];
     const r = (f.big ? 0.5 : 0.2) * k * (1 + f.t * 2);

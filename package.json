@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "serve": "python3 -m http.server 8080"
+    "serve": "python3 -m http.server 8080",
+    "assets": "node tools/assets.mjs",
+    "placeholders": "node tools/make-placeholders.cjs"
   }
 }
