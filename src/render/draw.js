@@ -1,6 +1,6 @@
 // Canvas drawing. Everything is procedural: no image assets.
 
-import { FIELD, GRID, CASTLE, STRIKE } from '../rules.js';
+import { FIELD, GRID, CASTLE, STRIKE, UPGRADE_TIME } from '../rules.js';
 import { bdef, udef, faction, cellCenter, unitRadius, BUILDING_R } from '../sim/game.js';
 
 const TEAM = ['#3f8cff', '#e5484d'];
@@ -63,7 +63,7 @@ export function draw(ctx, v, s, ui) {
     // progress: construction, upgrade, or next spawn (own side only)
     let prog = null, col = '#ffffff';
     if (b.progress < 1) prog = b.progress;
-    else if (b.upgrading) { prog = b.upgrading.t / faction(s, b.team).buildings[b.upgrading.key].build; col = '#ffd257'; }
+    else if (b.upgrading) { prog = b.upgrading.t / UPGRADE_TIME; col = '#ffd257'; }
     else if (d.unit && b.team === 0) prog = 1 - Math.max(0, b.spawnT) / d.every;
     if (prog !== null) {
       ctx.strokeStyle = col; ctx.lineWidth = 2.5;

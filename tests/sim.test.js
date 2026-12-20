@@ -63,7 +63,43 @@ test('finished trainer adds income and lumber, then spawns', () => {
   for (let i = 0; i < 4 / TICK; i++) step(s);
   assert.equal(s.players[0].baseIncome, 12);
   assert.equal(s.players[0].lumber, 225);
+  assert.ok(!s.units.some((u) => u.key === 'soldier'), 'first unit waits one full timer');
+  for (let i = 0; i < 20 / TICK; i++) step(s);
   assert.ok(s.units.some((u) => u.key === 'soldier'));
+});
+
+test('a tower can shoot anything that can shoot it', () => {
+  const s = newGame({ seed: 9 });
+  s.players[1].lumber = 1000;
+  build(s, 1, 'tower', 3, 0);
+  for (let i = 0; i < 100; i++) step(s);
+  const t = s.buildings.find((b) => b.key === 'tower');
+  s.units.push({ id: 5000, team: 0, key: 'marksman', x: t.x, y: t.y + 6, hp: 420, cd: 0, target: 0, think: 0 });
+  for (let i = 0; i < 600; i++) step(s);
+  const u = s.units.find((x) => x.id === 5000);
+  assert.ok(!u || u.hp < 420, 'the marksman took tower fire');
+});
+
+test('a destroyed building takes its income and box bonus with it', () => {
+  const s = newGame({ seed: 10 });
+  s.players[0].gold = 1000; s.players[0].lumber = 1000;
+  build(s, 0, 'barracks', 0, 0); build(s, 0, 'box', 1, 0);
+  for (let i = 0; i < 6 / TICK; i++) step(s);
+  assert.equal(s.players[0].boxes, 1);
+  const before = s.players[0].baseIncome;
+  for (const b of s.buildings) if (b.team === 0 && !b.castle) { b.hp = 0; b.killedBy = 2; }
+  step(s);
+  assert.equal(s.players[0].boxes, 0);
+  assert.ok(Math.abs(s.players[0].baseIncome - 10) < 1e-9, `income back to base, was ${before}`);
+});
+
+test('kill bounty is taxed at the killer\'s rate', () => {
+  const s = newGame({ seed: 11 });
+  s.players[1].baseIncome = 75; // 67.5 net of 75 gross: 90% kept
+  s.units.push({ id: 7000, team: 0, key: 'champion', x: 4, y: 8, hp: 0, cd: 0, target: 0, think: 0, killedBy: 2 });
+  const g = s.players[1].gold;
+  step(s);
+  assert.equal(s.players[1].gold - g, Math.floor(30 * 0.9));
 });
 
 test('strike only on own half, once', () => {

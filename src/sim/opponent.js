@@ -64,6 +64,15 @@ function choosePlan(s, team, L, enemyUnits, inMyHalf) {
   const keys = f.buildOrder;
   const keyOf = (kind) => keys.find((k) => f.buildings[k].kind === kind);
   const lumberOK = (k) => p.lumber >= (f.buildings[k].cost.lumber || 0);
+  const gridFull = mine.length >= GRID.cols * GRID.rows;
+  const upgradePlan = () => {
+    const up = mine.filter((b) => b.progress >= 1 && !b.upgrading && bdef(s, b).upgrades?.length);
+    if (!up.length) return null;
+    const b = up[Math.floor(rng(s) * up.length)];
+    return { key: bdef(s, b).upgrades[0], upgradeOf: b.id };
+  };
+  // with no free cell, upgrading is the only useful move
+  if (gridFull) return upgradePlan();
 
   // economy: a Treasure Box once income is high enough
   const boxKey = keys.find((k) => f.buildings[k].box);
@@ -79,11 +88,8 @@ function choosePlan(s, team, L, enemyUnits, inMyHalf) {
 
   // upgrade an existing trainer
   if (rng(s) < L.upgradeChance) {
-    const up = mine.filter((b) => b.progress >= 1 && !b.upgrading && bdef(s, b).upgrades?.length);
-    if (up.length) {
-      const b = up[Math.floor(rng(s) * up.length)];
-      return { key: bdef(s, b).upgrades[0], upgradeOf: b.id };
-    }
+    const plan = upgradePlan();
+    if (plan) return plan;
   }
 
   // a new trainer, weighted toward countering the enemy's armor

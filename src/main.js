@@ -9,6 +9,7 @@ import { stepOpponent } from './sim/opponent.js';
 import { netIncome, incomeGain, lumberGain } from './sim/economy.js';
 import { makeView } from './render/view.js';
 import { draw } from './render/draw.js';
+import { FACTIONS } from './factions/index.js';
 
 const $ = (id) => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
@@ -38,24 +39,34 @@ ro.observe($('stage'));
 
 // ---------- loop ----------
 let last = performance.now(), acc = 0;
+let crashed = false;
 function frame(now) {
+  requestAnimationFrame(frame); // scheduled first, so an error below cannot stop the loop
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  if (s && !paused && !s.over) {
-    acc += dt * speed;
-    while (acc >= TICK) {
-      stepOpponent(s, 1, TICK);
-      step(s, TICK);
-      acc -= TICK;
-      if (s.over) { gameOver(); break; }
+  if (crashed) return;
+  try {
+    if (s && !paused && !s.over) {
+      acc += dt * speed;
+      while (acc >= TICK) {
+        stepOpponent(s, 1, TICK);
+        step(s, TICK);
+        acc -= TICK;
+        if (s.over) { gameOver(); break; }
+      }
     }
+    if (s && view) {
+      draw(ctx, view, s, ui);
+      hud();
+      refreshDock();
+    }
+  } catch (err) {
+    crashed = true;
+    console.error(err);
+    overlay(`Something went wrong and the match stopped (${String(err?.message || err).slice(0, 120)}).`, [
+      { label: 'Start a new match', go: () => { crashed = false; startMatch(); } },
+    ]);
   }
-  if (s && view) {
-    draw(ctx, view, s, ui);
-    hud();
-    refreshDock();
-  }
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
@@ -126,13 +137,26 @@ function buildingLine(team, key) {
 // ---------- dock ----------
 // The dock is refreshed every frame, but its buttons are only rebuilt when what they show
 // changes. Rebuilding them under a finger would swallow taps.
-let curActions = [], infoHTML = '', actionsHTML = '';
+let curActions = [], infoHTML = '';
 function setDock(info, actions) {
   curActions = actions;
   if (info !== infoHTML) { infoHTML = info; $('info').innerHTML = info; }
-  const html = actions.map((a, i) =>
-    `<button class="act ${a.cls || ''}" data-i="${i}" ${a.disabled ? 'disabled' : ''}><span class="n">${a.label}</span>${a.sub || ''}</button>`).join('');
-  if (html !== actionsHTML) { actionsHTML = html; $('actions').innerHTML = html; }
+  const box = $('actions');
+  // Same number of buttons: update them in place, so a button under a finger is never replaced.
+  if (box.children.length === actions.length) {
+    actions.forEach((a, i) => {
+      const el = box.children[i], cls = `act ${a.cls || ''}`, inner = `<span class="n">${a.label}</span>${a.sub || ''}`;
+      if (el.className !== cls) el.className = cls;
+      if (el.disabled !== !!a.disabled) el.disabled = !!a.disabled;
+      if (el.dataset.inner !== inner) { el.dataset.inner = inner; el.innerHTML = inner; }
+    });
+    return;
+  }
+  box.innerHTML = actions.map((a, i) => {
+    const inner = `<span class="n">${a.label}</span>${a.sub || ''}`;
+    return `<button class="act ${a.cls || ''}" data-i="${i}" ${a.disabled ? 'disabled' : ''}>${inner}</button>`;
+  }).join('');
+  actions.forEach((a, i) => { box.children[i].dataset.inner = `<span class="n">${a.label}</span>${a.sub || ''}`; });
 }
 $('actions').addEventListener('click', (e) => {
   const b = e.target.closest('.act');
@@ -186,9 +210,10 @@ function refreshDock() {
     let status;
     if (e.progress < 1) status = `Building ${Math.floor(e.progress * 100)}%.`;
     else if (e.upgrading) status = `Upgrading to ${faction(s, e.team).buildings[e.upgrading.key].name}.`;
-    else if (d.unit) status = `Next unit in ${Math.ceil(Math.max(0, e.spawnT))}s.`;
+    else if (d.unit && e.team === 0) status = `Next unit in ${Math.ceil(Math.max(0, e.spawnT))}s.`; // enemy timers stay hidden
     else status = '';
-    const info = `${e.team === 0 ? '' : 'Enemy '}${buildingLine(e.team, e.key)} HP ${Math.ceil(e.hp)} / ${Math.ceil(e.max)}. ${status}`;
+    // live status first, so it is never the line cut off at the bottom
+    const info = `<b>${e.team === 0 ? '' : 'Enemy · '}HP ${Math.ceil(e.hp)} / ${Math.ceil(e.max)}. ${status}</b><br>${buildingLine(e.team, e.key)}`;
     const acts = [];
     if (e.team === 0) {
       if (e.progress >= 1 && !e.upgrading) for (const k of d.upgrades || []) {
@@ -197,7 +222,12 @@ function refreshDock() {
           go: () => { const err = upgrade(s, 0, e.id, k); if (err) toast(err); refreshDock(); } });
       }
       if (e.progress < 1 || e.upgrading) acts.push({ label: e.upgrading ? 'Cancel upgrade' : 'Cancel build', cls: 'danger',
-        go: () => { const err = cancel(s, 0, e.id); if (err) toast(err); if (!e.upgrading) clearSel(); else refreshDock(); } });
+        go: () => {
+          const wasUpgrade = !!e.upgrading;
+          const err = cancel(s, 0, e.id);
+          if (err) toast(err);
+          if (wasUpgrade) refreshDock(); else clearSel();
+        } });
     }
     acts.push({ label: 'Close', go: clearSel });
     setDock(info, acts);
@@ -236,7 +266,7 @@ cv.addEventListener('pointercancel', () => { down = null; });
 
 function tap(x, y) {
   if (ui.mode === 'strike') {
-    if (strikeAllowed(0, y)) { ui.aim = { x, y }; refreshDock(); }
+    if (strikeAllowed(0, y, x)) { ui.aim = { x, y }; refreshDock(); }
     else toast('Aim at your half of the field');
     return;
   }
@@ -271,8 +301,10 @@ function overlay(text, buttons) {
   $('ovButtons').onclick = (e) => { const b = e.target.closest('button'); if (b) buttons[+b.dataset.i].go(); };
   for (const b of document.querySelectorAll('[data-diff]')) b.setAttribute('aria-pressed', String(b.dataset.diff === difficulty));
   $('overlay').hidden = false;
+  $('app').inert = true;
+  $('ovButtons').querySelector('button')?.focus({ preventScroll: true });
 }
-const hideOverlay = () => { $('overlay').hidden = true; };
+const hideOverlay = () => { $('overlay').hidden = true; $('app').inert = false; };
 
 document.querySelector('#diffRow').addEventListener('click', (e) => {
   const b = e.target.closest('[data-diff]');
@@ -312,8 +344,14 @@ function gameOver() {
 function restorable(saved) {
   if (saved.version !== STATE_VERSION) return false;
   try {
-    for (const b of saved.buildings) if (!b.castle && !bdef(saved, b)) return false;
-    for (const u of saved.units) if (!udef(saved, u)) return false;
+    if (!saved.players.every((p) => FACTIONS[p.faction])) return false;
+    const has = (team, key) => Object.hasOwn(faction(saved, team).buildings, key);
+    for (const b of saved.buildings) {
+      if (!b.castle && !has(b.team, b.key)) return false;
+      if (b.upgrading && !has(b.team, b.upgrading.key)) return false;
+    }
+    for (const u of saved.units) if (!Object.hasOwn(faction(saved, u.team).units, u.key)) return false;
+    for (const [team, ai] of Object.entries(saved.ai || {})) if (ai?.plan && !has(+team, ai.plan.key)) return false;
     return true;
   } catch { return false; }
 }

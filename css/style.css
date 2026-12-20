@@ -2,7 +2,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overscroll-behavior:none}
 body{overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.act *{pointer-events:none} /* taps always land on the button itself, even if its text changes mid-press */
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 #app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;

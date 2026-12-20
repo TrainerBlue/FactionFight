@@ -3,20 +3,20 @@
 // they call the command functions at the bottom.
 
 import {
-  FIELD, GRID, GRID_Y, CASTLE_POS, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE,
+  FIELD, GRID, GRID_Y, CASTLE_POS, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE_TIME,
 } from '../rules.js';
 import { FACTIONS } from '../factions/index.js';
-import { netIncome, incomeGain, lumberGain } from './economy.js';
+import { netIncome, grossIncome, incomeGain, lumberGain } from './economy.js';
 import { rng } from './rng.js';
 
 export const BUILDING_R = 0.42;
 // Bump when saved matches can no longer be restored (renamed keys, new state shape).
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 const CASTLE_R = 0.95;
 
 export function newGame({ seed = Date.now() % 2147483647, factions = ['proving', 'proving'], difficulty = 'normal' } = {}) {
   const s = {
-    version: STATE_VERSION, seed, t: 0, nextId: 1, over: null, difficulty, firstBuilds: 0,
+    version: STATE_VERSION, seed, seed0: seed, t: 0, nextId: 1, over: null, difficulty, firstBuilds: 0,
     players: [0, 1].map((team) => ({
       team, faction: factions[team],
       gold: ECON.startGold, lumber: ECON.startLumber, cheese: ECON.startCheese,
@@ -73,6 +73,15 @@ function index(s) {
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
+// Distance from point p to the edge of entity e (castles are rectangles, the rest circles).
+function edgeDist(s, p, e) {
+  if (e.castle) {
+    const dx = Math.max(Math.abs(p.x - e.x) - CASTLE.w / 2, 0), dy = Math.max(Math.abs(p.y - e.y) - CASTLE.h / 2, 0);
+    return Math.hypot(dx, dy);
+  }
+  return dist(p, e) - radiusOf(s, e);
+}
+
 // ---------- step ----------
 
 export function step(s, dt = TICK) {
@@ -125,13 +134,12 @@ function stepBuilding(s, b, dt, idx) {
   if (b.upgrading) {
     const nd = faction(s, b.team).buildings[b.upgrading.key];
     b.upgrading.t += dt;
-    if (b.upgrading.t >= nd.build) {
+    if (b.upgrading.t >= UPGRADE_TIME) {
       const ratio = b.hp / b.max;
       b.key = b.upgrading.key;
       b.max = nd.hp * TUNE.buildingHp;
       b.hp = b.max * ratio;
       b.upgrading = null;
-      b.spawnT = 0;
       completed(s, b, nd, nd.cost);
     }
     return;
@@ -140,9 +148,10 @@ function stepBuilding(s, b, dt, idx) {
   if (d.unit) {
     b.spawnT -= dt;
     if (b.spawnT <= 0) {
-      const count = s.units.filter((u) => u.team === b.team).length;
-      if (count < UNIT_CAP) {
-        for (let i = 0; i < (d.count || 1); i++) spawnUnit(s, b, d.unit);
+      const room = UNIT_CAP - s.units.filter((u) => u.team === b.team).length;
+      const n = Math.min(d.count || 1, room);
+      if (n > 0) { // at the cap, the building waits
+        for (let i = 0; i < n; i++) spawnUnit(s, b, d.unit);
         b.spawnT = d.every;
       }
     }
@@ -153,10 +162,12 @@ function stepBuilding(s, b, dt, idx) {
 
 function completed(s, b, d, cost) {
   const p = s.players[b.team];
-  p.baseIncome += incomeGain(d);
+  const inc = incomeGain(d);
+  p.baseIncome += inc;
+  b.incomeValue = (b.incomeValue || 0) + inc; // lost again if the building is destroyed
   p.lumber += lumberGain(d);
   if (d.box) p.boxes += 1;
-  b.spawnT = 0;
+  b.spawnT = d.every || 0; // the first unit comes one full timer after completion
   if (p.built === 0 && !b.upgradedFrom) {
     const bonus = ECON.firstBuildBonus[s.firstBuilds++] || 0;
     p.gold += bonus;
@@ -199,7 +210,7 @@ function pickTarget(s, u, d, idx) {
   let best = null, bestScore = -Infinity;
   const consider = (e) => {
     if (e.team === u.team || e.hp <= 0 || !canHit(s, d, e)) return;
-    const dd = dist(u, e) - radiusOf(s, e);
+    const dd = edgeDist(s, u, e);
     if (dd > radius) return;
     let score = priority(s, e) * 100 - dd;
     if (e.id === u.target) score += AI_RANGES.stickiness;
@@ -218,10 +229,13 @@ function stepUnit(s, u, dt, idx) {
   if (u.think <= 0) { pickTarget(s, u, d, idx); u.think = AI_RANGES.think; }
 
   let t = idx.get(u.target);
-  if (t && t.hp <= 0) { t = null; u.target = 0; }
+  if (!t || t.hp <= 0) { // target gone: look again now rather than drift toward the castle
+    pickTarget(s, u, d, idx);
+    t = idx.get(u.target);
+  }
 
   if (t) {
-    const reach = dist(u, t) - radiusOf(s, t) - unitRadius(d);
+    const reach = edgeDist(s, u, t) - unitRadius(d);
     if (reach <= d.range) {
       if (u.cd <= 0) { attack(s, u, d, t); u.cd = d.cd; }
       return;
@@ -241,13 +255,15 @@ function moveToward(u, p, step) {
 }
 
 function separate(s) {
-  const us = s.units;
-  for (let i = 0; i < us.length; i++) {
-    const a = us[i], ra = unitRadius(udef(s, a)), fa = !!udef(s, a).fly;
-    for (let j = i + 1; j < us.length; j++) {
+  const us = s.units, n = us.length;
+  const rad = new Float64Array(n), fly = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const d = udef(s, us[i]); rad[i] = unitRadius(d); fly[i] = d.fly ? 1 : 0; }
+  for (let i = 0; i < n; i++) {
+    const a = us[i], ra = rad[i], fa = fly[i];
+    for (let j = i + 1; j < n; j++) {
       const b = us[j];
-      if (fa !== !!udef(s, b).fly) continue;
-      const rb = unitRadius(udef(s, b));
+      if (fa !== fly[j]) continue;
+      const rb = rad[j];
       const dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy), min = (ra + rb) * 0.9;
       if (dd > 0 && dd < min) {
         const push = (min - dd) / 2, nx = dx / dd, ny = dy / dd;
@@ -271,13 +287,15 @@ function attack(s, src, d, t) {
 
 function towerAttack(s, b, d, dt, idx) {
   b.cd = (b.cd || 0) - dt;
+  // range is measured edge to edge, the same way units measure theirs
+  const gap = (u) => dist(b, u) - BUILDING_R - unitRadius(udef(s, u));
   let t = idx.get(b.target);
-  if (!t || t.hp <= 0 || dist(b, t) > d.range) {
+  if (!t || t.hp <= 0 || gap(t) > d.range) {
     t = null;
     let bd = Infinity;
     for (const u of s.units) {
       if (u.team === b.team || u.hp <= 0 || !canHit(s, d, u)) continue;
-      const dd = dist(b, u);
+      const dd = gap(u);
       if (dd <= d.range && dd < bd) { bd = dd; t = u; }
     }
     b.target = t ? t.id : 0;
@@ -307,7 +325,7 @@ function splash(s, sh) {
     const fly = isFlying(s, e);
     if (fly && !sh.air) continue;
     if (!fly && !sh.ground && !e.castle) continue;
-    const dd = dist(p, e) - radiusOf(s, e);
+    const dd = edgeDist(s, p, e);
     if (dd <= sh.splash) hit(s, sh.team, sh, e, dd <= sh.splash / 2 ? sh.dmg : sh.dmg * 0.5);
   }
 }
@@ -322,10 +340,18 @@ function onDeath(s, e) {
   const killer = e.killedBy ? e.killedBy - 1 : null;
   if (e.castle) return; // the winner is decided in step(), after every death this tick
   let bounty;
-  if (e.cx !== undefined) bounty = Math.round((e.invested?.gold || 0) * 0.2);
-  else bounty = udef(s, e).bounty || 0;
+  if (e.cx !== undefined) {
+    bounty = (e.invested?.gold || 0) * 0.2;
+    // a destroyed building takes its income (and Treasure Box bonus) with it
+    const owner = s.players[e.team];
+    owner.baseIncome -= e.incomeValue || 0;
+    if (e.progress >= 1 && bdef(s, e).box) owner.boxes = Math.max(0, owner.boxes - 1);
+  } else bounty = udef(s, e).bounty || 0;
   if (killer !== null && killer !== e.team) {
-    s.players[killer].gold += bounty;
+    // bounty is taxed at the killer's current income tax rate
+    const kp = s.players[killer], gross = grossIncome(kp);
+    bounty = Math.floor(bounty * (gross > 0 ? netIncome(kp) / gross : 1));
+    kp.gold += bounty;
     if (e.cx === undefined) s.players[killer].kills++;
     if (bounty && killer === 0) s.fx.push({ kind: 'text', x: e.x, y: e.y, text: `+${bounty}`, color: 'gold', t: 0, life: 0.9 });
   }
@@ -345,7 +371,9 @@ function pay(p, cost, sign = -1) {
 }
 
 export function build(s, team, key, cx, cy) {
-  const p = s.players[team], d = faction(s, team).buildings[key];
+  if (team !== 0 && team !== 1) return 'bad team';
+  const p = s.players[team], defs = faction(s, team).buildings;
+  const d = Object.hasOwn(defs, key) ? defs[key] : null;
   if (s.over || !d || d.upgradeOnly) return 'unknown building';
   if (!Number.isInteger(cx) || !Number.isInteger(cy) || cx < 0 || cx >= GRID.cols || cy < 0 || cy >= GRID.rows) return 'outside your grid';
   if (buildingAt(s, team, cx, cy)) return 'cell taken';
@@ -363,7 +391,7 @@ export function upgrade(s, team, id, key) {
   const p = s.players[team], b = s.buildings.find((x) => x.id === id && x.team === team);
   if (s.over || !b || b.castle || b.progress < 1 || b.upgrading) return 'not ready';
   const d = bdef(s, b), nd = faction(s, team).buildings[key];
-  if (!d.upgrades?.includes(key)) return 'not an upgrade';
+  if (!d.upgrades?.includes(key) || !nd) return 'not an upgrade';
   if (!canAfford(p, nd.cost)) return 'not enough resources';
   pay(p, nd.cost);
   b.invested.gold = (b.invested.gold || 0) + (nd.cost.gold || 0);
@@ -395,14 +423,15 @@ export function cancel(s, team, id) {
   return null;
 }
 
-export function strikeAllowed(team, y) {
+export function strikeAllowed(team, y, x = FIELD.w / 2) {
+  if (x < 0 || x > FIELD.w || y < 0 || y > FIELD.h) return false;
   return team === 0 ? y >= FIELD.h / 2 : y <= FIELD.h / 2;
 }
 
 export function strike(s, team, x, y) {
   const p = s.players[team];
   if (s.over || p.strikes <= 0) return 'no strike left';
-  if (!strikeAllowed(team, y)) return 'strike must land on your half';
+  if (!strikeAllowed(team, y, x)) return 'strike must land on your half';
   p.strikes--;
   let killed = 0;
   for (const u of s.units) {

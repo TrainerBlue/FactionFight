@@ -1,5 +1,7 @@
 // Global rules. Distances are in field cells (the field is 8 x 16 cells), times in seconds.
-// Economy numbers start from the Castle Fight genre's known values and are meant to be tuned.
+// The economy follows the Castle Fight genre's rules (income %, lumber, tax bands, boxes).
+// Starting gold (genre: 250), base income (genre: 5) and castle HP (genre: 5000) are
+// deliberately higher here, tuned toward 8-12 minute matches on this smaller field.
 
 export const FIELD = { w: 8, h: 16 };
 
@@ -30,6 +32,7 @@ export const ECON = {
 };
 
 export const STRIKE = { radius: 2.4, charges: 1 };
+export const UPGRADE_TIME = 5; // every upgrade takes the same time, as in the genre
 export const UNIT_CAP = 90; // per team; spawners wait while the cap is reached
 
 // Global multipliers for balancing passes. Set from AI-vs-AI runs aiming at 8-12 minute matches.
