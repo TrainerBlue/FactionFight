@@ -68,6 +68,10 @@ generator or an artist. Sounds are catalogued but not played yet.
 - **Controls:** Speed cycles 1×, 2× and 0.5×. Menu pauses (switching tabs pauses too).
   The opponent's difficulty is chosen on the start and pause screens and remembered.
 
+## Open questions
+
+Everything awaiting a decision is collected in [`docs/open-questions.md`](docs/open-questions.md).
+
 ## Code layout
 
 ```
