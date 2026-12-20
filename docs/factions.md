@@ -14,14 +14,16 @@ versions may differ a little):
 | Per race | Range across 12 races | Example (Human) |
 |---|---|---|
 | Buildings, all tiers | 13–18 | 14 |
-| Base buildings (buildable directly) | 10: 6 unit buildings + 4 lumber buildings | 10 |
+| Base buildings (buildable directly) | 10: usually 6 unit buildings + 4 lumber buildings (Elemental: 5 unit buildings + Linker, a legendary support building) | 10 |
 | Trained unit types (not counting summons) | 8–13 | 10 |
 | Upgrade buildings | 3–8. Only 2–5 of the 6 unit buildings upgrade at all; chains go up to 3 deep; some branch into 2–3 choices | 4 |
-| Lumber buildings: tower, support, damage, legendary | 4–6 | 4 |
+| Lumber buildings: a mix of tower, support, "killing" (bombards the enemy base) and legendary; not every race has each kind (Chaos: 4 killing, no tower; Naga: no tower; Mech, Nature, Night Elves: no killing building) | 4–6 | 4 |
 
 Every race also shared the Treasure Box and the castle shop. Food ("cheese") caps legendaries:
-you start with 1 and can buy more (1500 gold). 8 of the 12 races have two legendary options
-(a lumber building and a top-tier upgrade), so food forces a choice.
+you start with 1 and can buy more (1500 gold), and a destroyed legendary gives its food back.
+8 of the 12 races have two legendary options, so food forces a choice: usually a lumber
+building and a top-tier upgrade (Chaos has two lumber buildings; Elemental has an upgrade and
+Linker). The other 4 have one.
 
 ## The skeleton every faction shares
 
@@ -36,9 +38,9 @@ you start with 1 and can buy more (1500 gold). 8 of the 12 races have two legend
 | Treasure Box | Universal | 1 type | same for everyone |
 | Legendary | Costs 1 food | 1 | faction-unique |
 
-That is about 15–17 buildings and 12–14 unit types per faction, inside the genre's range. For the
+That is about 16–18 buildings and 12–14 unit types per faction, inside the genre's range. For the
 first playable version of each faction, I suggest starting smaller: 6 T1, 4 T2, 1 T3, tower,
-1 support, box, legendary (about 14 buildings, about 12 units).
+1 support, box, legendary (15 buildings, about 12 units).
 
 **Universal roles** (every faction has its own themed version of each)
 
@@ -93,7 +95,7 @@ armor of at most 2 roles, budget-adjusted. Counter-play then still works by role
 - **Legendary idea:** a sea giant that knocks enemies back toward their side.
 
 ### Heavy: Clockwork Union (tinkerers' guild)
-- **Trait, Overbuilt:** units cost about 1.5× and have about 1.5× the stats, on longer
+- **Trait, Overbuilt:** unit buildings cost about 1.5× and their units have about 1.5× the stats, on longer
   timers, so you have fewer, bigger units. A minor rule, **Salvage:** each Clockwork unit
   that dies returns a little lumber, which feeds the tech tree.
 - **Weak to:** Magic (mostly Heavy armor), and being outnumbered early.
@@ -117,5 +119,36 @@ armor of at most 2 roles, budget-adjusted. Counter-play then still works by role
 2. One primary trait plus one minor rule per faction: right amount, or too much?
 3. Should T3 upgrades require a lumber "tech" building first? That gives a clearer tech
    progression, but the genre didn't do it.
-4. Is a smaller first pass (about 14 buildings and 12 units per faction) OK, growing toward
-   about 17 later?
+4. Is a smaller first pass (15 buildings and about 12 units per faction) OK, growing toward
+   16–18 later?
+
+## Not yet defined (needed before these factions can be built)
+
+These came out of a completeness check. None is decided; they are listed so nothing is
+assumed silently.
+
+- **Engine support that does not exist yet.** The prototype has no ability, aura, status or
+  healing system, no on-death effects, no per-building train-speed modifiers, no grid
+  adjacency, no player toggle command, and no Support building kind. Every v1 faction idea
+  above needs at least one of these: Mycelium Web and Medic (healing), Banner Bearer
+  (aura), Lighthouse (range aura), Spore Mother and Bursters (on-death), sea giant
+  (knockback), Repair Drone (repair), Bloom and Boiler (train speed, adjacency), Drill
+  (toggle command, also usable by the computer opponent), Salvage (lumber on death).
+- **Unit cap vs. swarm.** The cap is 90 units per side. Brood (2–3 units per spawn) reaches
+  it 2–3× sooner. Options: count small units as a fraction, a per-faction cap, or accept it
+  as the swarm's ceiling.
+- **The power budget formula.** Effective HP against which armor mix? DPS against which
+  armor? What exactly is "per gold, per minute of spawn timer"? Baseline numbers per role and
+  per tier, and stat, cost and timer bands per tier, are still to be written. The checker
+  script promised above does not exist yet.
+- **Costs not set:** lumber for T3 upgrades, towers and support buildings; the legendary's
+  gold and lumber (only "1 food" is set); whether a legendary is a trainer, a building with an
+  effect, or an upgrade.
+- **Who hits air.** Only Ranged ("shoots ground and air") and Siege ("ground only") say so.
+  Line, Caster, Flyer and Tower need a rule. (The placeholder faction lets ranged units,
+  casters, flyers and towers hit air.)
+- **Terms to pin down:** "armor aura" (armor is a type here, not a number, so an aura needs a
+  damage-reduction rule); Drill's "Heavy-armor focus" (mixes an attack type with an armor
+  type); what counts as a "copy" for Bloom; which tier and role the unique unit fills.
+- **Match-level decisions:** rounds and faction draft, selling buildings, a castle shop,
+  buying more food. The genre has all four; the prototype has none.

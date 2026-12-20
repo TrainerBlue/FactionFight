@@ -16,10 +16,11 @@ No build step. Serve the folder and open it:
 npm run serve        # python3 -m http.server 8080
 # open http://localhost:8080
 npm test             # economy rules, commands, and AI-vs-AI matches
+node tools/batch.mjs # AI-vs-AI match lengths for seeds 1-40 (the tuning notes below)
 ```
 
-Open `tests/render-smoke.html` through the server to run AI-vs-AI matches with full drawing
-in the browser; the page title reports the results.
+Open `tests/render-smoke.html` through the server to run AI-vs-AI matches in the browser,
+drawn every 20th step; the page title reports the results.
 
 ## How it plays
 
@@ -27,19 +28,33 @@ in the browser; the page title reports the results.
   is above it. The lane is in the middle and the enemy is at the top. On wide screens
   the view rotates so your castle is on the left; the simulation is unchanged.
 - **Taps:** tap an empty square, then tap a building once for details and again to
-  build. Tap your own building to upgrade it or cancel construction. Tap anything else
-  to see its stats. For the Strike, tap the button, tap your half to aim, then tap Fire.
-- **Economy:** gold income is paid every 10 s. Each finished building adds a share of its
-  cost to your income (2% for unit buildings, 1.8% for siege buildings) for as long as it
-  stands: a destroyed building takes its income with it. Kill bounties are taxed at your
-  income tax rate. Unit buildings also pay lumber equal to
-  their gold cost. Treasure Boxes multiply income, and income is taxed progressively in
-  25-gold bands (0%, 10% … up to 80%).
+  build. Tap your own building to upgrade it or cancel construction or an upgrade. Tap
+  anything else to see its stats. For the Strike, tap the button, tap your half to aim
+  (the circle can reach past the middle), then tap Fire. One Strike per match.
+- **Economy:** you start with 350 gold, 125 lumber and 1 food, on +10 gold every 10 s.
+  Each finished building adds a share of its cost to your income for as long as it stands
+  (unit buildings 2%, siege 1.8%, Treasure Box 1.2%, tower 0.8%); a destroyed building takes
+  its income with it. Unit and siege buildings, and their upgrades, also pay lumber equal to
+  their gold cost. Treasure Boxes multiply income (+25% for the first, each later one 15%
+  less). Income is taxed progressively in 25-gold bands (0%, 10% … up to 80%). The first
+  player to finish a building gets 20 gold, the second 15.
+- **Bounties:** killing a unit pays its bounty; destroying a building pays 20% of the gold
+  put into it. Both are cut by the same share as your income tax.
+- **Food:** the legendary building costs 1 food, and you have 1. Cancelling it, or losing
+  it once finished, gives the food back.
+- **Cancel:** cancelling construction refunds the cost, reduced in proportion to damage
+  taken; cancelling an upgrade refunds it in full.
+- **Units:** at most 90 per side; buildings wait while you are at the cap.
 - **Combat:** damage is attack × a multiplier from the attack-vs-armor table in
   `src/rules.js`. Normal beats Medium, Pierce beats Light, Magic beats Heavy, and Siege
-  beats Fortified (buildings).
+  beats Fortified (buildings). Splash deals full damage in the inner half of its radius
+  and half in the outer half. Only some attackers can hit flyers (in the placeholder
+  faction: ranged units, casters, flyers and towers); each unit's card says what it can hit.
 - **Unit AI:** units walk to the enemy castle. They target enemy units and towers before
-  other buildings, prefer the nearest target, and stay on their current target.
+  other buildings and prefer the nearest target; the current target counts as 0.6 cells
+  closer, so they only switch for a clearly closer one.
+- **Controls:** Speed cycles 1×, 2× and 0.5×. Menu pauses (switching tabs pauses too).
+  The opponent's difficulty is chosen on the start and pause screens and remembered.
 
 ## Code layout
 
@@ -59,11 +74,13 @@ and online play can build on that later.
 
 ## Tuning notes
 
-Matches are aimed at 8–12 minutes. AI-vs-AI on Normal, seeds 1–40, with the current numbers
-(`TUNE`, castle 8000 HP, 350 starting gold, +10 base income): median 13.1 minutes, 10th
-percentile 7.7, 90th percentile 32, 15 of 40 inside 8–12, 1 unfinished at 45 minutes.
+Matches are aimed at 8–12 minutes. `node tools/batch.mjs` (AI-vs-AI on Normal, seeds 1–40,
+castle 8000 HP, 350 starting gold, +10 base income) gives: median 12.3 minutes, 10th
+percentile 7.8, 90th percentile 32.3, 15 of 40 inside 8–12, 1 unfinished at 45 minutes, and
+one match as short as 4.3 minutes.
 
-Castle HP barely changes this (6000 and 7000 give the same median). Long matches are
+Castle HP barely changes this (`node tools/batch.mjs 1 40 normal 6000` and `… 7000` both give
+a median of 12.3): once one side breaks through, the castle falls quickly. Long matches are
 stalemates: once both grids are full and upgraded, gold has nothing left to buy. Fixing that is
 a design job (castle shop items, selling and replacing buildings, the genre's spawn-timer creep)
 rather than a number to tune. AI-vs-AI length is only a proxy for real play.

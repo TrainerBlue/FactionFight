@@ -160,10 +160,13 @@ function stepBuilding(s, b, dt, idx) {
   if (d.kind === 'tower') towerAttack(s, b, d, dt, idx);
 }
 
+// income is kept to whole hundredths, so adding and removing buildings never drifts (e.g. +9.999 shown as +9)
+const cents = (n) => Math.round(n * 100) / 100;
+
 function completed(s, b, d, cost) {
   const p = s.players[b.team];
   const inc = incomeGain(d);
-  p.baseIncome += inc;
+  p.baseIncome = cents(p.baseIncome + inc);
   b.incomeValue = (b.incomeValue || 0) + inc; // lost again if the building is destroyed
   p.lumber += lumberGain(d);
   if (d.box) p.boxes += 1;
@@ -338,14 +341,16 @@ function hit(s, team, d, t, dmg) {
 
 function onDeath(s, e) {
   const killer = e.killedBy ? e.killedBy - 1 : null;
-  if (e.castle) return; // the winner is decided in step(), after every death this tick
+  if (e.castle) return; // the winner is decided in step(), after every death this tick; draw.js shows the ruins
   let bounty;
   if (e.cx !== undefined) {
     bounty = (e.invested?.gold || 0) * 0.2;
     // a destroyed building takes its income (and Treasure Box bonus) with it
     const owner = s.players[e.team];
-    owner.baseIncome -= e.incomeValue || 0;
+    owner.baseIncome = cents(owner.baseIncome - (e.incomeValue || 0));
     if (e.progress >= 1 && bdef(s, e).box) owner.boxes = Math.max(0, owner.boxes - 1);
+    // a finished legendary gives its food back when destroyed, so it can be rebuilt (as in the genre)
+    if (e.progress >= 1 && e.invested?.cheese) owner.cheese += e.invested.cheese;
   } else bounty = udef(s, e).bounty || 0;
   if (killer !== null && killer !== e.team) {
     // bounty is taxed at the killer's current income tax rate
@@ -414,7 +419,8 @@ export function cancel(s, team, id) {
   if (b.progress >= 1) return 'already built';
   const d = bdef(s, b);
   const expected = b.max * (0.1 + 0.9 * b.progress);
-  const ratio = Math.max(0, Math.min(1, b.hp / expected));
+  // floating-point drift leaves an undamaged building a hair under `expected`: treat that as undamaged
+  const ratio = b.hp >= expected - 1e-6 * b.max ? 1 : Math.max(0, b.hp / expected);
   p.gold += Math.floor((d.cost.gold || 0) * ratio);
   p.lumber += Math.floor((d.cost.lumber || 0) * ratio);
   p.cheese += d.cost.cheese || 0;
@@ -429,6 +435,8 @@ export function strikeAllowed(team, y, x = FIELD.w / 2) {
 }
 
 export function strike(s, team, x, y) {
+  if (team !== 0 && team !== 1) return 'bad team';
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return 'strike must land on your half';
   const p = s.players[team];
   if (s.over || p.strikes <= 0) return 'no strike left';
   if (!strikeAllowed(team, y, x)) return 'strike must land on your half';

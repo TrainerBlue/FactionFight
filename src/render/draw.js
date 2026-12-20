@@ -1,6 +1,6 @@
 // Canvas drawing. Everything is procedural: no image assets.
 
-import { FIELD, GRID, CASTLE, STRIKE, UPGRADE_TIME } from '../rules.js';
+import { FIELD, GRID, CASTLE, CASTLE_POS, STRIKE, UPGRADE_TIME } from '../rules.js';
 import { bdef, udef, faction, cellCenter, unitRadius, BUILDING_R } from '../sim/game.js';
 
 const TEAM = ['#3f8cff', '#e5484d'];
@@ -47,6 +47,9 @@ export function draw(ctx, v, s, ui) {
       ctx.globalAlpha = 1;
     }
   }
+
+  // a destroyed castle leaves ruins (it is removed from the state when it falls)
+  for (const team of [0, 1]) if (!s.buildings.some((b) => b.castle && b.team === team)) drawRuins(ctx, v, team);
 
   // buildings
   for (const b of s.buildings) {
@@ -188,6 +191,21 @@ function drawCastle(ctx, v, b) {
   ctx.font = '600 12px Inter, system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(Math.ceil(b.hp), x, y - 8);
+}
+
+function drawRuins(ctx, v, team) {
+  const c = CASTLE_POS[team];
+  const [x, y] = v.toScreen(c.x, c.y);
+  const [w, h] = v.box(CASTLE.w, CASTLE.h);
+  ctx.fillStyle = 'rgba(20,20,20,0.55)';
+  ctx.fillRect(x - w / 2, y - h / 2, w, h);
+  ctx.strokeStyle = TEAM_DARK[team]; ctx.lineWidth = 2;
+  ctx.setLineDash([6, 5]);
+  ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#3a3a3a';
+  const t = Math.min(w, h) * 0.22; // scattered rubble
+  for (const [rx, ry] of [[-0.35, -0.2], [0.1, 0.25], [0.3, -0.3], [-0.1, 0.05], [0.38, 0.2]]) ctx.fillRect(x + rx * w - t / 2, y + ry * h - t / 2, t, t * 0.7);
 }
 
 function hpBar(ctx, x, y, w, frac, team, h = 4) {

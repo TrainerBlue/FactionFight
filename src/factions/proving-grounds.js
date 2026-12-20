@@ -21,11 +21,11 @@ export const provingGrounds = {
 
   buildings: {
     barracks: { name: 'Barracks', kind: 'trainer', cost: { gold: 100 }, hp: 1200, build: 3, unit: 'soldier', every: 20, upgrades: ['hall'] },
-    hall: { name: 'Veteran Hall', kind: 'trainer', upgradeOnly: true, cost: { gold: 130 }, hp: 1350, build: 5, unit: 'veteran', every: 27 },
+    hall: { name: 'Veteran Hall', kind: 'trainer', upgradeOnly: true, cost: { gold: 130 }, hp: 1350, unit: 'veteran', every: 27 },
     range: { name: 'Archery', kind: 'trainer', cost: { gold: 150 }, hp: 1200, build: 3, unit: 'archer', every: 22, upgrades: ['lodge'] },
-    lodge: { name: 'Marksman Lodge', kind: 'trainer', upgradeOnly: true, cost: { gold: 160 }, hp: 1300, build: 5, unit: 'marksman', every: 30 },
+    lodge: { name: 'Marksman Lodge', kind: 'trainer', upgradeOnly: true, cost: { gold: 160 }, hp: 1300, unit: 'marksman', every: 30 },
     sanctum: { name: 'Sanctum', kind: 'trainer', cost: { gold: 190 }, hp: 1200, build: 3, unit: 'adept', every: 24, upgrades: ['spire'] },
-    spire: { name: 'Arcane Spire', kind: 'trainer', upgradeOnly: true, cost: { gold: 200 }, hp: 1300, build: 5, unit: 'magus', every: 33 },
+    spire: { name: 'Arcane Spire', kind: 'trainer', upgradeOnly: true, cost: { gold: 200 }, hp: 1300, unit: 'magus', every: 33 },
     aerie: { name: 'Aerie', kind: 'trainer', cost: { gold: 240 }, hp: 1200, build: 4, unit: 'skimmer', every: 26 },
     workshop: { name: 'Workshop', kind: 'siege', cost: { gold: 300 }, hp: 1200, build: 4, unit: 'catapult', every: 30 },
     tower: { name: 'Tower', kind: 'tower', cost: { gold: 120, lumber: 250 }, hp: 1100, build: 4, atk: 'pierce', dmg: 30, cd: 1.0, range: 2.6, air: true },

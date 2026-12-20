@@ -118,3 +118,51 @@ test('AI vs AI matches finish', () => {
   }
   console.log('match lengths:', lengths.join(', '));
 });
+
+test('cancelling an undamaged building refunds in full at every moment of construction', () => {
+  for (const key of ['barracks', 'workshop', 'tower', 'box', 'arena']) {
+    for (let ticks = 0; ticks < 120; ticks += 1) {
+      const s = newGame({ seed: 12 });
+      const p = s.players[0];
+      p.gold = 2000; p.lumber = 2000;
+      build(s, 0, key, 3, 1);
+      const b = s.buildings.at(-1);
+      for (let i = 0; i < ticks && b.progress < 1; i++) step(s);
+      if (b.progress >= 1) break;
+      const gold0 = 2000 - (b.invested.gold || 0), lum0 = 2000 - (b.invested.lumber || 0);
+      const incomeSoFar = p.gold - gold0; // only income can have arrived since the build
+      assert.equal(cancel(s, 0, b.id), null);
+      assert.equal(p.gold, gold0 + incomeSoFar + (b.invested.gold || 0), `${key} after ${ticks} ticks`);
+      assert.equal(p.lumber, lum0 + (b.invested.lumber || 0), `${key} lumber after ${ticks} ticks`);
+    }
+  }
+});
+
+test('income stays exact (whole hundredths) through real matches', () => {
+  // float drift once left income at 9.999999999999996, shown as +9
+  for (const seed of [8, 9, 15]) {
+    const s = newGame({ seed });
+    while (!s.over && s.t < 12 * 60) {
+      stepOpponent(s, 0, TICK); stepOpponent(s, 1, TICK); step(s);
+      for (const p of s.players) assert.equal(p.baseIncome, Math.round(p.baseIncome * 100) / 100, `seed ${seed} t ${s.t}`);
+    }
+  }
+});
+
+test('a destroyed legendary gives its food back; strike rejects bad input', () => {
+  const s = newGame({ seed: 14 });
+  const p = s.players[0];
+  p.gold = 1000;
+  build(s, 0, 'arena', 2, 2);
+  assert.equal(p.cheese, 0);
+  const arena = s.buildings.at(-1);
+  for (let i = 0; i < 10 / TICK && arena.progress < 1; i++) step(s);
+  assert.equal(arena.progress, 1);
+  arena.hp = 0; arena.killedBy = 2;
+  step(s);
+  assert.equal(p.cheese, 1);
+
+  assert.equal(strike(s, 0, NaN, 12), 'strike must land on your half');
+  assert.equal(strike(s, 2, 4, 12), 'bad team');
+  assert.equal(p.strikes, 1);
+});

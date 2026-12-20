@@ -24,7 +24,9 @@ export const ECON = {
   startCheese: 1,
   startIncome: 10,
   incomeInterval: 10,
-  // share of a building's gold cost added to base income when it is finished
+  // share of a building's gold cost added to base income when it is finished.
+  // econ (Treasure Box) 1.2%: the figure the genre's design notes give. The Dota 2 recreation's
+  // code actually pays 0.9% for the box, because it classes it as a "Killing" building.
   incomePct: { trainer: 0.02, siege: 0.018, support: 0.012, tower: 0.008, econ: 0.012 },
   box: { first: 0.25, decay: 0.15 },
   tax: { band: 25, step: 0.1, max: 0.8 },

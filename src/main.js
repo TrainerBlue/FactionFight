@@ -1,6 +1,6 @@
 // Boot, game loop, touch input and the dock UI.
 
-import { TICK, ECON, LABEL, DAMAGE, ARMOR_TYPES, ATTACK_TYPES } from './rules.js';
+import { TICK, ECON, LABEL, DAMAGE, ARMOR_TYPES, ATTACK_TYPES, UNIT_CAP } from './rules.js';
 import {
   newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford, STATE_VERSION,
   faction, bdef, udef, cellAt, buildingAt, unitRadius,
@@ -18,7 +18,8 @@ let s = null;          // simulation state
 let view = null;
 let speed = 1;
 let paused = true;
-let difficulty = load('ff.difficulty') || 'normal';
+const DIFFICULTIES = ['easy', 'normal', 'hard'];
+let difficulty = DIFFICULTIES.includes(load('ff.difficulty')) ? load('ff.difficulty') : 'normal';
 const ui = { mode: 'idle', cell: null, ghost: null, selected: 0, aim: null, card: null };
 
 // ---------- persistence helpers ----------
@@ -73,18 +74,21 @@ requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { if (document.hidden && s && !s.over) openMenu(); });
 
 // ---------- HUD ----------
+// income may come out a hair under a whole number from float maths (9.9999999): show it as 10.
+// Gold and lumber are floored plainly, so what is shown always matches what you can afford.
+const whole = (n) => Math.floor(n + 1e-6);
 const fmt = (n) => Math.floor(n).toLocaleString();
 let hudCache = '';
 function hud() {
   const p = s.players[0];
   const net = netIncome(p);
-  const key = [Math.floor(p.gold), Math.floor(p.lumber), p.cheese, Math.floor(net), Math.floor(s.t)].join();
+  const key = [Math.floor(p.gold), Math.floor(p.lumber), p.cheese, whole(net), Math.floor(s.t)].join();
   if (key !== hudCache) {
     hudCache = key;
     $('gold').textContent = fmt(p.gold);
     $('lumber').textContent = fmt(p.lumber);
     $('cheese').textContent = p.cheese;
-    $('income').textContent = `+${Math.floor(net)} / ${ECON.incomeInterval}s`;
+    $('income').textContent = `+${whole(net)} / ${ECON.incomeInterval}s`;
     const m = Math.floor(s.t / 60), sec = Math.floor(s.t % 60);
     $('clock').textContent = `${m}:${String(sec).padStart(2, '0')}`;
   }
@@ -94,7 +98,7 @@ function hud() {
 let toastT = 0;
 function toast(msg) {
   const t = $('toast');
-  t.textContent = msg;
+  t.textContent = msg[0].toUpperCase() + msg.slice(1);
   t.classList.add('on');
   clearTimeout(toastT);
   toastT = setTimeout(() => t.classList.remove('on'), 1600);
@@ -137,8 +141,21 @@ function buildingLine(team, key) {
 // ---------- dock ----------
 // The dock is refreshed every frame, but its buttons are only rebuilt when what they show
 // changes. Rebuilding them under a finger would swallow taps.
-let curActions = [], infoHTML = '';
+// Two more guards against a tap landing on something the person did not mean to press:
+// - while a finger is down on the dock, the dock is not changed at all; the latest version is
+//   applied when it lifts, so the press always runs the action it started on;
+// - a slot whose action just changed ignores taps for a moment, so a quick second tap cannot hit
+//   the button that replaced the first (Upgrade, then Cancel upgrade in the same place).
+//   Changes caused by a tap on the field, or a dock shown fresh when a match starts or resumes, are
+//   exempt: the person is already looking at the new dock.
+const SLOT_GUARD_MS = 350;
+let curActions = [], infoHTML = '', slotIds = [], slotChanged = [], pressedAt = 0, pending = null, exemptAt = -1e9;
 function setDock(info, actions) {
+  if (pressedAt && performance.now() - pressedAt < 3000) { pending = [info, actions]; return; }
+  pending = null;
+  const now = performance.now(), guard = now - exemptAt > 100;
+  actions.forEach((a, i) => { const id = a.id || a.label; if (slotIds[i] !== id) { slotIds[i] = id; slotChanged[i] = guard ? now : -Infinity; } });
+  slotIds.length = slotChanged.length = actions.length;
   curActions = actions;
   if (info !== infoHTML) { infoHTML = info; $('info').innerHTML = info; }
   const box = $('actions');
@@ -158,9 +175,17 @@ function setDock(info, actions) {
   }).join('');
   actions.forEach((a, i) => { box.children[i].dataset.inner = `<span class="n">${a.label}</span>${a.sub || ''}`; });
 }
+$('actions').addEventListener('pointerdown', () => { pressedAt = performance.now(); });
+// release after the click that follows pointerup has run (it is dispatched before this timeout)
+const release = () => { if (pressedAt) setTimeout(() => { pressedAt = 0; if (pending) setDock(...pending); }, 0); };
+window.addEventListener('pointerup', release);
+window.addEventListener('pointercancel', release);
 $('actions').addEventListener('click', (e) => {
   const b = e.target.closest('.act');
-  if (b && !b.disabled) curActions[+b.dataset.i]?.go();
+  if (!b || b.disabled) return;
+  const i = +b.dataset.i;
+  if (performance.now() - (slotChanged[i] ?? -Infinity) < SLOT_GUARD_MS) return;
+  curActions[i]?.go();
 });
 
 function refreshDock() {
@@ -186,7 +211,7 @@ function refreshDock() {
         go: () => {
           if (ui.card === k) {
             const err = build(s, 0, k, ui.cell.cx, ui.cell.cy);
-            if (err) toast(err[0].toUpperCase() + err.slice(1));
+            if (err) toast(err);
             else clearSel();
           } else { ui.card = k; ui.ghost = k; refreshDock(); }
         },
@@ -210,7 +235,10 @@ function refreshDock() {
     let status;
     if (e.progress < 1) status = `Building ${Math.floor(e.progress * 100)}%.`;
     else if (e.upgrading) status = `Upgrading to ${faction(s, e.team).buildings[e.upgrading.key].name}.`;
-    else if (d.unit && e.team === 0) status = `Next unit in ${Math.ceil(Math.max(0, e.spawnT))}s.`; // enemy timers stay hidden
+    else if (d.unit && e.team === 0) { // enemy timers stay hidden
+      const atCap = e.spawnT <= 0 && s.units.filter((u) => u.team === 0).length >= UNIT_CAP;
+      status = atCap ? `Waiting: you have ${UNIT_CAP} units, the most allowed.` : `Next unit in ${Math.ceil(Math.max(0, e.spawnT))}s.`;
+    }
     else status = '';
     // live status first, so it is never the line cut off at the bottom
     const info = `<b>${e.team === 0 ? '' : 'Enemy · '}HP ${Math.ceil(e.hp)} / ${Math.ceil(e.max)}. ${status}</b><br>${buildingLine(e.team, e.key)}`;
@@ -225,8 +253,8 @@ function refreshDock() {
         go: () => {
           const wasUpgrade = !!e.upgrading;
           const err = cancel(s, 0, e.id);
-          if (err) toast(err);
-          if (wasUpgrade) refreshDock(); else clearSel();
+          if (err) toast(err); // e.g. it finished while the finger was down
+          if (err || wasUpgrade) refreshDock(); else clearSel();
         } });
     }
     acts.push({ label: 'Close', go: clearSel });
@@ -235,8 +263,8 @@ function refreshDock() {
   }
 
   setDock(`Tap a square in your grid to build. Tap any unit or building for details.`, [
-    { label: `Strike (${p.strikes})`, cls: 'danger', disabled: p.strikes <= 0, go: () => { clearSel(); ui.mode = 'strike'; refreshDock(); } },
-    { label: `Speed ${speed}×`, go: () => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; refreshDock(); } },
+    { id: 'strike', label: `Strike (${p.strikes})`, cls: 'danger', disabled: p.strikes <= 0, go: () => { clearSel(); ui.mode = 'strike'; refreshDock(); } },
+    { id: 'speed', label: `Speed ${speed}×`, go: () => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; refreshDock(); } },
   ]);
 }
 
@@ -260,7 +288,10 @@ cv.addEventListener('pointerup', (e) => {
   down = null;
   if (moved > 14 || !s || !view || s.over) return;
   const [x, y] = view.toWorld(e.offsetX, e.offsetY);
+  exemptAt = performance.now();
+  slotChanged.fill(-Infinity); // the next dock tap is a fresh decision
   tap(x, y);
+  refreshDock(); // apply the change now, while it still counts as caused by this tap
 });
 cv.addEventListener('pointercancel', () => { down = null; });
 
@@ -302,9 +333,18 @@ function overlay(text, buttons) {
   for (const b of document.querySelectorAll('[data-diff]')) b.setAttribute('aria-pressed', String(b.dataset.diff === difficulty));
   $('overlay').hidden = false;
   $('app').inert = true;
-  $('ovButtons').querySelector('button')?.focus({ preventScroll: true });
+  // Inside an embedded frame (the Claude artifact viewer) browsers refuse focus before the first tap,
+  // and log an error saying so; a top-level page may focus at once (Enter starts the match).
+  const mayFocus = window.top === window || (navigator.userActivation?.hasBeenActive ?? true);
+  if (mayFocus) $('ovButtons').querySelector('button')?.focus({ preventScroll: true });
 }
-const hideOverlay = () => { $('overlay').hidden = true; $('app').inert = false; };
+const hideOverlay = () => {
+  const hadFocus = $('overlay').contains(document.activeElement);
+  $('overlay').hidden = true; $('app').inert = false;
+  if (hadFocus) $('menuBtn').focus({ preventScroll: true }); // focus returns to the game, not a hidden dialog
+  exemptAt = performance.now();
+  refreshDock();
+};
 
 document.querySelector('#diffRow').addEventListener('click', (e) => {
   const b = e.target.closest('[data-diff]');
@@ -316,6 +356,8 @@ document.querySelector('#diffRow').addEventListener('click', (e) => {
 });
 
 function startMatch() {
+  crashed = false;
+  exemptAt = performance.now();
   s = newGame({ difficulty });
   speed = 1; paused = false; acc = 0;
   clearSel();
@@ -323,7 +365,7 @@ function startMatch() {
 }
 
 function openMenu() {
-  if (!s || s.over) return;
+  if (!s || s.over || crashed) return; // the crash screen stays until a new match starts
   paused = true;
   overlay('Paused.', [
     { label: 'Resume', go: () => { paused = false; hideOverlay(); } },
@@ -335,7 +377,7 @@ $('menuBtn').addEventListener('click', openMenu);
 function gameOver() {
   const result = s.over.winner === 0 ? 'Victory' : s.over.winner === 1 ? 'Defeat' : 'Draw';
   const p = s.players[0], m = Math.floor(s.t / 60), sec = Math.floor(s.t % 60);
-  overlay(`${result} after ${m}:${String(sec).padStart(2, '0')}. You trained ${p.spawned} units, killed ${p.kills}, and ended on +${Math.floor(netIncome(p))} income.`, [
+  overlay(`${result} after ${m}:${String(sec).padStart(2, '0')}. You trained ${p.spawned} unit${p.spawned === 1 ? '' : 's'}, killed ${p.kills}, and ended on +${whole(netIncome(p))} income.`, [
     { label: 'Play again', go: startMatch },
   ]);
 }
