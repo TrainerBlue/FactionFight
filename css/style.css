@@ -55,6 +55,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 details summary{cursor:pointer;color:var(--mute);min-height:32px}
 details ul{margin:6px 0 0;padding-left:18px;font-size:14px;display:grid;gap:4px}
 .note{font-size:12.5px;color:var(--mute)}
+.plat{display:flex;gap:8px;--claude-height:40px}
 
 /* wide or short screens: dock moves to the side, field rotates */
 @media (min-aspect-ratio: 1/1){
