@@ -224,8 +224,11 @@ function keepFocus(box, i) {
   const btns = [...box.children], same = btns[Math.min(i, btns.length - 1)];
   (same && !same.disabled ? same : btns.find((b) => !b.disabled))?.focus({ preventScroll: true });
 }
-function releaseDock(pointerId) {
-  if (!presses.delete(pointerId)) return;
+// press: release only if this exact press is still recorded (a pointer id is reused for the next
+// press, notably a mouse's, and a late timer must not release that newer press)
+function releaseDock(pointerId, press = presses.get(pointerId)) {
+  if (!press || presses.get(pointerId) !== press) return;
+  presses.delete(pointerId);
   if (!dockHeld() && pending) setDock(...pending);
 }
 $('actions').addEventListener('pointerdown', (e) => {
@@ -236,7 +239,10 @@ $('actions').addEventListener('pointerdown', (e) => {
 });
 // The click comes after pointerup (on iOS, possibly after a short delay), and the click handler
 // releases the press itself; this timer only catches a press that ends without a click.
-window.addEventListener('pointerup', (e) => { if (presses.has(e.pointerId)) setTimeout(() => releaseDock(e.pointerId), 500); });
+window.addEventListener('pointerup', (e) => {
+  const press = presses.get(e.pointerId);
+  if (press) setTimeout(() => releaseDock(e.pointerId, press), 500);
+});
 window.addEventListener('pointercancel', (e) => releaseDock(e.pointerId));
 const releaseAll = () => { for (const id of [...presses.keys()]) releaseDock(id); };
 window.addEventListener('blur', releaseAll);

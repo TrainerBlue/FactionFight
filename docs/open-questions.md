@@ -114,7 +114,11 @@ Answer by number (for example "A1: sell + shop, B3: no").
    I update the artifact with a trivial change, and you see whether the match is still there
    (paused) afterwards. The local test viewer does not perform this hand-over, so it is untested.
 2. **A real iPhone in Safari:** double-tap zoom, long-press menus, the toolbar showing and hiding
-   mid-match, and how taps feel on the small squares (D1).
+   mid-match, and how taps feel on the small squares (D1). Already covered in Safari's engine
+   (Playwright's WebKit 26.6 on Linux, not iOS itself): the game draws and plays with no errors in
+   portrait, landscape and at 320 px; images load; building, quick cancel, holding a dock button
+   while it changes, Escape, restoring a saved match and a hanging font server all behave as in
+   Chrome; and AI-vs-AI matches end identically in both engines.
 3. **A real mid-range Android phone** for frame rate (D4).
 
 ## G. Balance and computer opponent (from about 5,000 simulated matches)
