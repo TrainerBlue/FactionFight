@@ -71,13 +71,17 @@ function index(s) {
   return m;
 }
 
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// Distances use sqrt of a sum of squares, not Math.hypot: sqrt, + and * are exactly rounded in
+// every JavaScript engine, while hypot may differ in the last bit between engines, and the
+// simulation must give the same result everywhere (replays, online play).
+export const len = (dx, dy) => Math.sqrt(dx * dx + dy * dy);
+const dist = (a, b) => len(a.x - b.x, a.y - b.y);
 
 // Distance from point p to the edge of entity e (castles are rectangles, the rest circles).
 function edgeDist(s, p, e) {
   if (e.castle) {
     const dx = Math.max(Math.abs(p.x - e.x) - CASTLE.w / 2, 0), dy = Math.max(Math.abs(p.y - e.y) - CASTLE.h / 2, 0);
-    return Math.hypot(dx, dy);
+    return len(dx, dy);
   }
   return dist(p, e) - radiusOf(s, e);
 }
@@ -250,7 +254,7 @@ function stepUnit(s, u, dt, idx) {
 }
 
 function moveToward(u, p, step) {
-  const dx = p.x - u.x, dy = p.y - u.y, l = Math.hypot(dx, dy);
+  const dx = p.x - u.x, dy = p.y - u.y, l = len(dx, dy);
   if (l < 1e-6) return;
   const k = Math.min(1, step / l);
   u.x += dx * k;
@@ -267,7 +271,7 @@ function separate(s) {
       const b = us[j];
       if (fa !== fly[j]) continue;
       const rb = rad[j];
-      const dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy), min = (ra + rb) * 0.9;
+      const dx = b.x - a.x, dy = b.y - a.y, dd = len(dx, dy), min = (ra + rb) * 0.9;
       if (dd > 0 && dd < min) {
         const push = (min - dd) / 2, nx = dx / dd, ny = dy / dd;
         a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
@@ -310,7 +314,7 @@ function stepShots(s, dt, idx) {
   for (const sh of s.shots) {
     const t = idx.get(sh.target);
     if (t && t.hp > 0) { sh.tx = t.x; sh.ty = t.y; }
-    const dx = sh.tx - sh.x, dy = sh.ty - sh.y, l = Math.hypot(dx, dy), stepL = sh.speed * dt;
+    const dx = sh.tx - sh.x, dy = sh.ty - sh.y, l = len(dx, dy), stepL = sh.speed * dt;
     if (l <= stepL) {
       sh.done = true;
       if (sh.splash) splash(s, sh);
@@ -349,8 +353,9 @@ function onDeath(s, e) {
     const owner = s.players[e.team];
     owner.baseIncome = cents(owner.baseIncome - (e.incomeValue || 0));
     if (e.progress >= 1 && bdef(s, e).box) owner.boxes = Math.max(0, owner.boxes - 1);
-    // a finished legendary gives its food back when destroyed, so it can be rebuilt (as in the genre)
-    if (e.progress >= 1 && e.invested?.cheese) owner.cheese += e.invested.cheese;
+    // a legendary gives its food back when destroyed, finished or not, so it can be rebuilt (as in
+    // the genre); otherwise one lost under construction would end legendaries for the match
+    if (e.invested?.cheese) owner.cheese += e.invested.cheese;
   } else bounty = udef(s, e).bounty || 0;
   if (killer !== null && killer !== e.team) {
     // bounty is taxed at the killer's current income tax rate

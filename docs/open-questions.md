@@ -10,8 +10,9 @@ Answer by number (for example "A1: sell + shop, B3: no").
 ## A. Game design
 
 1. **Late-game gold sink.** Now: none. Once both grids are full and upgraded, gold piles up
-   with nothing to buy, and matches stall (AI-vs-AI: median 12.3 min, but 10% run past 32
-   min). Options: sell buildings for a partial refund, a small castle shop (the genre had 9
+   with nothing to buy, and matches stall (AI vs AI on Hard: median 13.4 min, but 10% run past
+   27 min; one forced long match banked 31,000 unspendable gold). The losing AI also keeps
+   rebuilding into freed squares, and attackers value a rebuilt building as much as the castle. Options: sell buildings for a partial refund, a small castle shop (the genre had 9
    team items), spawn timers that speed up over time. *Lean: selling plus a small shop.*
 2. **Spawn-timer creep** (units train faster as the match goes on). *Lean: no*; it shortens
    matches by making them less strategic.
@@ -58,7 +59,14 @@ Answer by number (for example "A1: sell + shop, B3: no").
 6. *(I decided)* **Browser zoom is off** inside the game (no pinch or double-tap zoom), because a
    stray pinch left the page stuck at 3× zoom. This also removes zoom as an accessibility aid.
    Keep, or allow zoom on the menus only?
-7. *(I decided)* On the narrowest phones (≤ 300 px, Galaxy Fold folded) the match clock is hidden
+7. *(I decided)* **How difficulty works.** Testing showed the old levels were upside down: Easy
+   beat Hard 74% of the time, because "harder" meant leaning on armor counters, buying a Treasure
+   Box earlier and using the Strike sooner, all of which made the computer weaker. Now all levels
+   play the strongest tested way, and easier levels keep a gold reserve before building (Normal
+   100, Easy 200). Result AI vs AI: Hard beats Normal 73%, Normal beats Easy 74%, Hard beats Easy
+   95%; every scripted test strategy also does worse against each harder level. The computer gets
+   no extra resources or information at any level. See G1 and G7.
+8. *(I decided)* On the narrowest phones (≤ 300 px, Galaxy Fold folded) the match clock is hidden
    so gold, lumber and income stay readable.
 
 ## D. Phones and platforms
@@ -108,3 +116,34 @@ Answer by number (for example "A1: sell + shop, B3: no").
 2. **A real iPhone in Safari:** double-tap zoom, long-press menus, the toolbar showing and hiding
    mid-match, and how taps feel on the small squares (D1).
 3. **A real mid-range Android phone** for frame rate (D4).
+
+## G. Balance and computer opponent (from about 5,000 simulated matches)
+
+All of this is about the placeholder faction, but the same questions will come up for the real
+ones.
+
+1. **The computer is shallow.** Faster thinking and smarter counter-picking did not make it
+   stronger; only spending earlier did. Making Hard genuinely better needs real AI work: judging
+   fights by cost and by who can hit whom rather than by armor type alone, and timing upgrades and
+   boxes. Alternatively Hard could get a resource bonus. Which way?
+2. **A fixed build order still beats Hard:** alternating Archery and Barracks wins 70% of games
+   against Hard (100% against Normal and Easy). Is that acceptable for v1, or should the AI react to
+   it?
+3. **Skimmers (flyers) cannot be hit by Soldiers, Veterans, the Champion or Catapults.** That
+   makes the flyer a hard counter to 4 of the 9 units. Intended?
+4. **The Adept is nearly useless:** it beats only 2 of 8 unit types for the same gold, and
+   "Caster beats Line" does not hold (Soldiers beat Adepts). Make it cheaper or stronger?
+5. **Cost decides everything in one-unit-type armies:** cheaper trainers always win (Barracks >
+   Archery > Sanctum > Aerie > Workshop), and pure rushes end in 3–9 minutes. Is a rush that fast OK?
+6. **The Strike can reach the enemy's spawn points:** a strike on the middle line kills down to
+   their front buildings' spawn row. Limit its reach?
+7. **Easy may now be too easy:** every scripted test strategy beat it, most in about 5 minutes.
+   Fine for a first level, or soften the reserve?
+8. **Possible first-mover edge:** the top side won 53–55% of large batches (about 1–2 standard
+   deviations, so not proven). Worth a fairness pass on the order in which the two sides act each
+   step?
+
+Fixed from the same review: a legendary destroyed while still being built now gives its food back
+(before, it was lost and no legendary could ever be built again; the genre refunds it), and the
+simulation no longer uses `Math.hypot`, which can round differently between browsers and would
+have broken replays and online play.

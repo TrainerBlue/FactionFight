@@ -166,3 +166,28 @@ test('a destroyed legendary gives its food back; strike rejects bad input', () =
   assert.equal(strike(s, 2, 4, 12), 'bad team');
   assert.equal(p.strikes, 1);
 });
+
+test('a legendary destroyed while still being built also gives its food back', () => {
+  const s = newGame({ seed: 14 });
+  const p = s.players[0];
+  p.gold = 1000;
+  build(s, 0, 'arena', 2, 2);
+  assert.equal(p.cheese, 0);
+  const arena = s.buildings.at(-1);
+  step(s);
+  assert.ok(arena.progress > 0 && arena.progress < 1);
+  arena.hp = 0; arena.killedBy = 2;
+  step(s);
+  assert.equal(p.cheese, 1);
+});
+
+test('the simulation uses no Math function that engines may round differently', async () => {
+  const fs = await import('node:fs');
+  const dir = new URL('../src/sim/', import.meta.url);
+  // implementation-approximated in the ECMAScript spec: results can differ between engines
+  const inexact = /Math\.(sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|exp|expm1|log|log1p|log2|log10|pow|cbrt|hypot|random)\b|\*\*/;
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.js'))) {
+    const code = fs.readFileSync(new URL(f, dir), 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+    assert.doesNotMatch(code, inexact, f);
+  }
+});

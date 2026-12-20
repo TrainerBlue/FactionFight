@@ -96,13 +96,21 @@ and online play can build on that later.
 
 ## Tuning notes
 
-Matches are aimed at 8–12 minutes. `node tools/batch.mjs` (AI-vs-AI on Normal, seeds 1–40,
-castle 8000 HP, 350 starting gold, +10 base income) gives: median 12.3 minutes, 10th
-percentile 7.8, 90th percentile 32.3, 15 of 40 inside 8–12, 1 unfinished at 45 minutes, and
-one match as short as 4.3 minutes.
+Matches are aimed at 8–12 minutes. `node tools/batch.mjs 1 40 <level>` plays the computer
+against itself (seeds 1–40, castle 8000 HP, 350 starting gold, +10 base income):
 
-Castle HP barely changes this (`node tools/batch.mjs 1 40 normal 6000` and `… 7000` both give
-a median of 12.3): once one side breaks through, the castle falls quickly. Long matches are
+| Level (both sides) | Median | 10th pct | 90th pct | Inside 8–12 min | Unfinished at 45 min |
+|---|---|---|---|---|---|
+| Normal | 16.5 min | 10.5 | 31.7 | 4 of 40 | 0 |
+| Hard | 13.4 min | 8.6 | 27.0 | 13 of 40 | 0 |
+
+Normal keeps 100 gold in reserve before building (that is what makes it easier than Hard), so a
+Normal mirror is slow; a person playing against Normal is the case that matters, and AI-vs-AI
+length is only a proxy for it. Difficulty, measured AI vs AI over 80 games each: Hard beats Normal
+73%, Normal beats Easy 74%, Hard beats Easy 95%.
+
+Castle HP barely changed match length when tested before the difficulty rework (6000 and 7000 HP
+both gave the same median as 8000): once one side breaks through, the castle falls quickly. Long matches are
 stalemates: once both grids are full and upgraded, gold has nothing left to buy. Fixing that is
 a design job (castle shop items, selling and replacing buildings, the genre's spawn-timer creep)
 rather than a number to tune. AI-vs-AI length is only a proxy for real play.

@@ -2,14 +2,20 @@
 // the same information (the visible armies), with no resource bonus.
 
 import { GRID, DAMAGE, FIELD } from '../rules.js';
-import { faction, build, upgrade, strike, canAfford, buildingAt, bdef, udef } from './game.js';
+import { faction, build, upgrade, strike, canAfford, buildingAt, bdef, udef, len } from './game.js';
 import { grossIncome } from './economy.js';
 import { rng } from './rng.js';
 
-const LEVELS = {
-  easy: { think: 4.0, counter: 0.2, boxAt: 30, strikeAt: 14, upgradeChance: 0.25 },
-  normal: { think: 2.5, counter: 0.6, boxAt: 22, strikeAt: 10, upgradeChance: 0.4 },
-  hard: { think: 1.5, counter: 0.9, boxAt: 18, strikeAt: 8, upgradeChance: 0.5 },
+// Hard plays the strongest settings found in AI-vs-AI testing. Easier levels play the same way but
+// keep a reserve of gold before building, so their army grows more slowly. (Leaning harder on
+// counters, boxing earlier or striking sooner all made the opponent weaker in testing, so they are
+// not used as difficulty; see docs/open-questions.md.)
+export const LEVELS = {
+  // reserve: gold kept back before any build. AI vs AI, seeds 1-40 both sides: Hard beats Normal
+  // 73%, Normal beats Easy 74%, Hard beats Easy 95%.
+  easy: { think: 4.0, counter: 0.2, boxAt: 30, strikeAt: 14, upgradeChance: 0.25, reserve: 200 },
+  normal: { think: 4.0, counter: 0.2, boxAt: 30, strikeAt: 14, upgradeChance: 0.25, reserve: 100 },
+  hard: { think: 4.0, counter: 0.2, boxAt: 30, strikeAt: 14, upgradeChance: 0.25, reserve: 0 },
 };
 
 export function stepOpponent(s, team, dt) {
@@ -39,7 +45,7 @@ export function stepOpponent(s, team, dt) {
   const plan = ai.plan;
   if (!plan) return;
   const cost = f.buildings[plan.key].cost;
-  if (!canAfford(p, cost)) return;
+  if (!canAfford(p, { ...cost, gold: (cost.gold || 0) + L.reserve })) return;
 
   let err;
   if (plan.upgradeOf) err = upgrade(s, team, plan.upgradeOf, plan.key);
@@ -129,7 +135,7 @@ function pickCell(s, team, d) {
 function densest(units) {
   let best = units[0], n = -1;
   for (const a of units) {
-    const k = units.filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < 2).length;
+    const k = units.filter((b) => len(a.x - b.x, a.y - b.y) < 2).length;
     if (k > n) { n = k; best = a; }
   }
   return { x: best.x, y: best.y };
