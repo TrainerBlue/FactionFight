@@ -30,7 +30,9 @@ in the browser; the page title reports the results.
   build. Tap your own building to upgrade it or cancel construction. Tap anything else
   to see its stats. For the Strike, tap the button, tap your half to aim, then tap Fire.
 - **Economy:** gold income is paid every 10 s. Each finished building adds a share of its
-  cost to your income (2% for unit buildings, 1.8% for siege buildings). Unit buildings also pay lumber equal to
+  cost to your income (2% for unit buildings, 1.8% for siege buildings) for as long as it
+  stands: a destroyed building takes its income with it. Kill bounties are taxed at your
+  income tax rate. Unit buildings also pay lumber equal to
   their gold cost. Treasure Boxes multiply income, and income is taxed progressively in
   25-gold bands (0%, 10% … up to 80%).
 - **Combat:** damage is attack × a multiplier from the attack-vs-armor table in
@@ -57,8 +59,11 @@ and online play can build on that later.
 
 ## Tuning notes
 
-Matches are aimed at 8–12 minutes. With the current numbers (`TUNE`, castle 8000 HP,
-350 starting gold, +10 base income), 16 AI-vs-AI matches on Normal had a median length
-of 10.1 minutes. The spread is wide, though: 4.2 to 32.6 minutes, with 7 of 16 inside
-8–12. Narrowing that spread (comeback mechanics, AI quality) is open work. AI-vs-AI
-length is only a proxy, so real play will need its own tuning.
+Matches are aimed at 8–12 minutes. AI-vs-AI on Normal, seeds 1–40, with the current numbers
+(`TUNE`, castle 8000 HP, 350 starting gold, +10 base income): median 13.1 minutes, 10th
+percentile 7.7, 90th percentile 32, 15 of 40 inside 8–12, 1 unfinished at 45 minutes.
+
+Castle HP barely changes this (6000 and 7000 give the same median). Long matches are
+stalemates: once both grids are full and upgraded, gold has nothing left to buy. Fixing that is
+a design job (castle shop items, selling and replacing buildings, the genre's spawn-timer creep)
+rather than a number to tune. AI-vs-AI length is only a proxy for real play.

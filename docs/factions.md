@@ -8,17 +8,20 @@ from the same skeleton: **universal roles** (same job, different theme and look)
 
 ## Reference: how big a Castle Fight race was
 
-Counted from the open Dota 2 recreation's data files (the WC3 versions may differ a little):
+Counted from the open Dota 2 recreation's data files (fact-checked in a second pass; the WC3
+versions may differ a little):
 
 | Per race | Range across 12 races | Example (Human) |
 |---|---|---|
 | Buildings, all tiers | 13–18 | 14 |
-| Unit types | 9–20 | 10 |
-| Base unit buildings | about 6 | 6 |
-| Upgrade tiers above base | 4–12 (most buildings have 1 upgrade, some have 2–3) | 4 |
-| Special buildings: tower, support or aura, damage buildings | 2–6 | 4 |
+| Base buildings (buildable directly) | 10: 6 unit buildings + 4 lumber buildings | 10 |
+| Trained unit types (not counting summons) | 8–13 | 10 |
+| Upgrade buildings | 3–8. Only 2–5 of the 6 unit buildings upgrade at all; chains go up to 3 deep; some branch into 2–3 choices | 4 |
+| Lumber buildings: tower, support, damage, legendary | 4–6 | 4 |
 
-All races also shared the Treasure Box, castle items, and one food-limited legendary building.
+Every race also shared the Treasure Box and the castle shop. Food ("cheese") caps legendaries:
+you start with 1 and can buy more (1500 gold). 8 of the 12 races have two legendary options
+(a lumber building and a top-tier upgrade), so food forces a choice.
 
 ## The skeleton every faction shares
 
