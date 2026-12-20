@@ -59,6 +59,6 @@ and online play can build on that later.
 
 Matches are aimed at 8–12 minutes. With the current numbers (`TUNE`, castle 8000 HP,
 350 starting gold, +10 base income), 16 AI-vs-AI matches on Normal had a median length
-of 10.1 minutes. The spread is wide, though: 4.2 to 32.6 minutes, with 6 of 16 inside
+of 10.1 minutes. The spread is wide, though: 4.2 to 32.6 minutes, with 7 of 16 inside
 8–12. Narrowing that spread (comeback mechanics, AI quality) is open work. AI-vs-AI
 length is only a proxy, so real play will need its own tuning.
