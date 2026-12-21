@@ -43,7 +43,11 @@ history, not here.
    meant to win at the cap.
 4. **Building kinds beyond trainers:** Support (auras and effects, 1.2% income in the genre) and
    the genre's "Killing" kind (attacks the enemy base, 0.9% income). Both, one, or neither in v1?
-5. **Factions 4 and 5:** themes. Three older ideas are in docs/factions.md.
+5. **Factions 4 and 5:** themes. The tide hunters are the first candidate (docs/factions.md), with
+   these open: which enemy units the market sells (*lean: only types the enemy has a finished
+   building for, no legendaries*); whether bought units bring their faction's trait (*lean: no*);
+   what limits buying (*lean: a cooldown, plus the army cap*); and whether the market replaces the
+   unique unit (*lean: yes*). Two older ideas are there too.
 
 ### C. Choices I made (review or override)
 

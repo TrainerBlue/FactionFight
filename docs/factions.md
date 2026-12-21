@@ -220,10 +220,25 @@ hunter should be tested against both.
 
 ## Ideas for factions 4 and 5 (not decided)
 
-- **Tidewatch:** coastal wardens. Was the balanced v1 faction; its trait, Drill, lets you tap a
-  building to switch how its units fight.
+- **Tide hunters** (the user's idea, working name): walking sea creatures. **Trait:** more bounty
+  per kill, and no other bonus. **Unique building:** a market that sells the enemy's units for gold,
+  at more than the enemy pays. Measured below. Replaces Tidewatch, an older coastal idea of mine
+  (tap a building to switch how its units fight).
 - **Ember Caravan:** desert nomads on fire beasts; burn damage over time; fast and fragile.
 - **Starwatch:** astronomer-mages; economy and tech; few elite units; strongest towers.
+
+Measured for the tide hunters (placeholder faction, Hard vs Hard, seeds 1-60 from both seats, one
+side has the trait; noise about ±5 points; a trial in a copy, not in the game):
+
+| Setting | Wins |
+|---|---|
+| Unit bounties x1 / x1.25 / x1.5 / x2 / x3 | 50 / 62 / 74 / 80 / 87% |
+| x1.5, plus a market from 6 buildings on, one random enemy unit type every 10 s, at 2 / 4 / 8 times its bounty (Soldier: 8 / 16 / 32 gold) | 82 / 66 / 32% |
+
+At x1, unit bounties are about 16% of a side's gold. With x1.5 and no market the side wins 74%, so a
+market at 4 times the bounty is slightly worse than buying buildings and at 2 times slightly better.
+The trial's buyer is naive: a person who buys the right counter at the right moment gets more out of
+it. The market needs units that belong to another faction's list, as does Sporadia's raiser.
 
 (Beastbound Wilds, tamed beasts that grow with age, was dropped: Animal Kingdom covers it.)
 
