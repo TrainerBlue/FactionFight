@@ -27,30 +27,45 @@ history, not here.
 
 ### B. Factions (details in docs/factions.md)
 
-1. Names and themes of the three v1 factions (Spore Court / Tidewatch / Clockwork Union): keep,
-   swap, or rename?
-2. One primary trait plus one minor rule per faction: right amount?
-3. Should T3 upgrades need a lumber "tech" building first? Clearer tech progression; the genre
-   did not do it.
-4. First pass of about 15 buildings and 12 units per faction, growing to 16–18 later: OK?
-5. **Who hits air:** only Ranged (yes) and Siege (no) are defined. Line, Caster, Flyer, Tower?
+1. **Division (Sporadia):** do all its units split (flyers, siege, the legendary)? What does each
+   copy keep of the original's HP and damage, what pop does it count, and which death pays the
+   enemy its bounty? *Lean: every unit but the legendary; about 30% HP and damage each; half the
+   original's pop each, so a split never breaks the cap; the bounty is split between the copies'
+   deaths.*
+2. **The raiser (Sporadia's unique unit):** does it need the killing blow, or is an enemy it hit
+   recently enough? For how long does the raised unit stay, at what HP, and what cannot be raised?
+   (Measured kills per life: melee 0.1 to 0.4, basic ranged 0.6 to 0.8, upgraded ranged 1.5 to 1.9.)
+3. **Salvage (Clockwork):** step on the corpse, or take it from a short distance? What happens at
+   full HP? (Measured in docs/factions.md: stepping on it wastes most of the healing and favours
+   the side already ahead.)
+4. **Evolution (Animal Kingdom):** armor or magic resist, or protection against the exact attack
+   type? How much, how fast, can it change, and do units already on the field get it? (Measured:
+   armor cuts four of the five attack types, so it would be armor for 69 of 80 sides.)
+5. **Lumber:** keep it as a second resource, or gold only? Now: unit buildings pay lumber equal to
+   their gold cost; the Tower (250) and Treasure Box (400) cost it. Nothing else uses it.
+6. First pass of about 15 buildings and 12 units per faction, growing to 16–18 later: OK? Which
+   faction first?
+7. **Who hits air:** only Ranged (yes) and Siege (no) are defined. Line, Caster, Flyer, Tower?
    (The placeholder faction: ranged units, casters, flyers and towers hit air, so a flyer is a
    hard counter to 4 of its 9 units: Soldier, Veteran, Champion, Catapult. The genre's rule is
    the same: melee cannot hit flyers unless a unit says otherwise.)
-6. **Armor lean vs. fixed role armor.** The heavy faction leans Heavy and the swarm Light, but
-   each role has a fixed armor type. Proposal: a faction may change the armor of at most 2 roles,
+8. **Armor lean vs. fixed role armor.** Each role has a fixed armor type, but Clockwork leans Heavy
+   and Animal Kingdom mixes sizes. Proposal: a faction may change the armor of at most 2 roles,
    paid for in stats, so counter-play still works by role.
-7. **Costs not set:** lumber for T3, towers and support buildings; the legendary's gold and
+9. Should T3 upgrades need a lumber "tech" building first? Clearer tech progression; the genre
+   did not do it.
+10. **Costs not set:** lumber for T3, towers and support buildings; the legendary's gold and
    lumber; whether a legendary is a trainer, a building with an effect, or an upgrade (in the
    genre it can be an upgrade that costs food).
-8. **Pop by worth?** Each unit type sets its own pop. If pop follows a unit's price (half the
+11. **Pop by worth?** Each unit type sets its own pop. If pop follows a unit's price (half the
    value per spawn, half the pop), the cap limits every army to about the same gold's worth,
-   swarm or not. If swarm units count for less than their price, a capped swarm army holds more
-   value than a capped heavy army: an edge only late in long matches (computer sides spend about
+   cheap units or not. If cheap units count for less than their price, a capped army of them holds
+   more value than a capped heavy army: an edge only late in long matches (computer sides spend about
    1.5% of their time at the cap). Proposal: pop follows price, rounded to halves, unless a faction is
    meant to win at the cap.
-9. **Building kinds beyond trainers:** Support (auras and effects, 1.2% income in the genre) and
+12. **Building kinds beyond trainers:** Support (auras and effects, 1.2% income in the genre) and
    the genre's "Killing" kind (attacks the enemy base, 0.9% income). Both, one, or neither in v1?
+13. **Factions 4 and 5:** themes. Three older ideas are in docs/factions.md.
 
 ### C. Choices I made (review or override)
 
@@ -175,9 +190,12 @@ history, not here.
   The computer opponent's quality can wait until the basics are in.
 - **Feel:** strategic, matches aimed at 8–12 minutes (not a Clash Royale pace).
 - **Building:** tap squares in a grid, no walking builder.
-- **Factions:** 3 to start (swarm, balance, heavy), 3 more logged for later. Unit diversity and
-  tech progression matter most: shared roles, tweaked per faction, plus faction traits and
-  unique units. Mirror matches are allowed.
+- **Factions:** 5 planned, 3 first: **Sporadia** (fungal; units split in two on their first death;
+  a unique unit raises enemies it kills), **Clockwork** (heavy; units heal from fallen allies'
+  corpses) and **Animal Kingdom** (balanced: insects, predators, birds, megafauna; units adapt to
+  what kills them most). Names can still change. Unit diversity and tech progression matter most:
+  shared roles, tweaked per faction, plus faction traits and unique units. Mirror matches are
+  allowed.
 - **Balance:** the attack/armor matchup should decide matches more than anything else (before
   faction traits and unique units). Units are balanced by value per gold, measured army mix
   against army mix at equal gold, with raw stats kept modest so modifiers matter. *Built:* the
@@ -188,8 +206,8 @@ history, not here.
   0–25% in the placeholder faction). Unlike the genre: there, the armor amount cuts every attack,
   Magic included, and magic resist only cuts spells. It made AI-vs-AI comebacks rarer; see
   README, Tuning notes.
-- **Unit cap:** 50 per side, counted in pop set per unit type: the swarm faction's cheaper,
-  weaker units count for less (not all of its units). *Built* (no unit uses it yet).
+- **Unit cap:** 50 per side, counted in pop set per unit type, so cheap, weak units can count
+  for less. *Built* (no unit uses it yet).
 - **Selling buildings:** yes (genre rule: 50% of the gold put in, no lumber, locked for 5 s after
   taking damage, no bounty to the enemy). *Built.*
 - **Information:** an enemy army summary for now; later, scouting should be a skill, so the

@@ -94,45 +94,47 @@ for +40% stats) as long as it still passes. Traits that break this on purpose ar
 somewhere else, and we write down where. `node tools/calibrate.mjs` suggests HP and damage that
 make each unit worth its price.
 
-## The three v1 factions (working names, all changeable)
+## The three v1 factions (themes and traits decided; names are working names)
 
-### Swarm: Spore Court (fungal colony)
-- **Trait, Brood:** most of its units are cheaper and weaker than other factions' and count
-  for less against the army cap; many unit buildings spawn 2–3 small units at about 40–50% of the
-  role's stats each. Not every unit: some are full-size. A minor rule, **Bloom:** each extra
-  copy of the same building trains 5% faster, up to 25%. That rewards going wide.
-- **Weak to:** splash, towers and Pierce, since most units are Light.
-- **Role versions (ideas):** Line = sporelings ×3, Ranged = spitters ×2, Caster = rot-witch,
-  Flyer = drifting puffballs ×2, Siege = bursters that explode against buildings.
-- **Unique unit ideas:** Spore Mother (splits into 3 sporelings when it dies). Support
-  building: Mycelium Web (your units on your own half slowly heal).
-- **Legendary idea:** the Great Bloom, a huge slow fungus that keeps releasing sporelings.
+Five factions are planned; these three come first. The questions each trait still needs answered
+are in [`open-questions.md`](open-questions.md), section B. Nothing below is built.
 
-### Balance: Tidewatch (coastal wardens)
-- **Trait, Drill:** each unit building has two drills you can switch between with a tap (10 s
-  cooldown). For example, Ranged switches between Pierce and Magic shots, and Line switches
-  between attack and guard stance (Normal vs Heavy-armor focus). It can answer anything, but
-  only if you watch the field.
-- **Weak to:** nothing in particular. Its units are slightly below baseline power to pay for
-  the flexibility.
-- **Unique unit ideas:** Medic (heals the most hurt nearby unit), Banner Bearer (armor
-  aura). Support building: Lighthouse (extends tower range nearby).
-- **Legendary idea:** a sea giant that knocks enemies back toward their side.
+### Sporadia (fungal colony)
+- **Trait, Division:** its units die twice. On its first death a unit splits into two much
+  weaker copies; those die for good. That is how it swarms: it does not train cheap units in
+  numbers.
+- **Unique unit, a raiser:** can bring an enemy it kills back to life on its own side, with a
+  cooldown.
 
-### Heavy: Clockwork Union (tinkerers' guild)
-- **Trait, Overbuilt:** unit buildings cost about 1.5× and their units have about 1.5× the
-  stats, on longer timers, so you have fewer, bigger units. A minor rule, **Salvage:** each Clockwork unit
-  that dies returns a little lumber, which feeds the tech tree.
-- **Weak to:** Magic (mostly Heavy armor), and being outnumbered early.
-- **Unique unit ideas:** Repair Drone (repairs units and buildings). Support building: Boiler
-  (buildings next to it train 15% faster).
-- **Legendary idea:** Steam Titan, slow and enormous, with a ground-pound splash.
+### Clockwork (tinkerers)
+- **Theme:** the heavy faction: fewer, bigger, more expensive units.
+- **Trait, Salvage:** its units build parts of fallen allies into themselves: a unit that passes
+  an ally's corpse heals by a share of the dead unit's HP. (Replaces the earlier lumber salvage.)
+
+### Animal Kingdom
+- **Theme:** the balanced faction, with a bit of everything: insects (cheap, small, counted for
+  less pop), predators (middle), birds (flyers) and megafauna such as elephants (heavy). More
+  options than the other factions, each weaker than a specialist's.
+- **Trait, Evolution:** over time its units toughen a little against whatever has killed the most
+  of them.
+
+### Measured for these traits
+
+40 Hard-vs-Hard computer matches with the placeholder faction (seeds 1-40), watching deaths
+without any trait switched on, so these are estimates:
+
+| Question | Result |
+|---|---|
+| How much healing would Salvage deliver? (25% of the dead unit's HP, ground units, corpse lasts 10 s, used once) | Whoever steps on it (0.5 cells) uses it: 22% of it heals, the rest is lost on units at full HP or corpses nobody reaches. Nearest wounded ally within 1 cell: 46%; within 2 cells: 60% |
+| Which side does it favour? | Stepping on it: the side with the bigger army makes 50% of the pick-ups, the smaller 36%. Within 2 cells: 38% and 50% |
+| How often does one unit get the killing blow? | Kills per unit trained: Soldier 0.1, Veteran 0.4, Archer 0.6, Adept 0.8, Magus 1.5, Marksman 1.9, Champion 2.1. Ranged units get far more than melee |
+| What kills units? | Pierce 51%, Magic 18%, Normal 10%, Siege 7%, Chaos 7%, the Strike 8%. At the end of a match the top killer was a type that armor cuts for 69 of 80 sides, and Magic for 11 |
 
 ## Mechanics: general, with settings (decided)
 
 The engine has a few general mechanics, each with settings. A faction picks settings and gives
-them its own name and look: one hiding mechanic is a Spore Court burrow, a Tidewatch submerge or
-an assassin's cloak. Factions are mostly data, so they stay cheap to change.
+them its own name and look: one hiding mechanic can be a burrowing insect, a
+submerged diver or an assassin's cloak. Factions are mostly data, so they stay cheap to change.
 
 **Built** (engine only: tested with test units in `tests/backline.test.js`, listed on the unit
 card; no unit in the game uses any of them yet except splash):
@@ -154,13 +156,14 @@ plain coloured line for now; their effect art goes into the asset catalog when a
 
 **Planned, as general mechanics** (from the faction ideas; none built):
 
+- **On death:** when it dies, spawn units, explode, or leave a corpse. Division, Salvage.
+- **Restore HP:** heals units or repairs buildings. Salvage; medics and repair units.
+- **Change sides:** a killed unit comes back for the other team. Sporadia's raiser.
+- **Team-wide stat changes during a match:** Evolution.
 - **Aura:** changes a number for own units or buildings within a radius, or next to it on the
-  grid. Banner Bearer (armor), Lighthouse (range), Bloom and Boiler (training speed).
-- **Restore HP:** heals units or repairs buildings. Mycelium Web, Medic, Repair Drone.
-- **On death:** when it dies, spawn units, explode, or give resources. Spore Mother, Bursters,
-  Salvage (lumber).
+  grid.
 - **Toggle:** a player command that switches a building between two settings, also used by the
-  computer opponent. Drill (for example Pierce vs Magic shots, or nearest vs back row).
+  computer opponent. No v1 faction needs it now.
 - Counters to back-row hunters still to place: bodyguard (takes hits aimed at nearby allies),
   thorns (attackers take damage back), a one-time escape (a caster that blinks away).
 
@@ -183,13 +186,13 @@ which settings.
 
 | Archetype | How it gets to the back | Its counter | Made from | Fits |
 |---|---|---|---|---|
-| **Assassin** (the genre has one: invisible, hunts the softest target) | Invisible while moving; ignores front-liners; picks light-armored, low-HP, ranged or caster targets | **Detection** (a tower or unit that reveals invisible units nearby); a bodyguard | `hide` (reveal on attack), `hunt`, `pick: 'weakest'`; countered by `detect` | Tidewatch or a later faction |
-| **Sniper** | Very long range; prefers back-row targets over the nearest | Fast divers or flyers that reach it; Heavy armor (Pierce does little to it) | Long `range`, `hunt: 'backrow'` | Tidewatch (Drill: nearest vs back row) |
-| **Burrower** | Travels underground, cannot be hit, surfaces behind the front line | **Detection** also reveals it; splash where it surfaces; it is fragile once up | `hide` (surface, passUnder, areaSafe); countered by `detect` | Spore Court (mycelium tunnels) |
+| **Assassin** (the genre has one: invisible, hunts the softest target) | Invisible while moving; ignores front-liners; picks light-armored, low-HP, ranged or caster targets | **Detection** (a tower or unit that reveals invisible units nearby); a bodyguard | `hide` (reveal on attack), `hunt`, `pick: 'weakest'`; countered by `detect` | Open |
+| **Sniper** | Very long range; prefers back-row targets over the nearest | Fast divers or flyers that reach it; Heavy armor (Pierce does little to it) | Long `range`, `hunt: 'backrow'` | Open |
+| **Burrower** | Travels underground, cannot be hit, surfaces behind the front line | **Detection** also reveals it; splash where it surfaces; it is fragile once up | `hide` (surface, passUnder, areaSafe); countered by `detect` | Sporadia, or Animal Kingdom (insects) |
 | **Leaper** | Once per life, jumps over the front line onto a back-row unit | Stuns or slows; a sturdier back row; it lands alone among enemies | `leap`, `hunt: 'backrow'` | Clockwork (rocket pack) |
 | **Lobber** (artillery) | Arcing shot at the farthest enemy in range; cannot hit anything closer than 2 cells | Divers that get inside its minimum range | `minRange`, `pick: 'farthest'` | Clockwork (mortar) |
-| **Hook** | Pulls a back-row unit into its own front line | Heavy units cannot be pulled; magic resist; kill it first | Negative `shove` | Tidewatch (harpoon) |
-| **Flyer harasser** | Flies over the fight; attacks only back-row units | Anything that hits air (ranged, towers) | `fly`, `hunt: 'backrow-only'` | Spore Court (puffballs) |
+| **Hook** | Pulls a back-row unit into its own front line | Heavy units cannot be pulled; magic resist; kill it first | Negative `shove` | Open |
+| **Flyer harasser** | Flies over the fight; attacks only back-row units | Anything that hits air (ranged, towers) | `fly`, `hunt: 'backrow-only'` | Animal Kingdom (birds) |
 | **Chain attack** | Damage jumps from the first target to up to 2 units behind it, weaker each jump | Magic resist (if it is Magic damage) | `spread` chain | Any caster |
 | **Piercing shot** | Projectile hits every unit on a line through the target | Armor; few units in a line | `spread` line | Ember Caravan (later) |
 
@@ -203,28 +206,24 @@ share of an army. If most armies are mostly front-liners, it has little to hunt.
 test already has mixes with a large back row (Ranged + Caster) and with none (Line alone); a
 hunter should be tested against both.
 
-## Logged for later (not fleshed out)
+## Ideas for factions 4 and 5 (not decided)
 
+- **Tidewatch:** coastal wardens. Was the balanced v1 faction; its trait, Drill, lets you tap a
+  building to switch how its units fight.
 - **Ember Caravan:** desert nomads on fire beasts; burn damage over time; fast and fragile.
 - **Starwatch:** astronomer-mages; economy and lumber tech; few elite units; strongest towers.
-- **Beastbound Wilds:** tamed beasts that grow stronger the longer they survive (veterancy).
+
+(Beastbound Wilds, tamed beasts that grow with age, was dropped: Animal Kingdom covers it.)
 
 ## Decided
 
 - Factions get a trait and unique units on top of the shared roles. Mirror matches are allowed.
-- 50 units per side, counted in pop. Each unit type sets its own pop; the swarm faction's
-  cheaper, weaker units count for less (for example half), but not all of its units do, so
-  Brood's small units do not fill the cap 2–3× sooner. Built: a unit type's `pop` sets what it
-  counts (default 1), and its card says so when it is not 1.
+- 50 units per side, counted in pop. Each unit type sets its own pop, so cheap, weak units (such
+  as Animal Kingdom's insects) can count for less, for example half. Built: a unit type's `pop`
+  sets what it counts (default 1), and its card says so when it is not 1.
 - Balance by value per gold, measured army against army (above).
 - Backline archetypes and the back-row rule (above).
 - General mechanics with settings; a faction picks and names them (above).
 
-Questions still open for these factions (names, trait count, T3 tech building, first-pass size,
-who hits air, armor lean, costs, building kinds) are in
-[`docs/open-questions.md`](open-questions.md), section B, so they can be answered in one place.
-
-## Still to pin down
-
-Drill's "Heavy-armor focus" (mixes an attack type with an armor type),
-what counts as a "copy" for Bloom, and which tier and role each unique unit fills.
+Questions still open for these factions are in [`open-questions.md`](open-questions.md),
+section B, so they can be answered in one place.
