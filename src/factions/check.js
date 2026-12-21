@@ -25,7 +25,7 @@ const UNIT = {
 // an object with exactly these keys (`need` of them required), each valid
 function shaped(v, spec, need = Object.keys(spec)) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
-  return need.every((k) => k in v) && Object.entries(v).every(([k, x]) => k in spec && spec[k](x));
+  return need.every((k) => Object.hasOwn(v, k)) && Object.entries(v).every(([k, x]) => Object.hasOwn(spec, k) && spec[k](x));
 }
 // each shape of `spread` and its settings
 const SPREAD_SHAPES = {
@@ -41,24 +41,37 @@ const BUILDING = {
   atk: oneOf(...ATTACK_TYPES), dmg: num(0), cd: pos, range: pos, air: bool, ground: bool, detect: pos,
 };
 const REQUIRED_UNIT = ['name', 'hp', 'atk', 'armor', 'dmg', 'cd', 'range', 'speed'];
+// what a building needs, by what it is (a missing one breaks it in play, e.g. NaN HP)
+const requiredBuilding = (d) => [
+  'name', 'kind', 'cost', 'hp',
+  ...(d.upgradeOnly ? [] : ['build']),
+  ...(d.kind === 'trainer' || d.kind === 'siege' ? ['unit', 'every'] : []),
+  ...(d.kind === 'tower' ? ['atk', 'dmg', 'cd', 'range'] : []),
+];
 
 export function checkFaction(f) {
   const problems = [];
   const fields = (where, d, spec) => {
     for (const [k, v] of Object.entries(d)) {
-      if (!(k in spec)) problems.push(`${where}: unknown field "${k}"`);
+      if (!Object.hasOwn(spec, k)) problems.push(`${where}: unknown field "${k}"`);
       else if (!spec[k](v)) problems.push(`${where}: bad value for "${k}": ${JSON.stringify(v)}`);
     }
   };
   for (const [key, d] of Object.entries(f.units)) {
     fields(`${f.id}.units.${key}`, d, UNIT);
-    for (const k of REQUIRED_UNIT) if (!(k in d)) problems.push(`${f.id}.units.${key}: missing "${k}"`);
+    for (const k of REQUIRED_UNIT) if (!Object.hasOwn(d, k)) problems.push(`${f.id}.units.${key}: missing "${k}"`);
     if (d.minRange && d.minRange >= d.range) problems.push(`${f.id}.units.${key}: minRange must be below range`);
   }
   for (const [key, d] of Object.entries(f.buildings)) {
     fields(`${f.id}.buildings.${key}`, d, BUILDING);
-    if (d.unit && !f.units[d.unit]) problems.push(`${f.id}.buildings.${key}: trains unknown unit "${d.unit}"`);
-    for (const u of d.upgrades || []) if (!f.buildings[u]) problems.push(`${f.id}.buildings.${key}: upgrades to unknown "${u}"`);
+    if (d.unit && !Object.hasOwn(f.units, d.unit)) problems.push(`${f.id}.buildings.${key}: trains unknown unit "${d.unit}"`);
+    for (const k of requiredBuilding(d)) if (!Object.hasOwn(d, k)) problems.push(`${f.id}.buildings.${key}: missing "${k}"`);
+    for (const u of d.upgrades || []) if (!Object.hasOwn(f.buildings, u)) problems.push(`${f.id}.buildings.${key}: upgrades to unknown "${u}"`);
+  }
+  for (const k of f.buildOrder || []) {
+    const d = Object.hasOwn(f.buildings, k) ? f.buildings[k] : null;
+    if (!d) problems.push(`${f.id}.buildOrder: unknown building "${k}"`);
+    else if (d.upgradeOnly) problems.push(`${f.id}.buildOrder: "${k}" is upgrade-only`);
   }
   return problems;
 }

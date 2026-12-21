@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, build, inBackRow, isHidden, seenUnits, isCloaked } from '../src/sim/game.js';
 import { armySummary } from '../src/sim/intel.js';
-import { abilityText, unitLine } from '../src/ui/describe.js';
+import { abilityText, unitLine, armyHTML } from '../src/ui/describe.js';
+import { stepOpponent } from '../src/sim/opponent.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { checkFaction } from '../src/factions/check.js';
 import { TICK, HIDE, DASH } from '../src/rules.js';
@@ -33,6 +34,8 @@ const lab = {
     leaper: { ...P.units.soldier, name: 'Leaper', leap: 3, hunt: 'backrow' },
     burrowLeaper: { ...P.units.soldier, name: 'Burrow leaper', leap: 3, hunt: 'backrow', hide: burrow },
     // the other settings of hide, on stationary units that wait for a back-row target
+    hitter: { ...P.units.soldier, name: 'Hitter', speed: 0 },
+    cloak: { ...P.units.soldier, name: 'Cloak', hide: { reveal: 'attack' }, speed: 0 }, // attacks anything
     ghost: { ...P.units.soldier, name: 'Ghost', hide: { reveal: 'attack', passUnder: true }, speed: 0, hunt: 'backrow-only' },
     diver: { ...P.units.soldier, name: 'Diver', hide: { reveal: 'surface' }, speed: 0, hunt: 'backrow-only' },
     hooker: { ...P.units.archer, name: 'Hooker', shove: -1.5 }, // a pull
@@ -370,6 +373,80 @@ test('hide settings work in any combination: passing under with reveal-on-attack
   put(s3, 0, 'sitter', 4, 12.05, { concealed: false });
   step(s3);
   assert.notEqual(w3.y, 12, 'pushed by the surfaced burrower');
+});
+
+test('who sees a hidden unit is fixed for the whole step, whatever the order of the unit list', () => {
+  const outcome = (hiddenFirst, extra) => {
+    const s = game();
+    const mk = [() => put(s, 0, 'cloak', 4, 10, extra), () => put(s, 1, 'hitter', 4, 9.6)];
+    const [h, e] = hiddenFirst ? mk.map((f) => f()) : mk.reverse().map((f) => f()).reverse();
+    step(s);
+    return { hp: h.hp, target: e.target === h.id, concealed: h.concealed };
+  };
+  // its reveal runs out this step: nobody sees it in this step, in either order
+  for (const extra of [{ revealT: 0.03, cd: 5 }, { cd: 0 }]) {
+    assert.deepEqual(outcome(true, extra), outcome(false, extra), JSON.stringify(extra));
+  }
+  // a surfacing burrower comes out after everyone has acted
+  const surf = (first) => {
+    const s = game();
+    const mk = [() => put(s, 0, 'mole', 4, 10), () => put(s, 1, 'hitter', 4, 9.6)];
+    const [m, e] = first ? mk.map((f) => f()) : mk.reverse().map((f) => f()).reverse();
+    step(s);
+    return [m.concealed, e.target === m.id];
+  };
+  assert.deepEqual(surf(true), [false, false]);
+  assert.deepEqual(surf(false), [false, false]);
+});
+
+test('a detector killed during a step still detects until the step ends, whatever the list order', () => {
+  for (const killedFirst of [true, false]) {
+    const s = game();
+    const mk = {
+      w: () => put(s, 0, 'watcher', 4, 12, { hp: 1, cd: 99 }),
+      h: () => put(s, 1, 'hitter', 4, 11.6),
+      sin: () => put(s, 1, 'assassin', 5, 12.5, { cd: 99 }),
+      a: () => put(s, 0, 'archer', 5.6, 12.8, { cd: 9 }),
+    };
+    const order = killedFirst ? ['h', 'w', 'a', 'sin'] : ['a', 'h', 'w', 'sin'];
+    const u = Object.fromEntries(order.map((k) => [k, mk[k]()]));
+    step(s);
+    assert.ok(u.w.hp <= 0, 'the watcher died this step');
+    assert.equal(u.a.target, u.sin.id, `the archer saw the assassin (${order})`);
+  }
+  // one already dead when the step began (as a Strike leaves it) no longer detects
+  const s = game();
+  put(s, 0, 'watcher', 4, 12, { hp: 0, killedBy: 2 });
+  const sin = put(s, 1, 'assassin', 5, 12.5, { cd: 99 });
+  const a = put(s, 0, 'archer', 5.6, 12.8, { cd: 9 });
+  step(s);
+  assert.notEqual(a.target, sin.id);
+});
+
+test('passing under lasts while concealed, also during the moment it is seen after attacking', () => {
+  const s = game();
+  const wall = put(s, 0, 'wall', 4, 12);
+  put(s, 0, 'ghost', 4, 12.05, { revealT: 1, cd: 5 });
+  step(s);
+  assert.deepEqual([wall.x, wall.y], [4, 12]);
+});
+
+test('the computer opponent does not see or strike hidden units', () => {
+  const struck = (concealed) => {
+    const s = game();
+    for (let i = 0; i < 16; i++) put(s, 0, 'assassin', 3 + (i % 4) * 0.4, 6 + Math.floor(i / 4) * 0.4, { concealed, cd: 99 });
+    for (let i = 0; i < 40; i++) { stepOpponent(s, 1, TICK); }
+    return s.players[1].strikes === 0;
+  };
+  assert.equal(struck(false), true, 'control: it strikes a visible crowd in its half');
+  assert.equal(struck(true), false, 'not one it cannot see');
+});
+
+test('the army breakdown says so when none of your units can hit the enemy', () => {
+  const sum = { units: 3, hp: 900, attack: { pierce: 1 }, armor: { light: 1 }, flying: 1, types: [{ name: 'Skimmer', n: 3 }], trainers: [] };
+  const html = armyHTML(sum, [{ name: 'Soldier', offence: 0, defence: 1 }]);
+  assert.match(html, /None of your unit types can hit this army/);
+  assert.doesNotMatch(html, /hardest: \./);
 });
 
 test('the faction checker knows the settings of each mechanic', () => {

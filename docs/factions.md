@@ -99,8 +99,8 @@ make each unit worth its price.
 ### Swarm: Spore Court (fungal colony)
 - **Trait, Brood:** most of its units are cheaper and weaker than other factions' and count
   for less against the army cap; many unit buildings spawn 2–3 small units at about 40–50% of the
-  role's stats each. Not every unit: some are full-size. A minor rule, **Bloom:** each extra copy of the same building trains 5% faster,
-  up to 25%. That rewards going wide.
+  role's stats each. Not every unit: some are full-size. A minor rule, **Bloom:** each extra
+  copy of the same building trains 5% faster, up to 25%. That rewards going wide.
 - **Weak to:** splash, towers and Pierce, since most units are Light.
 - **Role versions (ideas):** Line = sporelings ×3, Ranged = spitters ×2, Caster = rot-witch,
   Flyer = drifting puffballs ×2, Siege = bursters that explode against buildings.
@@ -120,8 +120,8 @@ make each unit worth its price.
 - **Legendary idea:** a sea giant that knocks enemies back toward their side.
 
 ### Heavy: Clockwork Union (tinkerers' guild)
-- **Trait, Overbuilt:** unit buildings cost about 1.5× and their units have about 1.5× the stats, on longer
-  timers, so you have fewer, bigger units. A minor rule, **Salvage:** each Clockwork unit
+- **Trait, Overbuilt:** unit buildings cost about 1.5× and their units have about 1.5× the
+  stats, on longer timers, so you have fewer, bigger units. A minor rule, **Salvage:** each Clockwork unit
   that dies returns a little lumber, which feeds the tech tree.
 - **Weak to:** Magic (mostly Heavy armor), and being outnumbered early.
 - **Unique unit ideas:** Repair Drone (repairs units and buildings). Support building: Boiler
@@ -149,7 +149,7 @@ card; no unit in the game uses any of them yet except splash):
 
 Leaps and shoves move a unit at 8 cells per second (`DASH` in `src/rules.js`), and it does
 nothing else until it arrives. The hiding timings are `HIDE` there too (one value for every unit
-for now). `src/factions/check.js` refuses unknown fields and settings. Chain and line hits draw a
+for now). `src/factions/check.js` refuses unknown fields and settings, and missing required ones. Chain and line hits draw a
 plain coloured line for now; their effect art goes into the asset catalog when a unit uses them.
 
 **Planned, as general mechanics** (from the faction ideas; none built):
@@ -160,7 +160,7 @@ plain coloured line for now; their effect art goes into the asset catalog when a
 - **On death:** when it dies, spawn units, explode, or give resources. Spore Mother, Bursters,
   Salvage (lumber).
 - **Toggle:** a player command that switches a building between two settings, also used by the
-  computer opponent. Drill (nearest vs back row).
+  computer opponent. Drill (for example Pierce vs Magic shots, or nearest vs back row).
 - Counters to back-row hunters still to place: bodyguard (takes hits aimed at nearby allies),
   thorns (attackers take damage back), a one-time escape (a caster that blinks away).
 
@@ -178,7 +178,7 @@ row needs a rule:
   3 cells, which only the Catapult reached. The rejected alternative was "at least 2 cells behind
   the enemy's front-most unit".)
 
-Each archetype is made from the general mechanics below; the table's last-but-one column says
+Each archetype is made from the general mechanics above; the table's last-but-one column says
 which settings.
 
 | Archetype | How it gets to the back | Its counter | Made from | Fits |
@@ -198,10 +198,10 @@ Counters that work against the whole category, so no single answer covers everyt
 or forces attackers onto itself), **thorns** (attackers take damage back), and back-row units
 that escape when reached (a caster that blinks away once).
 
-Assumption to check before building any of this: with 50 units per side, a back-row hunter is
-strong only if the back row is a real share of an army. If most armies are mostly front-liners,
-these units have little to hunt; the balance test (decision 1) should include mixes with a large
-back row and mixes with none.
+To check when a faction gets a back-row hunter: it is strong only if the back row is a real
+share of an army. If most armies are mostly front-liners, it has little to hunt. The balance
+test already has mixes with a large back row (Ranged + Caster) and with none (Line alone); a
+hunter should be tested against both.
 
 ## Logged for later (not fleshed out)
 
@@ -214,7 +214,8 @@ back row and mixes with none.
 - Factions get a trait and unique units on top of the shared roles. Mirror matches are allowed.
 - 50 units per side, counted in pop. Each unit type sets its own pop; the swarm faction's
   cheaper, weaker units count for less (for example half), but not all of its units do, so
-  Brood's small units do not fill the cap 2–3× sooner. Built: a unit type's `pop` sets what it counts (default 1), and its card says so when it is not 1.
+  Brood's small units do not fill the cap 2–3× sooner. Built: a unit type's `pop` sets what it
+  counts (default 1), and its card says so when it is not 1.
 - Balance by value per gold, measured army against army (above).
 - Backline archetypes and the back-row rule (above).
 - General mechanics with settings; a faction picks and names them (above).

@@ -20,7 +20,7 @@ export const GRID_Y = [
   (row) => FRONT[1] - row, // team 1: likewise, the other way
 ];
 export const CASTLE_POS = [{ x: FIELD.w / 2, y: FIELD.h - 0.85 }, { x: FIELD.w / 2, y: 0.85 }];
-export const CASTLE = { hp: 8000, regen: 3, armor: 'fortified', w: 2.2, h: 1.2, bounty: 0 };
+export const CASTLE = { hp: 8000, regen: 3, armor: 'fortified', w: 2.2, h: 1.2 };
 
 export const TICK = 1 / 20; // simulation step
 
@@ -45,8 +45,8 @@ export const UPGRADE_TIME = 5; // every upgrade takes the same time, as in the g
 // into it, upgrades included, and no lumber. Not within lockAfterHit seconds of enemy damage.
 export const SELL = { share: 0.5, lockAfterHit: 5 };
 // Army cap per team, counted in pop: each unit counts its type's `pop` (default 1; the swarm
-// faction's cheaper, weaker units count less). A building whose next unit does not fit waits. The genre has no cap; ours keeps fights
-// readable on a phone.
+// faction's cheaper, weaker units count less). A building whose next unit does not fit waits.
+// The genre has no cap; ours keeps fights readable on a phone.
 export const UNIT_CAP = 50;
 
 // Genre rule: each spawn's next timer is its base plus 1 s for every SPAWN_SLOWDOWN seconds of

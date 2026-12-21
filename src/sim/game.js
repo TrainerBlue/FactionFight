@@ -46,6 +46,8 @@ export function bdef(s, b) {
 export const udef = (s, u) => faction(s, u.team).units[u.key];
 // a trainer's timer right now: its base plus 1 s per SPAWN_SLOWDOWN seconds of match time
 export const spawnEvery = (s, d) => d.every + (SPAWN_SLOWDOWN ? Math.floor(s.t / SPAWN_SLOWDOWN) : 0);
+// how far a trainer is through its current timer, 0 to 1 (spawnLen: the timer's length when set)
+export const spawnProgress = (b, d) => Math.min(1, Math.max(0, 1 - Math.max(0, b.spawnT) / (b.spawnLen || d.every)));
 export const unitRadius = (d) => 0.2 * (d.size || 1);
 // how much of the army cap a unit type uses (UNIT_CAP in rules.js)
 export const popOf = (d) => d.pop ?? 1;
@@ -124,9 +126,14 @@ export function step(s, dt = TICK) {
 
   // Everything alive at the start of the step acts in it, even if it is killed partway through,
   // so the order of the lists (who spawned first) never decides who strikes first.
+  // Who can see whom is also fixed for the step: reveal timers tick down for everyone first, and a
+  // unit that surfaces or reveals itself by attacking does so once every unit has acted.
   const units = s.units.filter((u) => u.hp > 0);
+  for (const u of units) if (u.revealT > 0) u.revealT -= dt;
+  const after = [];
   for (const b of s.buildings) stepBuilding(s, b, dt, idx);
-  for (const u of units) stepUnit(s, u, dt, idx);
+  for (const u of units) stepUnit(s, u, dt, idx, after);
+  for (const f of after) f();
   separate(s);
   stepShots(s, dt, idx);
 
@@ -173,8 +180,8 @@ function stepBuilding(s, b, dt, idx) {
     if (b.spawnT <= 0) {
       const n = Math.min(d.count || 1, roomFor(s, b.team, faction(s, b.team).units[d.unit]));
       if (n > 0) { // at the cap, the building waits
-        for (let i = 0; i < n; i++) spawnUnit(s, b, d.unit);
-        b.spawnT = spawnEvery(s, d);
+        for (let i = 0; i < n; i++) spawnUnit(s, b, d.unit, idx);
+        b.spawnT = b.spawnLen = spawnEvery(s, d);
       }
     }
   }
@@ -192,7 +199,7 @@ function completed(s, b, d, cost) {
   b.incomeValue = (b.incomeValue || 0) + inc; // lost again if the building is destroyed
   p.lumber += lumberGain(d);
   if (d.box) p.boxes += 1;
-  b.spawnT = d.every || 0; // the first unit comes one full timer after completion
+  b.spawnT = b.spawnLen = d.every || 0; // the first unit comes one full timer after completion
   if (p.built === 0) {
     const bonus = ECON.firstBuildBonus[s.firstBuilds++] || 0;
     p.gold += bonus;
@@ -202,7 +209,7 @@ function completed(s, b, d, cost) {
   if (gain) s.fx.push({ kind: 'text', x: b.x, y: b.y - 0.3, text: `+${gain} lumber`, color: 'lumber', t: 0, life: 1.4 });
 }
 
-function spawnUnit(s, b, key) {
+function spawnUnit(s, b, key, idx) {
   const d = faction(s, b.team).units[key];
   const dir = b.team === 0 ? -1 : 1;
   const u = {
@@ -212,6 +219,7 @@ function spawnUnit(s, b, key) {
   };
   if (d.hide) u.concealed = true;
   s.units.push(u);
+  idx.set(u.id, u); // so a unit that picks it as a target this step finds it
   s.players[b.team].spawned++;
 }
 
@@ -243,7 +251,8 @@ const hideOf = (s, u) => udef(s, u).hide || {};
 const waitingToSurface = (s, u) => !!u.concealed && hideOf(s, u).reveal === 'surface';
 function detected(s, viewer, e) {
   for (const x of s.units) {
-    const r = x.team === viewer && x.hp > 0 && udef(s, x).detect;
+    // alive when this step began: one killed in combat during the step still sees until its end
+    const r = x.team === viewer && (x.hp > 0 || x.diedAt === s.t) && udef(s, x).detect;
     if (r && dist(x, e) <= r) return true;
   }
   for (const b of s.buildings) {
@@ -315,11 +324,10 @@ function greater(a, b) {
   return false;
 }
 
-function stepUnit(s, u, dt, idx) {
+function stepUnit(s, u, dt, idx, after) {
   const d = udef(s, u);
   u.cd -= dt;
   u.think -= dt;
-  if (u.revealT > 0) u.revealT -= dt;
   if (u.dash) { dashStep(u, dt); return; } // leaping, pulled or knocked back: nothing else
   if (u.think <= 0) { pickTarget(s, u, d, idx); u.think = AI_RANGES.think; }
 
@@ -341,11 +349,11 @@ function stepUnit(s, u, dt, idx) {
 
   if (t) {
     if (reachTo(s, u, d, t) <= d.range) {
-      if (waitingToSurface(s, u)) { u.concealed = false; u.cd = Math.max(u.cd, HIDE.surfaceTime); return; }
+      if (waitingToSurface(s, u)) { after.push(() => { u.concealed = false; }); u.cd = Math.max(u.cd, HIDE.surfaceTime); return; }
       if (u.cd <= 0) {
         attack(s, u, d, t);
         u.cd = d.cd;
-        if (u.concealed) u.revealT = HIDE.revealAfterAttack;
+        if (u.concealed) after.push(() => { u.revealT = HIDE.revealAfterAttack; });
       }
       return;
     }
@@ -399,7 +407,7 @@ function moveToward(u, p, step) {
 function separate(s) {
   const us = s.units, n = us.length;
   const rad = new Float64Array(n), fly = new Uint8Array(n); // layer: ground, air, underground
-  for (let i = 0; i < n; i++) { const d = udef(s, us[i]); rad[i] = unitRadius(d); fly[i] = d.hide?.passUnder && isCloaked(s, us[i]) ? 2 : d.fly || us[i].dash?.air ? 1 : 0; }
+  for (let i = 0; i < n; i++) { const d = udef(s, us[i]); rad[i] = unitRadius(d); fly[i] = d.hide?.passUnder && us[i].concealed ? 2 : d.fly || us[i].dash?.air ? 1 : 0; }
   for (let i = 0; i < n; i++) {
     const a = us[i], ra = rad[i], fa = fly[i];
     for (let j = i + 1; j < n; j++) {
@@ -559,7 +567,7 @@ function hit(s, team, d, t, dmg) {
   const mult = DAMAGE[d.atk]?.[armorOf(s, t)] ?? 1;
   t.hp -= dmg * mult * mitigation(defOf(s, t), d.atk);
   if (t.cx !== undefined) t.hitAt = s.t; // a building under attack cannot be sold for a while
-  if (t.hp <= 0 && !t.killedBy) t.killedBy = team + 1;
+  if (t.hp <= 0 && !t.killedBy) { t.killedBy = team + 1; t.diedAt = s.t; }
 }
 
 function onDeath(s, e) {

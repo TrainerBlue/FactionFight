@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, step, build, upgrade, cancel, strike, cellCenter, armyPop, faction, sell, sellLock } from '../src/sim/game.js';
+import { newGame, step, build, upgrade, cancel, strike, cellCenter, armyPop, faction, sell, sellLock, spawnEvery, spawnProgress } from '../src/sim/game.js';
 import { FIELD, GRID, UNIT_CAP, ATTACK_TYPES, ARMOR_TYPES } from '../src/rules.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { checkFaction } from '../src/factions/check.js';
@@ -383,10 +383,48 @@ test('armor amounts cut every attack type but Magic; magic resist cuts only Magi
 test('faction files: every field is one the game reads, with a value it understands', () => {
   for (const f of Object.values(FACTIONS)) assert.deepEqual(checkFaction(f), [], f.id);
   // and the checker does catch mistakes
-  const bad = { id: 'bad', units: { a: { name: 'A', hp: 1, atk: 'normal', armor: 'heavy', dmg: 1, cd: 1, range: 2, speed: 1, hunts: 'backrow', pick: 'closest', minRange: 3 } },
-    buildings: { b: { name: 'B', kind: 'trainer', cost: { gold: 1 }, hp: 1, unit: 'zz', armorAmt: 2 } } };
+  const bad = { id: 'bad', units: { a: { name: 'A', hp: 1, atk: 'normal', armor: 'heavy', dmg: 1, cd: 1, range: 2, speed: 1, hunts: 'backrow', pick: 'closest', minRange: 3, constructor: 'x' } },
+    buildings: {
+      b: { name: 'B', kind: 'trainer', cost: { gold: 1 }, hp: 1, unit: 'zz', armorAmt: 2 },
+      t: { name: 'T', kind: 'tower', cost: { gold: 1 }, hp: 1, build: 1, dmg: 1 },
+      u: { name: 'U', kind: 'trainer', upgradeOnly: true, cost: { gold: 1 }, hp: 1, unit: 'a', every: 9 },
+    },
+    buildOrder: ['b', 'u', 'nope'] };
   assert.deepEqual(checkFaction(bad), [
-    'bad.units.a: unknown field "hunts"', 'bad.units.a: bad value for "pick": "closest"', 'bad.units.a: minRange must be below range',
+    'bad.units.a: unknown field "hunts"', 'bad.units.a: bad value for "pick": "closest"', 'bad.units.a: unknown field "constructor"',
+    'bad.units.a: minRange must be below range',
     'bad.buildings.b: unknown field "armorAmt"', 'bad.buildings.b: trains unknown unit "zz"',
+    'bad.buildings.b: missing "build"', 'bad.buildings.b: missing "every"',
+    'bad.buildings.t: missing "atk"', 'bad.buildings.t: missing "cd"', 'bad.buildings.t: missing "range"',
+    'bad.buildOrder: "u" is upgrade-only', 'bad.buildOrder: unknown building "nope"',
   ]);
+});
+
+test('a unit can target a unit spawned this step, and holds instead of walking', () => {
+  const s = newGame({ seed: 3 });
+  const c = cellCenter(1, 3, 0);
+  s.buildings.push({ id: s.nextId++, team: 1, key: 'barracks', cx: 3, cy: 0, x: c.x, y: c.y, hp: 1200, max: 1200, progress: 1, spawnT: 0.01, invested: { gold: 100 } });
+  const a = { id: s.nextId++, team: 0, key: 'archer', x: c.x, y: c.y + 2.6, hp: 207, cd: 9, target: 0, think: 0 };
+  s.units.push(a);
+  step(s);
+  const sp = s.units.find((u) => u.key === 'soldier');
+  assert.ok(sp && a.target === sp.id, 'targets the new Soldier');
+  assert.equal(a.y, c.y + 2.6, 'in range, so it does not move');
+});
+
+test('spawn progress runs 0 to 1 over the current timer, also once timers have slowed down', () => {
+  const s = newGame({ seed: 3 });
+  s.t = 700; // timers are 5 s longer by now
+  const c = cellCenter(0, 3, 1);
+  const b = { id: s.nextId++, team: 0, key: 'barracks', cx: 3, cy: 1, x: c.x, y: c.y, hp: 1200, max: 1200, progress: 1, spawnT: 0.01, invested: { gold: 100 } };
+  s.buildings.push(b);
+  const d = faction(s, 0).buildings.barracks;
+  step(s);
+  assert.equal(b.spawnLen, spawnEvery(s, d));
+  assert.ok(b.spawnLen > d.every);
+  assert.ok(spawnProgress(b, d) < 0.01, 'just after a spawn: empty');
+  while (b.spawnT > b.spawnLen / 2) step(s);
+  assert.ok(Math.abs(spawnProgress(b, d) - 0.5) < 0.01, `halfway: ${spawnProgress(b, d)}`);
+  // a match saved before spawnLen existed still draws something sensible
+  assert.ok(spawnProgress({ spawnT: 25 }, d) === 0 && spawnProgress({ spawnT: -1 }, d) === 1);
 });

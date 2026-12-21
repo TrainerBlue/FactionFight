@@ -103,6 +103,7 @@ export function armyHTML(sum, picks) {
     `Armor: ${shares(sum.armor)}${sum.flying ? `. Flying: ${pct(sum.flying)}` : ''}.`,
     `Units: ${counts(sum.types)}.`,
     training,
-    `By attack and armor alone (not HP, damage or cost), your units that hit them hardest: ${best}. That take the least from them: ${tough}.`,
+    best ? `By attack and armor alone (not HP, damage or cost), your units that hit them hardest: ${best}. That take the least from them: ${tough}.`
+      : `None of your unit types can hit this army (by attack and air/ground alone). That take the least from them: ${tough}.`,
   ].filter(Boolean).join('<br>');
 }

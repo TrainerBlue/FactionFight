@@ -15,7 +15,7 @@ No build step. Serve the folder and open it:
 ```sh
 npm run serve        # python3 -m http.server 8080
 # open http://localhost:8080
-npm test             # rules, commands, dock tap safety, determinism, balance, AI-vs-AI matches
+npm test             # rules, commands, mechanics, dock tap safety, determinism, balance, assets, AI-vs-AI matches
 npm run test:browser # the real page in Chromium and WebKit (needs Playwright and its browsers)
 npm run test:smoke   # AI-vs-AI matches drawn in Chromium and WebKit; must end exactly as in Node
 node tools/batch.mjs # AI-vs-AI match lengths for seeds 1-40 (the tuning notes below)
@@ -67,8 +67,8 @@ generator or an artist. Sounds are catalogued but not played yet.
 - **Bounties:** killing a unit pays its bounty; destroying a building (even one still being
   built) pays 20% of the gold put into it, or its own bounty if it has one (Treasure Box: 100).
   Both are cut by the same share as your income tax.
-- **Food:** the legendary building costs 1 food, and you have 1. Cancelling it, or losing
-  it once finished, gives the food back.
+- **Food:** the legendary building costs 1 food, and you have 1. Cancelling, selling or losing
+  it (finished or not) gives the food back.
 - **Cancel:** cancelling construction refunds the cost times the share of the HP construction
   has added so far that is still there (the 10% a building starts with does not count);
   cancelling an upgrade refunds it in full. Towers take 20 s to build, most buildings 3–6 s,
@@ -80,15 +80,16 @@ generator or an artist. Sounds are catalogued but not played yet.
 - **Units:** the first unit comes one full timer after a building is finished. Each later timer
   is the building's base timer plus 1 s for every 125 s of match time (+4 s at 10 minutes), as
   in the genre. Army cap: 50 per side (our own limit; the genre has none). A unit counts its
-  type's pop, 1 unless the type says otherwise (the swarm faction's cheaper units will count less); a building whose next
-  unit does not fit waits. The HUD shows your army against the cap.
+  type's pop, 1 unless the type says otherwise (the swarm faction's cheaper units will count
+  less); a building whose next unit does not fit waits. The HUD shows your army against the cap.
 - **Combat:** damage is attack × a multiplier from the attack-vs-armor table in
   `src/rules.js`, then cut by the target's armor amount: 1 / (1 + 0.06 × amount), so 6% less
   at 1 and 23% at 5. Magic ignores the armor amount; a magic resist share cuts it instead. Each
   unit's card shows both. Buildings have no amounts for now. Normal beats Medium, Pierce beats
-  Light, Magic beats Heavy, and Siege beats Fortified (buildings). Splash deals 100% within about a quarter of its radius, 65%
-  within about half, and 25% out to the edge. Only some attackers can hit flyers (in the placeholder
-  faction: ranged units, casters, flyers and towers); each unit's card says what it can hit.
+  Light, Magic beats Heavy, and Siege beats Fortified (buildings). Splash deals 100% within
+  about a quarter of its radius, 65% within about half, and 25% out to the edge. Only some
+  attackers can hit flyers (in the placeholder faction: ranged units, casters, flyers and
+  towers); each unit's card says what it can hit.
 - **Unit AI:** units walk to the enemy castle. They target enemy units and towers before
   other buildings, and always the nearest enemy unit; between buildings, the current target
   counts as 0.7 cells closer, so they only switch for a clearly closer one. Everything alive at
@@ -101,8 +102,8 @@ generator or an artist. Sounds are catalogued but not played yet.
   army button breaks it down: shares of their HP by attack and armor type and flying, unit types,
   the buildings they train from, and which of your unit types the attack/armor table favours
   against that mix (type matchup only, not stats or cost). Everything goes through one visibility
-  check, which shows every enemy except hidden ones (`hide`, and not detected);
-  fog of war can later limit it to what you have scouted.
+  check, which shows every enemy except hidden ones (`hide`, and not detected); the computer
+  opponent goes through it too. Fog of war can later limit it to what you have scouted.
 - **Buttons:** Speed cycles 1×, 2× and 0.5×. Menu pauses (switching tabs pauses too).
   The opponent's difficulty is chosen on the start and pause screens and remembered.
 
@@ -161,27 +162,29 @@ gold, +10 base income):
 
 | Level (both sides) | Median | 10th pct | 90th pct | Inside 8–12 min | Unfinished at 45 min |
 |---|---|---|---|---|---|
-| Easy | 16.6 min | 7.3 | 21.1 | 4 of 40 | 0 |
-| Normal | 13.1 min | 6.5 | 20.7 | 6 of 40 | 0 |
-| Hard | 11.7 min | 5.7 | 18.3 | 7 of 40 | 0 |
+| Easy | 15.9 min | 7.3 | 21.4 | 2 of 40 | 0 |
+| Normal | 13.0 min | 6.7 | 19.4 | 6 of 40 | 0 |
+| Hard | 11.4 min | 6.0 | 18.4 | 9 of 40 | 0 |
 
-A median over 40 matches moves by up to 3 minutes with the seeds: seeds 41–120 gave Normal 16.3
-and Hard 12.6. The spread is wide at every setting tried, so few matches land inside 8–12.
-Building HP is the lever: with the new unit stats and buildings at 1.5 times the genre's HP (the
-setting before), the medians were 18.6 and 17.5. Castle HP barely matters (5000 or 8000: within 0.2 minutes), because most matches
-are decided before the castle is reached. Normal keeps 100 gold in reserve before building, so a
-Normal mirror is slow; a person playing against Normal is the case that matters, and AI-vs-AI
-length is only a proxy for it. Neither the 50 cap (a side spends 2–3% of its time there) nor
-selling (the computer never sells) changes these.
+A median over 40 matches moves by up to about 4 minutes with the seeds: seeds 41–120 gave
+Normal 16.6 and Hard 12.3. The spread is wide at every setting tried, so few matches land
+inside 8–12. Building HP is the lever: with the current unit stats and buildings at 1.5 times the
+genre's HP (the setting before), the medians are 18.8 and 13.9. Castle HP barely matters (5000 or
+8000: within 0.2 minutes), because most matches are decided before the castle is reached.
+Normal keeps 100 gold in reserve before building, so a Normal mirror is slow; a person playing
+against Normal is the case that matters, and AI-vs-AI length is only a proxy for it. Neither the
+50 cap (a side spends about 1.5% of its time there: `atCap` in the batch summary) nor selling
+(the computer never sells) changes these.
 
 **Difficulty,** `node tools/ladder.mjs <a> <b>` (80 games each: seeds 1–40, each level in both
-seats): Hard beats Normal 91%, Normal beats Easy 93%, Hard beats Easy 100%.
+seats): Hard beats Normal 90%, Normal beats Easy 93%, Hard beats Easy 99%.
 
 **Comebacks.** `node tools/comeback.mjs 1 200` (Hard vs Hard) counts matches where one side had
 at least 1.5 times the other's total unit HP at a checkpoint and then lost; the noise is about ±4
-points. From minute 9: 21%, from minute 12: 22%. History: the open middle went from 5 to 9 cells
+points. From minute 9: 22%, from minute 12: 20%. History: the open middle went from 5 to 9 cells
 because it raised the minute-9 figure from 20% to 35%; armor amounts brought it down to 22%
-(none of the variants tried brought it back); the balance pass and building HP left it there.
+(none of the variants tried brought it back); the balance pass, building HP and later fixes
+left it there.
 The computer only partly adapts its army to the enemy's (it weighs new trainers by the type
 table), so this measures how far the rules let a lead run, not whether a person who answers with
 the right counter can turn a match: the counter matrix above is the measure of that.

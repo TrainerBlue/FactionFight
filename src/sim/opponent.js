@@ -2,7 +2,7 @@
 // the same information (the visible armies), with no resource bonus.
 
 import { GRID, DAMAGE, FIELD } from '../rules.js';
-import { faction, build, upgrade, strike, canAfford, buildingAt, bdef, udef, len } from './game.js';
+import { faction, build, upgrade, strike, canAfford, buildingAt, bdef, udef, len, isHidden } from './game.js';
 import { grossIncome } from './economy.js';
 import { rng } from './rng.js';
 
@@ -11,8 +11,8 @@ import { rng } from './rng.js';
 // counters, boxing earlier or striking sooner all made the opponent weaker in testing, so they are
 // not used as difficulty; see docs/open-questions.md.)
 export const LEVELS = {
-  // reserve: gold kept back before any build. AI vs AI, seeds 1-40 both sides, 8 x 20 field: Hard
-  // beats Normal 74%, Normal beats Easy 81%, Hard beats Easy 95%.
+  // reserve: gold kept back before any build. How often each level beats the others: README,
+  // Tuning notes (node tools/ladder.mjs).
   easy: { think: 4.0, counter: 0.2, boxAt: 30, strikeAt: 14, upgradeChance: 0.25, reserve: 200 },
   normal: { think: 4.0, counter: 0.2, boxAt: 30, strikeAt: 14, upgradeChance: 0.25, reserve: 100 },
   hard: { think: 4.0, counter: 0.2, boxAt: 30, strikeAt: 14, upgradeChance: 0.25, reserve: 0 },
@@ -26,7 +26,7 @@ export function stepOpponent(s, team, dt) {
   ai.t = L.think * (0.8 + rng(s) * 0.4);
 
   const p = s.players[team], f = faction(s, team);
-  const enemyUnits = s.units.filter((u) => u.team !== team);
+  const enemyUnits = s.units.filter((u) => u.team !== team && !isHidden(s, team, u)); // what it can see
   const inMyHalf = enemyUnits.filter((u) => (team === 1 ? u.y < FIELD.h / 2 : u.y > FIELD.h / 2));
 
   // 1. Rescue Strike on a big push into our half

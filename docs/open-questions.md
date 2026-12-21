@@ -34,7 +34,9 @@ history, not here.
    did not do it.
 4. First pass of about 15 buildings and 12 units per faction, growing to 16–18 later: OK?
 5. **Who hits air:** only Ranged (yes) and Siege (no) are defined. Line, Caster, Flyer, Tower?
-   (The placeholder faction: ranged units, casters, flyers and towers hit air.)
+   (The placeholder faction: ranged units, casters, flyers and towers hit air, so a flyer is a
+   hard counter to 4 of its 9 units: Soldier, Veteran, Champion, Catapult. The genre's rule is
+   the same: melee cannot hit flyers unless a unit says otherwise.)
 6. **Armor lean vs. fixed role armor.** The heavy faction leans Heavy and the swarm Light, but
    each role has a fixed armor type. Proposal: a faction may change the armor of at most 2 roles,
    paid for in stats, so counter-play still works by role.
@@ -44,8 +46,8 @@ history, not here.
 8. **Pop by worth?** Each unit type sets its own pop. If pop follows a unit's price (half the
    value per spawn, half the pop), the cap limits every army to about the same gold's worth,
    swarm or not. If swarm units count for less than their price, a capped swarm army holds more
-   value than a capped heavy army: an edge only late in long matches (the computer reaches the
-   cap in 2–3% of the time). Proposal: pop follows price, rounded to halves, unless a faction is
+   value than a capped heavy army: an edge only late in long matches (computer sides spend about
+   1.5% of their time at the cap). Proposal: pop follows price, rounded to halves, unless a faction is
    meant to win at the cap.
 9. **Building kinds beyond trainers:** Support (auras and effects, 1.2% income in the genre) and
    the genre's "Killing" kind (attacks the enemy base, 0.9% income). Both, one, or neither in v1?
@@ -75,8 +77,8 @@ history, not here.
    enlarged, so zoom as an accessibility aid is missing. Keep, or allow page zoom on the menus?
 7. **How difficulty works.** All levels play the same strongest tested way; easier levels keep a
    gold reserve before building (Normal 100, Easy 200). No level gets extra resources or
-   information. AI vs AI on the 8 × 20 field: Hard beats Normal 91%, Normal beats Easy 93%, Hard
-   beats Easy 100%. (An earlier design, where "harder" meant leaning on counters and buying boxes
+   information. AI vs AI on the 8 × 20 field: Hard beats Normal 90%, Normal beats Easy 93%, Hard
+   beats Easy 99%. (An earlier design, where "harder" meant leaning on counters and buying boxes
    sooner, turned out upside down: Easy beat Hard 74%.)
 8. **Selling.** Two taps (the first arms it for 4 s), because a sale cannot be undone. Not
    offered while a building is upgrading: in the genre the old building can still be sold then
@@ -86,10 +88,9 @@ history, not here.
    armor only (not HP, damage or cost). Helpful while learning, but it does some of the player's
    thinking, which works against reading the enemy being a skill later. Keep it, keep it only on
    Easy, or show the shares without naming units?
-
 10. **Upgraded units are priced at par** with the unit they replace: an upgrade gives the same
     value per gold, in fewer units (which matters at the army cap and saves grid squares). The
-    cap is rarely reached in AI matches (2–3% of the time), so that edge is small. Keep par, or
+    cap is rarely reached in AI matches (about 1.5% of the time), so that edge is small. Keep par, or
     give upgrades a premium (for example 10% more value per gold)?
 11. **Flyers are the strongest single pick.** At equal gold a Skimmer army beats every melee,
     caster and siege army, and loses only to Ranged, and Ranged beats it by less (it needs 1.35
@@ -106,8 +107,9 @@ history, not here.
 14. **Hiding and moving choices** (docs/factions.md, "Mechanics"): Heavy armor cannot be
     shoved and magic resist shortens a shove; flyers can be shoved; a leap can be cut short by a
     knockback and is still spent; a unit leaps even mid-fight; chain hops skip units the attacker
-    cannot see, while splash and line hits reach them unless the unit is `areaSafe`; a line hit
-    lands when the shot arrives, not as it passes; hiding timings are one value for every unit.
+    cannot see, while splash and line hits reach them unless the unit is `areaSafe`; the Strike
+    kills every enemy unit in its circle, hidden ones included (`areaSafe` too); a line hit lands
+    when the shot arrives, not as it passes; hiding timings are one value for every unit.
 
 ### D. Phones and platforms
 
@@ -124,8 +126,8 @@ history, not here.
    to hold up the game). For the app, bundle them, or use system fonts?
 4. **Low-end phones.** In emulation (CPU slowed 4×, 180 units on screen) the game ran at 30 fps
    and the simulation kept up; most time goes to drawing pixels. The cap is now 50 per side (100
-   on screen at most, more only with half-pop units). Options if needed: cap the drawing resolution at 2× on weak devices, or a "low
-   graphics" setting. Needs a real mid-range Android and an older iPhone to judge.
+   on screen at most, more only with half-pop units). Options if needed: cap the drawing
+   resolution at 2× on weak devices, or a "low graphics" setting. Needs a real mid-range Android and an older iPhone to judge.
 5. **Saving a match in progress.** Now: only the difficulty is saved; a match survives updates of
    the Claude artifact but not the app being closed. Save to the device when the app is hidden?
 
@@ -158,16 +160,12 @@ history, not here.
    identically in both engines.
 4. **A real mid-range Android phone** for frame rate (D4).
 
-### G. Balance (placeholder faction)
+### G. Computer opponent
 
-The placeholder faction's unit balance (which units are good value, how fast a pure rush wins)
-will be redone in the balance step with the counter-matrix test, so it is not listed here.
-
-1. **Skimmers (flyers) cannot be hit by Soldiers, Veterans, the Champion or Catapults**, which
-   makes the flyer a hard counter to 4 of the 9 units. Intended? (The genre's rule is the same:
-   melee units cannot hit flyers unless a unit says otherwise.)
-2. **Easy may be too easy:** on the old field, 5 of 6 scripted build orders beat it every time,
-   most in about 5 minutes. Fine for a first level, or soften its reserve?
+1. **Easy may be too easy.** Easy plays like Hard but keeps 200 gold in reserve before
+   building. An old measurement (before the longer field and the balance pass, with a tool since
+   removed) had 5 of 6 scripted build orders beating it, most in about 5 minutes; not re-measured.
+   Your own play against it is the better test. Fine for a first level, or soften its reserve?
 
 ## Decided
 
@@ -196,7 +194,7 @@ will be redone in the balance step with the counter-matrix test, so it is not li
   taking damage, no bounty to the enemy). *Built.*
 - **Information:** an enemy army summary for now; later, scouting should be a skill, so the
   summary is built to depend on what you can see once there is fog of war. *Built* (every enemy
-  is visible until there is fog of war).
+  that is not hidden is visible until there is fog of war).
 - **Backline:** several archetypes to reach the back row, a different mix per faction, each with
   its own counter (assassins: detection). The back row is any unit with attack range 1.8 cells
   or more (changed from 3, which only the Catapult reached). *Built*, tried only with test units
@@ -241,6 +239,8 @@ All in `src/rules.js` or the faction file, easy to turn back.
   yet: their Fortified type already sets how hard they are to break.
 
 - **Fair turn order:** every unit alive at the start of a simulation step acts in it, even if it
-  dies partway through, so list order never decides an even fight.
+  dies partway through, so list order never decides an even fight. Likewise who can see whom is
+  fixed for the step: a hidden unit that surfaces or attacks is revealed once every unit has
+  acted, and a detector killed during the step still detects until it ends.
 - **Determinism:** the simulation avoids math functions that can round differently between
   browsers (a test enforces it), so replays and online play can build on it.

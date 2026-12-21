@@ -4,7 +4,7 @@
 // always drawn here.
 
 import { FIELD, GRID, CASTLE, CASTLE_POS, STRIKE, UPGRADE_TIME } from '../rules.js';
-import { bdef, udef, faction, cellCenter, unitRadius, seenUnits, isCloaked } from '../sim/game.js';
+import { bdef, udef, faction, cellCenter, unitRadius, seenUnits, isCloaked, spawnProgress } from '../sim/game.js';
 import { TEAM, TEAM_DARK, ATK, TEXT, GOLD } from './palette.js';
 import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape } from './procedural.js';
 import { drawSprite, drawField } from './sprites.js';
@@ -74,7 +74,7 @@ export function draw(ctx, v, s, ui) {
     let prog = null, col = '#ffffff';
     if (b.progress < 1) prog = b.progress;
     else if (b.upgrading) { prog = b.upgrading.t / UPGRADE_TIME; col = GOLD; }
-    else if (d.unit && b.team === 0) prog = 1 - Math.max(0, b.spawnT) / d.every;
+    else if (d.unit && b.team === 0) prog = spawnProgress(b, d);
     if (prog !== null) {
       ctx.strokeStyle = col; ctx.lineWidth = 2.5;
       ctx.beginPath();
