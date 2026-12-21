@@ -7,7 +7,7 @@ import { FACTIONS } from '../src/factions/index.js';
 import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape } from '../src/render/procedural.js';
 import { ATK, GOLD } from '../src/render/palette.js';
 import { UNIT_ART_SCALE } from '../src/render/draw.js';
-import { CASTLE, FIELD } from '../src/rules.js';
+import { CASTLE, FIELD, TOWER } from '../src/rules.js';
 
 const BASE = { main: '#e8e8e8', dark: '#8f8f8f', gold: GOLD, goldDark: '#8a6412' };
 const MASK = { main: '#fff', dark: '#fff', gold: '#000', goldDark: '#000', atk: '#000', outline: '#000' };
@@ -22,7 +22,7 @@ function drawFrame(g, a, name, j, n, mask) {
       break;
     }
     case 'building': {
-      const f = FACTIONS[a.faction], d = f.buildings[a.key];
+      const f = FACTIONS[a.faction], d = f ? f.buildings[a.key] : TOWER; // the fixed tower belongs to no faction
       buildingShape(g, d, d.unit ? f.units[d.unit].role : null, w, { ...pal, atk: mask ? '#000' : ATK[d.atk] }, true);
       break;
     }

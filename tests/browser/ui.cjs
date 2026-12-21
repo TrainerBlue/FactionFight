@@ -176,6 +176,33 @@ async function run(engine, url) {
     }
   });
 
+  await check('tapping a tower shows its card; minute 8 announces the burning and marks the clock', async () => {
+    const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
+    const { ctx, p } = await open({}, hot);
+    await p.click('#ovButtons button'); await wait(p, 300);
+    const data = await p.evaluate(() => window.__snapshot());
+    await ctx.close();
+    const d = { ...data, s: { ...data.s, t: 479.5, units: [] } };
+    const r = await open({}, { fn: (d) => { window.claude = { hot: { data: d } }; }, arg: d });
+    await r.p.click('#ovButtons button'); // resume
+    const [x, y] = await r.p.evaluate(async () => {
+      const { createCamera } = await import('./src/render/view.js');
+      const { TOWER_POS } = await import('./src/rules.js');
+      const b = document.getElementById('stage').getBoundingClientRect();
+      const cam = createCamera(); cam.resize(b.width, b.height);
+      const [sx, sy] = cam.toScreen(TOWER_POS[0][1].x, TOWER_POS[0][1].y);
+      return [b.x + sx, b.y + sy];
+    });
+    await r.p.mouse.click(x, y); await wait(r.p, 150);
+    assert.match(await info(r.p), /^Your tower: \d+ \/ 2200 HP, Fortified\. Shoots units in range 2\.6/);
+    assert.deepEqual(await dock(r.p), ['Close'], 'nothing to sell or upgrade');
+    await wait(r.p, 900);
+    assert.match(await r.p.textContent('#toast'), /burns/);
+    assert.ok(await r.p.evaluate(() => document.getElementById('clock').classList.contains('burn')));
+    assert.deepEqual(r.p.errs, []);
+    await r.ctx.close();
+  });
+
   await check('the dock summarises the enemy army and opens a full breakdown', async () => {
     const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
     const { ctx, p } = await open({}, hot);

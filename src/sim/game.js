@@ -3,7 +3,7 @@
 // they call the command functions at the bottom.
 
 import {
-  FIELD, GRID, GRID_Y, CASTLE_POS, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE_TIME, SELL, ARMOR_PER_POINT, BACK_ROW_RANGE, HIDE, DASH,
+  FIELD, GRID, GRID_Y, CASTLE_POS, TOWER, TOWER_POS, BURN, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE_TIME, SELL, ARMOR_PER_POINT, BACK_ROW_RANGE, HIDE, DASH,
   SPAWN_SLOWDOWN, SPLASH,
 } from '../rules.js';
 import { FACTIONS } from '../factions/index.js';
@@ -12,7 +12,7 @@ import { rng } from './rng.js';
 
 export const BUILDING_R = 0.42;
 // Bump when saved matches can no longer be restored (renamed keys, new state shape).
-export const STATE_VERSION = 3; // 3: the field is longer (positions from 2 no longer fit)
+export const STATE_VERSION = 4; // 4: fixed towers
 const CASTLE_R = 0.95;
 
 export function newGame({ seed = Date.now() % 2147483647, factions = ['proving', 'proving'], difficulty = 'normal' } = {}) {
@@ -32,15 +32,24 @@ export function newGame({ seed = Date.now() % 2147483647, factions = ['proving',
       id: s.nextId++, team, key: 'castle', castle: true, x: p.x, y: p.y,
       hp: CASTLE.hp, max: CASTLE.hp, progress: 1,
     });
+    for (const at of TOWER_POS[team]) {
+      s.buildings.push({ id: s.nextId++, team, key: 'tower', tower: true, x: at.x, y: at.y, hp: TOWER.hp, max: TOWER.hp, progress: 1 });
+    }
   }
   return s;
 }
 
 // ---------- lookups ----------
 
+// Castles and the fixed towers: part of the map, not built, sold or upgraded by anyone.
+export const isFixed = (e) => !!(e.castle || e.tower);
+// Everything else either stands in a build grid (cx, cy) or is a unit.
+export const isUnit = (e) => e.cx === undefined && !isFixed(e);
+
 export const faction = (s, team) => FACTIONS[s.players[team].faction];
 export function bdef(s, b) {
   if (b.castle) return { name: 'Castle', kind: 'castle', hp: CASTLE.hp, armor: CASTLE.armor };
+  if (b.tower) return TOWER;
   return faction(s, b.team).buildings[b.key];
 }
 export const udef = (s, u) => faction(s, u.team).units[u.key];
@@ -58,13 +67,13 @@ export function armyPop(s, team) {
 }
 // how many units of this type still fit under the cap (the small epsilon absorbs float sums of 0.5s)
 export const roomFor = (s, team, d) => Math.max(0, Math.floor((UNIT_CAP - armyPop(s, team)) / popOf(d) + 1e-9));
-const radiusOf = (s, e) => (e.castle ? CASTLE_R : e.cx !== undefined ? BUILDING_R : unitRadius(udef(s, e)));
-const defOf = (s, e) => (e.cx !== undefined || e.castle ? bdef(s, e) : udef(s, e));
+const radiusOf = (s, e) => (e.castle ? CASTLE_R : isUnit(e) ? unitRadius(udef(s, e)) : BUILDING_R);
+const defOf = (s, e) => (isUnit(e) ? udef(s, e) : bdef(s, e));
 // the share of an attack of type `atk` that gets past d's armor amount or magic resist (rules.js)
 export const mitigation = (d, atk) =>
   atk === 'magic' ? 1 - (d.resist || 0) : 1 / (1 + ARMOR_PER_POINT * Math.max(0, d.armorAmt || 0));
-const armorOf = (s, e) => (e.cx !== undefined || e.castle ? 'fortified' : udef(s, e).armor);
-const isFlying = (s, e) => e.cx === undefined && !e.castle && !!udef(s, e).fly;
+const armorOf = (s, e) => (isUnit(e) ? udef(s, e).armor : 'fortified');
+const isFlying = (s, e) => isUnit(e) && !!udef(s, e).fly;
 
 export function cellCenter(team, cx, cy) {
   return { x: cx + 0.5, y: GRID_Y[team](cy) + (team === 0 ? 0.5 : -0.5) };
@@ -151,7 +160,10 @@ export function step(s, dt = TICK) {
 
 function stepBuilding(s, b, dt, idx) {
   if (b.hp <= 0) return;
-  if (b.castle) { b.hp = Math.min(b.max, b.hp + CASTLE.regen * dt); return; }
+  const burning = s.t > BURN.start && b.progress >= 1 && (BURN.castle || !b.castle);
+  if (burning) burn(b, dt);
+  if (b.castle) { if (!burning) b.hp = Math.min(b.max, b.hp + CASTLE.regen * dt); return; }
+  if (b.tower) { towerAttack(s, b, TOWER, dt, idx); return; }
   const d = bdef(s, b);
 
   if (b.progress < 1) {
@@ -185,8 +197,12 @@ function stepBuilding(s, b, dt, idx) {
       }
     }
   }
+}
 
-  if (d.kind === 'tower') towerAttack(s, b, d, dt, idx);
+// Burning never destroys anything: it stops at BURN.floor, and leaves alone what is already lower.
+function burn(b, dt) {
+  const floor = b.max * BURN.floor;
+  if (b.hp > floor) b.hp = Math.max(floor, b.hp - ((b.max - floor) * dt) / BURN.time);
 }
 
 // income is kept to whole hundredths, so adding and removing buildings never drifts (e.g. +9.999 shown as +9)
@@ -236,7 +252,7 @@ export const inBackRow = (d) => d.range >= BACK_ROW_RANGE;
 // viewer's detectors in reach. Used by targeting, towers, splash and line hits (areaSafe units),
 // chain hits, the enemy army summary and drawing; fog of war will extend it.
 export function isHidden(s, viewer, e) {
-  if (e.team === viewer || e.cx !== undefined || e.castle) return false;
+  if (e.team === viewer || !isUnit(e)) return false;
   return isCloaked(s, e) && !detected(s, viewer, e);
 }
 // the units team `viewer` can see (all of its own, and enemies that are not hidden)
@@ -269,13 +285,10 @@ function canHit(s, attackerDef, target) {
   return canHitType(attackerDef, isFlying(s, target));
 }
 
-function priority(s, e) {
-  if (e.castle) return 1;
-  if (e.cx !== undefined) return bdef(s, e).kind === 'tower' ? 3 : 1;
-  return 3;
+function priority(e) {
+  return isUnit(e) || e.tower ? 3 : 1;
 }
 
-const isUnit = (e) => e.cx === undefined && !e.castle;
 // gap from a unit's edge to a target's edge: what attack range is measured against
 const reachTo = (s, u, d, e) => edgeDist(s, u, e) - unitRadius(d);
 
@@ -301,7 +314,7 @@ function pickTarget(s, u, d, idx) {
     if (!canTarget(s, u, d, e)) return;
     const dd = edgeDist(s, u, e);
     if (dd > radius) return;
-    let pri = priority(s, e);
+    let pri = priority(e);
     if (d.hunt && isUnit(e) && inBackRow(udef(s, e))) pri = 4;
     let near = -dd;
     // stick with the current target only among buildings (genre: units always take the nearest unit)
@@ -571,7 +584,8 @@ function onDeath(s, e) {
   const killer = e.killedBy ? e.killedBy - 1 : null;
   if (e.castle) return; // the winner is decided in step(), after every death this tick; draw.js shows the ruins
   let bounty;
-  if (e.cx !== undefined) {
+  if (e.tower) bounty = 0; // a lost tower is setback enough; paying for it too would feed the leader
+  else if (!isUnit(e)) {
     // a building's own bounty if its faction file sets one, else 20% of the gold put into it (the
     // genre sets each by hand; 20% is what most of its base buildings pay). Paid even mid-construction.
     bounty = bdef(s, e).bounty ?? (e.invested?.gold || 0) * 0.2;
@@ -582,10 +596,10 @@ function onDeath(s, e) {
     const kp = s.players[killer], gross = grossIncome(kp);
     bounty *= gross > 0 ? netIncome(kp) / gross : 1;
     kp.gold += bounty;
-    if (e.cx === undefined) s.players[killer].kills++;
+    if (isUnit(e)) s.players[killer].kills++;
     if (bounty >= 1 && killer === 0) s.fx.push({ kind: 'text', x: e.x, y: e.y, text: `+${Math.floor(bounty)}`, color: 'gold', t: 0, life: 0.9 });
   }
-  s.fx.push({ kind: 'death', x: e.x, y: e.y, team: e.team, t: 0, life: 0.5, big: e.cx !== undefined });
+  s.fx.push({ kind: 'death', x: e.x, y: e.y, team: e.team, t: 0, life: 0.5, big: !isUnit(e) });
 }
 
 // What a building takes with it when it is destroyed or sold: its income, its Treasure Box bonus,
@@ -636,7 +650,7 @@ export function build(s, team, key, cx, cy) {
 
 export function upgrade(s, team, id, key) {
   const p = s.players[team], b = s.buildings.find((x) => x.id === id && x.team === team);
-  if (s.over || !b || b.castle || b.progress < 1 || b.upgrading) return 'not ready';
+  if (s.over || !b || isFixed(b) || b.progress < 1 || b.upgrading) return 'not ready';
   const d = bdef(s, b), nd = faction(s, team).buildings[key];
   if (!d.upgrades?.includes(key) || !nd) return 'not an upgrade';
   if (!canAfford(p, nd.cost)) return 'not enough resources';
@@ -649,7 +663,7 @@ export function upgrade(s, team, id, key) {
 // Cancel a building under construction (refund shrinks with damage taken) or an upgrade (full refund).
 export function cancel(s, team, id) {
   const p = s.players[team], b = s.buildings.find((x) => x.id === id && x.team === team);
-  if (s.over || !b || b.castle || b.hp <= 0) return 'nothing to cancel';
+  if (s.over || !b || isFixed(b) || b.hp <= 0) return 'nothing to cancel';
   if (b.upgrading) {
     const nd = faction(s, team).buildings[b.upgrading.key];
     pay(p, nd.cost, +1);
@@ -680,7 +694,7 @@ export const sellValue = (b) => (b.invested?.gold || 0) * SELL.share;
 // Not while it is upgrading: cancelling the upgrade first refunds it in full, which is never worse.
 export function sell(s, team, id) {
   const p = s.players[team], b = s.buildings.find((x) => x.id === id && x.team === team);
-  if (s.over || !b || b.castle || b.hp <= 0) return 'nothing to sell';
+  if (s.over || !b || isFixed(b) || b.hp <= 0) return 'nothing to sell';
   if (b.progress < 1) return 'still being built: cancel it instead';
   if (b.upgrading) return 'cancel the upgrade first';
   if (sellLock(s, b) > 0) return 'under attack: wait a moment';

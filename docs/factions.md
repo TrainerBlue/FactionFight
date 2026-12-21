@@ -37,13 +37,12 @@ Linker). The other 4 have one.
 | T1 | Build with gold | 6 unit buildings | 5 universal roles + 1 unique |
 | T2 | Upgrade a T1 building with gold | about 5 | stronger unit, longer timer |
 | T3 | Upgrade a T2 building with gold | 1–2 | elite or signature unit |
-| Other buildings | Build with gold | Tower + 1–2 support buildings | support buildings carry the faction's flavour (auras, healing, abilities) |
+| Support buildings | Build with gold | 1–2 | support buildings carry the faction's flavour (auras, healing, abilities) |
 | Treasure Box | Universal | 1 type | same for everyone |
 | Legendary | Costs 1 food | 1 | faction-unique |
 
-That is about 16–18 buildings and 12–14 unit types per faction, inside the genre's range. For the
-first playable version of each faction, I suggest starting smaller: 6 T1, 4 T2, 1 T3, tower,
-1 support, box, legendary (15 buildings, about 12 units).
+Decided for the first playable version of each faction: 6 T1, 1 support, the box and 1 legendary to
+place (9 buildings), plus 4 T2 and 1 T3 upgrades; 12 unit types. Later about 15–17 buildings.
 
 **Universal roles** (every faction has its own themed version of each)
 
@@ -54,7 +53,11 @@ first playable version of each faction, I suggest starting smaller: 6 T1, 4 T2, 
 | Caster | Magic | Light | ranged damage, sometimes an ability | Line, Siege (Heavy) |
 | Flyer | Pierce or Magic | Light, flying | melee can't hit it | depends on attack |
 | Siege | Siege, long range, ground only | Heavy | breaks buildings and towers | Fortified |
-| Tower | Pierce | Fortified | defence | Light units |
+
+Towers are not a faction role: each side has two fixed ones in the lane, the same for everyone
+(`TOWER` in `src/rules.js`). Ranged, Caster, Flyer and the towers hit air; Line and Siege do not,
+unless a unit's card says so. A faction may change the armor type of at most 2 roles, paid for in
+stats.
 
 The roles form a closed loop on purpose: Line beats Ranged, Ranged beats Caster, and Caster
 beats Line. No single role wins everything, so you always have a reason to build something
@@ -119,8 +122,10 @@ are in [`open-questions.md`](open-questions.md), section B. Nothing below is bui
 
 ### Animal Kingdom
 - **Theme:** the balanced faction, with a bit of everything: insects (cheap, small, counted for
-  less pop), predators (middle), birds (flyers) and megafauna such as elephants (heavy). More
-  options than the other factions, each weaker than a specialist's.
+  less pop), predators (middle), birds (flyers) and megafauna (heavy). More options than the
+  other factions, each weaker than a specialist's.
+- **Roles:** porcupine (Ranged), poison frog (Caster), gorilla throwing boulders (Siege), hawk
+  (Flyer), rhino (heavy front line), mammoth (legendary).
 - **Trait, Evolution:** once a minute it looks at which attack type has killed the most of its units;
   newly trained units take less damage from that type, up to about 15%. The answer is to switch
   damage types.
@@ -149,7 +154,7 @@ card; no unit in the game uses any of them yet except splash):
 | Field | Mechanic and settings |
 |---|---|
 | `hide: { reveal, passUnder, areaSafe }` | **Hiding.** Starts concealed: the enemy cannot target, draw, tap or count it unless one of its detectors is in reach. `reveal: 'attack'`: seen for 1.5 s after each attack (invisibility). `reveal: 'surface'`: comes out for good when its first target is in range, 0.6 s before it can attack (burrowing). `passUnder: true`: while concealed, passes under ground units. `areaSafe: true`: while hidden from the attacker, splash and line hits miss it. Your own concealed units are drawn faded |
-| `detect` (units and towers) | **Detection.** Reveals hidden enemy units within this many cells; a tower only once built |
+| `detect` (units and buildings) | **Detection.** Reveals hidden enemy units within this many cells; a building only once built. The fixed towers do not detect |
 | `spread: { shape, ... }` | **Extra targets for one hit.** `{ shape: 'splash', radius }`: everything around the impact, in rings (100/65/25%). `{ shape: 'chain', jumps, range, falloff }`: hops from the unit hit to the nearest enemy unit it can see and hit within `range` (centre to edge) that this chain has not hit, `jumps` times, times `falloff` each hop. `{ shape: 'line', length }`: every enemy unit touching the line from the attacker through the target and `length` beyond takes the full damage once |
 | `shove` | **Forced movement on hit.** Positive: knockback, this many cells away from the attacker. Negative: pull, toward it, stopping when they touch. Not Heavy armor or buildings; magic resist shortens it. Splash and line hits shove every unit they damage; chain hops do not |
 | `leap` | **Self movement.** Once per life, jumps onto the nearest back-row enemy it may attack that is out of attack range but within this many cells (edge to edge), landing beside it; ground units do not block it. Not while waiting to surface |
@@ -193,7 +198,7 @@ which settings.
 
 | Archetype | How it gets to the back | Its counter | Made from | Fits |
 |---|---|---|---|---|
-| **Assassin** (the genre has one: invisible, hunts the softest target) | Invisible while moving; ignores front-liners; picks light-armored, low-HP, ranged or caster targets | **Detection** (a tower or unit that reveals invisible units nearby); a bodyguard | `hide` (reveal on attack), `hunt`, `pick: 'weakest'`; countered by `detect` | Open |
+| **Assassin** (the genre has one: invisible, hunts the softest target) | Invisible while moving; ignores front-liners; picks light-armored, low-HP, ranged or caster targets | **Detection** (a building or unit that reveals invisible units nearby); a bodyguard | `hide` (reveal on attack), `hunt`, `pick: 'weakest'`; countered by `detect` | Open |
 | **Sniper** | Very long range; prefers back-row targets over the nearest | Fast divers or flyers that reach it; Heavy armor (Pierce does little to it) | Long `range`, `hunt: 'backrow'` | Open |
 | **Burrower** | Travels underground, cannot be hit, surfaces behind the front line | **Detection** also reveals it; splash where it surfaces; it is fragile once up | `hide` (surface, passUnder, areaSafe); countered by `detect` | Sporadia, or Animal Kingdom (insects) |
 | **Leaper** | Once per life, jumps over the front line onto a back-row unit | Stuns or slows; a sturdier back row; it lands alone among enemies | `leap`, `hunt: 'backrow'` | Clockwork (rocket pack) |

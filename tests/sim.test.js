@@ -1,11 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, build, upgrade, cancel, strike, cellCenter, armyPop, faction, sell, sellLock, spawnEvery, spawnProgress } from '../src/sim/game.js';
-import { ECON, FIELD, GRID, UNIT_CAP, ATTACK_TYPES, ARMOR_TYPES } from '../src/rules.js';
+import { ECON, BURN, CASTLE, TOWER, FIELD, GRID, UNIT_CAP, ATTACK_TYPES, ARMOR_TYPES } from '../src/rules.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { checkFaction } from '../src/factions/check.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 import { TICK } from '../src/rules.js';
+
+// an empty lane, for tests of units on their own
+function noTowers(s) { s.buildings = s.buildings.filter((b) => !b.tower); return s; }
 
 function run(seed, difficulty = 'normal', maxMin = 40) {
   const s = newGame({ seed, difficulty });
@@ -71,10 +74,8 @@ test('finished trainer adds income, then spawns', () => {
 
 test('a tower can shoot anything that can shoot it', () => {
   const s = newGame({ seed: 9 });
-  build(s, 1, 'tower', 3, 0);
-  for (let i = 0; i < 100; i++) step(s);
-  const t = s.buildings.find((b) => b.key === 'tower');
-  s.units.push({ id: 5000, team: 0, key: 'marksman', x: t.x, y: t.y + 6, hp: 420, cd: 0, target: 0, think: 0 });
+  const t = s.buildings.find((b) => b.tower && b.team === 1);
+  s.units.push({ id: 5000, team: 0, key: 'marksman', x: t.x, y: t.y + 5, hp: 420, cd: 0, target: 0, think: 0 });
   for (let i = 0; i < 600; i++) step(s);
   const u = s.units.find((x) => x.id === 5000);
   assert.ok(!u || u.hp < 420, 'the marksman took tower fire');
@@ -120,7 +121,7 @@ test('AI vs AI matches finish', () => {
 });
 
 test('cancelling an undamaged building refunds in full at every moment of construction', () => {
-  for (const key of ['barracks', 'workshop', 'tower', 'box', 'arena']) {
+  for (const key of ['barracks', 'workshop', 'box', 'arena']) {
     for (let ticks = 0; ticks < 120; ticks += 1) {
       const s = newGame({ seed: 12 });
       const p = s.players[0];
@@ -230,7 +231,7 @@ test('spawn timers grow by 1 s per 125 s of match time', () => {
 
 test('two units that kill each other in the same step both die, whichever acts first', () => {
   for (const order of [[0, 1], [1, 0]]) {
-    const s = newGame({ seed: 32 });
+    const s = noTowers(newGame({ seed: 32 }));
     const mk = (id, team, y) => ({ id, team, key: 'soldier', x: 4, y, hp: 1, cd: 0, target: 0, think: 0 });
     const us = [mk(900, 0, 8.2), mk(901, 1, 7.8)];
     s.units.push(us[order[0]], us[order[1]]);
@@ -320,7 +321,7 @@ test('selling: half the gold put in, upgrades included, income goes, enemy gets 
 });
 
 test('a building cannot be sold for 5 s after enemy damage', () => {
-  const s = newGame({ seed: 22 });
+  const s = noTowers(newGame({ seed: 22 }));
   s.players[0].gold = 1000;
   build(s, 0, 'barracks', 2, 1);
   const b = s.buildings.at(-1);
@@ -355,7 +356,7 @@ test('selling a Treasure Box removes its bonus; selling a legendary gives its fo
 
 // the first hit an `atk` unit lands on a `def` unit that does not strike back
 function firstHit(atk, def) {
-  const s = newGame({ seed: 40 });
+  const s = noTowers(newGame({ seed: 40 }));
   const t = { id: 901, team: 1, key: def, x: 4, y: 8.0, hp: 5000, cd: 99, target: 0, think: 99 };
   s.units.push({ id: 900, team: 0, key: atk, x: 4, y: 8.4, hp: 9999, cd: 0, target: 0, think: 0 }, t);
   for (let i = 0; i < 200 && t.hp === 5000; i++) step(s);
@@ -382,7 +383,7 @@ test('faction files: every field is one the game reads, with a value it understa
   const bad = { id: 'bad', units: { a: { name: 'A', hp: 1, atk: 'normal', armor: 'heavy', dmg: 1, cd: 1, range: 2, speed: 1, hunts: 'backrow', pick: 'closest', minRange: 3, constructor: 'x' } },
     buildings: {
       b: { name: 'B', kind: 'trainer', cost: { gold: 1 }, hp: 1, unit: 'zz', armorAmt: 2 },
-      t: { name: 'T', kind: 'tower', cost: { gold: 1 }, hp: 1, build: 1, dmg: 1 },
+      t: { name: 'T', kind: 'tower', cost: { gold: 1 }, hp: 1, build: 1 },
       u: { name: 'U', kind: 'trainer', upgradeOnly: true, cost: { gold: 1 }, hp: 1, unit: 'a', every: 9 },
     },
     buildOrder: ['b', 'u', 'nope'] };
@@ -391,13 +392,13 @@ test('faction files: every field is one the game reads, with a value it understa
     'bad.units.a: minRange must be below range',
     'bad.buildings.b: unknown field "armorAmt"', 'bad.buildings.b: trains unknown unit "zz"',
     'bad.buildings.b: missing "build"', 'bad.buildings.b: missing "every"',
-    'bad.buildings.t: missing "atk"', 'bad.buildings.t: missing "cd"', 'bad.buildings.t: missing "range"',
+    'bad.buildings.t: bad value for "kind": "tower"',
     'bad.buildOrder: "u" is upgrade-only', 'bad.buildOrder: unknown building "nope"',
   ]);
 });
 
 test('a unit can target a unit spawned this step, and holds instead of walking', () => {
-  const s = newGame({ seed: 3 });
+  const s = noTowers(newGame({ seed: 3 }));
   const c = cellCenter(1, 3, 0);
   s.buildings.push({ id: s.nextId++, team: 1, key: 'barracks', cx: 3, cy: 0, x: c.x, y: c.y, hp: 1200, max: 1200, progress: 1, spawnT: 0.01, invested: { gold: 100 } });
   const a = { id: s.nextId++, team: 0, key: 'archer', x: c.x, y: c.y + 2.6, hp: 207, cd: 9, target: 0, think: 0 };
@@ -425,7 +426,7 @@ test('spawn progress runs 0 to 1 over the current timer, also once timers have s
   assert.ok(spawnProgress({ spawnT: 25 }, d) === 0 && spawnProgress({ spawnT: -1 }, d) === 1);
 });
 
-test('the computer buys one Treasure Box at a time, once it has 9 other buildings; it cannot be an opening', () => {
+test('the computer buys one Treasure Box at a time, once it has 3 other buildings; it cannot be an opening', () => {
   assert.ok(ECON.startGold < FACTIONS.proving.buildings.box.cost.gold, 'not affordable at the start');
   const seen = new Set();
   let most = 0, fewestBefore = Infinity;
@@ -433,7 +434,7 @@ test('the computer buys one Treasure Box at a time, once it has 9 other building
     const s = newGame({ seed, difficulty: 'hard' });
     while (!s.over && s.t < 20 * 60) {
       for (const team of [0, 1]) {
-        const own = () => s.buildings.filter((b) => b.team === team && !b.castle);
+        const own = () => s.buildings.filter((b) => b.team === team && b.cx !== undefined);
         const before = own().length;
         stepOpponent(s, team, TICK);
         const boxes = own().filter((b) => b.key === 'box');
@@ -444,5 +445,55 @@ test('the computer buys one Treasure Box at a time, once it has 9 other building
     }
   }
   assert.equal(most, 1);
-  assert.ok(fewestBefore >= 9, `one was bought with ${fewestBefore} other buildings`);
+  assert.ok(fewestBefore >= 3, `one was bought with ${fewestBefore} other buildings`);
+});
+
+test('fixed towers: two per side, mirrored, not anybody\'s to build, sell or upgrade, and no bounty', () => {
+  const s = newGame({ seed: 50 });
+  const at = (team) => s.buildings.filter((b) => b.tower && b.team === team).map((b) => [b.x, b.y]);
+  // field 8 x 20: middle line at 10, team 0's grid starts at 14.5
+  assert.deepEqual(at(0), [[4, 12], [4, 13.5]]);
+  assert.deepEqual(at(1), [[4, 8], [4, 6.5]]);
+  const t = s.buildings.find((b) => b.tower && b.team === 0);
+  assert.equal(build(s, 0, 'tower', 0, 0), 'unknown building');
+  assert.equal(sell(s, 0, t.id), 'nothing to sell');
+  assert.equal(cancel(s, 0, t.id), 'nothing to cancel');
+  assert.equal(upgrade(s, 0, t.id, 'hall'), 'not ready');
+  const gold = s.players[1].gold, kills = s.players[1].kills;
+  t.hp = 0; t.killedBy = 2;
+  step(s);
+  assert.ok(!s.buildings.includes(t));
+  assert.equal(s.players[1].gold, gold);
+  assert.equal(s.players[1].kills, kills, 'a tower is not a unit kill');
+});
+
+test('an army without siege can break through both towers and win', () => {
+  const s = newGame({ seed: 51 });
+  for (let i = 0; i < 24; i++) s.units.push({ id: 6000 + i, team: 0, key: i % 2 ? 'soldier' : 'archer', x: 1 + (i % 8) * 0.8, y: 14 + Math.floor(i / 8) * 0.5, hp: i % 2 ? 155 : 207, cd: 0, target: 0, think: 0 });
+  while (!s.over && s.t < 6 * 60) step(s);
+  assert.ok(s.over && s.over.winner === 0, `not over after ${s.t} s`);
+});
+
+test('burning: from minute 8 buildings, towers and castles fall to 10% health and stop there', () => {
+  assert.equal(BURN.start, 8 * 60); // decided: minute 8, down to 10%
+  assert.equal(BURN.floor, 0.1);
+  const s = newGame({ seed: 52 });
+  s.players[0].gold = 1000;
+  build(s, 0, 'barracks', 0, 3); const b = s.buildings.at(-1);
+  finish(s, b);
+  const castle = s.buildings.find((x) => x.castle && x.team === 0), tower = s.buildings.find((x) => x.tower && x.team === 0);
+  const low = s.buildings.find((x) => x.tower && x.team === 1);
+  s.t = BURN.start - 10; castle.hp -= 1000;
+  for (let i = 0; i < 9 / TICK; i++) step(s);
+  assert.equal(b.hp, b.max, 'not before');
+  assert.ok(Math.abs(castle.hp - (CASTLE.hp - 1000 + 9 * CASTLE.regen)) < 1e-6, 'the castle still regenerates');
+  low.hp = TOWER.hp * 0.05;
+  s.units = [];
+  for (let i = 0; i < (1 + BURN.time / 2) / TICK; i++) { step(s); s.units = []; }
+  for (const x of [b, tower]) assert.ok(Math.abs(x.hp / x.max - 0.55) < 0.001, `${x.key} halfway: ${x.hp / x.max}`);
+  assert.ok(castle.hp < castle.max * 0.55, 'the castle burns and does not regenerate');
+  for (let i = 0; i < BURN.time / TICK; i++) { step(s); s.units = []; }
+  for (const x of [b, tower, castle]) assert.ok(Math.abs(x.hp / x.max - 0.1) < 1e-9, `${x.key} at the floor: ${x.hp / x.max}`);
+  assert.equal(low.hp, TOWER.hp * 0.05, 'already lower: left alone');
+  assert.equal(sellLock(s, b), 0, 'burning is not an attack, so it can be sold');
 });

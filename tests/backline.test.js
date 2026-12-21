@@ -48,13 +48,18 @@ const lab = {
   buildings: {
     ...P.buildings,
     den: { name: 'Den', kind: 'trainer', cost: { gold: 100 }, hp: 1000, build: 3, unit: 'mole', every: 20 },
-    beacon: { ...P.buildings.tower, name: 'Beacon', detect: 3 },
+    beacon: { name: 'Beacon', kind: 'support', cost: { gold: 100 }, hp: 1000, build: 3, detect: 3 },
   },
   buildOrder: [],
 };
 FACTIONS.lab = lab;
 
-const game = () => newGame({ seed: 3, factions: ['lab', 'lab'] });
+// an empty lane unless a test wants the fixed towers
+const game = (towers = false) => {
+  const s = newGame({ seed: 3, factions: ['lab', 'lab'] });
+  if (!towers) s.buildings = s.buildings.filter((b) => !b.tower);
+  return s;
+};
 let nextId = 9000;
 // a unit ready to act at once (concealed if it hides, as when spawned); team 0 marches toward
 // small y, team 1 toward large y
@@ -118,7 +123,7 @@ test('minimum range: an enemy too close is never a target, and the unit holds in
   assert.deepEqual([lob.x, lob.y], [4, 14], 'held its ground');
 });
 
-test('invisible units: unseen and untargetable until they attack or are detected; detection works from units and towers', () => {
+test('invisible units: unseen and untargetable until they attack or are detected; detection works from units and buildings', () => {
   const s = game();
   const sin = put(s, 1, 'assassin', 4, 10.5, { cd: 99 }); // not attacking yet
   const archer = put(s, 0, 'archer', 4, 12);
@@ -147,7 +152,7 @@ test('invisible units: unseen and untargetable until they attack or are detected
   w.hp = 0; step(s);
   assert.equal(isHidden(s, 0, sin), true);
 
-  // a detecting tower, once finished
+  // a detecting building, once finished
   s.players[0].gold = 1000;
   build(s, 0, 'beacon', 4, 0);
   const b = s.buildings.at(-1);
@@ -160,11 +165,8 @@ test('invisible units: unseen and untargetable until they attack or are detected
 });
 
 test('a tower does not shoot an invisible unit it cannot detect', () => {
-  const s = game();
-  s.players[0].gold = 1000;
-  build(s, 0, 'tower', 4, 0);
-  const b = s.buildings.at(-1);
-  b.progress = 1; b.hp = b.max;
+  const s = game(true);
+  const b = s.buildings.find((x) => x.tower && x.team === 0);
   const sin = put(s, 1, 'assassin', b.x, b.y - 1.2, { cd: 99 });
   const hp = sin.hp;
   run(s, 2);

@@ -3,7 +3,7 @@
 // otherwise. The game's own overlays (grid, selection, progress rings, HP bars, text) are
 // always drawn here.
 
-import { FIELD, GRID, CASTLE, CASTLE_POS, STRIKE, UPGRADE_TIME } from '../rules.js';
+import { FIELD, GRID, CASTLE, CASTLE_POS, TOWER, STRIKE, UPGRADE_TIME } from '../rules.js';
 import { bdef, udef, faction, cellCenter, unitRadius, seenUnits, isCloaked, spawnProgress } from '../sim/game.js';
 import { TEAM, TEAM_DARK, ATK, TEXT, GOLD } from './palette.js';
 import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape } from './procedural.js';
@@ -64,7 +64,8 @@ export function draw(ctx, v, s, ui) {
     if (b.castle) { drawCastle(ctx, v, b); continue; }
     const d = bdef(s, b);
     ctx.globalAlpha = b.progress < 1 ? 0.55 + 0.45 * b.progress : 1;
-    drawBuilding(ctx, s, x, y, k, b.team, b.key, b.progress);
+    if (b.tower) drawTower(ctx, s, x, y, k, b.team);
+    else drawBuilding(ctx, s, x, y, k, b.team, b.key, b.progress);
     ctx.globalAlpha = 1;
     if (ui.selected === b.id) {
       ctx.strokeStyle = GOLD; ctx.lineWidth = 3;
@@ -128,6 +129,13 @@ function rectW(ctx, v, x, y, w, h, fill) {
   const [ax, ay] = v.toScreen(x, y), [bx, by] = v.toScreen(x + w, y + h);
   ctx.fillStyle = fill;
   ctx.fillRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay));
+}
+
+function drawTower(ctx, s, x, y, k, team) {
+  if (drawSprite(ctx, 'tower', x, y, k, k, { team, anim: 'idle', t: s.t })) return;
+  ctx.save(); ctx.translate(x, y);
+  buildingShape(ctx, TOWER, null, k, { ...teamPal(team), atk: ATK[TOWER.atk] });
+  ctx.restore();
 }
 
 // A building's image fills one cell, upright.

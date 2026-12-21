@@ -9,6 +9,7 @@ Every image and sound the game uses. Images marked *placeholder* are generated s
 | Kind | final | placeholder | needed | total |
 |---|---:|---:|---:|---:|
 | castle | 0 | 1 | 0 | 1 |
+| building | 0 | 11 | 0 | 11 |
 | ruins | 0 | 1 | 0 | 1 |
 | terrain | 0 | 1 | 0 | 1 |
 | projectile | 0 | 5 | 0 | 5 |
@@ -18,7 +19,6 @@ Every image and sound the game uses. Images marked *placeholder* are generated s
 | appIcon | 0 | 1 | 0 | 1 |
 | sound | 0 | 0 | 20 | 20 |
 | unit | 0 | 9 | 0 | 9 |
-| building | 0 | 11 | 0 | 11 |
 | **all** | **0** | **37** | **20** | **57** |
 
 Sounds are listed so they can be made, but the game does not play sound yet.
@@ -64,6 +64,7 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | Asset | Status | File | Size | Team mask |
 |---|---|---|---|---|
 | castle | placeholder | `assets/castle.png` | 320 x 520 | `assets/castle.team.png` |
+| tower | placeholder | `assets/tower.png` | 192 x 192 | `assets/tower.team.png` |
 | ruins | placeholder | `assets/ruins.png` | 320 x 520 | — |
 | terrain/field | placeholder | `assets/terrain/field.png` | 1280 x 512 | — |
 | projectile/normal | placeholder | `assets/projectile/normal.png` | 32 x 32 | — |
@@ -117,7 +118,6 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | building/proving/spire (Arcane Spire) | placeholder | `assets/building/proving/spire.png` | 192 x 192 | `assets/building/proving/spire.team.png` |
 | building/proving/aerie (Aerie) | placeholder | `assets/building/proving/aerie.png` | 192 x 192 | `assets/building/proving/aerie.team.png` |
 | building/proving/workshop (Workshop) | placeholder | `assets/building/proving/workshop.png` | 192 x 192 | `assets/building/proving/workshop.team.png` |
-| building/proving/tower (Tower) | placeholder | `assets/building/proving/tower.png` | 192 x 192 | `assets/building/proving/tower.team.png` |
 | building/proving/box (Treasure Box) | placeholder | `assets/building/proving/box.png` | 192 x 192 | `assets/building/proving/box.team.png` |
 | building/proving/arena (Champion Arena) | placeholder | `assets/building/proving/arena.png` | 192 x 192 | `assets/building/proving/arena.team.png` |
 
@@ -128,6 +128,10 @@ Each image brief below is complete on its own and can be given to an image gener
 ### castle
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Fortified castle: walls, corner towers, gate facing right toward the battle. Team-coloured banners and roofs. Three-quarter top-down view (camera above and in front), as the units are drawn. Transparent background; it fills the image, which is its footprint plus a little room for towers and rubble. Facing right; the game mirrors it to face left. Size: 320x520 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### tower
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Defensive arrow tower that stands in the lane from the start: stone tower with a wooden top and arrow slits. The same for every faction. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
 ### ruins
 
@@ -340,10 +344,6 @@ Match music loop, building tension, 2–3 min. MP3 or OGG, mono, 44.1 kHz; effec
 ### building/proving/workshop — Workshop
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Siege workshop: timber yard with a crane and spare wheels. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
-
-### building/proving/tower — Tower
-
-> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Defensive arrow tower: stone tower with a wooden top and arrow slits. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
 ### building/proving/box — Treasure Box
 

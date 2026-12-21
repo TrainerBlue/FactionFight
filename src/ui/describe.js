@@ -1,7 +1,7 @@
 // Text shown in the dock: costs, unit and building cards. Returns HTML built only from game data
 // (faction files and rules), never from anything a person typed.
 
-import { LABEL, DAMAGE, ARMOR_TYPES, ATTACK_TYPES, ECON } from '../rules.js';
+import { LABEL, DAMAGE, ARMOR_TYPES, ATTACK_TYPES, ECON, TOWER } from '../rules.js';
 import { faction, spawnEvery } from '../sim/game.js';
 import { incomeGain } from '../sim/economy.js';
 
@@ -62,6 +62,8 @@ export function unitLine(d) {
   return `<b>${d.name}</b> ${d.hp} HP · ${armorText(d)} · ${LABEL[d.atk]} ${d.dmg}${d.spread?.shape === 'splash' ? ' splash' : ''} · range ${d.range} · ${reach}${hitsText(d)}. ${strongWeak(d)}${more ? ` ${more}` : ''}`;
 }
 
+export const towerLine = () => `Shoots units in range ${TOWER.range}: ${LABEL[TOWER.atk]} ${TOWER.dmg} every ${TOWER.cd}s, ${hitsText(TOWER)}. Cannot be rebuilt.`;
+
 export function buildingLine(s, team, key) {
   const f = faction(s, team), d = f.buildings[key];
   const gains = [];
@@ -70,7 +72,6 @@ export function buildingLine(s, team, key) {
   if (d.box) gains.push('income ×');
   let what = '';
   if (d.unit) what = `every ${spawnEvery(s, d)}s${d.count > 1 ? ` ×${d.count}` : ''} → ${unitLine(f.units[d.unit])}`;
-  else if (d.kind === 'tower') what = `Shoots units in range ${d.range}: ${LABEL[d.atk]} ${d.dmg} every ${d.cd}s, ${hitsText(d)}.`;
   else if (d.box) what = `Multiplies your income: +${Math.round(ECON.box.first * 100)}% for the first box, a little less for each one after.`;
   return `<b>${d.name}</b>${d.legendary ? ' (legendary, uses food)' : ''}: ${what} ${gains.length ? `<span style="color:var(--gold)">${gains.join(', ')}.</span>` : ''}`;
 }

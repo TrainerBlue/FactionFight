@@ -46,6 +46,7 @@ export const SPEC = {
 
 const SHARED = [
   { id: 'castle', kind: 'castle', brief: 'Fortified castle: walls, corner towers, gate facing right toward the battle. Team-coloured banners and roofs.' },
+  { id: 'tower', kind: 'building', brief: 'Defensive arrow tower that stands in the lane from the start: stone tower with a wooden top and arrow slits. The same for every faction.' },
   { id: 'ruins', kind: 'ruins', brief: 'The same castle destroyed: broken walls, rubble, smoke. No team colour.' },
   { id: 'terrain/field', kind: 'terrain', brief: 'The whole battlefield, landscape, seen from above: a castle clearing at each end (left and right), grass beside the build areas, and an open dirt lane through the middle. Calm, low contrast so units stand out. Build squares are drawn by the game, not in the image.' },
   ...['normal', 'pierce', 'magic', 'siege', 'chaos'].map((atk) => ({

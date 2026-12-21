@@ -5,7 +5,7 @@
 // in src/ui/describe.js.
 
 import { DAMAGE } from '../rules.js';
-import { faction, udef, bdef, canHitType, mitigation, isHidden } from './game.js';
+import { faction, udef, bdef, canHitType, mitigation, isHidden, isFixed } from './game.js';
 
 export const visible = (s, viewer, e) => !isHidden(s, viewer, e);
 
@@ -27,7 +27,7 @@ export function armySummary(s, viewer) {
     types.set(d.name, (types.get(d.name) || 0) + 1);
   }
   for (const b of s.buildings) {
-    if (b.team !== enemy || b.castle || b.progress < 1 || !visible(s, viewer, b)) continue;
+    if (b.team !== enemy || isFixed(b) || b.progress < 1 || !visible(s, viewer, b)) continue;
     const d = bdef(s, b);
     if (d.unit) trainers.set(d.name, (trainers.get(d.name) || 0) + 1);
   }

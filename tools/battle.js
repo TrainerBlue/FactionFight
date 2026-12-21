@@ -85,6 +85,7 @@ export function battle(armies, { seed = 1, budget, maxT = 180, factions = ['prov
   // castles stay out of it: an army that cannot hit the other (melee against flyers) walks on to
   // the castle, and a destroyed castle would end the match
   for (const b of s.buildings) if (b.castle) b.hp = b.max = 1e12;
+  s.buildings = s.buildings.filter((b) => !b.tower); // army against army, no towers in the way
   const r = prng(seed * 7919 + 13);
   const front = [FIELD.h / 2 + MIDDLE / 2, FIELD.h / 2 - MIDDLE / 2];
   const worth = new Map(); // unit id -> its share of the price at full HP (after HP scaling)

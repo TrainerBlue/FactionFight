@@ -23,6 +23,22 @@ export const GRID_Y = [
 export const CASTLE_POS = [{ x: FIELD.w / 2, y: FIELD.h - 0.85 }, { x: FIELD.w / 2, y: 0.85 }];
 export const CASTLE = { hp: 8000, regen: 3, armor: 'fortified', w: 2.2, h: 1.2 };
 
+// Two fixed towers per side, on the lane's centre line: nobody builds them, and a destroyed one is
+// gone for good. The outer one stands 2 cells back from the middle line, the inner one 1 cell in
+// front of the build grid. They are the same for every faction and pay no bounty.
+export const TOWER = {
+  name: 'Tower', kind: 'tower', armor: 'fortified', hp: 2200, atk: 'pierce', dmg: 45, cd: 1, range: 2.6, air: true,
+};
+export const TOWER_POS = [
+  [FIELD.h / 2 + 2, FRONT[0] - 1],
+  [FIELD.h / 2 - 2, FRONT[1] + 1],
+].map((ys) => ys.map((y) => ({ x: FIELD.w / 2, y })));
+
+// From `start` seconds on, every finished building, tower and castle burns: it loses health
+// steadily, on the pace of full to `floor` (a share of its full health) in `time` seconds, and
+// never below that. It makes a stalled match end. The castle does not regenerate while it burns.
+export const BURN = { start: 480, floor: 0.1, time: 120, castle: true };
+
 export const TICK = 1 / 20; // simulation step
 
 export const ECON = {
@@ -31,13 +47,12 @@ export const ECON = {
   startIncome: 10,
   incomeInterval: 10,
   // share of a building's gold cost added to base income when it is finished.
-  // econ (Treasure Box) 1.2%: the figure the genre's design notes give. The Dota 2 recreation's
-  // code actually pays 0.9% for the box, because it classes it as a "Killing" building.
-  incomePct: { trainer: 0.02, siege: 0.018, support: 0.012, tower: 0.008, econ: 0.012 },
-  // The first box adds 50% (genre: 25%), each later one 15% less than the one before. At its 600 gold
-  // price a 25% box lost to buying none at every timing tested; at 50% it loses early and breaks
-  // even from about 6 buildings on (README, Tuning notes).
-  box: { first: 0.5, decay: 0.15 },
+  // econ (Treasure Box) 0 (genre: 1.2%): its price would make a flat share a huge opening income.
+  incomePct: { trainer: 0.02, siege: 0.018, support: 0.012, econ: 0 },
+  // The first box adds 100% (genre: 25%), each later one 15% less than the one before. At its 600
+  // gold price that is an even trade early on, and too late to pay back after about 6 buildings
+  // (README, Tuning notes).
+  box: { first: 1, decay: 0.15 },
   tax: { band: 25, step: 0.1, max: 0.8 },
   firstBuildBonus: [20, 15],
 };

@@ -1,9 +1,10 @@
 // Boot, game loop, field input, the HUD and the menu screens. The dock is in src/ui/.
 
-import { TICK, ECON, UNIT_CAP } from './rules.js';
+import { TICK, ECON, UNIT_CAP, BURN } from './rules.js';
 import {
   newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford, STATE_VERSION,
   faction, bdef, udef, cellAt, buildingAt, unitRadius, armyPop, roomFor, sell, sellLock, sellValue, isHidden,
+  isUnit, isFixed,
 } from './sim/game.js';
 import { stepOpponent } from './sim/opponent.js';
 import { netIncome } from './sim/economy.js';
@@ -13,7 +14,7 @@ import { loadSprites, whenLoaded } from './render/sprites.js';
 import { FACTIONS } from './factions/index.js';
 import { createDock } from './ui/dock.js';
 import { attachFieldInput } from './ui/field-input.js';
-import { costHTML, unitLine, buildingLine, clock, armyLine, armyHTML } from './ui/describe.js';
+import { costHTML, unitLine, buildingLine, clock, armyLine, armyHTML, towerLine } from './ui/describe.js';
 import { armySummary, matchups } from './sim/intel.js';
 
 const $ = (id) => document.getElementById(id);
@@ -84,8 +85,10 @@ function frame(now) {
       acc += dt * speed;
       while (acc >= TICK) {
         stepOpponent(s, 1, TICK);
+        const t0 = s.t;
         step(s, TICK);
         acc -= TICK;
+        if (t0 <= BURN.start && s.t > BURN.start) toast('Everything burns: buildings and castles now lose health');
         if (s.over) { gameOver(); break; }
       }
     }
@@ -125,6 +128,7 @@ function hud() {
     $('army').parentElement.classList.toggle('full', army >= UNIT_CAP);
     $('income').textContent = `+${whole(net)} / ${ECON.incomeInterval}s`;
     $('clock').textContent = clock(s.t);
+    $('clock').classList.toggle('burn', s.t > BURN.start);
   }
   $('incbar').style.width = `${(1 - p.incomeT / ECON.incomeInterval) * 100}%`;
 }
@@ -183,13 +187,17 @@ function refreshDock() {
   if (ui.selected) {
     const e = s.buildings.find((x) => x.id === ui.selected) || s.units.find((x) => x.id === ui.selected);
     if (!e || isHidden(s, 0, e)) { clearSel(); return; } // gone, or an enemy that went out of sight
-    if (e.cx === undefined && !e.castle) {
+    if (isUnit(e)) {
       setDock(`${e.team === 0 ? 'Your' : 'Enemy'} ${unitLine(udef(s, e))} Current HP ${Math.ceil(e.hp)}.`, [{ label: 'Close', go: clearSel }]);
       return;
     }
     const d = bdef(s, e);
     if (e.castle) {
       setDock(`<b>${e.team === 0 ? 'Your' : 'Enemy'} castle</b>: ${Math.ceil(e.hp)} / ${e.max} HP, Fortified. Lose it and you lose the match.`, [{ label: 'Close', go: clearSel }]);
+      return;
+    }
+    if (e.tower) {
+      setDock(`<b>${e.team === 0 ? 'Your' : 'Enemy'} tower</b>: ${Math.ceil(e.hp)} / ${e.max} HP, Fortified. ${towerLine()}`, [{ label: 'Close', go: clearSel }]);
       return;
     }
     let status;
@@ -388,7 +396,7 @@ function restorable(saved) {
     if (!['units', 'buildings', 'shots', 'fx'].every((k) => Array.isArray(saved[k]))) return false;
     const has = (team, key) => own(faction(saved, team).buildings, key);
     for (const b of saved.buildings) {
-      if (!b.castle && !has(b.team, b.key)) return false;
+      if (!isFixed(b) && !has(b.team, b.key)) return false;
       if (b.upgrading && !has(b.team, b.upgrading.key)) return false;
     }
     for (const u of saved.units) if (!own(faction(saved, u.team).units, u.key)) return false;

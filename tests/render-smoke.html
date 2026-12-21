@@ -22,7 +22,7 @@ for (const seed of [5, 6]) {
   while (!s.over && s.t < 1500) {
     stepOpponent(s, 0, 0.05); stepOpponent(s, 1, 0.05); step(s);
     maxPop = Math.max(maxPop, armyPop(s, 0), armyPop(s, 1));
-    if (i++ % 20 === 0) draw(ctx, views[(i / 20 | 0) % 3], s, { mode: 'strike', aim: { x: 4, y: 12 }, cell: { cx: 1, cy: 1 }, ghost: 'tower', selected: s.units[0]?.id || 0 });
+    if (i++ % 20 === 0) draw(ctx, views[(i / 20 | 0) % 3], s, { mode: 'strike', aim: { x: 4, y: 12 }, cell: { cx: 1, cy: 1 }, ghost: 'box', selected: s.units[0]?.id || 0 });
   }
   results.push({ seed, minutes: +(s.t / 60).toFixed(1), winner: s.over?.winner, maxPop });
 }

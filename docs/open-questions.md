@@ -24,47 +24,36 @@ history, not here.
    block movement, so placement shapes the lane, and a player can even wall in ("cage") their own
    units (allowed by default there; a lobby option turns it off). Fine for v1, or must units path
    around buildings? If yes: walls allowed or not?
-5. **Match length.** Computer matches either end in an early push (before 8 minutes) or stall well
-   past 12; almost none land in the 8–12 aim. Of 40 Hard matches: 8 under 8 minutes, 1 inside, 12
-   from 12 to 16, 19 over 16. Tower prices from 80 to 160, building HP from 0.6 to 1 times the
-   genre's, and Treasure Box size only move matches between the two groups. *Lean: something that
-   makes a stalled match end, tuned once the first real faction exists.*
+5. **The Treasure Box as an opening.** 600 gold is more than you start with, but the fixed towers
+   protect a player who saves for it, so a box as the very first building is about an even trade
+   (53% against never buying) rather than a bad one. Leave it as a greedy gamble, or require some
+   unit buildings (say 3) before the first box?
 
 ### B. Factions (details in docs/factions.md)
 
-1. First pass of about 15 buildings and 12 units per faction, growing to 16–18 later: OK? Which
-   faction first?
-2. **Who hits air:** only Ranged (yes) and Siege (no) are defined. Line, Caster, Flyer, Tower?
-   (The placeholder faction: ranged units, casters, flyers and towers hit air, so a flyer is a
-   hard counter to 4 of its 9 units: Soldier, Veteran, Champion, Catapult. The genre's rule is
-   the same: melee cannot hit flyers unless a unit says otherwise.)
-3. **Armor lean vs. fixed role armor.** Each role has a fixed armor type, but Clockwork leans Heavy
-   and Animal Kingdom mixes sizes. Proposal: a faction may change the armor of at most 2 roles,
-   paid for in stats, so counter-play still works by role.
-4. Should T3 upgrades need a "tech" building first? Clearer tech progression; the genre did not do
+1. Should T3 upgrades need a "tech" building first? Clearer tech progression; the genre did not do
    it.
-5. **Costs not set:** the T3 upgrades and support buildings; whether a legendary is a trainer, a
+2. **Costs not set:** the T3 upgrades and support buildings; whether a legendary is a trainer, a
    building with an effect, or an upgrade (in the genre it can be an upgrade that costs food).
-6. **Pop by worth?** Each unit type sets its own pop. If pop follows a unit's price (half the
+3. **Pop by worth?** Each unit type sets its own pop. If pop follows a unit's price (half the
    value per spawn, half the pop), the cap limits every army to about the same gold's worth,
    cheap units or not. If cheap units count for less than their price, a capped army of them holds
    more value than a capped heavy army: an edge only late in long matches (computer sides spend about
-   2.5% of their time at the cap). Proposal: pop follows price, rounded to halves, unless a faction is
+   0.5% of their time at the cap). Proposal: pop follows price, rounded to halves, unless a faction is
    meant to win at the cap.
-7. **Building kinds beyond trainers:** Support (auras and effects, 1.2% income in the genre) and
+4. **Building kinds beyond trainers:** Support (auras and effects, 1.2% income in the genre) and
    the genre's "Killing" kind (attacks the enemy base, 0.9% income). Both, one, or neither in v1?
-8. **Factions 4 and 5:** themes. Three older ideas are in docs/factions.md.
-9. **Animal Kingdom's ranged, caster and siege units:** most animals fight up close, but the counter
-   triangle needs Ranged and Caster. Which animals?
+5. **Factions 4 and 5:** themes. Three older ideas are in docs/factions.md.
 
 ### C. Choices I made (review or override)
 
 1. **Starting numbers:** castle 8000 HP, 350 starting gold, +10 base income (genre: 5000, 250, 5).
-   Re-checked after the balance pass: castle HP barely changes match length (5000 or 8000: within
-   0.2 minutes), and buildings are now back at the genre's HP, the setting that does. Keep 8000,
-   or go back to the genre's 5000?
-2. **Treasure Box pays 1.2% income.** The genre's comments say 1.2%; its code pays 0.9% (the box
-   is classed as a "killing" building there). I went with the stated intent.
+   Castle HP does not change the median match length (5000 or 8000). Keep 8000, or go back to the
+   genre's 5000?
+   Match length itself still misses the 8–12 aim in computer matches: Hard median 12.9, Normal 15.0
+   (README). An earlier or faster burn is the lever if real matches also run long.
+2. **The Treasure Box only multiplies income** (+100% for the first), with no flat share of its price
+   (genre: 1.2%, and +25%): at 600 gold a flat 1.2% would add 7.2 to a starting income of 10.
 3. **A destroyed Treasure Box takes its income bonus with it.** The genre's code means to do this,
    but a wrong name check there leaves the bonus in place.
 4. **A destroyed legendary gives its food back, finished or not.** The genre refunds food only
@@ -82,7 +71,7 @@ history, not here.
    enlarged, so zoom as an accessibility aid is missing. Keep, or allow page zoom on the menus?
 7. **How difficulty works.** All levels play the same strongest tested way; easier levels keep a
    gold reserve before building (Normal 100, Easy 200). No level gets extra resources or
-   information. AI vs AI on the 8 × 20 field: Hard beats Normal 86%, Normal beats Easy 95%, Hard
+   information. AI vs AI on the 8 × 20 field: Hard beats Normal 94%, Normal beats Easy 89%, Hard
    beats Easy 100%. (An earlier design, where "harder" meant leaning on counters and buying boxes
    sooner, turned out upside down: Easy beat Hard 74%.)
 8. **Selling.** Two taps (the first arms it for 4 s), because a sale cannot be undone. Not
@@ -95,7 +84,7 @@ history, not here.
    Easy, or show the shares without naming units?
 10. **Upgraded units are priced at par** with the unit they replace: an upgrade gives the same
     value per gold, in fewer units (which matters at the army cap and saves grid squares). The
-    cap is rarely reached in AI matches (about 2.5% of the time), so that edge is small. Keep par, or
+    cap is rarely reached in AI matches (about 0.5% of the time), so that edge is small. Keep par, or
     give upgrades a premium (for example 10% more value per gold)?
 11. **Flyers are the strongest single pick.** At equal gold a Skimmer army beats every melee,
     caster and siege army, and loses only to Ranged, and Ranged beats it by less (it needs 1.35
@@ -195,9 +184,20 @@ history, not here.
   purpose, so Clockwork wants to fight in a tight group.
 - **Evolution (Animal Kingdom):** protection against the exact attack type that has killed the most,
   up to about 15%, rechecked every minute, given only to newly trained units.
-- **Gold only:** no lumber. *Built:* the Treasure Box costs 600 gold (was 350 and 400 lumber), so it
-  cannot be an opening. Mine, to override: its first bonus is +50% income (the genre's 25% never
-  paid off at that price); the Tower stays at 120 gold.
+- **Gold only:** no lumber. *Built:* the Treasure Box costs 600 gold (was 350 and 400 lumber), more
+  than you start with. The size of its bonus is my choice (C2).
+- **Towers** are fixed, not built: two per side in the lane, one 2 cells back from the middle line,
+  one 1 cell in front of the build grid. They stop very quick wins and stop players towering up, and
+  an army without siege can still win. *Built.* I read "the base" as the build grid.
+- **Burning from minute 8:** buildings lose health down to 10%, never to zero. *Built:* full to 10%
+  in 2 minutes; towers and castles burn too (mine; `BURN.castle` turns the castle off).
+- **Clockwork first,** then the others. About 9 buildings to place plus 5 upgrades, 12 unit types;
+  not more to start with.
+- **Animal Kingdom's roles:** porcupine (Ranged), poison frog (Caster, venom is Magic), gorilla
+  throwing boulders (Siege), hawk (Flyer), rhino (heavy front line), mammoth (legendary).
+- **Who hits air:** Ranged, Caster, Flyer and towers can; Line and Siege cannot, unless a unit's
+  card says otherwise.
+- **Armor types:** a faction may change the armor type of at most 2 roles, paid for in stats.
 - **Balance:** the attack/armor matchup should decide matches more than anything else (before
   faction traits and unique units). Units are balanced by value per gold, measured army mix
   against army mix at equal gold, with raw stats kept modest so modifiers matter. *Built:* the
@@ -237,7 +237,6 @@ All in `src/rules.js` or the faction file, easy to turn back.
 
 - **Spawn timers slow down:** each next timer is its base plus 1 s per 125 s of match time
   (+4 s at 10 minutes, +9 s at 20). `SPAWN_SLOWDOWN = 0` turns it off.
-- **Towers take 20 s to build** (genre 20–30 s).
 - **Treasure Box:** 650 HP and a flat 100 gold bounty (its price and bonus are ours).
 - **Cancel refund:** only the HP that construction has added counts; the free 10% a building
   starts with does not.
@@ -250,8 +249,8 @@ All in `src/rules.js` or the faction file, easy to turn back.
 
 - **Splash against unit size** is the one planned exception to value per gold: splash beats many
   cheap units and loses to a few big ones (numbers in docs/factions.md).
-- **Building HP is the genre's** (it was 1.5 times): the main lever on match length, and it did
-  not change how often the side far ahead loses (README, Tuning notes).
+- **Building HP is the genre's** (it was 1.5 times). Since the burning from minute 8 it hardly
+  changes match length (README, Tuning notes).
 
 - **Armor curve:** 1 / (1 + 0.06 × amount), the Warcraft 3 curve. The genre's Dota recreation
   uses Dota's own curve, which is within 1 point of it for amounts 0–16. Chaos is cut by the
