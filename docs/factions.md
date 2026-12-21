@@ -1,4 +1,4 @@
-# Faction design framework (draft v2, for discussion)
+# Faction design framework (draft)
 
 Goal: keep what made the genre good, **lots of different units and a real tech
 progression**, while keeping factions balanced against each other. Every faction is built
@@ -58,18 +58,18 @@ The roles form a closed loop on purpose: Line beats Ranged, Ranged beats Caster,
 beats Line. No single role wins everything, so you always have a reason to build something
 new.
 
-## Keeping it balanced: the power budget
+## Keeping it balanced
 
-Each role has a baseline value: roughly √(effective HP × DPS) per gold, per minute of spawn
-timer. A faction's version of a role can trade stats freely, for example +25% HP for −20%
-damage, or +40% cost for +40% stats, as long as its value stays within ±5% of the role's
-baseline. Rules that break the budget on purpose (traits) are paid for somewhere else, and
-we write down where. A small script will check every faction's numbers against the budget,
-so balance does not depend on feel alone.
+Decided: units are balanced by **value per gold**, and the attack/armor matchup should decide
+fights more than raw stats do. Balance is measured with **army mix against army mix at equal
+gold**, not unit duels, because some units are not meant to fight alone. Raw stats stay modest
+so the type table and armor amounts are not drowned out.
 
-Open design tension: a faction's "armor lean" (Heavy for the heavy faction, Light for the
-swarm faction) conflicts with roles having fixed armor. Proposal: a faction may change the
-armor of at most 2 roles, budget-adjusted. Counter-play then still works by role.
+How it will be checked (not built yet): a counter-matrix test in the repo fights each army mix
+against each other at equal gold and checks that the intended counter wins clearly and that no
+mix beats everything. A faction's version of a role can trade stats (for example +25% HP for −20%
+damage, or +40% cost for +40% stats) as long as it still passes. Traits that break this on
+purpose are paid for somewhere else, and we write down where.
 
 ## The three v1 factions (working names, all changeable)
 
@@ -104,16 +104,15 @@ armor of at most 2 roles, budget-adjusted. Counter-play then still works by role
   (buildings next to it train 15% faster).
 - **Legendary idea:** Steam Titan, slow and enormous, with a ground-pound splash.
 
-## Backline archetypes (decision 5: ideas, none built or tested)
+## Backline archetypes (ideas; none built or tested)
 
-The aim: ways to reach the units behind the enemy's front line, a different mix per faction, and
-each with a counter you can build. One question comes first, because units have no formation in
-this game:
+Decided: several ways to reach the units behind the enemy's front line, a different mix per
+faction, each with a counter you can build. Units have no formation in this game, so the back
+row needs a rule:
 
-- **What counts as "the back row"?** Proposal: an enemy unit whose attack range is 3 cells or
-  more (ranged units, casters, siege), or one at least 2 cells behind the enemy unit closest to
-  your castle. Both are cheap to compute each step. The first is easier to read on a card ("hunts
-  ranged units"); the second is truer to the word. *Lean: the first.*
+- **The back row** (decided): any enemy unit whose attack range is 3 cells or more (ranged
+  units, casters, siege). A unit card can say it plainly: "hunts ranged units". (The rejected
+  alternative was "at least 2 cells behind the enemy's front-most unit".)
 
 | Archetype | How it gets to the back | Its counter | Engine piece needed | Fits |
 |---|---|---|---|---|
@@ -145,44 +144,30 @@ back row and mixes with none.
 
 ## Decided
 
-- Factions get traits and unique units. Mirror matches are allowed.
+- Factions get a trait and unique units on top of the shared roles. Mirror matches are allowed.
+- 50 units per side; swarm units count as half a unit, so Brood's small units do not fill the
+  cap 2–3× sooner. (Not built yet: the code still caps at 90 and has no half-size units.)
+- Balance by value per gold, measured army against army (above).
+- Backline archetypes and the back-row rule (above).
 
-## Open questions
+Questions still open for these factions (names, trait count, T3 tech building, first-pass size,
+who hits air, armor lean, costs, building kinds) are in
+[`docs/open-questions.md`](open-questions.md), section B, so they can be answered in one place.
 
-1. Names and themes for the three v1 factions: keep, swap, or rename?
-2. One primary trait plus one minor rule per faction: right amount, or too much?
-3. Should T3 upgrades require a lumber "tech" building first? That gives a clearer tech
-   progression, but the genre didn't do it.
-4. Is a smaller first pass (15 buildings and about 12 units per faction) OK, growing toward
-   16–18 later?
+## Engine support needed
 
-## Not yet defined (needed before these factions can be built)
+None of this exists yet. The prototype has no ability, aura, status or healing system, no
+on-death effects, no per-building train-speed modifiers, no grid adjacency, no player toggle
+command, and no Support building kind. What needs what:
 
-These came out of a completeness check. None is decided; they are listed so nothing is
-assumed silently.
+- **Faction ideas:** Mycelium Web and Medic (healing), Banner Bearer (armor aura, now
+  definable since armor has an amount), Lighthouse (range aura), Spore Mother and Bursters
+  (on-death), sea giant (knockback), Repair Drone (repair), Bloom and Boiler (train speed,
+  adjacency), Drill (toggle command, also usable by the computer opponent), Salvage (lumber on
+  death), Brood (half-size units).
+- **Backline archetypes:** target filters (assassin, sniper, harasser), invisibility and
+  detection (assassin, burrower), an untargetable state (burrower), a one-off leap, minimum range
+  (lobber), forced movement (hook, sea giant), chain and line hits.
 
-- **Engine support that does not exist yet.** The prototype has no ability, aura, status or
-  healing system, no on-death effects, no per-building train-speed modifiers, no grid
-  adjacency, no player toggle command, and no Support building kind. Every v1 faction idea
-  above needs at least one of these: Mycelium Web and Medic (healing), Banner Bearer
-  (aura), Lighthouse (range aura), Spore Mother and Bursters (on-death), sea giant
-  (knockback), Repair Drone (repair), Bloom and Boiler (train speed, adjacency), Drill
-  (toggle command, also usable by the computer opponent), Salvage (lumber on death).
-- **Unit cap vs. swarm.** *Decided:* 50 units per side, and swarm units count as half a unit
-  (so Brood's small units do not reach the cap 2–3× sooner). Not built yet: the code still caps
-  at 90 per side and has no half-size units.
-- **The power budget formula.** Effective HP against which armor mix? DPS against which
-  armor? What exactly is "per gold, per minute of spawn timer"? Baseline numbers per role and
-  per tier, and stat, cost and timer bands per tier, are still to be written. The checker
-  script promised above does not exist yet.
-- **Costs not set:** lumber for T3 upgrades, towers and support buildings; the legendary's
-  gold and lumber (only "1 food" is set); whether a legendary is a trainer, a building with an
-  effect, or an upgrade.
-- **Who hits air.** Only Ranged ("shoots ground and air") and Siege ("ground only") say so.
-  Line, Caster, Flyer and Tower need a rule. (The placeholder faction lets ranged units,
-  casters, flyers and towers hit air.)
-- **Terms to pin down:** "armor aura" (armor is a type here, not a number, so an aura needs a
-  damage-reduction rule); Drill's "Heavy-armor focus" (mixes an attack type with an armor
-  type); what counts as a "copy" for Bloom; which tier and role the unique unit fills.
-- **Match-level decisions:** rounds and faction draft, selling buildings, a castle shop,
-  buying more food. The genre has all four; the prototype has none.
+Terms still to pin down: Drill's "Heavy-armor focus" (mixes an attack type with an armor type),
+what counts as a "copy" for Bloom, and which tier and role each unique unit fills.

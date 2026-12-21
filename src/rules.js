@@ -1,4 +1,4 @@
-// Global rules. Distances are in field cells (the field is 8 x 16 cells), times in seconds.
+// Global rules. Distances are in field cells (the field is FIELD.w x FIELD.h cells, below), times in seconds.
 // The economy follows the Castle Fight genre's rules (income %, lumber, tax bands, boxes).
 // Starting gold (genre: 250), base income (genre: 5) and castle HP (genre: 5000) are
 // deliberately higher here, tuned toward 8-12 minute matches on this smaller field.

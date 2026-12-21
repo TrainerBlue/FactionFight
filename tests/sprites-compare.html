@@ -1,28 +1,32 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>sprites vs procedural</title>
-<style>body{margin:0;background:#111;color:#ddd;font:13px system-ui;display:flex;gap:8px;padding:8px}canvas{background:#000}</style></head>
+<style>body{margin:0;background:#111;color:#ddd;font:13px system-ui;display:grid;gap:8px;padding:8px}canvas{background:#000}</style></head>
 <body><div>procedural<br><canvas id="a"></canvas></div><div>images<br><canvas id="b"></canvas></div>
 <script type="module">
 // Draws one fixed scene twice: with procedural stand-ins, then with the catalog images.
 // Every unit type of the first faction for both teams, every building, both castles.
 import { newGame, build, cellCenter } from '../src/sim/game.js';
-import { makeView } from '../src/render/view.js';
+import { createCamera } from '../src/render/view.js';
+import { FIELD } from '../src/rules.js';
 import { draw } from '../src/render/draw.js';
 import { loadSprites, has } from '../src/render/sprites.js';
 import { catalog } from '../src/assets/catalog.js';
-const W = 390, H = 780, dpr = 2;
+const W = 900, H = 380, dpr = 2; // landscape, wide enough to show the whole field
+const M = FIELD.h / 2;            // the middle of the lane
 const s = newGame({ seed: 1 });
 for (const p of s.players) { p.gold = 1e5; p.lumber = 1e5; p.cheese = 5; }
 const f = Object.values((await import('../src/factions/index.js')).FACTIONS)[0];
 const keys = Object.keys(f.buildings);
 keys.forEach((k, i) => { for (const team of [0, 1]) { build(s, team, f.buildings[k].upgradeOnly ? 'barracks' : k, i % 8, Math.floor(i / 8) * 2); const b = s.buildings.at(-1); b.key = k; b.progress = 1; b.hp = b.max * (i % 3 ? 1 : 0.6); } });
 let id = 9000;
-Object.keys(f.units).forEach((k, i) => { for (const team of [0, 1]) s.units.push({ id: id++, team, key: k, x: 0.6 + i * 0.85, y: team ? 7.2 : 8.8, hp: 50, cd: 0, target: 0, think: 0 }); });
-s.fx.push({ kind: 'death', x: 2, y: 6.5, team: 1, t: 0.1, life: 0.5, big: true }, { kind: 'strike', x: 6, y: 10, r: 1.2, t: 0.3, life: 0.9 }, { kind: 'ring', x: 4, y: 6.3, r: 0.8, t: 0.1, life: 0.35 });
-s.shots.push({ x: 3, y: 8, tx: 5, ty: 6, atk: 'pierce', splash: 0 }, { x: 5, y: 8.2, tx: 5, ty: 6, atk: 'siege', splash: 0.8 });
+Object.keys(f.units).forEach((k, i) => { for (const team of [0, 1]) s.units.push({ id: id++, team, key: k, x: 0.6 + i * 0.85, y: team ? M - 0.8 : M + 0.8, hp: 50, cd: 0, target: 0, think: 0 }); });
+s.fx.push({ kind: 'death', x: 2, y: M - 1.5, team: 1, t: 0.1, life: 0.5, big: true }, { kind: 'strike', x: 6, y: M + 2, r: 1.2, t: 0.3, life: 0.9 }, { kind: 'ring', x: 4, y: M - 1.7, r: 0.8, t: 0.1, life: 0.35 });
+s.shots.push({ x: 3, y: M, tx: 5, ty: M - 2, atk: 'pierce', splash: 0 }, { x: 5, y: M + 0.2, tx: 5, ty: M - 2, atk: 'siege', splash: 0.8 });
 const ui = { mode: 'idle', cell: null, selected: 0 };
 function paint(id) {
   const cv = document.getElementById(id); cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
-  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw(ctx, makeView(W, H), s, ui);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); const cam = createCamera(); cam.resize(W, H);
+  if (!cam.seesAll()) throw new Error('the page is meant to show the whole field');
+  draw(ctx, cam, s, ui);
 }
 paint('a');
 loadSprites();

@@ -19,6 +19,7 @@ npm test             # rules, commands, dock tap safety, determinism, AI-vs-AI m
 npm run test:browser # the real page in Chromium and WebKit (needs Playwright and its browsers)
 node tools/batch.mjs # AI-vs-AI match lengths for seeds 1-40 (the tuning notes below)
 node tools/comeback.mjs # how often the side far ahead at minute 9 / 12 still loses (AI vs AI)
+node tools/ladder.mjs hard normal # how often one AI level beats another (both seats)
 npm run assets       # check image files against the catalog, rewrite docs/assets.md
 npm run placeholders # redraw placeholder images (needs Playwright + Chromium)
 ```
@@ -106,7 +107,7 @@ src/render/                 canvas drawing
   procedural.js             drawn stand-ins (also used to make the placeholder images)
 src/assets/catalog.js       list of every image and sound, sizes, briefs, status
 assets/                     image files (placeholders for now)
-tools/                      batch runner, comeback measure, asset audit, placeholder generator
+tools/                      AI-vs-AI measures (batch, ladder, comeback), asset audit, placeholders
 src/main.js                 loop, field input, HUD, menu screens
 tests/                      unit tests (node --test); tests/browser/ drives the real page
 ```
@@ -118,32 +119,25 @@ later (they will also need the player's commands recorded with their step).
 ## Tuning notes
 
 Matches are aimed at 8–12 minutes. `node tools/batch.mjs 1 40 <level>` plays the computer
-against itself (seeds 1–40, castle 8000 HP, 350 starting gold, +10 base income):
+against itself on the 8 × 20 field (seeds 1–40, castle 8000 HP, 350 starting gold, +10 base
+income):
 
 | Level (both sides) | Median | 10th pct | 90th pct | Inside 8–12 min | Unfinished at 45 min |
 |---|---|---|---|---|---|
 | Normal | 19.7 min | 6.4 | 23.6 | 1 of 40 | 0 |
 | Hard | 14.3 min | 6.3 | 21.0 | 10 of 40 | 0 |
 
-Measured on the 8 × 20 field (9 cells of open lane). On the old 8 × 16 field (5 cells) the same
-code gave Normal 17.6 min (90th pct 35.4, 1 unfinished) and Hard 11.2 min (90th pct 29.2,
-8 of 40 inside 8–12). The longer lane makes typical matches longer but cuts the longest ones.
+Both are longer than the target. The 50 unit cap, selling and the balance pass all come next and
+will move these numbers, so length is not being tuned until they are in. Normal keeps 100 gold
+in reserve before building, so a Normal mirror is slow; a person playing against Normal is the
+case that matters, and AI-vs-AI length is only a proxy for it.
 
-Why the lane is 9 cells: the complaint was that once one army is clearly bigger there is no
-coming back. `node tools/comeback.mjs` (Hard vs Hard, 200 seeds) counts matches where one side
-had at least 1.5× the other's total unit HP at a checkpoint and then lost. From minute 9: 20%
-with a 5-cell lane, 35% with 9 cells. From minute 12: 31% and 31%. A 13-cell lane (80 seeds)
-was noisy (13% and 37%) and longer still, so 9 was kept. Earlier checkpoints say little on a
-long lane because the armies have not met yet.
+Difficulty, `node tools/ladder.mjs <a> <b>` (80 games each: seeds 1–40, each level in both seats): Hard beats Normal
+74%, Normal beats Easy 81%, Hard beats Easy 95%.
 
-Normal keeps 100 gold in reserve before building (that is what makes it easier than Hard), so a
-Normal mirror is slow; a person playing against Normal is the case that matters, and AI-vs-AI
-length is only a proxy for it. Difficulty, measured AI vs AI over 80 games each (seeds 1–40, each
-level in both seats): Hard beats Normal 74%, Normal beats Easy 81%, Hard beats Easy 95% (8 × 20 field; on 8 × 16 it was
-81%, 78% and 96%).
-
-Castle HP barely changed match length when tested before the difficulty rework (6000 and 7000 HP
-both gave the same median as 8000): once one side breaks through, the castle falls quickly. Long matches are
-stalemates: once both grids are full and upgraded, gold has nothing left to buy. Fixing that is
-a design job (the genre's answers are selling buildings and a castle shop; its slowing spawn
-timers are now in and do not end stalemates by themselves) rather than a number to tune. AI-vs-AI length is only a proxy for real play.
+Why the open middle is 9 cells: once one army was clearly bigger there was no coming back.
+`node tools/comeback.mjs` (Hard vs Hard, 200 seeds) counts matches where one side had at least
+1.5× the other's total unit HP at a checkpoint and then lost. From minute 9: 20% with a 5-cell
+middle, 35% with 9 cells; from minute 12: 31% with both. A 13-cell middle (80 seeds) was noisy
+(13% and 37%) and longer still. Earlier checkpoints say little on a long lane because the armies
+have not met yet.
