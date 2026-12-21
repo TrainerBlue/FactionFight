@@ -172,6 +172,9 @@ gold, +10 base income):
 
 Seeds 41–120 gave Normal 14.7 (6 of 80 inside) and Hard 13.5 (9 of 80). So the fixed towers and
 the burning end the very long matches, but most computer matches still finish after 12 minutes.
+Quick wins, over seeds 1–120, before and after the fixed towers, burning and new box price: matches
+under 8 minutes went from 17 to 0 on Normal but from 19 to 23 on Hard; under 6 minutes, from 2 to 0
+and from 6 to 2. Much stronger towers (4500 HP, 60 damage) leave 13 Hard matches under 8 minutes.
 Without the burning the medians are Normal 17.6 and Hard 14.8. Buildings at 1.5 times the genre's
 HP give 15.2 and 13.5; a castle of 5000 HP instead of 8000 gives the same medians.
 Normal keeps 100 gold in reserve before building, so a Normal mirror is slow; a person playing

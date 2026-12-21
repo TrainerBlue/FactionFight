@@ -52,6 +52,9 @@ history, not here.
    genre's 5000?
    Match length itself still misses the 8–12 aim in computer matches: Hard median 12.9, Normal 15.0
    (README). An earlier or faster burn is the lever if real matches also run long.
+   **Tower strength** (2200 HP, 45 damage): between Hard computers 23 of 120 matches still end before
+   8 minutes, 2 of them before 6. Towers of 4500 HP and 60 damage cut that to 13 and 0, but the
+   median match gets about a minute longer.
 2. **The Treasure Box only multiplies income** (+100% for the first), with no flat share of its price
    (genre: 1.2%, and +25%): at 600 gold a flat 1.2% would add 7.2 to a starting income of 10.
 3. **A destroyed Treasure Box takes its income bonus with it.** The genre's code means to do this,
@@ -187,8 +190,8 @@ history, not here.
 - **Gold only:** no lumber. *Built:* the Treasure Box costs 600 gold (was 350 and 400 lumber), more
   than you start with. The size of its bonus is my choice (C2).
 - **Towers** are fixed, not built: two per side in the lane, one 2 cells back from the middle line,
-  one 1 cell in front of the build grid. They stop very quick wins and stop players towering up, and
-  an army without siege can still win. *Built.* I read "the base" as the build grid.
+  one 1 cell in front of the build grid. They are there to stop very quick wins (done on Normal, only
+  partly on Hard: C1) and players towering up; an army without siege can still win. *Built.* I read "the base" as the build grid.
 - **Burning from minute 8:** buildings lose health down to 10%, never to zero. *Built:* full to 10%
   in 2 minutes; towers and castles burn too (mine; `BURN.castle` turns the castle off).
 - **Clockwork first,** then the others. About 9 buildings to place plus 5 upgrades, 12 unit types;
