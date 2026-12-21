@@ -41,7 +41,13 @@ history, not here.
 7. **Costs not set:** lumber for T3, towers and support buildings; the legendary's gold and
    lumber; whether a legendary is a trainer, a building with an effect, or an upgrade (in the
    genre it can be an upgrade that costs food).
-8. **Building kinds beyond trainers:** Support (auras and effects, 1.2% income in the genre) and
+8. **Pop by worth?** Each unit type sets its own pop. If pop follows a unit's price (half the
+   value per spawn, half the pop), the cap limits every army to about the same gold's worth,
+   swarm or not. If swarm units count for less than their price, a capped swarm army holds more
+   value than a capped heavy army: an edge only late in long matches (the computer reaches the
+   cap in 2–3% of the time). Proposal: pop follows price, rounded to halves, unless a faction is
+   meant to win at the cap.
+9. **Building kinds beyond trainers:** Support (auras and effects, 1.2% income in the genre) and
    the genre's "Killing" kind (attacks the enemy base, 0.9% income). Both, one, or neither in v1?
 
 ### C. Choices I made (review or override)
@@ -184,7 +190,8 @@ will be redone in the balance step with the counter-matrix test, so it is not li
   0–25% in the placeholder faction). Unlike the genre: there, the armor amount cuts every attack,
   Magic included, and magic resist only cuts spells. It made AI-vs-AI comebacks rarer; see
   README, Tuning notes.
-- **Unit cap:** 50 per side; swarm units count as half a unit. *Built.*
+- **Unit cap:** 50 per side, counted in pop set per unit type: the swarm faction's cheaper,
+  weaker units count for less (not all of its units). *Built* (no unit uses it yet).
 - **Selling buildings:** yes (genre rule: 50% of the gold put in, no lumber, locked for 5 s after
   taking damage, no bounty to the enemy). *Built.*
 - **Information:** an enemy army summary for now; later, scouting should be a skill, so the

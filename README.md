@@ -80,7 +80,7 @@ generator or an artist. Sounds are catalogued but not played yet.
 - **Units:** the first unit comes one full timer after a building is finished. Each later timer
   is the building's base timer plus 1 s for every 125 s of match time (+4 s at 10 minutes), as
   in the genre. Army cap: 50 per side (our own limit; the genre has none). A unit counts its
-  type's pop, 1 unless the type says otherwise (swarm units will be 0.5); a building whose next
+  type's pop, 1 unless the type says otherwise (the swarm faction's cheaper units will count less); a building whose next
   unit does not fit waits. The HUD shows your army against the cap.
 - **Combat:** damage is attack × a multiplier from the attack-vs-armor table in
   `src/rules.js`, then cut by the target's armor amount: 1 / (1 + 0.06 × amount), so 6% less

@@ -97,8 +97,9 @@ make each unit worth its price.
 ## The three v1 factions (working names, all changeable)
 
 ### Swarm: Spore Court (fungal colony)
-- **Trait, Brood:** every unit building spawns 2–3 small units at about 40–50% of the role's
-  stats each. A minor rule, **Bloom:** each extra copy of the same building trains 5% faster,
+- **Trait, Brood:** most of its units are cheaper and weaker than other factions' and count
+  for less against the army cap; many unit buildings spawn 2–3 small units at about 40–50% of the
+  role's stats each. Not every unit: some are full-size. A minor rule, **Bloom:** each extra copy of the same building trains 5% faster,
   up to 25%. That rewards going wide.
 - **Weak to:** splash, towers and Pierce, since most units are Light.
 - **Role versions (ideas):** Line = sporelings ×3, Ranged = spitters ×2, Caster = rot-witch,
@@ -211,8 +212,9 @@ back row and mixes with none.
 ## Decided
 
 - Factions get a trait and unique units on top of the shared roles. Mirror matches are allowed.
-- 50 units per side; swarm units count as half a unit, so Brood's small units do not fill the
-  cap 2–3× sooner. Built: a unit type's `pop` sets what it counts (default 1), and its card says so when it is not 1.
+- 50 units per side, counted in pop. Each unit type sets its own pop; the swarm faction's
+  cheaper, weaker units count for less (for example half), but not all of its units do, so
+  Brood's small units do not fill the cap 2–3× sooner. Built: a unit type's `pop` sets what it counts (default 1), and its card says so when it is not 1.
 - Balance by value per gold, measured army against army (above).
 - Backline archetypes and the back-row rule (above).
 - General mechanics with settings; a faction picks and names them (above).
