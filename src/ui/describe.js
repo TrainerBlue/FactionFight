@@ -24,9 +24,15 @@ export function hitsText(d) {
   return air ? (ground ? 'hits ground + air' : 'hits air only') : 'hits ground only';
 }
 
+/** "Heavy armor 2, magic resist 25%": the type, then any amounts (rules.js, ARMOR_PER_POINT). */
+export function armorText(d) {
+  const amt = d.armorAmt ? ` ${d.armorAmt}` : '';
+  return `${LABEL[d.armor]} armor${amt}${d.resist ? `, magic resist ${Math.round(d.resist * 100)}%` : ''}`;
+}
+
 export function unitLine(d) {
   const reach = d.fly ? 'flying, ' : '';
-  return `<b>${d.name}</b> ${d.hp} HP · ${LABEL[d.armor]} armor · ${LABEL[d.atk]} ${d.dmg}${d.splash ? ' splash' : ''} · range ${d.range} · ${reach}${hitsText(d)}. ${strongWeak(d)}`;
+  return `<b>${d.name}</b> ${d.hp} HP · ${armorText(d)} · ${LABEL[d.atk]} ${d.dmg}${d.splash ? ' splash' : ''} · range ${d.range} · ${reach}${hitsText(d)}. ${strongWeak(d)}`;
 }
 
 export function buildingLine(s, team, key) {
@@ -70,6 +76,6 @@ export function armyHTML(sum, picks) {
     `Armor: ${shares(sum.armor)}${sum.flying ? `. Flying: ${pct(sum.flying)}` : ''}.`,
     `Units: ${counts(sum.types)}.`,
     training,
-    `By attack and armor type alone (not stats or cost), your units that hit them hardest: ${best}. That take the least from them: ${tough}.`,
+    `By attack and armor alone (not HP, damage or cost), your units that hit them hardest: ${best}. That take the least from them: ${tough}.`,
   ].filter(Boolean).join('<br>');
 }

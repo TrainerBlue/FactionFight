@@ -154,7 +154,10 @@ will be redone in the balance step with the counter-matrix test, so it is not li
   faction traits and unique units). Units are balanced by value per gold, measured army mix
   against army mix at equal gold, with raw stats kept modest so modifiers matter.
 - **Armor:** amounts on top of the type table, plus a magic resist amount that reduces Magic
-  damage instead. Kept modest so the type stays the headline.
+  damage instead. Kept modest so the type stays the headline. *Built* (amounts 0–4 and resist
+  0–25% in the placeholder faction). Unlike the genre: there, the armor amount cuts every attack,
+  Magic included, and magic resist only cuts spells. It made AI-vs-AI comebacks rarer; see
+  README, Tuning notes.
 - **Unit cap:** 50 per side; swarm units count as half a unit. *Built.*
 - **Selling buildings:** yes (genre rule: 50% of the gold put in, no lumber, locked for 5 s after
   taking damage, no bounty to the enemy). *Built.*
@@ -170,7 +173,7 @@ will be redone in the balance step with the counter-matrix test, so it is not li
 - **Art:** real art later (image generator or artist); placeholders tracked in docs/assets.md.
 - **Process:** validate, then merge as we go. No environment setup script for now.
 
-Not built yet (planned order): armor amounts; then the balance test; then the backline engine pieces and the factions.
+Not built yet (planned order): the balance test; then the backline engine pieces and the factions.
 
 ### Genre rules adopted from its source code
 
@@ -188,6 +191,11 @@ All in `src/rules.js` or the faction file, easy to turn back.
 - **Bounty** is not rounded down after tax.
 
 ### Mine, not up for review
+
+- **Armor curve:** 1 / (1 + 0.06 × amount), the Warcraft 3 curve. The genre's Dota recreation
+  uses Dota's own curve, which is within 1 point of it for amounts 0–16. Chaos is cut by the
+  amount like every attack except Magic, as in the genre. Buildings and castles have no amounts
+  yet: their Fortified type already sets how hard they are to break.
 
 - **Fair turn order:** every unit alive at the start of a simulation step acts in it, even if it
   dies partway through, so list order never decides an even fight.

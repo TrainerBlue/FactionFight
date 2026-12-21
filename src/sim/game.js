@@ -3,7 +3,7 @@
 // they call the command functions at the bottom.
 
 import {
-  FIELD, GRID, GRID_Y, CASTLE_POS, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE_TIME, SELL,
+  FIELD, GRID, GRID_Y, CASTLE_POS, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE_TIME, SELL, ARMOR_PER_POINT,
   SPAWN_SLOWDOWN, SPLASH,
 } from '../rules.js';
 import { FACTIONS } from '../factions/index.js';
@@ -57,6 +57,10 @@ export function armyPop(s, team) {
 // how many units of this type still fit under the cap (the small epsilon absorbs float sums of 0.5s)
 export const roomFor = (s, team, d) => Math.max(0, Math.floor((UNIT_CAP - armyPop(s, team)) / popOf(d) + 1e-9));
 const radiusOf = (s, e) => (e.castle ? CASTLE_R : e.cx !== undefined ? BUILDING_R : unitRadius(udef(s, e)));
+const defOf = (s, e) => (e.cx !== undefined || e.castle ? bdef(s, e) : udef(s, e));
+// the share of an attack of type `atk` that gets past d's armor amount or magic resist (rules.js)
+export const mitigation = (d, atk) =>
+  atk === 'magic' ? 1 - (d.resist || 0) : 1 / (1 + ARMOR_PER_POINT * Math.max(0, d.armorAmt || 0));
 const armorOf = (s, e) => (e.cx !== undefined || e.castle ? 'fortified' : udef(s, e).armor);
 const isFlying = (s, e) => e.cx === undefined && !e.castle && !!udef(s, e).fly;
 
@@ -360,7 +364,7 @@ function splash(s, sh) {
 
 function hit(s, team, d, t, dmg) {
   const mult = DAMAGE[d.atk]?.[armorOf(s, t)] ?? 1;
-  t.hp -= dmg * mult;
+  t.hp -= dmg * mult * mitigation(defOf(s, t), d.atk);
   if (t.cx !== undefined) t.hitAt = s.t; // a building under attack cannot be sold for a while
   if (t.hp <= 0 && !t.killedBy) t.killedBy = team + 1;
 }

@@ -4,7 +4,7 @@
 // in src/ui/describe.js.
 
 import { DAMAGE } from '../rules.js';
-import { faction, udef, bdef, canHitType } from './game.js';
+import { faction, udef, bdef, canHitType, mitigation } from './game.js';
 
 export const visible = (s, viewer, e) => true;
 
@@ -33,18 +33,18 @@ export function armySummary(s, viewer) {
   return { units: units.length, hp, attack, armor, flying, types: byCount(types), trainers: byCount(trainers), list: units };
 }
 
-// Type matchup of each of `team`'s unit types against the enemy army in `sum`, from the damage
-// table only (not stats or cost). offence: HP-weighted average multiplier its attack gets against
-// their armor, 0 against units it cannot hit (flyers). defence: the same for their attacks
-// against its armor (lower is better). Sorted by offence, best first.
+// Armor matchup of each of `team`'s unit types against the enemy army in `sum`: the damage table
+// times armor amounts and magic resist, not HP, damage or cost. offence: HP-weighted average share
+// of its attack that lands on them, 0 against units it cannot hit (flyers). defence: the same for
+// their attacks on it (lower is better). Sorted by offence, best first.
 export function matchups(s, team, sum) {
   if (!sum.hp) return [];
   return Object.entries(faction(s, team).units).map(([key, d]) => {
     let offence = 0, defence = 0;
     for (const u of sum.list) {
       const e = udef(s, u), w = u.hp / sum.hp;
-      if (canHitType(d, !!e.fly)) offence += w * (DAMAGE[d.atk]?.[e.armor] ?? 1);
-      if (canHitType(e, !!d.fly)) defence += w * (DAMAGE[e.atk]?.[d.armor] ?? 1);
+      if (canHitType(d, !!e.fly)) offence += w * (DAMAGE[d.atk]?.[e.armor] ?? 1) * mitigation(e, d.atk);
+      if (canHitType(e, !!d.fly)) defence += w * (DAMAGE[e.atk]?.[d.armor] ?? 1) * mitigation(d, e.atk);
     }
     return { key, name: d.name, offence, defence };
   }).sort((a, b) => b.offence - a.offence || a.defence - b.defence);

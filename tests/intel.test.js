@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, build, step } from '../src/sim/game.js';
 import { armySummary, matchups } from '../src/sim/intel.js';
-import { armyLine, armyHTML } from '../src/ui/describe.js';
+import { armyLine, armyHTML, armorText, unitLine } from '../src/ui/describe.js';
+import { FACTIONS } from '../src/factions/index.js';
 import { TICK } from '../src/rules.js';
 
 // enemy (team 1): two Archers at 200 HP (Pierce attack, Medium armor) and a Skimmer at 100 HP
@@ -31,16 +32,18 @@ test('the enemy army summary: shares of HP by attack, armor and flying; types; f
   assert.deepEqual(sum.trainers.map((t) => t.n).reduce((a, b) => a + b), 2);
 });
 
-test('type matchups: weighted by HP, 0 against flyers a unit cannot hit, from the damage table', () => {
+test('armor matchups: weighted by HP, 0 against flyers a unit cannot hit, with armor amounts and resist', () => {
   const s = sample();
   const m = Object.fromEntries(matchups(s, 0, armySummary(s, 0)).map((x) => [x.key, x]));
   const near = (a, b) => Math.abs(a - b) < 1e-9;
-  // Soldier: Normal vs Medium 1.75 x 0.8, cannot hit the flyer; takes Pierce vs Heavy 0.7
-  assert.ok(near(m.soldier.offence, 1.4) && near(m.soldier.defence, 0.7), JSON.stringify(m.soldier));
-  // Adept: Magic vs Medium 0.7 x 0.8 + vs Light 1.0 x 0.2 (it can hit air); takes Pierce vs Light 1.75
+  // Archers have armor 1 (x 1/1.06 for all but Magic); the Soldier has armor 2 (x 1/1.12)
+  // Soldier: Normal vs Medium 1.75 / 1.06 x 0.8, cannot hit the flyer; takes Pierce vs Heavy 0.7 / 1.12
+  assert.ok(near(m.soldier.offence, 1.75 / 1.06 * 0.8) && near(m.soldier.defence, 0.7 / 1.12), JSON.stringify(m.soldier));
+  // Adept: Magic ignores armor: vs Medium 0.7 x 0.8 + vs Light 1.0 x 0.2 (it can hit air); takes
+  // Pierce vs Light 1.75 (its magic resist does not help against Pierce)
   assert.ok(near(m.adept.offence, 0.76) && near(m.adept.defence, 1.75), JSON.stringify(m.adept));
-  // Catapult: Siege 0.7 vs both, cannot hit air
-  assert.ok(near(m.catapult.offence, 0.56), JSON.stringify(m.catapult));
+  // Catapult: Siege 0.7 / 1.06 vs the Archers, cannot hit air
+  assert.ok(near(m.catapult.offence, 0.7 / 1.06 * 0.8), JSON.stringify(m.catapult));
 });
 
 test('the dock text names the army and your best type matchups; an empty army says so', () => {
@@ -50,8 +53,17 @@ test('the dock text names the army and your best type matchups; an empty army sa
   const html = armyHTML(sum, matchups(s, 0, sum));
   assert.match(html, /Attack: Pierce 100%/);
   assert.match(html, /Armor: Medium 80%, Light 20%\. Flying: 20%/);
-  assert.match(html, /hit them hardest: Soldier, Veteran/);
+  assert.match(html, /hit them hardest: Veteran, Soldier\. That take the least from them: Champion, Veteran\./); // ties on attack go to the better armor
   const empty = armySummary(newGame({ seed: 2 }), 0);
   assert.equal(armyLine(empty), '');
   assert.match(armyHTML(empty, []), /no units on the field/);
+});
+
+test('unit cards show armor amounts and magic resist only where a unit has them', () => {
+  const u = FACTIONS.proving.units;
+  assert.equal(armorText(u.champion), 'Heavy armor 4, magic resist 25%');
+  assert.equal(armorText(u.adept), 'Light armor, magic resist 15%');
+  assert.equal(armorText(u.soldier), 'Heavy armor 2');
+  assert.equal(armorText({ ...u.soldier, armorAmt: 0 }), 'Heavy armor');
+  assert.match(unitLine(u.champion), /1900 HP · Heavy armor 4, magic resist 25% · Chaos 70/);
 });

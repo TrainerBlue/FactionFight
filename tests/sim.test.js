@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, build, upgrade, cancel, strike, cellCenter, armyPop, faction, sell, sellLock } from '../src/sim/game.js';
-import { FIELD, GRID, UNIT_CAP } from '../src/rules.js';
+import { FIELD, GRID, UNIT_CAP, ATTACK_TYPES, ARMOR_TYPES } from '../src/rules.js';
+import { FACTIONS } from '../src/factions/index.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 import { TICK } from '../src/rules.js';
 
@@ -353,4 +354,37 @@ test('selling a Treasure Box removes its bonus; selling a legendary gives its fo
   assert.equal(sell(s, 0, arena.id), null);
   assert.equal(p.cheese, 1);
   assert.ok(Math.abs(p.baseIncome - 10) < 1e-9);
+});
+
+// the first hit an `atk` unit lands on a `def` unit that does not strike back
+function firstHit(atk, def) {
+  const s = newGame({ seed: 40 });
+  const t = { id: 901, team: 1, key: def, x: 4, y: 8.0, hp: 5000, cd: 99, target: 0, think: 99 };
+  s.units.push({ id: 900, team: 0, key: atk, x: 4, y: 8.4, hp: 9999, cd: 0, target: 0, think: 0 }, t);
+  for (let i = 0; i < 200 && t.hp === 5000; i++) step(s);
+  return 5000 - t.hp;
+}
+
+test('armor amounts cut every attack type but Magic; magic resist cuts only Magic', () => {
+  const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-9, `${what}: ${a}, expected ${b}`);
+  // Veteran: Heavy armor 3, no resist. Adept: Light armor 0, resist 15%. Magus: Light, resist 25%.
+  near(firstHit('soldier', 'veteran'), 14 * 1.0 / (1 + 0.06 * 3), 'Normal 14 on Heavy armor 3');
+  near(firstHit('champion', 'veteran'), 70 * 1.0 / (1 + 0.06 * 3), 'Chaos 70 on Heavy armor 3');
+  near(firstHit('soldier', 'adept'), 14 * 0.7, 'Normal 14 on Light, resist does not apply');
+  near(firstHit('adept', 'veteran'), 20 * 1.75, 'Magic 20 on Heavy armor 3, armor does not apply');
+  near(firstHit('adept', 'magus'), 20 * 1.0 * 0.75, 'Magic 20 on Light with 25% resist');
+});
+
+test('faction files: known attack and armor types, armor amounts of 0 or more, resist below 1', () => {
+  for (const f of Object.values(FACTIONS)) {
+    for (const [key, d] of Object.entries(f.units)) {
+      assert.ok(ATTACK_TYPES.includes(d.atk) && ARMOR_TYPES.includes(d.armor), `${f.id}.${key} types`);
+      assert.ok(d.armorAmt === undefined || (Number.isFinite(d.armorAmt) && d.armorAmt >= 0), `${f.id}.${key} armorAmt`);
+      assert.ok(d.resist === undefined || (d.resist >= 0 && d.resist < 1), `${f.id}.${key} resist`);
+    }
+    for (const [key, d] of Object.entries(f.buildings)) {
+      if (d.atk) assert.ok(ATTACK_TYPES.includes(d.atk), `${f.id}.${key} attack type`);
+      assert.equal(d.armorAmt ?? 0, 0, `${f.id}.${key}: buildings have no armor amount yet (rules.js)`);
+    }
+  }
 });

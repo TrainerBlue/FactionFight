@@ -189,7 +189,7 @@ async function run(engine, url) {
     assert.equal(await info(r.p), 'Enemy army: 2 units, mostly Pierce attack and Medium armor.');
     await r.p.click('#actions .act >> text=Enemy army'); await wait(r.p, 150);
     assert.match(await info(r.p), /Attack: Pierce 100%/);
-    assert.match(await info(r.p), /hit them hardest: Soldier, Veteran/);
+    assert.match(await info(r.p), /hit them hardest: Veteran, Soldier\. That take the least from them: Champion, Veteran\./);
     await r.p.click('#actions .act >> text=Close'); await wait(r.p, 150);
     assert.match(await info(r.p), /^Enemy army: 2 units/);
     assert.deepEqual(r.p.errs, []);

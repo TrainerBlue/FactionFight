@@ -77,6 +77,14 @@ export const DAMAGE = {
   chaos: { unarmored: 1, light: 1, medium: 1, heavy: 1, fortified: 1 },
 };
 
+// Armor amounts, on top of the type table above. A unit's armor amount (`armorAmt` in its faction
+// file, default 0) cuts every attack type except Magic to 1 / (1 + ARMOR_PER_POINT x amount): the
+// Warcraft 3 curve, 6% off at 1, 23% at 5, 38% at 10. Its magic resist (`resist`, a share from 0
+// to 1, default 0) cuts Magic instead, and armor does nothing against Magic. Amounts are kept
+// small so the attack/armor type stays the bigger factor. Buildings and castles have no amounts
+// for now; their Fortified type is their defence.
+export const ARMOR_PER_POINT = 0.06;
+
 export const LABEL = {
   normal: 'Normal', pierce: 'Pierce', magic: 'Magic', siege: 'Siege', chaos: 'Chaos',
   unarmored: 'Unarmored', light: 'Light', medium: 'Medium', heavy: 'Heavy', fortified: 'Fortified',
