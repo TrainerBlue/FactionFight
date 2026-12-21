@@ -1,5 +1,5 @@
 // What a player knows about the enemy army, for the dock's summary. Everything here goes through
-// visible(): for now everything except invisible or burrowed units outside detection (isHidden
+// visible(): for now everything except hidden units (`hide`) outside detection (isHidden
 // in game.js). When fog of war comes, it decides what each side can see, so scouting matters
 // without changing the summary. No DOM here; the text is
 // in src/ui/describe.js.

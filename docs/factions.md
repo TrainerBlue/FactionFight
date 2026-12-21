@@ -127,7 +127,45 @@ make each unit worth its price.
   (buildings next to it train 15% faster).
 - **Legendary idea:** Steam Titan, slow and enormous, with a ground-pound splash.
 
-## Backline archetypes (engine pieces built; no unit uses them yet)
+## Mechanics: general, with settings (decided)
+
+The engine has a few general mechanics, each with settings. A faction picks settings and gives
+them its own name and look: one hiding mechanic is a Spore Court burrow, a Tidewatch submerge or
+an assassin's cloak. Factions are mostly data, so they stay cheap to change.
+
+**Built** (engine only: tested with test units in `tests/backline.test.js`, listed on the unit
+card; no unit in the game uses any of them yet except splash):
+
+| Field | Mechanic and settings |
+|---|---|
+| `hide: { reveal, passUnder, areaSafe }` | **Hiding.** Starts concealed: the enemy cannot target, draw, tap or count it unless one of its detectors is in reach. `reveal: 'attack'`: seen for 1.5 s after each attack (invisibility). `reveal: 'surface'`: comes out for good when its first target is in range, 0.6 s before it can attack (burrowing). `passUnder: true`: while concealed, passes under ground units. `areaSafe: true`: while hidden from the attacker, splash and line hits miss it. Your own concealed units are drawn faded |
+| `detect` (units and towers) | **Detection.** Reveals hidden enemy units within this many cells; a tower only once built |
+| `spread: { shape, ... }` | **Extra targets for one hit.** `{ shape: 'splash', radius }`: everything around the impact, in rings (100/65/25%). `{ shape: 'chain', jumps, range, falloff }`: hops from the unit hit to the nearest enemy unit it can see and hit within `range` (centre to edge) that this chain has not hit, `jumps` times, times `falloff` each hop. `{ shape: 'line', length }`: every enemy unit touching the line from the attacker through the target and `length` beyond takes the full damage once |
+| `shove` | **Forced movement on hit.** Positive: knockback, this many cells away from the attacker. Negative: pull, toward it, stopping when they touch. Not Heavy armor or buildings; magic resist shortens it. Splash and line hits shove every unit they damage; chain hops do not |
+| `leap` | **Self movement.** Once per life, jumps onto the nearest back-row enemy it may attack that is out of attack range but within this many cells (edge to edge), landing beside it; ground units do not block it. Not while waiting to surface |
+| `hunt`, `pick` | **Target preference.** `hunt: 'backrow'` prefers back-row units over anything closer; `'backrow-only'` attacks no front-line units (buildings still). `pick: 'farthest'` (within range) or `'weakest'` (least HP) instead of the nearest |
+| `minRange` | **Minimum range.** Cannot hit closer than this; it holds its ground instead of walking in |
+
+Leaps and shoves move a unit at 8 cells per second (`DASH` in `src/rules.js`), and it does
+nothing else until it arrives. The hiding timings are `HIDE` there too (one value for every unit
+for now). `src/factions/check.js` refuses unknown fields and settings. Chain and line hits draw a
+plain coloured line for now; their effect art goes into the asset catalog when a unit uses them.
+
+**Planned, as general mechanics** (from the faction ideas; none built):
+
+- **Aura:** changes a number for own units or buildings within a radius, or next to it on the
+  grid. Banner Bearer (armor), Lighthouse (range), Bloom and Boiler (training speed).
+- **Restore HP:** heals units or repairs buildings. Mycelium Web, Medic, Repair Drone.
+- **On death:** when it dies, spawn units, explode, or give resources. Spore Mother, Bursters,
+  Salvage (lumber).
+- **Toggle:** a player command that switches a building between two settings, also used by the
+  computer opponent. Drill (nearest vs back row).
+- Counters to back-row hunters still to place: bodyguard (takes hits aimed at nearby allies),
+  thorns (attackers take damage back), a one-time escape (a caster that blinks away).
+
+Also not built: a Support building kind.
+
+## Backline archetypes (decided; built from the mechanics above)
 
 Decided: several ways to reach the units behind the enemy's front line, a different mix per
 faction, each with a counter you can build. Units have no formation in this game, so the back
@@ -139,42 +177,20 @@ row needs a rule:
   3 cells, which only the Catapult reached. The rejected alternative was "at least 2 cells behind
   the enemy's front-most unit".)
 
-**Built (engine only):** the unit fields below work in the simulation, are listed on the
-unit card, and are tested with test-only units in `tests/backline.test.js`. No unit in the
-game uses them until the factions are designed.
+Each archetype is made from the general mechanics below; the table's last-but-one column says
+which settings.
 
-| Field | What it does |
-|---|---|
-| `hunt: 'backrow'` | Prefers back-row targets over anything closer |
-| `hunt: 'backrow-only'` | Of units, attacks only back-row ones (ignores front-liners); still attacks buildings |
-| `pick: 'farthest'` / `'weakest'` | Among targets it can reach, takes the farthest, or the one with least HP |
-| `minRange` | Cannot hit closer than this; it stands its ground instead of backing off |
-| `stealth` | Unseen by the enemy until detected; seen for 1.5 s after it attacks |
-| `burrow` | Spawns underground: unseen, not pushed, not hit by splash; surfaces (0.6 s) to attack its first target |
-| `detect` (units and towers) | Reveals hidden enemy units within this many cells; a tower only once built |
-| `leap` | Once per life, jumps onto the nearest back-row enemy it may attack that is out of attack range but within this many cells (edge to edge), landing beside it. In the air, ground units do not block it |
-| `pull` / `knock` | Each hit moves the target this many cells toward the attacker (stopping when they touch) or away. Not Heavy armor or buildings; magic resist shortens it. Splash and line hits move every unit they damage; chain jumps do not |
-| `chain: { jumps, range, falloff }` | After a hit, the damage jumps to the nearest enemy unit it can see and hit within `range` (centre to edge) that this chain has not hit, up to `jumps` times, times `falloff` each jump |
-| `line` | Every enemy unit touching the line from the attacker through the target, and this many cells beyond it, takes the full damage once (not burrowed units out of sight) |
-
-Hidden enemy units cannot be targeted by units or towers, are not drawn, are not on the minimap
-or in the enemy army summary, and cannot be tapped. Your own hidden units are drawn faded. A
-leap, a pull and a knockback move the unit at 8 cells per second (`DASH` in `src/rules.js`), and
-it does nothing else until it arrives. A unit cannot both pull and knock back, and chain and line
-hits do not combine with splash (the faction checker refuses these). Chain and line hits draw a
-plain coloured line for now; their effect art goes into the asset catalog when a unit uses them.
-
-| Archetype | How it gets to the back | Its counter | Engine piece needed | Fits |
+| Archetype | How it gets to the back | Its counter | Made from | Fits |
 |---|---|---|---|---|
-| **Assassin** (the genre has one: invisible, hunts the softest target) | Invisible while moving; ignores front-liners and buildings; picks light-armored, low-HP, ranged or caster targets | **Detection** (a tower or unit that reveals invisible units nearby); a bodyguard | Invisibility, detection, target filter | Tidewatch or a later faction |
-| **Sniper** | Very long range; prefers back-row targets over the nearest | Fast divers or flyers that reach it; Heavy armor (Pierce does little to it) | Target filter | Tidewatch (Drill: nearest vs back row) |
-| **Burrower** | Travels underground, cannot be hit, surfaces behind the front line | **Detection** also reveals it; splash where it surfaces; it is fragile once up | Untargetable state, surfacing rule | Spore Court (mycelium tunnels) |
-| **Leaper** | Once per life, jumps over the front line onto a back-row unit | Stuns or slows; a sturdier back row; it lands alone among enemies | One-off leap ability | Clockwork (rocket pack) |
-| **Lobber** (artillery) | Arcing shot at the farthest enemy in range; cannot hit anything closer than 2 cells | Divers that get inside its minimum range | Minimum range, "farthest" target rule | Clockwork (mortar) |
-| **Hook** | Pulls a back-row unit into its own front line | Heavy units cannot be pulled; magic resist; kill it first | Forced movement | Tidewatch (harpoon) |
-| **Flyer harasser** | Flies over the fight; attacks only back-row units | Anything that hits air (ranged, towers) | Target filter (flyers exist already) | Spore Court (puffballs) |
-| **Chain attack** | Damage jumps from the first target to up to 2 units behind it, weaker each jump | Magic resist (if it is Magic damage) | Chain hit | Any caster |
-| **Piercing shot** | Projectile hits every unit on a line through the target | Armor; few units in a line | Line hit | Ember Caravan (later) |
+| **Assassin** (the genre has one: invisible, hunts the softest target) | Invisible while moving; ignores front-liners; picks light-armored, low-HP, ranged or caster targets | **Detection** (a tower or unit that reveals invisible units nearby); a bodyguard | `hide` (reveal on attack), `hunt`, `pick: 'weakest'`; countered by `detect` | Tidewatch or a later faction |
+| **Sniper** | Very long range; prefers back-row targets over the nearest | Fast divers or flyers that reach it; Heavy armor (Pierce does little to it) | Long `range`, `hunt: 'backrow'` | Tidewatch (Drill: nearest vs back row) |
+| **Burrower** | Travels underground, cannot be hit, surfaces behind the front line | **Detection** also reveals it; splash where it surfaces; it is fragile once up | `hide` (surface, passUnder, areaSafe); countered by `detect` | Spore Court (mycelium tunnels) |
+| **Leaper** | Once per life, jumps over the front line onto a back-row unit | Stuns or slows; a sturdier back row; it lands alone among enemies | `leap`, `hunt: 'backrow'` | Clockwork (rocket pack) |
+| **Lobber** (artillery) | Arcing shot at the farthest enemy in range; cannot hit anything closer than 2 cells | Divers that get inside its minimum range | `minRange`, `pick: 'farthest'` | Clockwork (mortar) |
+| **Hook** | Pulls a back-row unit into its own front line | Heavy units cannot be pulled; magic resist; kill it first | Negative `shove` | Tidewatch (harpoon) |
+| **Flyer harasser** | Flies over the fight; attacks only back-row units | Anything that hits air (ranged, towers) | `fly`, `hunt: 'backrow-only'` | Spore Court (puffballs) |
+| **Chain attack** | Damage jumps from the first target to up to 2 units behind it, weaker each jump | Magic resist (if it is Magic damage) | `spread` chain | Any caster |
+| **Piercing shot** | Projectile hits every unit on a line through the target | Armor; few units in a line | `spread` line | Ember Caravan (later) |
 
 Counters that work against the whole category, so no single answer covers everything:
 **detection** (assassin, burrower), **bodyguard** (a unit that takes hits aimed at nearby allies
@@ -199,23 +215,13 @@ back row and mixes with none.
   cap 2–3× sooner. Built: a unit type's `pop` sets what it counts (default 1).
 - Balance by value per gold, measured army against army (above).
 - Backline archetypes and the back-row rule (above).
+- General mechanics with settings; a faction picks and names them (above).
 
 Questions still open for these factions (names, trait count, T3 tech building, first-pass size,
 who hits air, armor lean, costs, building kinds) are in
 [`docs/open-questions.md`](open-questions.md), section B, so they can be answered in one place.
 
-## Engine support needed
+## Still to pin down
 
-Apart from the backline pieces, none of this exists yet. The prototype has no ability, aura, status or healing system, no
-on-death effects, no per-building train-speed modifiers, no grid adjacency, no player toggle
-command, and no Support building kind. What needs what:
-
-- **Faction ideas:** Mycelium Web and Medic (healing), Banner Bearer (armor aura, now
-  definable since armor has an amount), Lighthouse (range aura), Spore Mother and Bursters
-  (on-death), Repair Drone (repair), Bloom and Boiler (train speed,
-  adjacency), Drill (toggle command, also usable by the computer opponent), Salvage (lumber on
-  death), Brood (half-size units).
-- **Backline archetypes:** built (above), including the knockback the sea giant needs.
-
-Terms still to pin down: Drill's "Heavy-armor focus" (mixes an attack type with an armor type),
+Drill's "Heavy-armor focus" (mixes an attack type with an armor type),
 what counts as a "copy" for Bloom, and which tier and role each unique unit fills.

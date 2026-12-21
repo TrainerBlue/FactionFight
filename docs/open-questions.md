@@ -93,6 +93,15 @@ history, not here.
     flyers higher, or give Ranged extra damage against air.
 12. **The legendary is priced at par** (its food is the extra price). It loses to casters and
     flyers like any Heavy unit. Should a legendary be above par for its price?
+13. **Back-row-only hunters still attack buildings.** With `hunt: 'backrow-only'`, a unit
+    ignores front-line units but not buildings, so a lone assassin with nothing to hunt still
+    damages the base. The genre's assassin ignores buildings too. Keep, or make it ignore them
+    (one line)?
+14. **Hiding and moving choices** (docs/factions.md, "Mechanics"): Heavy armor cannot be
+    shoved and magic resist shortens a shove; flyers can be shoved; a leap can be cut short by a
+    knockback and is still spent; a unit leaps even mid-fight; chain hops skip units the attacker
+    cannot see, while splash and line hits reach them unless the unit is `areaSafe`; a line hit
+    lands when the shot arrives, not as it passes; hiding timings are one value for every unit.
 
 ### D. Phones and platforms
 
@@ -183,9 +192,12 @@ will be redone in the balance step with the counter-matrix test, so it is not li
   is visible until there is fog of war).
 - **Backline:** several archetypes to reach the back row, a different mix per faction, each with
   its own counter (assassins: detection). The back row is any unit with attack range 1.8 cells
-  or more (changed from 3, which only the Catapult reached). *Built:* target filters, minimum
-  range, invisibility, burrowing, detection, leap, pull/knockback, chain and line hits, tried
-  only with test units until the factions use them. Details in docs/factions.md.
+  or more (changed from 3, which only the Catapult reached). *Built*, tried only with test units
+  until the factions use them. Details in docs/factions.md.
+- **Mechanics are general, with settings;** a faction picks settings and gives them its own name
+  and look (invisibility and burrowing are one hiding mechanic; pull and knockback one shove;
+  splash, chain and line one "extra targets" mechanic). *Built* for those; auras, restoring HP
+  and on-death effects are planned the same way.
 - **Screen:** landscape only, with scroll, zoom and a minimap; a longer middle of the lane (now 9
   cells, field 8 × 20). Art is drawn in one three-quarter view as seen on screen; the castle gate
   faces right and is mirrored for the enemy.

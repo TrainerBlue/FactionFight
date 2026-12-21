@@ -196,16 +196,16 @@ async function run(engine, url) {
     await r.ctx.close();
   });
 
-  await check('an unseen enemy cannot be tapped; faded own burrowed units, a leap, line and chain effects draw without error', async () => {
+  await check('an unseen enemy cannot be tapped; faded own hidden units, a leap, line and chain effects draw without error', async () => {
     const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
     const { ctx, p } = await open({}, hot);
     await p.click('#ovButtons button'); await wait(p, 300);
     const data = await p.evaluate(() => window.__snapshot());
     await ctx.close();
-    // burrowed is per-unit state, so plain Soldiers can stand in for burrowers here
+    // concealed is per-unit state, so plain Soldiers can stand in for hidden units here
     const unit = (id, team, x, y, extra = {}) => ({ id, team, key: 'soldier', x, y, hp: 155, cd: 9, target: 0, think: 9, ...extra });
     // plus one of yours stopped mid-leap, and line and chain effects that last
-    const units = [unit(9200, 1, 2.5, 13), unit(9201, 1, 4.2, 13, { burrowed: true }), unit(9202, 0, 4, 16, { burrowed: true }),
+    const units = [unit(9200, 1, 2.5, 13), unit(9201, 1, 4.2, 13, { concealed: true }), unit(9202, 0, 4, 16, { concealed: true }),
       unit(9203, 0, 3, 15, { dash: { vx: 0, vy: 0, t: 99, air: true } })];
     const fx = [{ kind: 'line', x: 1, y: 15, x2: 5, y2: 12, atk: 'pierce', t: 0, life: 99 },
       { kind: 'chain', x: 2, y: 14, x2: 3, y2: 13, atk: 'magic', t: 0, life: 99 }];
@@ -227,7 +227,7 @@ async function run(engine, url) {
     assert.match(await info(r.p), /^Enemy Soldier/, 'the visible enemy opens its card');
     await r.p.click('#actions .act >> text=Close'); await wait(r.p, 150);
     await r.p.touchscreen.tap(unseen[0], unseen[1]); await wait(r.p, 150);
-    assert.doesNotMatch(await info(r.p), /Enemy Soldier/, 'the burrowed enemy is not selectable');
+    assert.doesNotMatch(await info(r.p), /Enemy Soldier/, 'the hidden enemy is not selectable');
     assert.deepEqual(r.p.errs, [], 'drawing them raised no error');
     await r.ctx.close();
   });

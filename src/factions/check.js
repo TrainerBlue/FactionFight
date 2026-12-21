@@ -15,13 +15,23 @@ const UNIT = {
   name: str, role: str, art: str,
   hp: pos, dmg: num(0), cd: pos, range: pos, speed: num(0), bounty: num(0), size: pos, pop: pos,
   atk: oneOf(...ATTACK_TYPES), armor: oneOf(...ARMOR_TYPES), armorAmt: num(0), resist: num(0, 0.99),
-  air: bool, ground: bool, fly: bool, splash: pos,
-  // reaching the back row
+  air: bool, ground: bool, fly: bool,
+  // general mechanics (src/sim/game.js; docs/factions.md, "Mechanics")
+  spread: (v) => !!SPREAD_SHAPES[v?.shape] && shaped(v, SPREAD_SHAPES[v.shape]), shove: (v) => typeof v === 'number' && Number.isFinite(v) && v !== 0,
+  hide: (v) => shaped(v, { reveal: oneOf('attack', 'surface'), passUnder: bool, areaSafe: bool }, ['reveal']),
   hunt: oneOf('backrow', 'backrow-only'), pick: oneOf('nearest', 'farthest', 'weakest'),
-  minRange: pos, stealth: bool, detect: pos, burrow: bool,
-  leap: pos, pull: pos, knock: pos, line: pos,
-  chain: (v) => !!v && typeof v === 'object' && Number.isInteger(v.jumps) && v.jumps >= 1 && pos(v.range) && num(0.01, 1)(v.falloff)
-    && Object.keys(v).every((k) => ['jumps', 'range', 'falloff'].includes(k)),
+  minRange: pos, detect: pos, leap: pos,
+};
+// an object with exactly these keys (`need` of them required), each valid
+function shaped(v, spec, need = Object.keys(spec)) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
+  return need.every((k) => k in v) && Object.entries(v).every(([k, x]) => k in spec && spec[k](x));
+}
+// each shape of `spread` and its settings
+const SPREAD_SHAPES = {
+  splash: { shape: oneOf('splash'), radius: pos },
+  chain: { shape: oneOf('chain'), jumps: (v) => Number.isInteger(v) && v >= 1, range: pos, falloff: num(0.01, 1) },
+  line: { shape: oneOf('line'), length: pos },
 };
 const BUILDING = {
   name: str, art: str, kind: oneOf('trainer', 'siege', 'support', 'tower', 'econ'),
@@ -44,8 +54,6 @@ export function checkFaction(f) {
     fields(`${f.id}.units.${key}`, d, UNIT);
     for (const k of REQUIRED_UNIT) if (!(k in d)) problems.push(`${f.id}.units.${key}: missing "${k}"`);
     if (d.minRange && d.minRange >= d.range) problems.push(`${f.id}.units.${key}: minRange must be below range`);
-    if (d.pull && d.knock) problems.push(`${f.id}.units.${key}: pull or knock, not both`);
-    if (d.splash && (d.chain || d.line)) problems.push(`${f.id}.units.${key}: chain and line do not combine with splash`);
   }
   for (const [key, d] of Object.entries(f.buildings)) {
     fields(`${f.id}.buildings.${key}`, d, BUILDING);

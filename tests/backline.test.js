@@ -4,12 +4,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, build, inBackRow, isHidden, seenUnits, isCloaked } from '../src/sim/game.js';
 import { armySummary } from '../src/sim/intel.js';
-import { abilityText } from '../src/ui/describe.js';
+import { abilityText, unitLine } from '../src/ui/describe.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { checkFaction } from '../src/factions/check.js';
-import { TICK, STEALTH, BURROW, DASH } from '../src/rules.js';
+import { TICK, HIDE, DASH } from '../src/rules.js';
 
 const P = FACTIONS.proving;
+const burrow = { reveal: 'surface', passUnder: true, areaSafe: true }; // one way to dress up hide
 // still dummies to aim at: a post is in the back row (range 2), a wall is not (range 0.45)
 const dummy = { hp: 500, armor: 'medium', atk: 'normal', dmg: 0, cd: 1, speed: 0 };
 const lab = {
@@ -22,20 +23,24 @@ const lab = {
     harasser: { ...P.units.archer, name: 'Harasser', hunt: 'backrow-only' },
     lobber: { ...P.units.archer, name: 'Lobber', range: 3, minRange: 1.2, pick: 'farthest' },
     picker: { ...P.units.archer, name: 'Picker', pick: 'weakest' },
-    assassin: { ...P.units.soldier, name: 'Assassin', stealth: true, hunt: 'backrow-only' },
+    assassin: { ...P.units.soldier, name: 'Assassin', hide: { reveal: 'attack' }, hunt: 'backrow-only' }, // invisibility
     watcher: { ...P.units.archer, name: 'Watcher', detect: 2.5 },
-    mole: { ...P.units.soldier, name: 'Mole', burrow: true, hunt: 'backrow' },
-    sitter: { ...P.units.soldier, name: 'Sitter', burrow: true, speed: 0, hunt: 'backrow-only' }, // stays down: no back-row unit in reach
+    mole: { ...P.units.soldier, name: 'Mole', hide: burrow, hunt: 'backrow' },
+    sitter: { ...P.units.soldier, name: 'Sitter', hide: burrow, speed: 0, hunt: 'backrow-only' }, // stays down: no back-row unit in reach
     heavyPost: { ...dummy, name: 'Heavy post', range: 2, armor: 'heavy' },
     wardedPost: { ...dummy, name: 'Warded post', range: 2, resist: 0.5 },
     runner: { ...P.units.soldier, name: 'Runner', armor: 'medium' }, // a front-liner that can be shoved
     leaper: { ...P.units.soldier, name: 'Leaper', leap: 3, hunt: 'backrow' },
-    hooker: { ...P.units.archer, name: 'Hooker', pull: 1.5 },
-    grabber: { ...P.units.archer, name: 'Grabber', pull: 10 },
-    bruiser: { ...P.units.soldier, name: 'Bruiser', knock: 1 },
-    quaker: { ...P.units.catapult, name: 'Quaker', knock: 1 },
-    arcer: { ...P.units.adept, name: 'Arcer', chain: { jumps: 2, range: 1.5, falloff: 0.5 } },
-    piercer: { ...P.units.archer, name: 'Piercer', line: 2 },
+    burrowLeaper: { ...P.units.soldier, name: 'Burrow leaper', leap: 3, hunt: 'backrow', hide: burrow },
+    // the other settings of hide, on stationary units that wait for a back-row target
+    ghost: { ...P.units.soldier, name: 'Ghost', hide: { reveal: 'attack', passUnder: true }, speed: 0, hunt: 'backrow-only' },
+    diver: { ...P.units.soldier, name: 'Diver', hide: { reveal: 'surface' }, speed: 0, hunt: 'backrow-only' },
+    hooker: { ...P.units.archer, name: 'Hooker', shove: -1.5 }, // a pull
+    grabber: { ...P.units.archer, name: 'Grabber', shove: -10 },
+    bruiser: { ...P.units.soldier, name: 'Bruiser', shove: 1 }, // knockback
+    quaker: { ...P.units.catapult, name: 'Quaker', shove: 1 }, // knockback with splash
+    arcer: { ...P.units.adept, name: 'Arcer', spread: { shape: 'chain', jumps: 2, range: 1.5, falloff: 0.5 } },
+    piercer: { ...P.units.archer, name: 'Piercer', spread: { shape: 'line', length: 2 } },
   },
   buildings: {
     ...P.buildings,
@@ -48,9 +53,11 @@ FACTIONS.lab = lab;
 
 const game = () => newGame({ seed: 3, factions: ['lab', 'lab'] });
 let nextId = 9000;
-// a unit ready to act at once; team 0 marches toward small y, team 1 toward large y
+// a unit ready to act at once (concealed if it hides, as when spawned); team 0 marches toward
+// small y, team 1 toward large y
 function put(s, team, key, x, y, extra = {}) {
   const u = { id: nextId++, team, key, x, y, hp: lab.units[key].hp, cd: 0, target: 0, think: 0, ...extra };
+  if (lab.units[key].hide && !('concealed' in extra)) u.concealed = true;
   s.units.push(u);
   return u;
 }
@@ -120,14 +127,14 @@ test('invisible units: unseen and untargetable until they attack or are detected
   assert.deepEqual(seenUnits(s, 0).map((u) => u.id), [archer.id]);
   assert.equal(isCloaked(s, sin), true);
 
-  // it attacks the archer (back row): seen for STEALTH.revealAfterAttack seconds, then hidden again
+  // it attacks the archer (back row): seen for HIDE.revealAfterAttack seconds, then hidden again
   sin.cd = 0;
   let i = 0;
   while (!(sin.revealT > 0) && i++ < 200) step(s);
   assert.ok(sin.revealT > 0, 'attacked');
   assert.equal(isHidden(s, 0, sin), false);
   sin.cd = 99; // no more attacks
-  run(s, STEALTH.revealAfterAttack + 0.1);
+  run(s, HIDE.revealAfterAttack + 0.1);
   assert.equal(isHidden(s, 0, sin), true);
 
   // a detector nearby
@@ -168,12 +175,12 @@ test('burrowers: spawn underground, pass under the front line, are safe from spl
   build(s0, 0, 'den', 4, 0);
   run(s0, 3 + 20 + 0.5);
   const spawned = s0.units.find((u) => u.key === 'mole');
-  assert.ok(spawned && spawned.burrowed, 'a mole comes out burrowed');
+  assert.ok(spawned && spawned.concealed, 'a mole comes out burrowed');
 
   // under its own side's wall without pushing it; hidden; ignored by splash aimed at the wall
   const s = game();
   const wall = put(s, 0, 'wall', 4, 12);
-  const mole = put(s, 0, 'sitter', 4, 12.05, { burrowed: true });
+  const mole = put(s, 0, 'sitter', 4, 12.05);
   put(s, 1, 'catapult', 4, 9.5); // splash, ground: aims at the nearest it can see
   run(s, 1);
   assert.equal(isHidden(s, 1, mole), true);
@@ -181,30 +188,30 @@ test('burrowers: spawn underground, pass under the front line, are safe from spl
   const before = mole.hp;
   run(s, 6); // the catapult's splash lands on the wall, on top of it
   assert.ok(wall.hp < lab.units.wall.hp, 'the splash landed');
-  assert.ok(mole.burrowed && mole.hp === before, 'splash does not reach it underground');
+  assert.ok(mole.concealed && mole.hp === before, 'splash does not reach it underground');
 
   // detected: splash does reach it
   const s2 = game();
-  const m2 = put(s2, 0, 'sitter', 4, 12.05, { burrowed: true });
+  const m2 = put(s2, 0, 'sitter', 4, 12.05);
   put(s2, 0, 'wall', 4, 12);
   put(s2, 1, 'watcher', 4, 10.5, { cd: 99 });
   put(s2, 1, 'catapult', 3, 9.5);
   const hp2 = m2.hp;
   run(s2, 7);
-  assert.ok(m2.burrowed && m2.hp < hp2, 'hit by splash once detected, still underground');
+  assert.ok(m2.concealed && m2.hp < hp2, 'hit by splash once detected, still underground');
 
-  // surfacing: comes up when its target is in range, first attack at least BURROW.surfaceTime later
+  // surfacing: comes up when its target is in range, first attack at least HIDE.surfaceTime later
   const s3 = game();
   const post = put(s3, 1, 'post', 4, 9);
-  const m3 = put(s3, 0, 'mole', 4, 12, { burrowed: true });
+  const m3 = put(s3, 0, 'mole', 4, 12);
   let up = null, hitAt = null;
   for (let i = 0; i < 400 && hitAt === null; i++) {
     step(s3);
-    if (up === null && !m3.burrowed) up = s3.t;
+    if (up === null && !m3.concealed) up = s3.t;
     if (post.hp < lab.units.post.hp) hitAt = s3.t;
   }
   assert.ok(up !== null && hitAt !== null, 'surfaced and attacked');
-  assert.ok(hitAt - up >= BURROW.surfaceTime - 1e-9, `attacked ${hitAt - up}s after surfacing`);
+  assert.ok(hitAt - up >= HIDE.surfaceTime - 1e-9, `attacked ${hitAt - up}s after surfacing`);
 });
 
 const near = (a, b) => Math.abs(a - b) < 1e-9;
@@ -250,6 +257,11 @@ test('leap: once per life, over the front line onto a back-row unit in reach, la
   assert.ok(noLeap('post', 10.4), 'beyond reach (3.2)');
   assert.ok(noLeap('post', 13.4), 'already in attack range (0.2)');
   assert.ok(!noLeap('post', 10.8), 'just inside reach (2.8)');
+  const s3 = game();
+  const bl = put(s3, 0, 'burrowLeaper', 4, 14);
+  put(s3, 1, 'post', 4, 10.8);
+  step(s3);
+  assert.ok(!bl.leapt && !bl.dash, 'no leap before it surfaces');
 });
 
 test('pull: toward the attacker by its distance, never past touching; not Heavy armor; magic resist shortens it', () => {
@@ -305,6 +317,7 @@ test('chain: jumps to the nearest unhit enemy in range, weaker each jump, up to 
   assert.ok(near(lost[1], lost[0] / 2) && near(lost[2], lost[0] / 4), `halved each jump (${lost})`);
   assert.equal(lost[3], 0, 'only 2 jumps');
   assert.equal(s.fx.filter((f) => f.kind === 'chain').length, 2);
+  assert.equal(s.fx.filter((f) => f.kind === 'line').length, 0, 'a chain is not also a line');
 
   const s2 = game();
   put(s2, 0, 'arcer', 4, 14);
@@ -325,7 +338,7 @@ test('line: every enemy touching the line through the target, up to its length b
   const edge = put(s, 1, 'post', 4.15, 11); // 0.15 off the line: its edge touches it
   const off = put(s, 1, 'post', 4.5, 11.5); // 0.5 off
   const beyond = put(s, 1, 'post', 4, 10); // past the end (2 beyond the target: y 10.5) by more than its radius
-  const under = put(s, 1, 'sitter', 4, 11.8, { burrowed: true }); // underground, not detected
+  const under = put(s, 1, 'sitter', 4, 11.8); // burrowed (areaSafe), not detected
   assert.ok(until(s, () => target.hp < lab.units.post.hp));
   const lost = (u) => lab.units[u.key].hp - u.hp;
   assert.ok(lost(target) > 0 && lost(onLine) === lost(target) && lost(edge) === lost(target), 'full damage along the line');
@@ -333,27 +346,60 @@ test('line: every enemy touching the line through the target, up to its length b
   assert.equal(s.fx.filter((f) => f.kind === 'line').length, 1);
 });
 
-test('the faction checker refuses pull with knock, and chain or line with splash', () => {
+test('hide settings work in any combination: passing under with reveal-on-attack; no area safety when not set', () => {
+  const s = game();
+  const wall = put(s, 0, 'wall', 4, 12);
+  const g = put(s, 0, 'ghost', 4, 12.05);
+  run(s, 1);
+  assert.ok(isCloaked(s, g));
+  assert.deepEqual([wall.x, wall.y], [4, 12], 'passes under while concealed, though it reveals on attack');
+
+  const s2 = game();
+  const w2 = put(s2, 0, 'wall', 4, 12);
+  const dv = put(s2, 0, 'diver', 4, 12.05);
+  put(s2, 1, 'catapult', 4, 9.5);
+  run(s2, 1);
+  assert.ok(w2.y !== 12 || dv.y !== 12.05, 'without passUnder it pushes and is pushed');
+  assert.equal(isHidden(s2, 1, dv), true);
+  run(s2, 6);
+  assert.ok(dv.concealed && dv.hp < lab.units.diver.hp, 'without areaSafe, splash reaches it while hidden');
+
+  // passing under lasts only while concealed: a burrower that has surfaced is pushed like any unit
+  const s3 = game();
+  const w3 = put(s3, 0, 'wall', 4, 12);
+  put(s3, 0, 'sitter', 4, 12.05, { concealed: false });
+  step(s3);
+  assert.notEqual(w3.y, 12, 'pushed by the surfaced burrower');
+});
+
+test('the faction checker knows the settings of each mechanic', () => {
   const bad = { id: 'x', units: {
-    both: { ...P.units.soldier, pull: 1, knock: 1 },
-    arc: { ...P.units.catapult, chain: { jumps: 1, range: 1, falloff: 0.5 } },
-    pierce: { ...P.units.catapult, line: 1 },
+    a: { ...P.units.soldier, shove: 0 },
+    b: { ...P.units.soldier, spread: { shape: 'cone', radius: 1 } },
+    c: { ...P.units.soldier, spread: { shape: 'line', radius: 1 } },
+    d: { ...P.units.soldier, hide: { passUnder: true } },
+    e: { ...P.units.soldier, hide: { reveal: 'attack', invisible: true } },
   }, buildings: {} };
   assert.deepEqual(checkFaction(bad), [
-    'x.units.both: pull or knock, not both',
-    'x.units.arc: chain and line do not combine with splash',
-    'x.units.pierce: chain and line do not combine with splash',
+    'x.units.a: bad value for "shove": 0',
+    'x.units.b: bad value for "spread": {"shape":"cone","radius":1}',
+    'x.units.c: bad value for "spread": {"shape":"line","radius":1}',
+    'x.units.d: bad value for "hide": {"passUnder":true}',
+    'x.units.e: bad value for "hide": {"reveal":"attack","invisible":true}',
   ]);
 });
 
 test('unit cards say what each piece does', () => {
   const u = lab.units;
   assert.equal(abilityText(u.archer), '');
+  assert.match(unitLine(u.catapult), /Siege 47 splash/);
+  assert.doesNotMatch(unitLine(u.arcer), /splash/, 'a chain is not splash');
   assert.match(abilityText(u.sniper), /ranged units, casters and siege first/);
   assert.match(abilityText(u.lobber), /farthest enemy in range\. Cannot hit anything closer than 1\.2\./);
-  assert.match(abilityText(u.assassin), /^Attacks only .*Invisible/);
-  assert.match(abilityText(u.mole), /underground/);
+  assert.match(abilityText(u.assassin), /^Attacks only .*Hidden unless detected; seen for a moment after each attack\.$/);
+  assert.match(abilityText(u.mole), /Hidden until it comes out to attack, unless detected\. Passes under other units while hidden\. Splash and line hits miss it while hidden\./);
   assert.match(abilityText(u.watcher), /within 2\.5/);
+  assert.match(abilityText(u.ghost), /Passes under other units while hidden\.$/, 'passUnder alone says nothing about splash');
   assert.match(abilityText(u.leaper), /leaps up to 3 onto/);
   assert.match(abilityText(u.hooker), /pull the target 1\.5 toward it \(not Heavy armor; magic resist/);
   assert.match(abilityText(u.bruiser), /knock the target back 1 /);

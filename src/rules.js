@@ -68,12 +68,11 @@ export const TUNE = { speed: 0.75, buildingHp: 1 };
 // buildings; between units the nearest always wins, as in the genre.
 // Reaching the back row (docs/factions.md, "Backline archetypes"). A unit is in the back row if
 // its attack range is at least BACK_ROW_RANGE cells: ranged units, casters and siege; not melee
-// (0.45-0.6) or the flyer (1.5). An invisible unit (`stealth`) shows for revealAfterAttack
-// seconds after each attack. A burrowed unit takes surfaceTime seconds to come up before it can
-// attack. Detection (`detect`, a radius to the centre) shows both.
+// (0.45-0.6) or the flyer (1.5). A hidden unit (`hide`) set to reveal on attack shows for
+// revealAfterAttack seconds after each attack; one set to surface takes surfaceTime seconds to
+// come out before its first attack. Detection (`detect`, a radius to the centre) shows both.
 export const BACK_ROW_RANGE = 1.8;
-export const STEALTH = { revealAfterAttack: 1.5 };
-export const BURROW = { surfaceTime: 0.6 };
+export const HIDE = { revealAfterAttack: 1.5, surfaceTime: 0.6 };
 // Leaps and forced movement (pull, knockback) move a unit at DASH.speed cells per second; while
 // it moves it does nothing else. A leaping unit is in the air: ground units do not push it.
 export const DASH = { speed: 8 };

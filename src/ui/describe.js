@@ -38,21 +38,26 @@ export function abilityText(d) {
   if (d.pick === 'farthest') say.push('Shoots the farthest enemy in range.');
   if (d.pick === 'weakest') say.push('Picks the target with the least HP.');
   if (d.minRange) say.push(`Cannot hit anything closer than ${d.minRange}.`);
-  if (d.stealth) say.push('Invisible; seen for a moment after it attacks, or by detection.');
-  if (d.burrow) say.push('Travels underground where only detection finds it, and surfaces to attack.');
-  if (d.detect) say.push(`Reveals invisible and burrowed enemies within ${d.detect}.`);
+  const h = d.hide;
+  if (h) {
+    say.push(h.reveal === 'surface' ? 'Hidden until it comes out to attack, unless detected.'
+      : 'Hidden unless detected; seen for a moment after each attack.');
+    if (h.passUnder) say.push('Passes under other units while hidden.');
+    if (h.areaSafe) say.push('Splash and line hits miss it while hidden.');
+  }
+  if (d.detect) say.push(`Reveals hidden enemies within ${d.detect}.`);
   if (d.leap) say.push(`Once per life, leaps up to ${d.leap} onto a ranged unit, caster or siege.`);
-  if (d.pull) say.push(`Its hits pull the target ${d.pull} toward it (not Heavy armor; magic resist shortens it).`);
-  if (d.knock) say.push(`Its hits knock the target back ${d.knock} (not Heavy armor; magic resist shortens it).`);
-  if (d.chain) say.push(`Each hit jumps on to up to ${d.chain.jumps} more ${d.chain.jumps === 1 ? 'enemy' : 'enemies'}, weaker each jump.`);
-  if (d.line) say.push(`Its attacks hit every enemy on the line through the target and ${d.line} beyond.`);
+  if (d.shove) say.push(`Its hits ${d.shove < 0 ? `pull the target ${-d.shove} toward it` : `knock the target back ${d.shove}`} (not Heavy armor; magic resist shortens it).`);
+  const sp = d.spread;
+  if (sp?.shape === 'chain') say.push(`Each hit jumps on to up to ${sp.jumps} more ${sp.jumps === 1 ? 'enemy' : 'enemies'}, weaker each jump.`);
+  if (sp?.shape === 'line') say.push(`Its attacks hit every enemy on the line through the target and ${sp.length} beyond.`);
   return say.join(' ');
 }
 
 export function unitLine(d) {
   const reach = d.fly ? 'flying, ' : '';
   const more = abilityText(d);
-  return `<b>${d.name}</b> ${d.hp} HP · ${armorText(d)} · ${LABEL[d.atk]} ${d.dmg}${d.splash ? ' splash' : ''} · range ${d.range} · ${reach}${hitsText(d)}. ${strongWeak(d)}${more ? ` ${more}` : ''}`;
+  return `<b>${d.name}</b> ${d.hp} HP · ${armorText(d)} · ${LABEL[d.atk]} ${d.dmg}${d.spread?.shape === 'splash' ? ' splash' : ''} · range ${d.range} · ${reach}${hitsText(d)}. ${strongWeak(d)}${more ? ` ${more}` : ''}`;
 }
 
 export function buildingLine(s, team, key) {

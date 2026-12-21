@@ -3,7 +3,7 @@
 // they call the command functions at the bottom.
 
 import {
-  FIELD, GRID, GRID_Y, CASTLE_POS, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE_TIME, SELL, ARMOR_PER_POINT, BACK_ROW_RANGE, STEALTH, BURROW, DASH,
+  FIELD, GRID, GRID_Y, CASTLE_POS, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE_TIME, SELL, ARMOR_PER_POINT, BACK_ROW_RANGE, HIDE, DASH,
   SPAWN_SLOWDOWN, SPLASH,
 } from '../rules.js';
 import { FACTIONS } from '../factions/index.js';
@@ -210,7 +210,7 @@ function spawnUnit(s, b, key) {
     x: b.x + (rng(s) - 0.5) * 0.5, y: b.y + dir * 0.55,
     hp: d.hp, cd: rng(s) * 0.5, target: 0, think: rng(s) * AI_RANGES.think,
   };
-  if (d.burrow) u.burrowed = true;
+  if (d.hide) u.concealed = true;
   s.units.push(u);
   s.players[b.team].spawned++;
 }
@@ -220,10 +220,16 @@ function spawnUnit(s, b, key) {
 // The back row: units whose attack range is at least BACK_ROW_RANGE (rules.js).
 export const inBackRow = (d) => d.range >= BACK_ROW_RANGE;
 
-// Whether team `viewer` cannot see e right now: an enemy unit that is invisible (`stealth`, and
-// not just revealed by attacking) or burrowed, with none of viewer's detectors in reach. Used by
-// targeting, towers, splash (burrowed units only), the enemy army summary and drawing; fog of war
-// will extend it.
+// Hiding (`hide`), one mechanic that factions dress up as invisibility, burrowing, submerging and
+// so on. A unit with `hide` starts concealed. Its settings:
+//   reveal: 'attack'   stays concealed, but is seen for HIDE.revealAfterAttack s after each attack
+//           'surface'  comes out for good when its first target is in range, HIDE.surfaceTime s
+//                      before it can attack
+//   passUnder: true    while concealed, passes under ground units (neither pushes the other)
+//   areaSafe: true     while hidden from the attacker, splash and line hits miss it
+// Whether team `viewer` cannot see e right now: an enemy unit that is concealed, with none of
+// viewer's detectors in reach. Used by targeting, towers, splash and line hits (areaSafe units),
+// chain hits, the enemy army summary and drawing; fog of war will extend it.
 export function isHidden(s, viewer, e) {
   if (e.team === viewer || e.cx !== undefined || e.castle) return false;
   return isCloaked(s, e) && !detected(s, viewer, e);
@@ -231,7 +237,10 @@ export function isHidden(s, viewer, e) {
 // the units team `viewer` can see (all of its own, and enemies that are not hidden)
 export const seenUnits = (s, viewer) => s.units.filter((u) => !isHidden(s, viewer, u));
 // one of a team's own units that the enemy cannot see without detection (drawn faded)
-export const isCloaked = (s, u) => !!(u.burrowed || (udef(s, u).stealth && !(u.revealT > 0)));
+export const isCloaked = (s, u) => !!u.concealed && !(u.revealT > 0);
+const hideOf = (s, u) => udef(s, u).hide || {};
+// concealed until it surfaces (reveal: 'surface')
+const waitingToSurface = (s, u) => !!u.concealed && hideOf(s, u).reveal === 'surface';
 function detected(s, viewer, e) {
   for (const x of s.units) {
     const r = x.team === viewer && x.hp > 0 && udef(s, x).detect;
@@ -320,7 +329,7 @@ function stepUnit(s, u, dt, idx) {
     t = idx.get(u.target);
   }
 
-  if (d.leap && !u.leapt && !u.burrowed) {
+  if (d.leap && !u.leapt && !waitingToSurface(s, u)) {
     const e = leapTarget(s, u, d);
     if (e) { // land touching it
       u.leapt = true;
@@ -332,11 +341,11 @@ function stepUnit(s, u, dt, idx) {
 
   if (t) {
     if (reachTo(s, u, d, t) <= d.range) {
-      if (u.burrowed) { u.burrowed = false; u.cd = Math.max(u.cd, BURROW.surfaceTime); return; }
+      if (waitingToSurface(s, u)) { u.concealed = false; u.cd = Math.max(u.cd, HIDE.surfaceTime); return; }
       if (u.cd <= 0) {
         attack(s, u, d, t);
         u.cd = d.cd;
-        if (d.stealth) u.revealT = STEALTH.revealAfterAttack;
+        if (u.concealed) u.revealT = HIDE.revealAfterAttack;
       }
       return;
     }
@@ -390,7 +399,7 @@ function moveToward(u, p, step) {
 function separate(s) {
   const us = s.units, n = us.length;
   const rad = new Float64Array(n), fly = new Uint8Array(n); // layer: ground, air, underground
-  for (let i = 0; i < n; i++) { const d = udef(s, us[i]); rad[i] = unitRadius(d); fly[i] = us[i].burrowed ? 2 : d.fly || us[i].dash?.air ? 1 : 0; }
+  for (let i = 0; i < n; i++) { const d = udef(s, us[i]); rad[i] = unitRadius(d); fly[i] = d.hide?.passUnder && isCloaked(s, us[i]) ? 2 : d.fly || us[i].dash?.air ? 1 : 0; }
   for (let i = 0; i < n; i++) {
     const a = us[i], ra = rad[i], fa = fly[i];
     for (let j = i + 1; j < n; j++) {
@@ -411,22 +420,26 @@ function separate(s) {
 // ---------- combat ----------
 
 // Melee attacks land at once; everything else fires a projectile that homes on the target.
-const isMelee = (d) => d.range <= 0.8 && !d.splash;
+// Extra targets for one hit (`spread`), one mechanic in three shapes:
+//   { shape: 'splash', radius }              everything around the impact (rings in SPLASH, rules.js)
+//   { shape: 'chain', jumps, range, falloff } hops on from the unit hit (chainHit)
+//   { shape: 'line', length }                 everything on the line through the target (lineHit)
+const splashOf = (d) => (d.spread?.shape === 'splash' ? d.spread.radius : 0);
+const isMelee = (d) => d.range <= 0.8 && !splashOf(d);
 
-// what an attack carries beyond its damage (docs/factions.md, "Backline archetypes")
-const EXTRAS = ['pull', 'knock', 'chain', 'line'];
 
 function attack(s, src, d, t) {
-  // where the attack came from: pull and knockback push along it, a line hit runs along it
+  // where the attack came from: a shove pushes along it, a line hit runs along it
   const o = { x: src.x, y: src.y, r: radiusOf(s, src) };
   if (isMelee(d)) {
     strikeTarget(s, src.team, d, t, d.dmg, o);
     return;
   }
-  const sh = { x: src.x, y: src.y, target: t.id, tx: t.x, ty: t.y, team: src.team, atk: d.atk, dmg: d.dmg, splash: d.splash || 0, ground: d.ground ?? true, air: d.air ?? false, speed: d.atk === 'siege' ? 5 : 9 };
-  if (EXTRAS.some((k) => d[k])) {
+  const sh = { x: src.x, y: src.y, target: t.id, tx: t.x, ty: t.y, team: src.team, atk: d.atk, dmg: d.dmg, splash: splashOf(d), ground: d.ground ?? true, air: d.air ?? false, speed: d.atk === 'siege' ? 5 : 9 };
+  if (d.shove || (d.spread && !sh.splash)) { // what the hit carries beyond its damage
     sh.o = o;
-    for (const k of EXTRAS) if (d[k]) sh[k] = d[k];
+    if (d.shove) sh.shove = d.shove;
+    if (!sh.splash && d.spread) sh.spread = d.spread;
   }
   s.shots.push(sh);
 }
@@ -468,7 +481,7 @@ function splash(s, sh) {
   const p = { x: sh.tx, y: sh.ty };
   for (const e of [...s.units, ...s.buildings]) {
     if (e.team === sh.team || e.hp <= 0) continue;
-    if (e.burrowed && isHidden(s, sh.team, e)) continue; // underground and not detected
+    if (areaSafe(s, sh.team, e)) continue;
     const fly = isFlying(s, e);
     if (fly && !sh.air) continue;
     if (!fly && !sh.ground && !e.castle) continue;
@@ -478,36 +491,40 @@ function splash(s, sh) {
   }
 }
 
+// a unit that splash and line hits miss: areaSafe, and hidden from the attacking team
+const areaSafe = (s, team, e) => isUnit(e) && !!hideOf(s, e).areaSafe && isHidden(s, team, e);
+
 // One attack landing on its target (melee, or a shot without splash): the damage, then what the
 // attacker adds. `d` is the attacker's type or its shot; `o` is where the attack came from.
 function strikeTarget(s, team, d, t, dmg, o) {
   hit(s, team, d, t, dmg);
   shove(s, d, t, o);
-  if (d.line) lineHit(s, team, d, t, dmg, o);
-  if (d.chain) chainHit(s, team, d, t, dmg);
+  if (d.spread?.shape === 'line') lineHit(s, team, d, t, dmg, o);
+  if (d.spread?.shape === 'chain') chainHit(s, team, d, t, dmg);
 }
 
-// Pull (toward the attacker, stopping when they touch) or knockback (away). Units only, not Heavy
-// armor; magic resist shortens it. Also for every unit a splash or line hit damages.
+// Shove (`shove`, in cells): each unit the hit damages moves that far away from the attacker
+// (knockback), or toward it if negative (pull), stopping when they touch. Units only, not Heavy
+// armor; magic resist shortens it. Splash and line hits shove every unit they damage; chain jumps
+// do not.
 function shove(s, d, e, o) {
-  if (!(d.pull || d.knock) || !o || !isUnit(e) || e.hp <= 0) return;
+  if (!d.shove || !o || !isUnit(e) || e.hp <= 0) return;
   const ed = udef(s, e);
   if (ed.armor === 'heavy') return;
-  const dx = e.x - o.x, dy = e.y - o.y, l = len(dx, dy), keep = 1 - (ed.resist || 0);
-  if (d.pull) startDash(e, -dx, -dy, Math.min(d.pull * keep, l - o.r - unitRadius(ed)), false);
-  else startDash(e, dx, dy, d.knock * keep, false);
+  const dx = e.x - o.x, dy = e.y - o.y, l = len(dx, dy), far = Math.abs(d.shove) * (1 - (ed.resist || 0));
+  if (d.shove < 0) startDash(e, -dx, -dy, Math.min(far, l - o.r - unitRadius(ed)), false);
+  else startDash(e, dx, dy, far, false);
 }
 
-// Line hit: every enemy unit touching the line from the attacker through the target and `line`
-// cells beyond takes the full damage, once (burrowed units out of sight are below it).
+// Line hit: every enemy unit touching the line from the attacker through the target and `length`
+// cells beyond takes the full damage, once.
 function lineHit(s, team, d, t, dmg, o) {
   const dx = t.x - o.x, dy = t.y - o.y, l = len(dx, dy);
   if (l < 1e-6) return;
-  const ux = dx / l, uy = dy / l, end = l + d.line;
+  const ux = dx / l, uy = dy / l, end = l + d.spread.length;
   s.fx.push({ kind: 'line', x: o.x, y: o.y, x2: o.x + ux * end, y2: o.y + uy * end, atk: d.atk, t: 0, life: 0.3 });
   for (const e of s.units) {
-    if (e === t || e.team === team || e.hp <= 0 || !canHit(s, d, e)) continue;
-    if (e.burrowed && isHidden(s, team, e)) continue;
+    if (e === t || e.team === team || e.hp <= 0 || !canHit(s, d, e) || areaSafe(s, team, e)) continue;
     const a = Math.max(0, Math.min(end, (e.x - o.x) * ux + (e.y - o.y) * uy)); // nearest point on the line
     if (len(e.x - (o.x + ux * a), e.y - (o.y + uy * a)) <= unitRadius(udef(s, e))) {
       hit(s, team, d, e, dmg);
@@ -519,7 +536,7 @@ function lineHit(s, team, d, t, dmg, o) {
 // Chain hit: from the unit just hit, the damage jumps to the nearest enemy unit it can see and
 // hit within `range` (centre to edge) that this chain has not hit yet, times `falloff` each jump.
 function chainHit(s, team, d, t, dmg) {
-  const { jumps, range, falloff } = d.chain;
+  const { jumps, range, falloff } = d.spread;
   const done = new Set([t.id]);
   let from = t;
   for (let j = 0; j < jumps; j++) {

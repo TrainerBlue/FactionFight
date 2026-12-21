@@ -31,7 +31,7 @@ test('value per gold: with the type table off, every unit type is worth its pric
       // melee against flyers: the flyer's edge, paid for by Ranged being its counter (below)
       if (!canHitType(u[a], !!u[b].fly) || !canHitType(u[b], !!u[a].fly)) continue;
       // splash is worth more against many cheap units and less against a few big ones
-      if (u[a].splash || u[b].splash) breaksEvenWithin(a, b, 0.5, 1.6);
+      if (u[a].spread?.shape === 'splash' || u[b].spread?.shape === 'splash') breaksEvenWithin(a, b, 0.5, 1.6);
       else breaksEvenWithin(a, b, 0.88, 1.14);
     }
   });

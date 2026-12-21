@@ -93,14 +93,15 @@ generator or an artist. Sounds are catalogued but not played yet.
   other buildings, and always the nearest enemy unit; between buildings, the current target
   counts as 0.7 cells closer, so they only switch for a clearly closer one. Everything alive at
   the start of a simulation step acts in it, so list order never decides an even fight. The
-  engine also has back-row hunting, other target rules, minimum range, invisibility, burrowing,
-  detection, leaps, pull and knockback, chain and line hits (docs/factions.md, "Backline
-  archetypes"); no unit in the game uses them yet.
+  engine also has general mechanics that factions will dress up in their own way: hiding
+  (invisibility, burrowing) and detection, extra targets (splash, chain, line), shoves (pull,
+  knockback), leaps, target preferences and minimum range (docs/factions.md, "Mechanics"). Only
+  splash is used by a unit in the game so far.
 - **Enemy army:** with nothing selected, the dock sums up the enemy army in one line; the Enemy
   army button breaks it down: shares of their HP by attack and armor type and flying, unit types,
   the buildings they train from, and which of your unit types the attack/armor table favours
   against that mix (type matchup only, not stats or cost). Everything goes through one visibility
-  check, which shows every enemy except hidden ones (invisible or burrowed, and not detected);
+  check, which shows every enemy except hidden ones (`hide`, and not detected);
   fog of war can later limit it to what you have scouted.
 - **Buttons:** Speed cycles 1×, 2× and 0.5×. Menu pauses (switching tabs pauses too).
   The opponent's difficulty is chosen on the start and pause screens and remembered.

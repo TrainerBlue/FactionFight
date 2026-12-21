@@ -88,7 +88,7 @@ export function draw(ctx, v, s, ui) {
   const byId = new Map();
   for (const e of s.units) byId.set(e.id, e);
   for (const e of s.buildings) byId.set(e.id, e);
-  // only what you (team 0) can see; your own invisible or burrowed units are drawn faded
+  // only what you (team 0) can see; your own hidden units are drawn faded
   const sorted = seenUnits(s, 0).sort((a, b) => (udef(s, a).fly ? 1 : 0) - (udef(s, b).fly ? 1 : 0));
   for (const u of sorted) {
     const faded = u.team === 0 && isCloaked(s, u);
