@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, step, build, upgrade, cancel, strike, cellCenter } from '../src/sim/game.js';
-import { FIELD, GRID } from '../src/rules.js';
+import { newGame, step, build, upgrade, cancel, strike, cellCenter, armyPop, faction } from '../src/sim/game.js';
+import { FIELD, GRID, UNIT_CAP } from '../src/rules.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 import { TICK } from '../src/rules.js';
 
@@ -252,4 +252,44 @@ test('an upgrade counts all of its cost as invested, and cancelling it takes tha
   assert.equal(b.invested.gold, 230);
   assert.equal(cancel(s, 0, b.id), null);
   assert.equal(b.invested.gold, 100);
+});
+
+// a finished barracks for team 0 whose timer has just run out, with `fill` soldiers already on the field
+function readyBarracks(fill) {
+  const s = newGame({ seed: 3 });
+  build(s, 0, 'barracks', 3, 1);
+  for (let i = 0; i < 4 / TICK; i++) step(s);
+  const b = s.buildings.find((x) => x.key === 'barracks');
+  for (let i = 0; i < fill; i++) s.units.push({ id: 5000 + i, team: 0, key: 'soldier', x: 0.5 + (i % 7), y: FIELD.h - 2, hp: 50, cd: 9, target: 0, think: 9 });
+  b.spawnT = 0;
+  return { s, b };
+}
+
+test('at the army cap a building waits, and spawns once there is room', () => {
+  assert.equal(UNIT_CAP, 50);
+  const { s, b } = readyBarracks(UNIT_CAP);
+  step(s);
+  assert.equal(armyPop(s, 0), UNIT_CAP, 'no unit over the cap');
+  assert.ok(b.spawnT <= 0, 'the timer stays run out while waiting');
+  s.units.splice(s.units.findIndex((u) => u.team === 0), 1);
+  step(s);
+  assert.equal(armyPop(s, 0), UNIT_CAP, 'spawned as soon as one left');
+});
+
+test('units with pop 0.5 count half; a multi-unit spawn stops at the cap', () => {
+  const soldier = faction(newGame({ seed: 1 }), 0).units.soldier;
+  const barracks = faction(newGame({ seed: 1 }), 0).buildings.barracks;
+  soldier.pop = 0.5; barracks.count = 3;
+  try {
+    const { s } = readyBarracks(97); // 48.5 pop: room for 3 halves, so all 3 come
+    step(s);
+    assert.equal(s.units.filter((u) => u.team === 0).length, 100);
+    assert.equal(armyPop(s, 0), 50);
+    const next = readyBarracks(99); // 49.5 pop: room for one more half only
+    step(next.s);
+    assert.equal(next.s.units.filter((u) => u.team === 0).length, 100);
+    assert.equal(armyPop(next.s, 0), 50);
+  } finally {
+    delete soldier.pop; delete barracks.count;
+  }
 });

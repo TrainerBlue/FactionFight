@@ -13,13 +13,13 @@ Every image and sound the game uses. Images marked *placeholder* are generated s
 | terrain | 0 | 1 | 0 | 1 |
 | projectile | 0 | 5 | 0 | 5 |
 | effect | 0 | 4 | 0 | 4 |
-| icon | 0 | 3 | 0 | 3 |
+| icon | 0 | 4 | 0 | 4 |
 | logo | 0 | 1 | 0 | 1 |
 | appIcon | 0 | 1 | 0 | 1 |
 | sound | 0 | 0 | 20 | 20 |
 | unit | 0 | 9 | 0 | 9 |
 | building | 0 | 11 | 0 | 11 |
-| **all** | **0** | **37** | **20** | **57** |
+| **all** | **0** | **38** | **20** | **58** |
 
 Sounds are listed so they can be made, but the game does not play sound yet.
 
@@ -78,6 +78,7 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | icon/gold | placeholder | `assets/icon/gold.png` | 64 x 64 | — |
 | icon/lumber | placeholder | `assets/icon/lumber.png` | 64 x 64 | — |
 | icon/food | placeholder | `assets/icon/food.png` | 64 x 64 | — |
+| icon/army | placeholder | `assets/icon/army.png` | 64 x 64 | — |
 | ui/logo | placeholder | `assets/ui/logo.png` | 1024 x 256 | — |
 | ui/app-icon | placeholder | `assets/ui/app-icon.png` | 1024 x 1024 | — |
 | sfx/tap | needed | — | — | — |
@@ -184,6 +185,10 @@ Each image brief below is complete on its own and can be given to an image gener
 ### icon/food
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Food icon: a wedge of cheese (the legendary resource). Transparent background, subject centred with a little padding. Size: 64x64 px.
+
+### icon/army
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Army size icon: a small shield. Transparent background, subject centred with a little padding. Size: 64x64 px.
 
 ### ui/logo
 

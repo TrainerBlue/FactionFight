@@ -47,7 +47,7 @@ history, not here.
 ### C. Choices I made (review or override)
 
 1. **Starting numbers:** castle 8000 HP, 350 starting gold, +10 base income (genre: 5000, 250, 5),
-   to stretch matches toward 8–12 minutes. To be re-checked after the 50 unit cap is in.
+   to stretch matches toward 8–12 minutes. To be re-checked after selling and the balance pass.
 2. **Treasure Box pays 1.2% income.** The genre's comments say 1.2%; its code pays 0.9% (the box
    is classed as a "killing" building there). I went with the stated intent.
 3. **A destroyed Treasure Box takes its income bonus with it.** The genre's code means to do this,
@@ -84,8 +84,8 @@ history, not here.
 3. **Fonts.** Inter and Cinzel come from Google Fonts (allowed in the Claude artifact, and unable
    to hold up the game). For the app, bundle them, or use system fonts?
 4. **Low-end phones.** In emulation (CPU slowed 4×, 180 units on screen) the game ran at 30 fps
-   and the simulation kept up; most time goes to drawing pixels. With the cap at 50 this gets
-   easier. Options if needed: cap the drawing resolution at 2× on weak devices, or a "low
+   and the simulation kept up; most time goes to drawing pixels. The cap is now 50 per side (100
+   on screen at most, more only with half-pop units). Options if needed: cap the drawing resolution at 2× on weak devices, or a "low
    graphics" setting. Needs a real mid-range Android and an older iPhone to judge.
 5. **Saving a match in progress.** Now: only the difficulty is saved; a match survives updates of
    the Claude artifact but not the app being closed. Save to the device when the app is hidden?
@@ -146,7 +146,7 @@ will be redone in the balance step with the counter-matrix test, so it is not li
   against army mix at equal gold, with raw stats kept modest so modifiers matter.
 - **Armor:** amounts on top of the type table, plus a magic resist amount that reduces Magic
   damage instead. Kept modest so the type stays the headline.
-- **Unit cap:** 50 per side; swarm units count as half a unit.
+- **Unit cap:** 50 per side; swarm units count as half a unit. *Built.*
 - **Selling buildings:** yes (genre rule: 50% of the gold put in, no lumber, locked for 5 s after
   taking damage, no bounty to the enemy).
 - **Information:** an enemy army summary for now; later, scouting should be a skill, so the
@@ -160,7 +160,7 @@ will be redone in the balance step with the counter-matrix test, so it is not li
 - **Art:** real art later (image generator or artist); placeholders tracked in docs/assets.md.
 - **Process:** validate, then merge as we go. No environment setup script for now.
 
-Not built yet (planned order): 50 cap with half-size swarm units, selling, the enemy army summary
+Not built yet (planned order): selling, the enemy army summary
 and armor amounts; then the balance test; then the backline engine pieces and the factions.
 
 ### Genre rules adopted from its source code

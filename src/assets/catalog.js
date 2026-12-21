@@ -59,6 +59,7 @@ const SHARED = [
   { id: 'icon/gold', kind: 'icon', brief: 'Gold coin icon.' },
   { id: 'icon/lumber', kind: 'icon', brief: 'Lumber icon: two crossed logs.' },
   { id: 'icon/food', kind: 'icon', brief: 'Food icon: a wedge of cheese (the legendary resource).' },
+  { id: 'icon/army', kind: 'icon', brief: 'Army size icon: a small shield.' },
   { id: 'ui/logo', kind: 'logo', brief: 'Game logo wordmark "Faction Fight" (the one image that may contain text), heraldic, gold on dark.' },
   { id: 'ui/app-icon', kind: 'appIcon', brief: 'Mobile app icon: two crossed banners, one blue one red, over a castle tower. No text.' },
   // Sounds: tracked here, not played yet (see docs/open-questions.md).

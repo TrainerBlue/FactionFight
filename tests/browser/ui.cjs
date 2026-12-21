@@ -132,6 +132,25 @@ async function run(engine, url) {
     }
   });
 
+  await check('the HUD counts your army against the cap and marks it when full', async () => {
+    const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
+    const { ctx, p } = await open({}, hot);
+    await p.click('#ovButtons button'); await wait(p, 300);
+    assert.equal(await p.textContent('#army'), '0/50', 'empty army at the start');
+    const data = await p.evaluate(() => window.__snapshot());
+    await ctx.close();
+    const soldiers = (n) => Array.from({ length: n }, (_, i) => ({ id: 9000 + i, team: 0, key: 'soldier', x: 1 + (i % 6), y: 18, hp: 50, cd: 9, target: 0, think: 9 }));
+    for (const [n, full] of [[3, false], [50, true]]) {
+      const d = { ...data, s: { ...data.s, units: [...data.s.units.filter((u) => u.team !== 0), ...soldiers(n)] } };
+      const r = await open({}, { fn: (d) => { window.claude = { hot: { data: d } }; }, arg: d });
+      await wait(r.p, 200); // restored paused; the HUD still draws
+      assert.equal(await r.p.textContent('#army'), `${n}/50`);
+      assert.equal(await r.p.evaluate(() => document.getElementById('army').parentElement.classList.contains('full')), full);
+      assert.deepEqual(r.p.errs, []);
+      await r.ctx.close();
+    }
+  });
+
   await check('a font server that never answers does not hold up the game', async () => {
     const ctx = await browser.newContext();
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/, () => {}); // never answers

@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html><body><canvas id="c" width="844" height="390"></canvas>
+<script>window.addEventListener('error', (e) => { document.title = 'error ' + e.message; });</script>
 <script type="module">
 // Render smoke test: simulates AI vs AI matches and draws every 20th step through three cameras
 // (whole field, zoomed in with the minimap, zoomed in and panned to the far end).
-import { newGame, step } from '../src/sim/game.js';
+import { newGame, step, armyPop } from '../src/sim/game.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 import { draw } from '../src/render/draw.js';
 import { createCamera } from '../src/render/view.js';
@@ -17,13 +18,13 @@ if (!cams[0].seesAll() || cams[1].seesAll() || cams[2].seesAll()) throw new Erro
 const results = [];
 for (const seed of [5, 6]) {
   const s = newGame({ seed });
-  let i = 0, maxUnits = 0;
+  let i = 0, maxPop = 0;
   while (!s.over && s.t < 1500) {
     stepOpponent(s, 0, 0.05); stepOpponent(s, 1, 0.05); step(s);
-    maxUnits = Math.max(maxUnits, s.units.length);
+    maxPop = Math.max(maxPop, armyPop(s, 0), armyPop(s, 1));
     if (i++ % 20 === 0) draw(ctx, views[(i / 20 | 0) % 3], s, { mode: 'strike', aim: { x: 4, y: 12 }, cell: { cx: 1, cy: 1 }, ghost: 'tower', selected: s.units[0]?.id || 0 });
   }
-  results.push({ seed, minutes: +(s.t / 60).toFixed(1), winner: s.over?.winner, maxUnits });
+  results.push({ seed, minutes: +(s.t / 60).toFixed(1), winner: s.over?.winner, maxPop });
 }
 document.title = 'done ' + JSON.stringify(results);
 </script></body></html>

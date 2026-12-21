@@ -3,7 +3,7 @@
 import { TICK, ECON, UNIT_CAP } from './rules.js';
 import {
   newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford, STATE_VERSION,
-  faction, bdef, udef, cellAt, buildingAt, unitRadius,
+  faction, bdef, udef, cellAt, buildingAt, unitRadius, armyPop, roomFor,
 } from './sim/game.js';
 import { stepOpponent } from './sim/opponent.js';
 import { netIncome } from './sim/economy.js';
@@ -29,7 +29,7 @@ const $ = (id) => document.getElementById(id);
 // ---------- images ----------
 // Everything in the asset catalog loads in the background; until it does, procedural stand-ins are drawn.
 loadSprites();
-for (const [id, cls] of [['icon/gold', 'g'], ['icon/lumber', 'l'], ['icon/food', 'f']]) {
+for (const [id, cls] of [['icon/gold', 'g'], ['icon/lumber', 'l'], ['icon/food', 'f'], ['icon/army', 'a']]) {
   whenLoaded(id, (img) => { for (const el of document.querySelectorAll(`.ic.${cls}`)) { el.classList.add('img'); el.style.backgroundImage = `url("${img.src}")`; } });
 }
 whenLoaded('ui/logo', (img) => { $('ovTitle').classList.add('logo'); $('ovTitle').style.backgroundImage = `url("${img.src}")`; });
@@ -113,12 +113,15 @@ let hudCache = '';
 function hud() {
   const p = s.players[0];
   const net = netIncome(p);
-  const key = [Math.floor(p.gold), Math.floor(p.lumber), p.cheese, whole(net), Math.floor(s.t)].join();
+  const army = armyPop(s, 0);
+  const key = [Math.floor(p.gold), Math.floor(p.lumber), p.cheese, army, whole(net), Math.floor(s.t)].join();
   if (key !== hudCache) {
     hudCache = key;
     $('gold').textContent = fmt(p.gold);
     $('lumber').textContent = fmt(p.lumber);
     $('cheese').textContent = p.cheese;
+    $('army').textContent = `${army}/${UNIT_CAP}`;
+    $('army').parentElement.classList.toggle('full', army >= UNIT_CAP);
     $('income').textContent = `+${whole(net)} / ${ECON.incomeInterval}s`;
     $('clock').textContent = clock(s.t);
   }
@@ -186,8 +189,8 @@ function refreshDock() {
     if (e.progress < 1) status = `Building ${Math.floor(e.progress * 100)}%.`;
     else if (e.upgrading) status = `Upgrading to ${faction(s, e.team).buildings[e.upgrading.key].name}.`;
     else if (d.unit && e.team === 0) { // enemy timers stay hidden
-      const atCap = e.spawnT <= 0 && s.units.filter((u) => u.team === 0).length >= UNIT_CAP;
-      status = atCap ? `Waiting: you have ${UNIT_CAP} units, the most allowed.` : `Next unit in ${Math.ceil(Math.max(0, e.spawnT))}s.`;
+      const atCap = e.spawnT <= 0 && roomFor(s, 0, faction(s, 0).units[d.unit]) === 0;
+      status = atCap ? `Waiting: your army is full (${UNIT_CAP}).` : `Next unit in ${Math.ceil(Math.max(0, e.spawnT))}s.`;
     }
     else status = '';
     // live status first, so it is never the line cut off at the bottom

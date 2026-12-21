@@ -47,6 +47,15 @@ export const udef = (s, u) => faction(s, u.team).units[u.key];
 // a trainer's timer right now: its base plus 1 s per SPAWN_SLOWDOWN seconds of match time
 export const spawnEvery = (s, d) => d.every + (SPAWN_SLOWDOWN ? Math.floor(s.t / SPAWN_SLOWDOWN) : 0);
 export const unitRadius = (d) => 0.2 * (d.size || 1);
+// how much of the army cap a unit type uses (UNIT_CAP in rules.js)
+export const popOf = (d) => d.pop ?? 1;
+export function armyPop(s, team) {
+  let n = 0;
+  for (const u of s.units) if (u.team === team) n += popOf(udef(s, u));
+  return n;
+}
+// how many units of this type still fit under the cap (the small epsilon absorbs float sums of 0.5s)
+export const roomFor = (s, team, d) => Math.max(0, Math.floor((UNIT_CAP - armyPop(s, team)) / popOf(d) + 1e-9));
 const radiusOf = (s, e) => (e.castle ? CASTLE_R : e.cx !== undefined ? BUILDING_R : unitRadius(udef(s, e)));
 const armorOf = (s, e) => (e.cx !== undefined || e.castle ? 'fortified' : udef(s, e).armor);
 const isFlying = (s, e) => e.cx === undefined && !e.castle && !!udef(s, e).fly;
@@ -158,8 +167,7 @@ function stepBuilding(s, b, dt, idx) {
   if (d.unit) {
     b.spawnT -= dt;
     if (b.spawnT <= 0) {
-      const room = UNIT_CAP - s.units.filter((u) => u.team === b.team).length;
-      const n = Math.min(d.count || 1, room);
+      const n = Math.min(d.count || 1, roomFor(s, b.team, faction(s, b.team).units[d.unit]));
       if (n > 0) { // at the cap, the building waits
         for (let i = 0; i < n; i++) spawnUnit(s, b, d.unit);
         b.spawnT = spawnEvery(s, d);

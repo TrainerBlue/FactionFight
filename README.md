@@ -17,14 +17,15 @@ npm run serve        # python3 -m http.server 8080
 # open http://localhost:8080
 npm test             # rules, commands, dock tap safety, determinism, AI-vs-AI matches
 npm run test:browser # the real page in Chromium and WebKit (needs Playwright and its browsers)
+npm run test:smoke   # AI-vs-AI matches drawn in Chromium and WebKit; must end exactly as in Node
 node tools/batch.mjs # AI-vs-AI match lengths for seeds 1-40 (the tuning notes below)
-node tools/comeback.mjs # how often the side far ahead at minute 9 / 12 still loses (AI vs AI)
+node tools/comeback.mjs 1 200 # how often the side far ahead at minute 9 / 12 still loses (AI vs AI)
 node tools/ladder.mjs hard normal # how often one AI level beats another (both seats)
 npm run assets       # check image files against the catalog, rewrite docs/assets.md
 npm run placeholders # redraw placeholder images (needs Playwright + Chromium)
 ```
 
-Open `tests/render-smoke.html` through the server to run AI-vs-AI matches in the browser,
+`tests/render-smoke.html` (run by `npm run test:smoke`) plays AI-vs-AI matches in the browser,
 drawn every 20th step through three cameras (whole field, zoomed in, panned); the page title
 reports the results. `tests/sprites-compare.html` draws
 one scene twice, from the drawn stand-ins and from the image files, side by side.
@@ -71,7 +72,9 @@ generator or an artist. Sounds are catalogued but not played yet.
   every upgrade 5 s. A building does not train while it is being upgraded.
 - **Units:** the first unit comes one full timer after a building is finished. Each later timer
   is the building's base timer plus 1 s for every 125 s of match time (+4 s at 10 minutes), as
-  in the genre. At most 90 units per side (our own limit, for phones); buildings wait at the cap.
+  in the genre. Army cap: 50 per side (our own limit; the genre has none). A unit counts its
+  type's pop, 1 unless the type says otherwise (swarm units will be 0.5); a building whose next
+  unit does not fit waits. The HUD shows your army against the cap.
 - **Combat:** damage is attack × a multiplier from the attack-vs-armor table in
   `src/rules.js`. Normal beats Medium, Pierce beats Light, Magic beats Heavy, and Siege
   beats Fortified (buildings). Splash deals 100% within about a quarter of its radius, 65%
@@ -124,11 +127,13 @@ income):
 
 | Level (both sides) | Median | 10th pct | 90th pct | Inside 8–12 min | Unfinished at 45 min |
 |---|---|---|---|---|---|
-| Normal | 19.7 min | 6.4 | 23.6 | 1 of 40 | 0 |
-| Hard | 14.3 min | 6.3 | 21.0 | 10 of 40 | 0 |
+| Normal | 19.8 min | 6.4 | 24.8 | 1 of 40 | 0 |
+| Hard | 14.4 min | 6.3 | 21.2 | 10 of 40 | 0 |
 
-Both are longer than the target. The 50 unit cap, selling and the balance pass all come next and
-will move these numbers, so length is not being tuned until they are in. Normal keeps 100 gold
+Both are longer than the target. The 50 cap barely changed them (from 19.7 and 14.3 with a cap
+of 90): in these matches a side reaches 50 in about half the games but spends only 2–3% of its
+time there. Selling and the balance pass come next and will move these numbers, so length is not
+being tuned until they are in. Normal keeps 100 gold
 in reserve before building, so a Normal mirror is slow; a person playing against Normal is the
 case that matters, and AI-vs-AI length is only a proxy for it.
 

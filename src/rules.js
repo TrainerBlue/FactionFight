@@ -40,7 +40,10 @@ export const ECON = {
 
 export const STRIKE = { radius: 2.4, charges: 1 };
 export const UPGRADE_TIME = 5; // every upgrade takes the same time, as in the genre
-export const UNIT_CAP = 90; // per team; spawners wait while the cap is reached
+// Army cap per team, counted in pop: each unit counts its type's `pop` (default 1; swarm units
+// 0.5). A building whose next unit does not fit waits. The genre has no cap; ours keeps fights
+// readable on a phone.
+export const UNIT_CAP = 50;
 
 // Genre rule: each spawn's next timer is its base plus 1 s for every SPAWN_SLOWDOWN seconds of
 // match time (+4 s at 10 minutes). It slows armies late in a match, so a big economy goes into
