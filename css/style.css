@@ -8,10 +8,12 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 /* 100vh first for browsers without dvh (iOS before 15.4); the safe-area strips take the panel colour */
-#app{height:100vh;height:100dvh;background:var(--panel);display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+/* landscape only: HUD across the top, the field on the left, the dock on the right */
+#app{height:100vh;height:100dvh;background:var(--panel);display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(220px,30vw,320px);grid-template-rows:auto minmax(0,1fr);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 
-#hud{display:flex;align-items:center;gap:12px;padding:6px 10px;background:var(--panel);min-height:44px}
+#hud{grid-column:1/3;display:flex;align-items:center;gap:12px;padding:6px 10px;background:var(--panel);min-height:44px}
 .res{display:flex;gap:12px}
 .r{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
 .r b{font-weight:700;font-size:16px}
@@ -29,15 +31,15 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#000c;padding:6px 12px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1}
 
-#dock{background:var(--panel);padding:8px 10px 10px;display:grid;gap:8px}
-#info{margin:0;font-size:13px;color:var(--mute);height:4.2em;line-height:1.4;overflow-y:auto;touch-action:pan-y}
+#dock{grid-column:2;grid-row:2;background:var(--panel);padding:8px 10px 10px;display:grid;gap:8px;align-content:start;overflow:auto;touch-action:pan-y}
+#info{margin:0;font-size:13px;color:var(--mute);min-height:5.6em;line-height:1.4;overflow-y:auto;touch-action:pan-y}
 #info b{color:var(--ink)}
-#actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:48px;gap:6px;height:102px;align-content:start}
+#actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:48px;gap:6px;align-content:start}
 .act{min-height:48px;border-radius:8px;border:1px solid #ffffff1a;background:var(--panel2);padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
 .act .n{font-size:12.5px;font-weight:600;line-height:1.15;overflow-wrap:break-word}
 .act{overflow:hidden}
 .act .c{font-size:12px;display:flex;gap:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
-/* two or fewer actions (a selected building, the strike): each takes half the row, so long labels fit */
+/* two or fewer actions (a selected building, the strike): each takes the whole row, so long labels fit */
 #actions.few .act{grid-column:span 2}
 .act .c .g{color:var(--gold)}.act .c .l{color:var(--lumber)}.act .c .f{color:var(--food)}
 .act.sel{border-color:var(--gold);background:#4a3d14}
@@ -64,21 +66,14 @@ details ul{margin:6px 0 0;padding-left:18px;font-size:14px;display:grid;gap:4px}
 .note{font-size:12.5px;color:var(--mute)}
 .plat{display:flex;gap:8px;--claude-height:40px}
 
-/* wide or short screens: dock moves to the side, field rotates */
-@media (min-aspect-ratio: 1/1){
-  #app{grid-template-columns:minmax(0,1fr) clamp(220px,30vw,320px);grid-template-rows:auto minmax(0,1fr)}
-  #hud{grid-column:1/3}
-  #dock{grid-column:2;grid-row:2;align-content:start;overflow:auto;touch-action:pan-y}
-  #actions{grid-template-columns:repeat(2,minmax(0,1fr));height:auto}
-  #info{height:auto;min-height:5.6em}
+/* a screen taller than wide: ask for landscape (the match pauses behind this, see src/main.js) */
+#rotate{display:none}
+@media (max-aspect-ratio: 1/1){
+  #rotate{display:grid;place-items:center;position:fixed;inset:0;z-index:10;background:var(--bg);padding:24px;text-align:center;font-size:17px}
+  #rotate b{display:block;font-size:22px;margin-bottom:8px;color:var(--gold)}
 }
-/* narrow phones (iPhone SE 1st gen, Galaxy Fold folded): tighter HUD and dock text */
-@media (max-width: 340px){
-  #hud{gap:8px;padding:6px 8px}.res{gap:8px}.r b{font-size:14px}
-  .act{padding:2px 3px}.act .n{font-size:10.5px;line-height:1.1}.act .c{font-size:10.5px;gap:4px}
-}
-/* narrowest (280 px): the clock goes, so the resources and income stay readable */
-@media (max-width: 300px){ #clock{display:none}.res{gap:6px} }
+/* short landscape phones (iPhone SE: 320 px tall): a tighter HUD */
+@media (max-height: 360px){ #hud{min-height:40px;padding:4px 10px} #menuBtn{height:40px} }
 @media (prefers-reduced-motion: reduce){#toast{transition:none}}
 /* images from the asset catalog replace the drawn icons and the title text once they load */
 .ic.img{background:center/contain no-repeat;border-radius:0;transform:none;width:16px;height:16px}

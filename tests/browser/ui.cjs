@@ -30,7 +30,7 @@ async function run(engine, url) {
     try { await fn(); results.push(`  ok   ${name}`); } catch (e) { results.push(`  FAIL ${name}: ${e.message.split("\n").slice(0, 6).join(" ")}`); process.exitCode = 1; }
   };
   const open = async (opts = {}, init) => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opts });
+    const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, ...opts });
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' })); // no network needed
     if (init) await ctx.addInitScript(init.fn, init.arg);
     const p = await ctx.newPage();
@@ -41,15 +41,29 @@ async function run(engine, url) {
     await p.waitForSelector('#ovButtons button');
     return { ctx, p };
   };
-  // screen position of grid square (cx, cy) of your own grid, using the game's own view module
+  // screen position of grid square (cx, cy) of your own grid in the starting view (before any
+  // scrolling or zooming), from the game's own camera module
   const cellXY = (p, cx, cy) => p.evaluate(async ([cx, cy]) => {
-    const { makeView } = await import('./src/render/view.js');
+    const { createCamera } = await import('./src/render/view.js');
     const { cellCenter } = await import('./src/sim/game.js');
     const r = document.getElementById('stage').getBoundingClientRect();
-    const portrait = !matchMedia('(min-aspect-ratio: 1/1)').matches;
-    const c = cellCenter(0, cx, cy), [x, y] = makeView(r.width, r.height, portrait).toScreen(c.x, c.y);
+    const cam = createCamera(); cam.resize(r.width, r.height);
+    const c = cellCenter(0, cx, cy), [x, y] = cam.toScreen(c.x, c.y);
     return [r.x + x, r.y + y];
   }, [cx, cy]);
+  // where the enemy castle is once zoomed all the way out (whole field on screen); in the starting
+  // view on a phone that spot is open lane, so a tap there only finds the castle if the zoom happened
+  const castleWhenZoomedOut = (p) => p.evaluate(async () => {
+    const { createCamera } = await import('./src/render/view.js');
+    const { minimapRect } = await import('./src/render/minimap.js');
+    const { CASTLE_POS } = await import('./src/rules.js');
+    const r = document.getElementById('stage').getBoundingClientRect();
+    const cam = createCamera(); cam.resize(r.width, r.height);
+    cam.zoomAt(0.001, 0, 0);
+    const c = CASTLE_POS[1], [sx, sy] = cam.toScreen(c.x, c.y);
+    return { x: r.x + sx, y: r.y + sy, minimap: !!minimapRect(cam) };
+  });
+  const info = (p) => p.textContent('#info');
   const dock = (p) => p.$$eval('#actions .act', (bs) => bs.map((b) => (b.disabled ? '[x]' : '') + b.querySelector('.n').textContent));
   const btn = async (p, text) => { const bb = await p.locator('#actions .act', { hasText: text }).first().boundingBox(); return [bb.x + bb.width / 2, bb.y + bb.height / 2]; };
   const gold = async (p) => +(await p.textContent('#gold')).replace(/\D/g, '');
@@ -127,8 +141,75 @@ async function run(engine, url) {
     await ctx.close();
   });
 
-  await check('landscape and a 320 px phone draw without errors', async () => {
-    for (const viewport of [{ width: 844, height: 390 }, { width: 320, height: 568 }]) {
+  await check('dragging scrolls without tapping; the minimap jumps back; zooming out shows the whole field', async () => {
+    const { ctx, p } = await open();
+    await p.click('#ovButtons button'); await wait(p, 200);
+    const stage = await p.locator('#stage').boundingBox();
+    const [x, y] = await cellXY(p, 3, 1);
+    // drag the field 150 px left: no tap, and the spot where the square was now shows the open lane
+    await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x - 150, y, { steps: 8 }); await p.mouse.up(); await wait(p, 100);
+    assert.ok(!(await dock(p)).includes('Barracks'), 'a drag must not open the build sheet');
+    await p.mouse.click(x, y); await wait(p, 150);
+    assert.ok(!(await dock(p)).includes('Barracks'), 'after the drag, that spot is no longer your grid');
+    // the minimap shows at the starting zoom on a phone; its left end is your castle
+    const mm = await p.evaluate(async () => {
+      const { minimapRect } = await import('./src/render/minimap.js');
+      const { createCamera } = await import('./src/render/view.js');
+      const r = document.getElementById('stage').getBoundingClientRect();
+      const cam = createCamera(); cam.resize(r.width, r.height);
+      return minimapRect(cam);
+    });
+    assert.ok(mm, 'minimap shown at the starting zoom on a phone');
+    await p.mouse.click(stage.x + mm.x + 2, stage.y + mm.y + mm.h / 2); await wait(p, 100);
+    await p.mouse.click(x, y); await wait(p, 150);
+    assert.ok((await dock(p)).includes('Barracks'), 'after the jump, your grid is back where it started');
+    await p.keyboard.press('Escape'); await wait(p, 50);
+    // zoom all the way out with the wheel: the whole field fits, and the square moves to where the
+    // camera module says it should be
+    await p.mouse.move(stage.x + stage.width / 2, stage.y + stage.height / 2);
+    for (let i = 0; i < 6; i++) { await p.mouse.wheel(0, 400); await wait(p, 30); }
+    const out = await castleWhenZoomedOut(p);
+    assert.equal(out.minimap, false, 'no minimap when the whole field is on screen');
+    await p.mouse.click(out.x, out.y); await wait(p, 150);
+    assert.match(await info(p), /Enemy castle/, 'zoomed out, the enemy castle is on screen where expected');
+    assert.deepEqual(p.errs, []);
+    await ctx.close();
+  });
+
+  if (engine === 'chromium') await check('a two-finger pinch zooms (and never taps)', async () => {
+    const { ctx, p } = await open({ hasTouch: true, isMobile: true });
+    await p.tap('#ovButtons button'); await wait(p, 200);
+    const stage = await p.locator('#stage').boundingBox();
+    const cdp = await ctx.newCDPSession(p);
+    const cx = stage.x + stage.width / 2, cy = stage.y + stage.height / 2;
+    const touch = (type, d) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: cx - d, y: cy, id: 1 }, { x: cx + d, y: cy, id: 2 }] });
+    await touch('touchStart', 150);
+    for (let d = 140; d >= 10; d -= 10) { await touch('touchMove', d); await wait(p, 16); }
+    await touch('touchEnd'); await wait(p, 150);
+    assert.ok(!(await dock(p)).includes('Barracks'), 'a pinch must not tap');
+    const at = await castleWhenZoomedOut(p);
+    await p.touchscreen.tap(at.x, at.y); await wait(p, 150);
+    assert.match(await info(p), /Enemy castle/, 'pinched all the way out, the enemy castle is on screen where expected');
+    assert.deepEqual(p.errs, []);
+    await ctx.close();
+  });
+
+  await check('a screen taller than wide asks to turn the device and pauses the match', async () => {
+    const { ctx, p } = await open();
+    await p.click('#ovButtons button'); await wait(p, 300);
+    await p.setViewportSize({ width: 390, height: 844 }); await wait(p, 300);
+    assert.equal(await p.isVisible('#rotate'), true);
+    const t1 = await p.textContent('#clock'); await wait(p, 1500);
+    assert.equal(await p.textContent('#clock'), t1, 'clock stopped');
+    await p.setViewportSize({ width: 844, height: 390 }); await wait(p, 200);
+    assert.equal(await p.isVisible('#rotate'), false);
+    assert.match(await p.textContent('#ovText'), /Paused/, 'comes back to the pause menu');
+    assert.deepEqual(p.errs, []);
+    await ctx.close();
+  });
+
+  await check('small and large landscape screens draw without errors', async () => {
+    for (const viewport of [{ width: 568, height: 320 }, { width: 667, height: 375 }, { width: 1280, height: 800 }]) {
       const { ctx, p } = await open({ viewport });
       await p.click('#ovButtons button'); await wait(p, 600);
       assert.deepEqual(p.errs, [], JSON.stringify(viewport));

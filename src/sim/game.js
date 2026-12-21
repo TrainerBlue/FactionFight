@@ -12,7 +12,7 @@ import { rng } from './rng.js';
 
 export const BUILDING_R = 0.42;
 // Bump when saved matches can no longer be restored (renamed keys, new state shape).
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3; // 3: the field is longer (positions from 2 no longer fit)
 const CASTLE_R = 0.95;
 
 export function newGame({ seed = Date.now() % 2147483647, factions = ['proving', 'proving'], difficulty = 'normal' } = {}) {

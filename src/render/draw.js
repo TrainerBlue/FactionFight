@@ -7,7 +7,8 @@ import { FIELD, GRID, CASTLE, CASTLE_POS, STRIKE, UPGRADE_TIME } from '../rules.
 import { bdef, udef, faction, cellCenter, unitRadius } from '../sim/game.js';
 import { TEAM, TEAM_DARK, ATK, TEXT, GOLD } from './palette.js';
 import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape } from './procedural.js';
-import { drawSprite, drawWorld } from './sprites.js';
+import { drawSprite, drawField } from './sprites.js';
+import { drawMinimap } from './minimap.js';
 import { SPEC } from '../assets/catalog.js';
 
 // A unit's image box is this many times its body diameter (art needs room around the body).
@@ -24,7 +25,7 @@ export function draw(ctx, v, s, ui) {
   ctx.fillRect(0, 0, v.w, v.h);
 
   // field
-  if (!drawWorld(ctx, v, 'terrain/field', 0, 0, FIELD.w, FIELD.h)) fieldShape((x, y, w, h, fill) => rectW(ctx, v, x, y, w, h, fill));
+  if (!drawField(ctx, v, 'terrain/field', 0, 0, FIELD.w, FIELD.h)) fieldShape((x, y, w, h, fill) => rectW(ctx, v, x, y, w, h, fill));
 
   // strike zone shading
   if (ui.mode === 'strike') rectW(ctx, v, 0, FIELD.h / 2, FIELD.w, FIELD.h / 2, 'rgba(255,80,80,0.12)');
@@ -113,6 +114,8 @@ export function draw(ctx, v, s, ui) {
     ctx.setLineDash([]);
     ctx.fillStyle = 'rgba(255,90,90,0.18)'; ctx.fill();
   }
+
+  drawMinimap(ctx, v, s);
 }
 
 function rectW(ctx, v, x, y, w, h, fill) {
@@ -168,8 +171,8 @@ function drawUnit(ctx, v, s, u, selected, byId) {
 function drawCastle(ctx, v, b) {
   const [x, y] = v.toScreen(b.x, b.y);
   const [w, h] = v.box(CASTLE.w, CASTLE.h);
-  const [bw, bh] = SPEC.castle.box;
-  if (!drawWorld(ctx, v, 'castle', b.x - bw / 2, b.y - bh / 2, bw, bh, { team: b.team, turn: b.team === 1 })) {
+  const [along, across] = SPEC.castle.box; // on screen: wide along the lane, tall across it
+  if (!drawField(ctx, v, 'castle', b.x - across / 2, b.y - along / 2, across, along, { team: b.team, flip: b.team === 1 })) {
     ctx.save(); ctx.translate(x, y);
     castleShape(ctx, w, h, teamPal(b.team));
     ctx.restore();
@@ -183,8 +186,8 @@ function drawCastle(ctx, v, b) {
 
 function drawRuins(ctx, v, team) {
   const c = CASTLE_POS[team];
-  const [bw, bh] = SPEC.ruins.box;
-  if (drawWorld(ctx, v, 'ruins', c.x - bw / 2, c.y - bh / 2, bw, bh, { turn: team === 1 })) return;
+  const [along, across] = SPEC.ruins.box;
+  if (drawField(ctx, v, 'ruins', c.x - across / 2, c.y - along / 2, across, along, { flip: team === 1 })) return;
   const [x, y] = v.toScreen(c.x, c.y);
   const [w, h] = v.box(CASTLE.w, CASTLE.h);
   ctx.save(); ctx.translate(x, y);

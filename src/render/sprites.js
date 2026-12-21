@@ -92,19 +92,19 @@ export function drawSprite(ctx, id, x, y, w, h, o = {}) {
   return true;
 }
 
-// Draw a world-aligned image over the world rectangle (x, y, w, h) in cells, so it rotates with
-// the field in landscape. turn: rotate 180° about its centre (the enemy's castle faces the other way).
-export function drawWorld(ctx, v, id, x, y, w, h, o = {}) {
+// Draw a field image (terrain, castle, ruins) over the world rectangle (x, y, w, h) in cells.
+// These images are drawn as they appear on screen (the lane left to right), never rotated.
+// flip: mirror left to right (the enemy's castle faces the other way).
+export function drawField(ctx, v, id, x, y, w, h, o = {}) {
   const e = entries.get(id);
   if (!e?.img) return false;
   const src = source(e, o.team);
-  const [ox, oy] = v.toScreen(0, 0), [ax, ay] = v.toScreen(1, 0), [bx, by] = v.toScreen(0, 1);
-  ctx.save();
-  ctx.transform(ax - ox, ay - oy, bx - ox, by - oy, ox, oy); // world cells -> screen
-  ctx.translate(x + w / 2, y + h / 2);
-  if (o.turn) ctx.rotate(Math.PI);
+  const [ax, ay] = v.toScreen(x, y), [bx, by] = v.toScreen(x + w, y + h);
+  const sx = Math.min(ax, bx), sy = Math.min(ay, by), sw = Math.abs(bx - ax), sh = Math.abs(by - ay);
   const fw = src.width / e.st.total;
-  ctx.drawImage(src, 0, 0, fw, src.height, -w / 2, -h / 2, w, h);
+  ctx.save();
+  if (o.flip) { ctx.translate(sx + sw, sy); ctx.scale(-1, 1); } else ctx.translate(sx, sy);
+  ctx.drawImage(src, 0, 0, fw, src.height, 0, 0, sw, sh);
   ctx.restore();
   return true;
 }

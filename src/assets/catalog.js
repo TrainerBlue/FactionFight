@@ -7,6 +7,7 @@
 // set its status to 'final' in STATUS below, and run `node tools/assets.mjs`.
 
 import { FACTIONS } from '../factions/index.js';
+import { FIELD, CASTLE } from '../rules.js';
 
 // Global art direction, added to every generator prompt. Not decided yet (docs/open-questions.md).
 // Camera angle depends on how the game draws the image, so prompt() adds it per kind.
@@ -22,16 +23,19 @@ export const TEAM_RULE =
   'and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.';
 
 // Pixel size and drawing rules by kind. `frames` are laid out left to right in one strip, in this order.
-// align: 'upright' = always drawn upright on screen (flipped to face left or right);
-//        'world'   = part of the field, rotates with it in landscape.
+// align: 'upright' = drawn upright on screen (flipped to face left or right);
+//        'field'   = covers a fixed patch of the field, drawn as seen on screen (the lane runs
+//                    left to right, your castle on the left); the enemy's castle is mirrored.
 export const SPEC = {
   unit: { px: [128, 128], frames: { walk: 2, attack: 2 }, fps: { walk: 5, attack: 10 }, align: 'upright', facing: 'right', team: true },
   building: { px: [192, 192], frames: { idle: 1 }, align: 'upright', team: true },
-  // castle and ruins cover the castle's footprint (2.2 x 1.2 cells) plus 0.2 cells on every side for towers
-  // and rubble that stick out: box is that area in cells, at 200 px per cell
-  castle: { px: [520, 320], box: [2.6, 1.6], align: 'world', team: true },
-  ruins: { px: [520, 320], box: [2.6, 1.6], align: 'world' },
-  terrain: { px: [512, 1024], align: 'world' },
+  // castle and ruins cover the castle's footprint on screen (1.2 cells wide along the lane, 2.2 tall
+  // across it) plus 0.2 cells on every side for towers and rubble that stick out: box is that
+  // area in cells [wide, tall], at 200 px per cell
+  castle: { px: [320, 520], box: [CASTLE.h + 0.4, CASTLE.w + 0.4], align: 'field', facing: 'right', team: true },
+  ruins: { px: [320, 520], box: [CASTLE.h + 0.4, CASTLE.w + 0.4], align: 'field', facing: 'right' },
+  // the whole field at 64 px per cell, as seen on screen (its size follows the field's)
+  terrain: { px: [FIELD.h * 64, FIELD.w * 64], align: 'field' },
   projectile: { px: [32, 32], align: 'upright', facing: 'right', aimed: true }, // turned to point at its target
   effect: { px: [128, 128], frames: { play: 4 }, align: 'upright' },
   icon: { px: [64, 64], align: 'ui' },
@@ -41,9 +45,9 @@ export const SPEC = {
 };
 
 const SHARED = [
-  { id: 'castle', kind: 'castle', brief: 'Fortified castle: walls, four corner towers, gate facing the lane. Team-coloured banners and roofs.' },
+  { id: 'castle', kind: 'castle', brief: 'Fortified castle: walls, corner towers, gate facing right toward the battle. Team-coloured banners and roofs.' },
   { id: 'ruins', kind: 'ruins', brief: 'The same castle destroyed: broken walls, rubble, smoke. No team colour.' },
-  { id: 'terrain/field', kind: 'terrain', brief: 'The whole battlefield, portrait, seen from above: grass on both sides, a dirt lane down the middle widening at the centre, a road from each castle. Calm, low contrast so units stand out. Build squares are drawn by the game, not in the image.' },
+  { id: 'terrain/field', kind: 'terrain', brief: 'The whole battlefield, landscape, seen from above: a castle clearing at each end (left and right), grass beside the build areas, and an open dirt lane through the middle. Calm, low contrast so units stand out. Build squares are drawn by the game, not in the image.' },
   ...['normal', 'pierce', 'magic', 'siege', 'chaos'].map((atk) => ({
     id: `projectile/${atk}`, kind: 'projectile',
     brief: { normal: 'Small thrown blade or sling stone.', pierce: 'Arrow, pointing right.', magic: 'Small glowing violet orb.', siege: 'Heavy round stone with a dust trail.', chaos: 'Crackling crimson bolt.' }[atk],
@@ -107,8 +111,8 @@ export function prompt(a) {
   const [w, h] = spec.px;
   const { total, frames } = strip(spec);
   const parts = [ART_STYLE, `Subject: ${a.brief}`];
-  if (a.kind === 'terrain') parts.push('Opaque, fills the whole image edge to edge; seen straight from above so it still looks right when the game turns the field sideways.');
-  else if (spec.align === 'world') parts.push('Transparent background. Seen straight from above, with the front (gate) at the top edge of the image, facing the battle; the game turns it 180° for the far side and 90° on landscape screens, so it must not depend on a camera angle.');
+  if (a.kind === 'terrain') parts.push('Opaque, fills the whole image edge to edge; seen from above, as it appears on a landscape screen (your castle at the left end, the enemy\'s at the right).');
+  else if (spec.align === 'field') parts.push('Three-quarter top-down view (camera above and in front), as the units are drawn. Transparent background; it fills the image, which is its footprint plus a little room for towers and rubble.');
   else if (spec.aimed) parts.push('Seen from directly above. Transparent background, subject centred with a little padding.');
   else if (spec.align === 'upright') parts.push('Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding.');
   else parts.push('Transparent background, subject centred with a little padding.');

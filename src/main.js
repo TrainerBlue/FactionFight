@@ -7,11 +7,12 @@ import {
 } from './sim/game.js';
 import { stepOpponent } from './sim/opponent.js';
 import { netIncome } from './sim/economy.js';
-import { makeView } from './render/view.js';
+import { createCamera } from './render/view.js';
 import { draw } from './render/draw.js';
 import { loadSprites, whenLoaded } from './render/sprites.js';
 import { FACTIONS } from './factions/index.js';
 import { createDock } from './ui/dock.js';
+import { attachFieldInput } from './ui/field-input.js';
 import { costHTML, unitLine, buildingLine, clock } from './ui/describe.js';
 
 const $ = (id) => document.getElementById(id);
@@ -35,7 +36,7 @@ whenLoaded('ui/logo', (img) => { $('ovTitle').classList.add('logo'); $('ovTitle'
 const cv = $('cv'), ctx = cv.getContext('2d');
 
 let s = null;          // simulation state
-let view = null;
+const view = createCamera(); // what part of the field is on screen; the person can zoom and scroll
 let speed = 1;
 let paused = true;
 const DIFFICULTIES = ['easy', 'normal', 'hard'];
@@ -47,9 +48,10 @@ function load(k) { try { return localStorage.getItem(k); } catch { return null; 
 function save(k, v) { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } }
 
 // ---------- layout ----------
-// The field's orientation follows the page layout (the same media query as css/style.css): dock
-// below means the lane runs bottom-to-top, dock beside means it runs left-to-right.
-const wide = window.matchMedia('(min-aspect-ratio: 1/1)');
+// Landscape only. A screen taller than wide shows "turn your device" (css/style.css, the same
+// media query as here) and the match pauses behind it.
+const upright = window.matchMedia('(max-aspect-ratio: 1/1)');
+upright.addEventListener?.('change', () => { if (upright.matches && s && !s.over) openMenu(); });
 let dprSeen = 0;
 function resize() {
   const r = $('stage').getBoundingClientRect();
@@ -58,7 +60,7 @@ function resize() {
   cv.width = Math.round(r.width * dpr);
   cv.height = Math.round(r.height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  view = makeView(r.width, r.height, !wide.matches);
+  view.resize(r.width, r.height);
 }
 const ro = new ResizeObserver(resize);
 ro.observe($('stage'));
@@ -76,7 +78,7 @@ function frame(now) {
   if (crashed) return;
   if ((window.devicePixelRatio || 1) !== dprSeen) resize();
   try {
-    if (s && !paused && !s.over) {
+    if (s && !paused && !s.over && !upright.matches) {
       acc += dt * speed;
       while (acc >= TICK) {
         stepOpponent(s, 1, TICK);
@@ -228,22 +230,13 @@ function fireStrike() {
 }
 
 // ---------- input ----------
-let down = null;
-cv.addEventListener('pointerdown', (e) => { down = { x: e.offsetX, y: e.offsetY, id: e.pointerId }; });
-cv.addEventListener('pointerup', (e) => {
-  if (!down || down.id !== e.pointerId) return;
-  const moved = Math.hypot(e.offsetX - down.x, e.offsetY - down.y);
-  const at = down;
-  down = null;
-  if (moved > 14 || !s || !view || s.over) return;
-  // the square under the finger when it went down, not where it lifted: on small squares a few
-  // pixels of drift would otherwise pick the neighbour
-  const [x, y] = view.toWorld(at.x, at.y);
+attachFieldInput(cv, view, (sx, sy) => {
+  if (!s || s.over || !view.w) return;
+  const [x, y] = view.toWorld(sx, sy);
   dock.exempt(); // the dock changes because of this tap: the next dock tap is a fresh decision
   tap(x, y);
   refreshDock(); // apply the change now, while it still counts as caused by this tap
 });
-cv.addEventListener('pointercancel', () => { down = null; });
 
 function tap(x, y) {
   if (ui.mode === 'strike') {
@@ -278,8 +271,17 @@ function tap(x, y) {
 // ---------- keyboard ----------
 // Escape backs out one step: closes a sheet or selection, else opens the menu; in the menu, resumes.
 let usingKeys = false, onEscape = null;
+const KEY_PAN = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] };
 window.addEventListener('keydown', (e) => {
   usingKeys = true;
+  // arrows scroll the field, + and - zoom, 0 goes back to the starting view (not while a menu is open
+  // or a dock button has focus, where arrows and keys belong to the page)
+  if ($('overlay').hidden && !$('dock').contains(document.activeElement)) {
+    if (KEY_PAN[e.key]) { view.pan(...KEY_PAN[e.key]); e.preventDefault(); return; }
+    if (e.key === '+' || e.key === '=') { view.zoomAt(1.25, view.w / 2, view.h / 2); return; }
+    if (e.key === '-') { view.zoomAt(0.8, view.w / 2, view.h / 2); return; }
+    if (e.key === '0') { view.home(); return; }
+  }
   if (e.key !== 'Escape' || e.repeat) return;
   if (!$('overlay').hidden) { onEscape?.(); return; }
   if (!s || s.over) return;
@@ -323,6 +325,7 @@ function startMatch() {
   crashed = false;
   dock.exempt();
   s = newGame({ difficulty });
+  view.home();
   speed = 1; paused = false; acc = 0;
   clearSel();
   hideOverlay();

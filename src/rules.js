@@ -3,17 +3,22 @@
 // Starting gold (genre: 250), base income (genre: 5) and castle HP (genre: 5000) are
 // deliberately higher here, tuned toward 8-12 minute matches on this smaller field.
 
-export const FIELD = { w: 8, h: 16 };
-
-// Build grids: 8 columns x 4 rows per side. Row 0 is nearest the lane.
-export const GRID = { cols: 8, rows: 4 };
+// Field layout along the lane (y), from team 1's castle to team 0's:
+//   castle zone (BACK cells) | team 1's grid | open middle (MIDDLE cells) | team 0's grid | castle zone
+// x runs across the lane, FIELD.w cells wide. The screen shows the lane left to right, your
+// castle (team 0) on the left; the simulation does not know about the screen.
+export const GRID = { cols: 8, rows: 4 }; // build grid per side; row 0 is nearest the middle
+const BACK = 1.5;    // castle zone behind each grid
+// open lane between the grids, in cells. 9 (was 5): in Hard-vs-Hard tests (200 matches each) a side
+// far behind at minute 9 came back to win 35% of the time, against 20% with 5 (tools/comeback.mjs).
+export const MIDDLE = 9;
+export const FIELD = { w: GRID.cols, h: 2 * (BACK + GRID.rows) + MIDDLE };
+const FRONT = [FIELD.h - BACK - GRID.rows, BACK + GRID.rows]; // where each grid meets the middle
 export const GRID_Y = [
-  // team 0 (bottom): rows go from the lane (y = 10.5) toward the castle
-  (row) => 10.5 + row,
-  // team 1 (top): rows go from the lane (y = 5.5) toward the castle
-  (row) => 5.5 - row,
+  (row) => FRONT[0] + row, // team 0: rows go from the middle toward its castle
+  (row) => FRONT[1] - row, // team 1: likewise, the other way
 ];
-export const CASTLE_POS = [{ x: 4, y: 15.15 }, { x: 4, y: 0.85 }];
+export const CASTLE_POS = [{ x: FIELD.w / 2, y: FIELD.h - 0.85 }, { x: FIELD.w / 2, y: 0.85 }];
 export const CASTLE = { hp: 8000, regen: 3, armor: 'fortified', w: 2.2, h: 1.2, bounty: 0 };
 
 export const TICK = 1 / 20; // simulation step

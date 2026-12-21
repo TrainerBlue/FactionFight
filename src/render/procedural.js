@@ -4,6 +4,7 @@
 // `pal` holds the colours: main and dark (team colour), atk (attack-type dot), gold and goldDark.
 
 import { BUILDING_R } from '../sim/game.js';
+import { FIELD, GRID_Y } from '../rules.js';
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -75,11 +76,12 @@ export function ruinsShape(ctx, w, h, edge) {
   for (const [rx, ry] of [[-0.35, -0.2], [0.1, 0.25], [0.3, -0.3], [-0.1, 0.05], [0.38, 0.2]]) ctx.fillRect(rx * w - t / 2, ry * h - t / 2, t, t * 0.7);
 }
 
-// The field, through rect(x, y, w, h, fill) in world cells (portrait: castle 0 at the bottom).
+// The field, through rect(x, y, w, h, fill) in world cells.
 export function fieldShape(rect) {
-  rect(0, 0, 8, 16, '#4f6b3f');
-  rect(0, 5.5, 8, 5, '#5d7a49'); // lane
-  rect(2.6, 5.5, 2.8, 5, '#7a6a4a'); // dirt road
-  rect(2.75, 0, 2.5, 5.5, '#6f6146');
-  rect(2.75, 10.5, 2.5, 5.5, '#6f6146');
+  const W = FIELD.w, L = FIELD.h, a = GRID_Y[1](0), b = GRID_Y[0](0), mid = W / 2;
+  rect(0, 0, W, L, '#4f6b3f');
+  rect(0, a, W, b - a, '#5d7a49'); // the open middle
+  rect(mid - 1.4, a, 2.8, b - a, '#7a6a4a'); // dirt road through it
+  rect(mid - 1.25, 0, 2.5, a, '#6f6146'); // roads to the castles
+  rect(mid - 1.25, b, 2.5, L - b, '#6f6146');
 }

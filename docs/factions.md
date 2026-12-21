@@ -104,6 +104,39 @@ armor of at most 2 roles, budget-adjusted. Counter-play then still works by role
   (buildings next to it train 15% faster).
 - **Legendary idea:** Steam Titan, slow and enormous, with a ground-pound splash.
 
+## Backline archetypes (decision 5: ideas, none built or tested)
+
+The aim: ways to reach the units behind the enemy's front line, a different mix per faction, and
+each with a counter you can build. One question comes first, because units have no formation in
+this game:
+
+- **What counts as "the back row"?** Proposal: an enemy unit whose attack range is 3 cells or
+  more (ranged units, casters, siege), or one at least 2 cells behind the enemy unit closest to
+  your castle. Both are cheap to compute each step. The first is easier to read on a card ("hunts
+  ranged units"); the second is truer to the word. *Lean: the first.*
+
+| Archetype | How it gets to the back | Its counter | Engine piece needed | Fits |
+|---|---|---|---|---|
+| **Assassin** (the genre has one: invisible, hunts the softest target) | Invisible while moving; ignores front-liners and buildings; picks light-armored, low-HP, ranged or caster targets | **Detection** (a tower or unit that reveals invisible units nearby); a bodyguard | Invisibility, detection, target filter | Tidewatch or a later faction |
+| **Sniper** | Very long range; prefers back-row targets over the nearest | Fast divers or flyers that reach it; Heavy armor (Pierce does little to it) | Target filter | Tidewatch (Drill: nearest vs back row) |
+| **Burrower** | Travels underground, cannot be hit, surfaces behind the front line | **Detection** also reveals it; splash where it surfaces; it is fragile once up | Untargetable state, surfacing rule | Spore Court (mycelium tunnels) |
+| **Leaper** | Once per life, jumps over the front line onto a back-row unit | Stuns or slows; a sturdier back row; it lands alone among enemies | One-off leap ability | Clockwork (rocket pack) |
+| **Lobber** (artillery) | Arcing shot at the farthest enemy in range; cannot hit anything closer than 2 cells | Divers that get inside its minimum range | Minimum range, "farthest" target rule | Clockwork (mortar) |
+| **Hook** | Pulls a back-row unit into its own front line | Heavy units cannot be pulled; magic resist; kill it first | Forced movement | Tidewatch (harpoon) |
+| **Flyer harasser** | Flies over the fight; attacks only back-row units | Anything that hits air (ranged, towers) | Target filter (flyers exist already) | Spore Court (puffballs) |
+| **Chain attack** | Damage jumps from the first target to up to 2 units behind it, weaker each jump | Magic resist (if it is Magic damage) | Chain hit | Any caster |
+| **Piercing shot** | Projectile hits every unit on a line through the target | Armor; few units in a line | Line hit | Ember Caravan (later) |
+
+Counters that work against the whole category, so no single answer covers everything:
+**detection** (assassin, burrower), **bodyguard** (a unit that takes hits aimed at nearby allies
+or forces attackers onto itself), **thorns** (attackers take damage back), and back-row units
+that escape when reached (a caster that blinks away once).
+
+Assumption to check before building any of this: with 50 units per side, a back-row hunter is
+strong only if the back row is a real share of an army. If most armies are mostly front-liners,
+these units have little to hunt; the balance test (decision 1) should include mixes with a large
+back row and mixes with none.
+
 ## Logged for later (not fleshed out)
 
 - **Ember Caravan:** desert nomads on fire beasts; burn damage over time; fast and fragile.
@@ -135,9 +168,9 @@ assumed silently.
   (aura), Lighthouse (range aura), Spore Mother and Bursters (on-death), sea giant
   (knockback), Repair Drone (repair), Bloom and Boiler (train speed, adjacency), Drill
   (toggle command, also usable by the computer opponent), Salvage (lumber on death).
-- **Unit cap vs. swarm.** The cap is 90 units per side. Brood (2–3 units per spawn) reaches
-  it 2–3× sooner. Options: count small units as a fraction, a per-faction cap, or accept it
-  as the swarm's ceiling.
+- **Unit cap vs. swarm.** *Decided:* 50 units per side, and swarm units count as half a unit
+  (so Brood's small units do not reach the cap 2–3× sooner). Not built yet: the code still caps
+  at 90 per side and has no half-size units.
 - **The power budget formula.** Effective HP against which armor mix? DPS against which
   armor? What exactly is "per gold, per minute of spawn timer"? Baseline numbers per role and
   per tier, and stat, cost and timer bands per tier, are still to be written. The checker

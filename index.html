@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Faction Fight</title>
-<meta name="claude:search" content="Faction Fight is a portrait lane strategy game: tap squares in your grid to place buildings that train units on timers, and the units march and fight on their own to destroy the enemy castle. It has gold, lumber, income tax, treasure boxes, an armor and attack counter triangle, and a one-shot strike. Played against a computer opponent, styled as a top-down field with blue and red armies. Similar to the castle fight genre of custom strategy maps.">
+<meta name="claude:search" content="Faction Fight is a landscape lane strategy game: tap squares in your grid to place buildings that train units on timers, and the units march and fight on their own to destroy the enemy castle. It has gold, lumber, income tax, treasure boxes, an armor and attack counter triangle, and a one-shot strike. Played against a computer opponent, styled as a three-quarter-view field with blue and red armies. Similar to the castle fight genre of custom strategy maps.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <!-- web fonts are added by src/main.js, so a slow font server cannot hold up the game -->
 <link rel="stylesheet" href="css/style.css">
@@ -31,6 +31,8 @@
   </footer>
 </div>
 
+<div id="rotate" role="alert"><p><b>Turn your device sideways</b>Faction Fight plays in landscape. On a computer, make the window wider than it is tall.</p></div>
+
 <div id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ovTitle">
   <div class="panel">
     <h1 id="ovTitle">Faction Fight</h1>
@@ -44,6 +46,7 @@
       <summary>How to play</summary>
       <ul>
         <li>Tap a square in your grid (next to your castle), then tap a building twice to place it.</li>
+        <li>Drag to scroll the field, pinch or use the mouse wheel to zoom. The small map at the bottom shows the whole lane; tap it to jump there.</li>
         <li>Buildings train units on a timer. Units march and fight on their own.</li>
         <li>Every finished building raises your income, paid every 10 seconds, until it is destroyed. Unit buildings also give lumber equal to their gold cost.</li>
         <li>Lumber pays for towers and Treasure Boxes. Each box multiplies income, but high income is taxed.</li>

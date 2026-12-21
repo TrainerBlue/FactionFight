@@ -11,8 +11,8 @@ import { rng } from './rng.js';
 // counters, boxing earlier or striking sooner all made the opponent weaker in testing, so they are
 // not used as difficulty; see docs/open-questions.md.)
 export const LEVELS = {
-  // reserve: gold kept back before any build. AI vs AI, seeds 1-40 both sides: Hard beats Normal
-  // 73%, Normal beats Easy 74%, Hard beats Easy 95%.
+  // reserve: gold kept back before any build. AI vs AI, seeds 1-40 both sides, 8 x 20 field: Hard
+  // beats Normal 74%, Normal beats Easy 81%, Hard beats Easy 95%.
   easy: { think: 4.0, counter: 0.2, boxAt: 30, strikeAt: 14, upgradeChance: 0.25, reserve: 200 },
   normal: { think: 4.0, counter: 0.2, boxAt: 30, strikeAt: 14, upgradeChance: 0.25, reserve: 100 },
   hard: { think: 4.0, counter: 0.2, boxAt: 30, strikeAt: 14, upgradeChance: 0.25, reserve: 0 },

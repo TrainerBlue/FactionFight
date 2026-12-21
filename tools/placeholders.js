@@ -7,7 +7,7 @@ import { FACTIONS } from '../src/factions/index.js';
 import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape } from '../src/render/procedural.js';
 import { ATK, GOLD } from '../src/render/palette.js';
 import { UNIT_ART_SCALE } from '../src/render/draw.js';
-import { CASTLE } from '../src/rules.js';
+import { CASTLE, FIELD } from '../src/rules.js';
 
 const BASE = { main: '#e8e8e8', dark: '#8f8f8f', gold: GOLD, goldDark: '#8a6412' };
 const MASK = { main: '#fff', dark: '#fff', gold: '#000', goldDark: '#000', atk: '#000', outline: '#000' };
@@ -26,13 +26,13 @@ function drawFrame(g, a, name, j, n, mask) {
       buildingShape(g, d, d.unit ? f.units[d.unit].role : null, w, { ...pal, atk: mask ? '#000' : ATK[d.atk] }, true);
       break;
     }
-    case 'castle': // the image box is the footprint plus a margin (spec.box): draw the footprint-sized castle in its middle
-      castleShape(g, w * CASTLE.w / a.spec.box[0], h * CASTLE.h / a.spec.box[1], pal);
-      break;
-    case 'ruins': ruinsShape(g, w * CASTLE.w / a.spec.box[0], h * CASTLE.h / a.spec.box[1], '#555'); break;
-    case 'terrain': {
-      const sc = w / 8;
-      fieldShape((x, y, rw, rh, fill) => { g.fillStyle = fill; g.fillRect(x * sc - w / 2, y * sc - h / 2, rw * sc, rh * sc); });
+    // the image box is the footprint plus a margin (spec.box, [wide, tall] on screen): draw the
+    // footprint-sized castle in its middle (on screen it is CASTLE.h wide and CASTLE.w tall)
+    case 'castle': castleShape(g, w * CASTLE.h / a.spec.box[0], h * CASTLE.w / a.spec.box[1], pal); break;
+    case 'ruins': ruinsShape(g, w * CASTLE.h / a.spec.box[0], h * CASTLE.w / a.spec.box[1], '#555'); break;
+    case 'terrain': { // world rect (x across, y along) -> image as seen on screen (your castle left)
+      const sc = w / FIELD.h;
+      fieldShape((x, y, rw, rh, fill) => { g.fillStyle = fill; g.fillRect((FIELD.h - y - rh) * sc - w / 2, x * sc - h / 2, rh * sc, rw * sc); });
       break;
     }
     case 'projectile': {

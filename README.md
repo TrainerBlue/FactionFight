@@ -18,12 +18,14 @@ npm run serve        # python3 -m http.server 8080
 npm test             # rules, commands, dock tap safety, determinism, AI-vs-AI matches
 npm run test:browser # the real page in Chromium and WebKit (needs Playwright and its browsers)
 node tools/batch.mjs # AI-vs-AI match lengths for seeds 1-40 (the tuning notes below)
+node tools/comeback.mjs # how often the side far ahead at minute 9 / 12 still loses (AI vs AI)
 npm run assets       # check image files against the catalog, rewrite docs/assets.md
 npm run placeholders # redraw placeholder images (needs Playwright + Chromium)
 ```
 
 Open `tests/render-smoke.html` through the server to run AI-vs-AI matches in the browser,
-drawn every 20th step; the page title reports the results. `tests/sprites-compare.html` draws
+drawn every 20th step through three cameras (whole field, zoomed in, panned); the page title
+reports the results. `tests/sprites-compare.html` draws
 one scene twice, from the drawn stand-ins and from the image files, side by side.
 
 ## Art and sound
@@ -37,9 +39,15 @@ generator or an artist. Sounds are catalogued but not played yet.
 
 ## How it plays
 
-- **Field:** 8 × 16 cells, portrait. Your castle is at the bottom and your 8 × 4 build grid
-  is above it. The lane is in the middle and the enemy is at the top. On wide screens
-  the view rotates so your castle is on the left; the simulation is unchanged.
+- **Field:** 8 × 20 cells, played in landscape only. Your castle is on the left with your
+  8 × 4 build grid in front of it, then 9 cells of open lane, then the enemy's grid and castle
+  on the right. A screen taller than wide shows "turn your device sideways" and pauses.
+- **Camera:** the match opens showing the whole field if its squares are at least 44 px,
+  otherwise zoomed to fit the field's height (squares up to 44 px) and scrolled to your side.
+  Drag to scroll, pinch or mouse wheel to zoom (Shift + wheel or a sideways swipe scrolls).
+  While part of the field is off screen, a minimap at the bottom shows both armies; tap or
+  drag on it to jump there. Keys: arrows scroll, + and − zoom, 0 resets the view. A drag
+  never counts as a tap.
 - **Taps:** tap an empty square, then tap a building once for details and again to
   build. Tap your own building to upgrade it or cancel construction or an upgrade. Tap
   anything else to see its stats. For the Strike, tap the button, tap your half to aim
@@ -72,7 +80,7 @@ generator or an artist. Sounds are catalogued but not played yet.
   other buildings, and always the nearest enemy unit; between buildings, the current target
   counts as 0.7 cells closer, so they only switch for a clearly closer one. Everything alive at
   the start of a simulation step acts in it, so list order never decides an even fight.
-- **Controls:** Speed cycles 1×, 2× and 0.5×. Menu pauses (switching tabs pauses too).
+- **Buttons:** Speed cycles 1×, 2× and 0.5×. Menu pauses (switching tabs pauses too).
   The opponent's difficulty is chosen on the start and pause screens and remembered.
 
 ## Open questions
@@ -88,14 +96,17 @@ src/factions/               faction data (buildings and units), registered in in
 src/sim/game.js             deterministic simulation: step() and the player commands
 src/sim/opponent.js         computer opponent; uses the same commands as a player
 src/sim/economy.js          income, tax, and Treasure Box formulas
-src/ui/                     dock (buttons and their tap-safety rules) and card text
-src/render/                 canvas drawing and the portrait/landscape view mapping
+src/ui/                     dock (buttons and their tap-safety rules), card text, field
+                            input (tap vs drag vs pinch, wheel, minimap)
+src/render/                 canvas drawing
+  view.js                   camera: world to screen, pan, zoom, limits
+  minimap.js                minimap position, hit test and drawing
   draw.js                   draws the match: image if loaded, else procedural.js
   sprites.js                image loading, team-colour tinting, animation frames
   procedural.js             drawn stand-ins (also used to make the placeholder images)
 src/assets/catalog.js       list of every image and sound, sizes, briefs, status
 assets/                     image files (placeholders for now)
-tools/                      batch runner, asset audit, placeholder generator
+tools/                      batch runner, comeback measure, asset audit, placeholder generator
 src/main.js                 loop, field input, HUD, menu screens
 tests/                      unit tests (node --test); tests/browser/ drives the real page
 ```
@@ -111,18 +122,25 @@ against itself (seeds 1–40, castle 8000 HP, 350 starting gold, +10 base income
 
 | Level (both sides) | Median | 10th pct | 90th pct | Inside 8–12 min | Unfinished at 45 min |
 |---|---|---|---|---|---|
-| Normal | 17.6 min | 6.7 | 35.4 | 1 of 40 | 1 |
-| Hard | 11.2 min | 6.1 | 29.2 | 8 of 40 | 0 |
+| Normal | 19.7 min | 6.4 | 23.6 | 1 of 40 | 0 |
+| Hard | 14.3 min | 6.3 | 21.0 | 10 of 40 | 0 |
 
-These are after the genre-rule changes of this pass (spawn timers slowing over a match, 20 s
-towers, a weaker splash falloff; docs/open-questions.md C9). Before them: Normal 16.5 min
-(4 of 40 inside 8–12), Hard 13.4 min (13 of 40). Matches now split more into quick breakthroughs
-(a tenth end within 6–7 minutes) and long stalemates, and fewer land inside 8–12 minutes.
+Measured on the 8 × 20 field (9 cells of open lane). On the old 8 × 16 field (5 cells) the same
+code gave Normal 17.6 min (90th pct 35.4, 1 unfinished) and Hard 11.2 min (90th pct 29.2,
+8 of 40 inside 8–12). The longer lane makes typical matches longer but cuts the longest ones.
+
+Why the lane is 9 cells: the complaint was that once one army is clearly bigger there is no
+coming back. `node tools/comeback.mjs` (Hard vs Hard, 200 seeds) counts matches where one side
+had at least 1.5× the other's total unit HP at a checkpoint and then lost. From minute 9: 20%
+with a 5-cell lane, 35% with 9 cells. From minute 12: 31% and 31%. A 13-cell lane (80 seeds)
+was noisy (13% and 37%) and longer still, so 9 was kept. Earlier checkpoints say little on a
+long lane because the armies have not met yet.
 
 Normal keeps 100 gold in reserve before building (that is what makes it easier than Hard), so a
 Normal mirror is slow; a person playing against Normal is the case that matters, and AI-vs-AI
 length is only a proxy for it. Difficulty, measured AI vs AI over 80 games each (seeds 1–40, each
-level in both seats): Hard beats Normal 81%, Normal beats Easy 78%, Hard beats Easy 96%.
+level in both seats): Hard beats Normal 74%, Normal beats Easy 81%, Hard beats Easy 95% (8 × 20 field; on 8 × 16 it was
+81%, 78% and 96%).
 
 Castle HP barely changed match length when tested before the difficulty rework (6000 and 7000 HP
 both gave the same median as 8000): once one side breaks through, the castle falls quickly. Long matches are
