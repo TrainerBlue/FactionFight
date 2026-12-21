@@ -42,10 +42,10 @@ export function abilityText(d) {
   if (d.burrow) say.push('Travels underground where only detection finds it, and surfaces to attack.');
   if (d.detect) say.push(`Reveals invisible and burrowed enemies within ${d.detect}.`);
   if (d.leap) say.push(`Once per life, leaps up to ${d.leap} onto a ranged unit, caster or siege.`);
-  if (d.pull) say.push(`Its hits pull the target ${d.pull} toward it (not Heavy armor).`);
-  if (d.knock) say.push(`Its hits knock the target back ${d.knock} (not Heavy armor).`);
-  if (d.chain) say.push(`Each hit jumps to ${d.chain.jumps} more ${d.chain.jumps === 1 ? 'enemy' : 'enemies'}, weaker each jump.`);
-  if (d.line) say.push('Its shots hit every enemy on the line through the target.');
+  if (d.pull) say.push(`Its hits pull the target ${d.pull} toward it (not Heavy armor; magic resist shortens it).`);
+  if (d.knock) say.push(`Its hits knock the target back ${d.knock} (not Heavy armor; magic resist shortens it).`);
+  if (d.chain) say.push(`Each hit jumps on to up to ${d.chain.jumps} more ${d.chain.jumps === 1 ? 'enemy' : 'enemies'}, weaker each jump.`);
+  if (d.line) say.push(`Its attacks hit every enemy on the line through the target and ${d.line} beyond.`);
   return say.join(' ');
 }
 

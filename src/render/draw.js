@@ -144,7 +144,7 @@ function drawUnit(ctx, v, s, u, selected, byId) {
   const [x, y0] = v.toScreen(u.x, u.y);
   const r = unitRadius(d) * k;
   let y = y0;
-  if (d.fly) {
+  if (d.fly || u.dash?.air) { // flying, or in the middle of a leap
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.beginPath(); ctx.ellipse(x, y0 + r * 0.6, r * 0.9, r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
     y = y0 - k * 0.25;
@@ -218,6 +218,14 @@ function drawFx(ctx, v, f) {
     ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 3;
     const yy = y - f.t * 18;
     ctx.strokeText(f.text, x, yy); ctx.fillText(f.text, x, yy);
+    ctx.globalAlpha = 1;
+    return;
+  }
+  if (f.kind === 'line' || f.kind === 'chain') { // drawn plainly until a unit uses them (docs/factions.md)
+    const [x2, y2] = v.toScreen(f.x2, f.y2);
+    ctx.globalAlpha = Math.max(0, a);
+    ctx.strokeStyle = ATK[f.atk] || '#fff'; ctx.lineWidth = f.kind === 'line' ? 3 : 2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
     ctx.globalAlpha = 1;
     return;
   }

@@ -3,7 +3,7 @@
 // they call the command functions at the bottom.
 
 import {
-  FIELD, GRID, GRID_Y, CASTLE_POS, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE_TIME, SELL, ARMOR_PER_POINT, BACK_ROW_RANGE, STEALTH, BURROW,
+  FIELD, GRID, GRID_Y, CASTLE_POS, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE_TIME, SELL, ARMOR_PER_POINT, BACK_ROW_RANGE, STEALTH, BURROW, DASH,
   SPAWN_SLOWDOWN, SPLASH,
 } from '../rules.js';
 import { FACTIONS } from '../factions/index.js';
@@ -311,12 +311,23 @@ function stepUnit(s, u, dt, idx) {
   u.cd -= dt;
   u.think -= dt;
   if (u.revealT > 0) u.revealT -= dt;
+  if (u.dash) { dashStep(u, dt); return; } // leaping, pulled or knocked back: nothing else
   if (u.think <= 0) { pickTarget(s, u, d, idx); u.think = AI_RANGES.think; }
 
   let t = idx.get(u.target);
   if (!t || !canTarget(s, u, d, t)) { // target gone, hidden or too close: look again now
     pickTarget(s, u, d, idx);
     t = idx.get(u.target);
+  }
+
+  if (d.leap && !u.leapt && !u.burrowed) {
+    const e = leapTarget(s, u, d);
+    if (e) { // land touching it
+      u.leapt = true;
+      u.target = e.id;
+      startDash(u, e.x - u.x, e.y - u.y, dist(u, e) - unitRadius(d) - radiusOf(s, e) - 0.05, true);
+      return;
+    }
   }
 
   if (t) {
@@ -337,6 +348,33 @@ function stepUnit(s, u, dt, idx) {
   }
 }
 
+// Leap (once per life): onto the nearest back-row enemy it may attack that is out of attack range
+// but within `leap` cells, edge to edge.
+function leapTarget(s, u, d) {
+  let best = null, bd = Infinity;
+  for (const e of s.units) {
+    if (!canTarget(s, u, d, e) || !inBackRow(udef(s, e))) continue;
+    const r = reachTo(s, u, d, e);
+    if (r > d.range && r <= d.leap && r < bd) { bd = r; best = e; }
+  }
+  return best;
+}
+
+// Move l cells along (dx, dy) at DASH.speed; `air` for a leap.
+function startDash(u, dx, dy, l, air) {
+  const n = len(dx, dy);
+  if (!(l > 1e-6) || n < 1e-9) return;
+  const v = DASH.speed / n;
+  u.dash = { vx: dx * v, vy: dy * v, t: l / DASH.speed, air };
+}
+function dashStep(u, dt) {
+  const k = Math.min(dt, u.dash.t);
+  u.x += u.dash.vx * k;
+  u.y += u.dash.vy * k;
+  u.dash.t -= k;
+  if (u.dash.t <= 1e-9) u.dash = null;
+}
+
 function enemyWithin(s, u, d, r) {
   return s.units.some((e) => e.team !== u.team && e.hp > 0 && !isHidden(s, u.team, e) && reachTo(s, u, d, e) < r);
 }
@@ -352,7 +390,7 @@ function moveToward(u, p, step) {
 function separate(s) {
   const us = s.units, n = us.length;
   const rad = new Float64Array(n), fly = new Uint8Array(n); // layer: ground, air, underground
-  for (let i = 0; i < n; i++) { const d = udef(s, us[i]); rad[i] = unitRadius(d); fly[i] = us[i].burrowed ? 2 : d.fly ? 1 : 0; }
+  for (let i = 0; i < n; i++) { const d = udef(s, us[i]); rad[i] = unitRadius(d); fly[i] = us[i].burrowed ? 2 : d.fly || us[i].dash?.air ? 1 : 0; }
   for (let i = 0; i < n; i++) {
     const a = us[i], ra = rad[i], fa = fly[i];
     for (let j = i + 1; j < n; j++) {
@@ -375,12 +413,22 @@ function separate(s) {
 // Melee attacks land at once; everything else fires a projectile that homes on the target.
 const isMelee = (d) => d.range <= 0.8 && !d.splash;
 
+// what an attack carries beyond its damage (docs/factions.md, "Backline archetypes")
+const EXTRAS = ['pull', 'knock', 'chain', 'line'];
+
 function attack(s, src, d, t) {
+  // where the attack came from: pull and knockback push along it, a line hit runs along it
+  const o = { x: src.x, y: src.y, r: radiusOf(s, src) };
   if (isMelee(d)) {
-    hit(s, src.team, d, t, d.dmg);
+    strikeTarget(s, src.team, d, t, d.dmg, o);
     return;
   }
-  s.shots.push({ x: src.x, y: src.y, target: t.id, tx: t.x, ty: t.y, team: src.team, atk: d.atk, dmg: d.dmg, splash: d.splash || 0, ground: d.ground ?? true, air: d.air ?? false, speed: d.atk === 'siege' ? 5 : 9 });
+  const sh = { x: src.x, y: src.y, target: t.id, tx: t.x, ty: t.y, team: src.team, atk: d.atk, dmg: d.dmg, splash: d.splash || 0, ground: d.ground ?? true, air: d.air ?? false, speed: d.atk === 'siege' ? 5 : 9 };
+  if (EXTRAS.some((k) => d[k])) {
+    sh.o = o;
+    for (const k of EXTRAS) if (d[k]) sh[k] = d[k];
+  }
+  s.shots.push(sh);
 }
 
 function towerAttack(s, b, d, dt, idx) {
@@ -409,7 +457,7 @@ function stepShots(s, dt, idx) {
     if (l <= stepL) {
       sh.done = true;
       if (sh.splash) splash(s, sh);
-      else if (t && t.hp > 0) hit(s, sh.team, sh, t, sh.dmg);
+      else if (t && t.hp > 0) strikeTarget(s, sh.team, sh, t, sh.dmg, sh.o);
     } else { sh.x += (dx / l) * stepL; sh.y += (dy / l) * stepL; }
   }
   s.shots = s.shots.filter((x) => !x.done);
@@ -426,7 +474,67 @@ function splash(s, sh) {
     if (!fly && !sh.ground && !e.castle) continue;
     const dd = edgeDist(s, p, e);
     const ring = SPLASH.find(([r]) => dd <= r * sh.splash);
-    if (ring) hit(s, sh.team, sh, e, sh.dmg * ring[1]);
+    if (ring) { hit(s, sh.team, sh, e, sh.dmg * ring[1]); shove(s, sh, e, sh.o); }
+  }
+}
+
+// One attack landing on its target (melee, or a shot without splash): the damage, then what the
+// attacker adds. `d` is the attacker's type or its shot; `o` is where the attack came from.
+function strikeTarget(s, team, d, t, dmg, o) {
+  hit(s, team, d, t, dmg);
+  shove(s, d, t, o);
+  if (d.line) lineHit(s, team, d, t, dmg, o);
+  if (d.chain) chainHit(s, team, d, t, dmg);
+}
+
+// Pull (toward the attacker, stopping when they touch) or knockback (away). Units only, not Heavy
+// armor; magic resist shortens it. Also for every unit a splash or line hit damages.
+function shove(s, d, e, o) {
+  if (!(d.pull || d.knock) || !o || !isUnit(e) || e.hp <= 0) return;
+  const ed = udef(s, e);
+  if (ed.armor === 'heavy') return;
+  const dx = e.x - o.x, dy = e.y - o.y, l = len(dx, dy), keep = 1 - (ed.resist || 0);
+  if (d.pull) startDash(e, -dx, -dy, Math.min(d.pull * keep, l - o.r - unitRadius(ed)), false);
+  else startDash(e, dx, dy, d.knock * keep, false);
+}
+
+// Line hit: every enemy unit touching the line from the attacker through the target and `line`
+// cells beyond takes the full damage, once (burrowed units out of sight are below it).
+function lineHit(s, team, d, t, dmg, o) {
+  const dx = t.x - o.x, dy = t.y - o.y, l = len(dx, dy);
+  if (l < 1e-6) return;
+  const ux = dx / l, uy = dy / l, end = l + d.line;
+  s.fx.push({ kind: 'line', x: o.x, y: o.y, x2: o.x + ux * end, y2: o.y + uy * end, atk: d.atk, t: 0, life: 0.3 });
+  for (const e of s.units) {
+    if (e === t || e.team === team || e.hp <= 0 || !canHit(s, d, e)) continue;
+    if (e.burrowed && isHidden(s, team, e)) continue;
+    const a = Math.max(0, Math.min(end, (e.x - o.x) * ux + (e.y - o.y) * uy)); // nearest point on the line
+    if (len(e.x - (o.x + ux * a), e.y - (o.y + uy * a)) <= unitRadius(udef(s, e))) {
+      hit(s, team, d, e, dmg);
+      shove(s, d, e, o);
+    }
+  }
+}
+
+// Chain hit: from the unit just hit, the damage jumps to the nearest enemy unit it can see and
+// hit within `range` (centre to edge) that this chain has not hit yet, times `falloff` each jump.
+function chainHit(s, team, d, t, dmg) {
+  const { jumps, range, falloff } = d.chain;
+  const done = new Set([t.id]);
+  let from = t;
+  for (let j = 0; j < jumps; j++) {
+    let next = null, best = Infinity;
+    for (const e of s.units) {
+      if (done.has(e.id) || e.team === team || e.hp <= 0 || !canHit(s, d, e) || isHidden(s, team, e)) continue;
+      const gap = edgeDist(s, from, e);
+      if (gap <= range && gap < best) { best = gap; next = e; }
+    }
+    if (!next) return;
+    dmg *= falloff;
+    s.fx.push({ kind: 'chain', x: from.x, y: from.y, x2: next.x, y2: next.y, atk: d.atk, t: 0, life: 0.3 });
+    hit(s, team, d, next, dmg);
+    done.add(next.id);
+    from = next;
   }
 }
 

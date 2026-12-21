@@ -93,8 +93,9 @@ generator or an artist. Sounds are catalogued but not played yet.
   other buildings, and always the nearest enemy unit; between buildings, the current target
   counts as 0.7 cells closer, so they only switch for a clearly closer one. Everything alive at
   the start of a simulation step acts in it, so list order never decides an even fight. The
-  engine also has back-row hunting, other target rules, minimum range, invisibility, burrowing
-  and detection (docs/factions.md, "Backline archetypes"); no unit in the game uses them yet.
+  engine also has back-row hunting, other target rules, minimum range, invisibility, burrowing,
+  detection, leaps, pull and knockback, chain and line hits (docs/factions.md, "Backline
+  archetypes"); no unit in the game uses them yet.
 - **Enemy army:** with nothing selected, the dock sums up the enemy army in one line; the Enemy
   army button breaks it down: shares of their HP by attack and armor type and flying, unit types,
   the buildings they train from, and which of your unit types the attack/armor table favours

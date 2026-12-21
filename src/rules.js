@@ -74,6 +74,9 @@ export const TUNE = { speed: 0.75, buildingHp: 1 };
 export const BACK_ROW_RANGE = 1.8;
 export const STEALTH = { revealAfterAttack: 1.5 };
 export const BURROW = { surfaceTime: 0.6 };
+// Leaps and forced movement (pull, knockback) move a unit at DASH.speed cells per second; while
+// it moves it does nothing else. A leaping unit is in the air: ground units do not push it.
+export const DASH = { speed: 8 };
 
 export const AI_RANGES = { acquire: 3.2, pursue: 5.2, think: 0.3, stickiness: 0.7 };
 

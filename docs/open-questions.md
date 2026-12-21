@@ -183,18 +183,16 @@ will be redone in the balance step with the counter-matrix test, so it is not li
   is visible until there is fog of war).
 - **Backline:** several archetypes to reach the back row, a different mix per faction, each with
   its own counter (assassins: detection). The back row is any unit with attack range 1.8 cells
-  or more (changed from 3, which only the Catapult reached). *Partly built:* target filters,
-  minimum range, invisibility, burrowing and detection, tried only with test units until the
-  factions use them. Still to build: leap, pull/knockback, chain and line hits. Details in
-  docs/factions.md.
+  or more (changed from 3, which only the Catapult reached). *Built:* target filters, minimum
+  range, invisibility, burrowing, detection, leap, pull/knockback, chain and line hits, tried
+  only with test units until the factions use them. Details in docs/factions.md.
 - **Screen:** landscape only, with scroll, zoom and a minimap; a longer middle of the lane (now 9
   cells, field 8 × 20). Art is drawn in one three-quarter view as seen on screen; the castle gate
   faces right and is mirrored for the enemy.
 - **Art:** real art later (image generator or artist); placeholders tracked in docs/assets.md.
 - **Process:** validate, then merge as we go. No environment setup script for now.
 
-Not built yet (planned order): the rest of the backline engine pieces (leap, pull/knockback,
-chain and line hits), then the factions.
+Not built yet: the factions.
 
 ### Genre rules adopted from its source code
 

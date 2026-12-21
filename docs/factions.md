@@ -127,7 +127,7 @@ make each unit worth its price.
   (buildings next to it train 15% faster).
 - **Legendary idea:** Steam Titan, slow and enormous, with a ground-pound splash.
 
-## Backline archetypes (engine pieces partly built; no unit uses them yet)
+## Backline archetypes (engine pieces built; no unit uses them yet)
 
 Decided: several ways to reach the units behind the enemy's front line, a different mix per
 faction, each with a counter you can build. Units have no formation in this game, so the back
@@ -139,23 +139,30 @@ row needs a rule:
   3 cells, which only the Catapult reached. The rejected alternative was "at least 2 cells behind
   the enemy's front-most unit".)
 
-**Built so far (engine only):** the unit fields below work in the simulation, are listed on the
+**Built (engine only):** the unit fields below work in the simulation, are listed on the
 unit card, and are tested with test-only units in `tests/backline.test.js`. No unit in the
 game uses them until the factions are designed.
 
 | Field | What it does |
 |---|---|
 | `hunt: 'backrow'` | Prefers back-row targets over anything closer |
-| `hunt: 'backrow-only'` | Attacks only back-row units (ignores front-liners and buildings) |
+| `hunt: 'backrow-only'` | Of units, attacks only back-row ones (ignores front-liners); still attacks buildings |
 | `pick: 'farthest'` / `'weakest'` | Among targets it can reach, takes the farthest, or the one with least HP |
 | `minRange` | Cannot hit closer than this; it stands its ground instead of backing off |
 | `stealth` | Unseen by the enemy until detected; seen for 1.5 s after it attacks |
 | `burrow` | Spawns underground: unseen, not pushed, not hit by splash; surfaces (0.6 s) to attack its first target |
 | `detect` (units and towers) | Reveals hidden enemy units within this many cells; a tower only once built |
+| `leap` | Once per life, jumps onto the nearest back-row enemy it may attack that is out of attack range but within this many cells (edge to edge), landing beside it. In the air, ground units do not block it |
+| `pull` / `knock` | Each hit moves the target this many cells toward the attacker (stopping when they touch) or away. Not Heavy armor or buildings; magic resist shortens it. Splash and line hits move every unit they damage; chain jumps do not |
+| `chain: { jumps, range, falloff }` | After a hit, the damage jumps to the nearest enemy unit it can see and hit within `range` (centre to edge) that this chain has not hit, up to `jumps` times, times `falloff` each jump |
+| `line` | Every enemy unit touching the line from the attacker through the target, and this many cells beyond it, takes the full damage once (not burrowed units out of sight) |
 
 Hidden enemy units cannot be targeted by units or towers, are not drawn, are not on the minimap
-or in the enemy army summary, and cannot be tapped. Your own hidden units are drawn faded.
-Still to build: leap, pull and knockback (forced movement), chain hits, line hits.
+or in the enemy army summary, and cannot be tapped. Your own hidden units are drawn faded. A
+leap, a pull and a knockback move the unit at 8 cells per second (`DASH` in `src/rules.js`), and
+it does nothing else until it arrives. A unit cannot both pull and knock back, and chain and line
+hits do not combine with splash (the faction checker refuses these). Chain and line hits draw a
+plain coloured line for now; their effect art goes into the asset catalog when a unit uses them.
 
 | Archetype | How it gets to the back | Its counter | Engine piece needed | Fits |
 |---|---|---|---|---|
@@ -205,12 +212,10 @@ command, and no Support building kind. What needs what:
 
 - **Faction ideas:** Mycelium Web and Medic (healing), Banner Bearer (armor aura, now
   definable since armor has an amount), Lighthouse (range aura), Spore Mother and Bursters
-  (on-death), sea giant (knockback), Repair Drone (repair), Bloom and Boiler (train speed,
+  (on-death), Repair Drone (repair), Bloom and Boiler (train speed,
   adjacency), Drill (toggle command, also usable by the computer opponent), Salvage (lumber on
   death), Brood (half-size units).
-- **Backline archetypes:** built: target filters, minimum range, invisibility, burrowing and
-  detection (above). Still needed: a one-off leap, forced movement (hook, sea giant), chain and
-  line hits.
+- **Backline archetypes:** built (above), including the knockback the sea giant needs.
 
 Terms still to pin down: Drill's "Heavy-armor focus" (mixes an attack type with an armor type),
 what counts as a "copy" for Bloom, and which tier and role each unique unit fills.

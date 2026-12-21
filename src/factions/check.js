@@ -44,6 +44,8 @@ export function checkFaction(f) {
     fields(`${f.id}.units.${key}`, d, UNIT);
     for (const k of REQUIRED_UNIT) if (!(k in d)) problems.push(`${f.id}.units.${key}: missing "${k}"`);
     if (d.minRange && d.minRange >= d.range) problems.push(`${f.id}.units.${key}: minRange must be below range`);
+    if (d.pull && d.knock) problems.push(`${f.id}.units.${key}: pull or knock, not both`);
+    if (d.splash && (d.chain || d.line)) problems.push(`${f.id}.units.${key}: chain and line do not combine with splash`);
   }
   for (const [key, d] of Object.entries(f.buildings)) {
     fields(`${f.id}.buildings.${key}`, d, BUILDING);
