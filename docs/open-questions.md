@@ -74,6 +74,10 @@ history, not here.
    offered while a building is upgrading: in the genre the old building can still be sold then
    and the upgrade's gold is simply lost, so we ask you to cancel the upgrade first (full refund)
    instead. The computer opponent never sells, so selling does not change AI-vs-AI results.
+9. **The enemy army breakdown names your best units** for their current mix, from the attack/armor
+   table only (not stats or cost). Helpful while learning, but it does some of the player's
+   thinking, which works against reading the enemy being a skill later. Keep it, keep it only on
+   Easy, or show the shares without naming units?
 
 ### D. Phones and platforms
 
@@ -155,7 +159,8 @@ will be redone in the balance step with the counter-matrix test, so it is not li
 - **Selling buildings:** yes (genre rule: 50% of the gold put in, no lumber, locked for 5 s after
   taking damage, no bounty to the enemy). *Built.*
 - **Information:** an enemy army summary for now; later, scouting should be a skill, so the
-  summary is built to depend on what you can see once there is fog of war.
+  summary is built to depend on what you can see once there is fog of war. *Built* (every enemy
+  is visible until there is fog of war).
 - **Backline:** several archetypes to reach the back row, a different mix per faction, each with
   its own counter (assassins: detection). The back row is any unit with attack range 3 cells or
   more. Ideas in docs/factions.md.
@@ -165,8 +170,7 @@ will be redone in the balance step with the counter-matrix test, so it is not li
 - **Art:** real art later (image generator or artist); placeholders tracked in docs/assets.md.
 - **Process:** validate, then merge as we go. No environment setup script for now.
 
-Not built yet (planned order): the enemy army summary
-and armor amounts; then the balance test; then the backline engine pieces and the factions.
+Not built yet (planned order): armor amounts; then the balance test; then the backline engine pieces and the factions.
 
 ### Genre rules adopted from its source code
 

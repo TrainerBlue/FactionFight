@@ -212,10 +212,12 @@ function spawnUnit(s, b, key) {
 
 // ---------- unit AI ----------
 
+// Whether an attacker type can hit a target that is (or is not) flying. Units say so with `air`
+// (default no) and `ground` (default yes); src/sim/intel.js uses the same rule.
+export const canHitType = (attackerDef, flying) => (flying ? attackerDef.air ?? false : attackerDef.ground ?? true);
 function canHit(s, attackerDef, target) {
   if (target.castle) return true;
-  if (isFlying(s, target)) return attackerDef.air ?? false;
-  return attackerDef.ground ?? true;
+  return canHitType(attackerDef, isFlying(s, target));
 }
 
 function priority(s, e) {

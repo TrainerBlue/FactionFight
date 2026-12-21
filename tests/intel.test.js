@@ -1,0 +1,57 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { newGame, build, step } from '../src/sim/game.js';
+import { armySummary, matchups } from '../src/sim/intel.js';
+import { armyLine, armyHTML } from '../src/ui/describe.js';
+import { TICK } from '../src/rules.js';
+
+// enemy (team 1): two Archers at 200 HP (Pierce attack, Medium armor) and a Skimmer at 100 HP
+// (flying, Light armor, Pierce attack); 500 HP in all
+function sample() {
+  const s = newGame({ seed: 1 });
+  const u = (id, key, hp) => ({ id, team: 1, key, x: 4, y: 5, hp, cd: 9, target: 0, think: 9 });
+  s.units.push(u(1, 'archer', 200), u(2, 'archer', 200), u(3, 'skimmer', 100));
+  s.units.push({ ...u(4, 'soldier', 300), team: 0 }); // your own units are not in the summary
+  return s;
+}
+
+test('the enemy army summary: shares of HP by attack, armor and flying; types; finished trainers only', () => {
+  const s = sample();
+  s.players[1].gold = 1000;
+  build(s, 1, 'barracks', 0, 0); build(s, 1, 'range', 1, 0);
+  for (let i = 0; i < 4 / TICK; i++) step(s); // both finished (3 s); units may have moved, HP unchanged
+  build(s, 1, 'barracks', 2, 0); // still being built: not listed
+  const sum = armySummary(s, 0);
+  assert.equal(sum.units, 3);
+  assert.equal(sum.hp, 500);
+  assert.deepEqual(sum.attack, { pierce: 1 });
+  assert.ok(Math.abs(sum.armor.medium - 0.8) < 1e-9 && Math.abs(sum.armor.light - 0.2) < 1e-9);
+  assert.ok(Math.abs(sum.flying - 0.2) < 1e-9);
+  assert.deepEqual(sum.types, [{ name: 'Archer', n: 2 }, { name: 'Skimmer', n: 1 }]);
+  assert.deepEqual(sum.trainers.map((t) => t.n).reduce((a, b) => a + b), 2);
+});
+
+test('type matchups: weighted by HP, 0 against flyers a unit cannot hit, from the damage table', () => {
+  const s = sample();
+  const m = Object.fromEntries(matchups(s, 0, armySummary(s, 0)).map((x) => [x.key, x]));
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  // Soldier: Normal vs Medium 1.75 x 0.8, cannot hit the flyer; takes Pierce vs Heavy 0.7
+  assert.ok(near(m.soldier.offence, 1.4) && near(m.soldier.defence, 0.7), JSON.stringify(m.soldier));
+  // Adept: Magic vs Medium 0.7 x 0.8 + vs Light 1.0 x 0.2 (it can hit air); takes Pierce vs Light 1.75
+  assert.ok(near(m.adept.offence, 0.76) && near(m.adept.defence, 1.75), JSON.stringify(m.adept));
+  // Catapult: Siege 0.7 vs both, cannot hit air
+  assert.ok(near(m.catapult.offence, 0.56), JSON.stringify(m.catapult));
+});
+
+test('the dock text names the army and your best type matchups; an empty army says so', () => {
+  const s = sample();
+  const sum = armySummary(s, 0);
+  assert.equal(armyLine(sum), 'Enemy army: 3 units, mostly Pierce attack and Medium armor.');
+  const html = armyHTML(sum, matchups(s, 0, sum));
+  assert.match(html, /Attack: Pierce 100%/);
+  assert.match(html, /Armor: Medium 80%, Light 20%\. Flying: 20%/);
+  assert.match(html, /hit them hardest: Soldier, Veteran/);
+  const empty = armySummary(newGame({ seed: 2 }), 0);
+  assert.equal(armyLine(empty), '');
+  assert.match(armyHTML(empty, []), /no units on the field/);
+});

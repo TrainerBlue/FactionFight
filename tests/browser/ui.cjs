@@ -176,6 +176,26 @@ async function run(engine, url) {
     }
   });
 
+  await check('the dock summarises the enemy army and opens a full breakdown', async () => {
+    const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
+    const { ctx, p } = await open({}, hot);
+    await p.click('#ovButtons button'); await wait(p, 300);
+    const data = await p.evaluate(() => window.__snapshot());
+    await ctx.close();
+    const enemy = (id, key) => ({ id, team: 1, key, x: 4, y: 3, hp: 200, cd: 9, target: 0, think: 9 });
+    const d = { ...data, s: { ...data.s, units: [enemy(9100, 'archer'), enemy(9101, 'archer')] } };
+    const r = await open({}, { fn: (d) => { window.claude = { hot: { data: d } }; }, arg: d });
+    await r.p.click('#ovButtons button'); await wait(r.p, 200); // resume
+    assert.equal(await info(r.p), 'Enemy army: 2 units, mostly Pierce attack and Medium armor.');
+    await r.p.click('#actions .act >> text=Enemy army'); await wait(r.p, 150);
+    assert.match(await info(r.p), /Attack: Pierce 100%/);
+    assert.match(await info(r.p), /hit them hardest: Soldier, Veteran/);
+    await r.p.click('#actions .act >> text=Close'); await wait(r.p, 150);
+    assert.match(await info(r.p), /^Enemy army: 2 units/);
+    assert.deepEqual(r.p.errs, []);
+    await r.ctx.close();
+  });
+
   await check('a font server that never answers does not hold up the game', async () => {
     const ctx = await browser.newContext();
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/, () => {}); // never answers

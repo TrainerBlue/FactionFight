@@ -13,7 +13,8 @@ import { loadSprites, whenLoaded } from './render/sprites.js';
 import { FACTIONS } from './factions/index.js';
 import { createDock } from './ui/dock.js';
 import { attachFieldInput } from './ui/field-input.js';
-import { costHTML, unitLine, buildingLine, clock } from './ui/describe.js';
+import { costHTML, unitLine, buildingLine, clock, armyLine, armyHTML } from './ui/describe.js';
+import { armySummary, matchups } from './sim/intel.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -154,6 +155,12 @@ function refreshDock() {
     return;
   }
 
+  if (ui.mode === 'intel') {
+    const sum = armySummary(s, 0);
+    setDock(armyHTML(sum, matchups(s, 0, sum)), [{ label: 'Close', go: clearSel }]);
+    return;
+  }
+
   if (ui.mode === 'build' && ui.cell) {
     const f = faction(s, 0);
     const keys = f.buildOrder;
@@ -229,7 +236,8 @@ function refreshDock() {
     return;
   }
 
-  setDock(`Tap a square in your grid to build. Tap any unit or building for details.`, [
+  setDock(armyLine(armySummary(s, 0)) || `Tap a square in your grid to build. Tap any unit or building for details.`, [
+    { id: 'intel', label: 'Enemy army', go: () => { clearSel(); ui.mode = 'intel'; refreshDock(); } },
     { id: 'strike', label: `Strike (${p.strikes})`, cls: 'danger', disabled: p.strikes <= 0, go: () => { clearSel(); ui.mode = 'strike'; refreshDock(); } },
     { id: 'speed', label: `Speed ${speed}×`, go: () => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; refreshDock(); } },
   ]);
