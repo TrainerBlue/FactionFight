@@ -159,6 +159,37 @@ history, not here.
    device when held upright (two-finger pinch is tested in Chromium only); AI-vs-AI matches end
    identically in both engines.
 4. **A real mid-range Android phone** for frame rate (D4).
+5. **Delete 7 old branches on GitHub** (a task, not a question). My sessions are not allowed to
+   delete branches: `git push --delete` gets cut off and the GitHub API answers "Write access
+   to this GitHub API path is not permitted through this proxy" (403). Checked on 2026-12-21:
+   every one of these has 0 commits that are not already in `main`, so deleting them loses
+   nothing. Do not delete `main`.
+
+   `claude/asset-pipeline`, `claude/deep-review-3`, `claude/landscape-4`,
+   `claude/mobile-ui-fixes`, `claude/v1-prototype`, `claude/validation-pass-2`,
+   `claude/validation-pass-3`
+
+   **On the website** (works from a phone):
+   1. Open https://github.com/TrainerBlue/FactionFight/branches and choose the **All** tab.
+   2. For each of the 7 branches above, use the delete (trash-can) button at the right of its
+      row, and confirm if asked. GitHub normally offers a **Restore** button right afterwards
+      if you delete the wrong one. (From memory of GitHub's layout; I cannot open the site
+      from here, so the exact buttons may differ.)
+   3. When done, the page lists only `main`.
+
+   **Or from a terminal** on your computer, inside a clone of the repository:
+   ```sh
+   git fetch --prune origin
+   # optional check: each line must print 0 (commits that would be lost)
+   for b in asset-pipeline deep-review-3 landscape-4 mobile-ui-fixes v1-prototype \
+            validation-pass-2 validation-pass-3; do
+     echo "$b $(git rev-list --count origin/main..origin/claude/$b)"; done
+   git push origin --delete claude/asset-pipeline claude/deep-review-3 claude/landscape-4 \
+     claude/mobile-ui-fixes claude/v1-prototype claude/validation-pass-2 claude/validation-pass-3
+   git ls-remote --heads origin   # should list only refs/heads/main
+   ```
+   Tell me when it is done and I will remove this item. Since I cannot delete branches, I
+   push only to `main` and create no new branches on GitHub.
 
 ### G. Computer opponent
 
