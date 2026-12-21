@@ -3,7 +3,7 @@
 import { TICK, ECON, UNIT_CAP } from './rules.js';
 import {
   newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford, STATE_VERSION,
-  faction, bdef, udef, cellAt, buildingAt, unitRadius, armyPop, roomFor,
+  faction, bdef, udef, cellAt, buildingAt, unitRadius, armyPop, roomFor, sell, sellLock, sellValue,
 } from './sim/game.js';
 import { stepOpponent } from './sim/opponent.js';
 import { netIncome } from './sim/economy.js';
@@ -41,7 +41,8 @@ let speed = 1;
 let paused = true;
 const DIFFICULTIES = ['easy', 'normal', 'hard'];
 let difficulty = DIFFICULTIES.includes(load('ff.difficulty')) ? load('ff.difficulty') : 'normal';
-const ui = { mode: 'idle', cell: null, ghost: null, selected: 0, aim: null, card: null };
+const ui = { mode: 'idle', cell: null, ghost: null, selected: 0, aim: null, card: null, sellArm: null };
+const SELL_ARM_MS = 4000; // a first tap on Sell arms it for this long; the second tap sells
 
 // ---------- persistence helpers ----------
 function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -202,6 +203,19 @@ function refreshDock() {
         acts.push({ label: `Upgrade: ${nd.name}`, sub: costHTML(nd.cost), cls: 'primary', disabled: !canAfford(p, nd.cost),
           go: () => { const err = upgrade(s, 0, e.id, k); if (err) toast(err); refreshDock(); } });
       }
+      if (e.progress >= 1 && !e.upgrading) {
+        // two taps, because selling cannot be undone; the label change also makes the dock's tap
+        // guard ignore a fast double tap (src/ui/dock-guard.js)
+        const wait = sellLock(s, e);
+        const armed = ui.sellArm?.id === e.id && performance.now() - ui.sellArm.at < SELL_ARM_MS;
+        acts.push({ label: wait > 0 ? `Sell: under attack (${Math.ceil(wait)}s)` : armed ? 'Tap again to sell' : 'Sell',
+          sub: costHTML({ gold: Math.floor(sellValue(e)) }), cls: armed ? 'danger' : '', disabled: wait > 0,
+          go: () => {
+            if (!armed) { ui.sellArm = { id: e.id, at: performance.now() }; refreshDock(); return; }
+            const err = sell(s, 0, e.id);
+            if (err) { toast(err); refreshDock(); } else clearSel();
+          } });
+      }
       if (e.progress < 1 || e.upgrading) acts.push({ label: e.upgrading ? 'Cancel upgrade' : 'Cancel build', cls: 'danger',
         go: () => {
           const wasUpgrade = !!e.upgrading;
@@ -222,7 +236,7 @@ function refreshDock() {
 }
 
 function clearSel() {
-  ui.mode = 'idle'; ui.cell = null; ui.ghost = null; ui.selected = 0; ui.aim = null; ui.card = null;
+  ui.mode = 'idle'; ui.cell = null; ui.ghost = null; ui.selected = 0; ui.aim = null; ui.card = null; ui.sellArm = null;
   refreshDock();
 }
 

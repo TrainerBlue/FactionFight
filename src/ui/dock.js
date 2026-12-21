@@ -6,6 +6,7 @@
 import { createDockGuard } from './dock-guard.js';
 
 const RELEASE_AFTER_UP_MS = 500; // a press that ends without a click is forgotten this long after pointerup
+const CHANGED = 'That button changed. Tap again.';
 
 /**
  * @param {{ info: HTMLElement, actions: HTMLElement, toast: (msg: string) => void, now?: () => number }} o
@@ -26,14 +27,14 @@ export function createDock({ info, actions: box, toast, now = () => performance.
     if (infoText !== infoHTML) { infoHTML = infoText; info.innerHTML = infoText; }
     box.classList.toggle('few', actions.length <= 2);
     const focused = box.contains(document.activeElement) ? +document.activeElement.dataset.i : -1;
-    if (box.children.length !== actions.length) {
-      // a different number of buttons: rebuild (never mid-press, because of the hold rule)
-      box.replaceChildren(...actions.map((a, i) => {
-        const b = document.createElement('button');
-        b.dataset.i = i;
-        return b;
-      }));
+    // a different number of buttons: add or remove at the end only, so a button that stays is the
+    // same element (a click needs the press and release on one element)
+    while (box.children.length < actions.length) {
+      const b = document.createElement('button');
+      b.dataset.i = box.children.length;
+      box.append(b);
     }
+    while (box.children.length > actions.length) box.lastElementChild.remove();
     // update in place, so a button under a finger is never replaced
     actions.forEach((a, i) => {
       const el = box.children[i], cls = `act ${a.cls || ''}`, html = inner(a);
@@ -67,7 +68,11 @@ export function createDock({ info, actions: box, toast, now = () => performance.
   // button). It is bound to this press, so it cannot release a later press with the same id.
   window.addEventListener('pointerup', (e) => {
     const press = guard.pressOf(e.pointerId);
-    if (press) setTimeout(() => release(e.pointerId, press), RELEASE_AFTER_UP_MS);
+    if (!press) return;
+    // the action pressed changed while held past the hold limit: say so now, since a click may
+    // never come (the buttons moved, or the button is gone); the click, if any, will not run it
+    if (guard.changedUnder(press)) toast(CHANGED);
+    setTimeout(() => release(e.pointerId, press), RELEASE_AFTER_UP_MS);
   });
   window.addEventListener('pointercancel', (e) => release(e.pointerId));
   const releaseAll = () => { guard.releaseAll(); flush(); };
@@ -80,8 +85,7 @@ export function createDock({ info, actions: box, toast, now = () => performance.
     try {
       const verdict = guard.click(i, now());
       if (b.disabled) return;
-      if (verdict === 'changed') toast('That button changed. Tap again.');
-      else if (verdict === 'run') current[i]?.go();
+      if (verdict === 'run') current[i]?.go(); // 'changed' was announced on pointerup
     } finally {
       flush();
     }

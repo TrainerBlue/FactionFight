@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, step, build, upgrade, cancel, strike, cellCenter, armyPop, faction } from '../src/sim/game.js';
+import { newGame, step, build, upgrade, cancel, strike, cellCenter, armyPop, faction, sell, sellLock } from '../src/sim/game.js';
 import { FIELD, GRID, UNIT_CAP } from '../src/rules.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 import { TICK } from '../src/rules.js';
@@ -292,4 +292,65 @@ test('units with pop 0.5 count half; a multi-unit spawn stops at the cap', () =>
   } finally {
     delete soldier.pop; delete barracks.count;
   }
+});
+
+// steps until `b` is finished (construction and any upgrade), at most `max` seconds
+function finish(s, b, max = 30) {
+  for (let i = 0; i < max / TICK && (b.progress < 1 || b.upgrading); i++) step(s);
+  assert.ok(b.progress >= 1 && !b.upgrading, 'finished');
+}
+
+test('selling: half the gold put in, upgrades included, no lumber, income goes, enemy gets nothing', () => {
+  const s = newGame({ seed: 21 });
+  const p = s.players[0], enemy = s.players[1];
+  p.gold = 1000;
+  build(s, 0, 'barracks', 2, 1);
+  const b = s.buildings.at(-1);
+  assert.equal(sell(s, 0, b.id), 'still being built: cancel it instead');
+  finish(s, b);
+  assert.equal(upgrade(s, 0, b.id, 'hall'), null);
+  assert.equal(sell(s, 0, b.id), 'cancel the upgrade first');
+  finish(s, b);
+  const gold = p.gold, lumber = p.lumber, enemyGold = enemy.gold;
+  assert.equal(sell(s, 0, b.id), null);
+  assert.equal(p.gold - gold, (100 + 130) / 2);
+  assert.equal(p.lumber, lumber, 'no lumber back');
+  assert.equal(enemy.gold, enemyGold, 'no bounty to the enemy');
+  assert.ok(!s.buildings.includes(b), 'gone');
+  assert.ok(Math.abs(p.baseIncome - 10) < 1e-9, `income back to base, was ${p.baseIncome}`);
+  assert.equal(sell(s, 0, b.id), 'nothing to sell', 'cannot be sold twice');
+});
+
+test('a building cannot be sold for 5 s after enemy damage', () => {
+  const s = newGame({ seed: 22 });
+  s.players[0].gold = 1000;
+  build(s, 0, 'barracks', 2, 1);
+  const b = s.buildings.at(-1);
+  finish(s, b);
+  // an enemy soldier right next to it, which will hit it
+  s.units.push({ id: 7100, team: 1, key: 'soldier', x: b.x, y: b.y - 0.7, hp: 9999, cd: 0, target: 0, think: 0 });
+  for (let i = 0; i < 3 / TICK && !b.hitAt; i++) step(s);
+  assert.ok(b.hitAt, 'it was hit');
+  assert.equal(sell(s, 0, b.id), 'under attack: wait a moment');
+  s.units = s.units.filter((u) => u.id !== 7100); // attacker gone; the lock still runs out by time
+  for (let i = 0; i < 4.9 / TICK; i++) step(s);
+  assert.ok(sellLock(s, b) > 0 && sellLock(s, b) <= 0.2, `about 0.1 s left, was ${sellLock(s, b)}`);
+  for (let i = 0; i < 0.2 / TICK; i++) step(s);
+  assert.equal(sellLock(s, b), 0);
+  assert.equal(sell(s, 0, b.id), null);
+});
+
+test('selling a Treasure Box removes its bonus; selling a legendary gives its food back', () => {
+  const s = newGame({ seed: 23 });
+  const p = s.players[0];
+  p.gold = 2000; p.lumber = 1000;
+  build(s, 0, 'box', 1, 0); const box = s.buildings.at(-1);
+  build(s, 0, 'arena', 3, 0); const arena = s.buildings.at(-1);
+  finish(s, box); finish(s, arena);
+  assert.equal(p.boxes, 1); assert.equal(p.cheese, 0);
+  assert.equal(sell(s, 0, box.id), null);
+  assert.equal(p.boxes, 0);
+  assert.equal(sell(s, 0, arena.id), null);
+  assert.equal(p.cheese, 1);
+  assert.ok(Math.abs(p.baseIncome - 10) < 1e-9);
 });

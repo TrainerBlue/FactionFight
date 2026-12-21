@@ -3,7 +3,7 @@
 // they call the command functions at the bottom.
 
 import {
-  FIELD, GRID, GRID_Y, CASTLE_POS, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE_TIME,
+  FIELD, GRID, GRID_Y, CASTLE_POS, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE_TIME, SELL,
   SPAWN_SLOWDOWN, SPLASH,
 } from '../rules.js';
 import { FACTIONS } from '../factions/index.js';
@@ -359,6 +359,7 @@ function splash(s, sh) {
 function hit(s, team, d, t, dmg) {
   const mult = DAMAGE[d.atk]?.[armorOf(s, t)] ?? 1;
   t.hp -= dmg * mult;
+  if (t.cx !== undefined) t.hitAt = s.t; // a building under attack cannot be sold for a while
   if (t.hp <= 0 && !t.killedBy) t.killedBy = team + 1;
 }
 
@@ -369,17 +370,8 @@ function onDeath(s, e) {
   if (e.cx !== undefined) {
     // a building's own bounty if its faction file sets one, else 20% of the gold put into it (the
     // genre sets each by hand; 20% is what most of its base buildings pay). Paid even mid-construction.
-    const d = bdef(s, e);
-    bounty = d.bounty ?? (e.invested?.gold || 0) * 0.2;
-    // a destroyed building takes its income (and Treasure Box bonus) with it
-    const owner = s.players[e.team];
-    owner.baseIncome = cents(owner.baseIncome - (e.incomeValue || 0));
-    // (the genre's code means to do this too, but a wrong name check leaves the bonus in place)
-    if (e.progress >= 1 && d.box) owner.boxes = Math.max(0, owner.boxes - 1);
-    // A destroyed legendary gives its food back. The genre does so only for a finished one, and
-    // sells more food in its shop; with no shop here, losing it unfinished would end legendaries
-    // for the match, so it is refunded either way (docs/open-questions.md).
-    if (e.invested?.cheese) owner.cheese += e.invested.cheese;
+    bounty = bdef(s, e).bounty ?? (e.invested?.gold || 0) * 0.2;
+    loseBuilding(s, e);
   } else bounty = udef(s, e).bounty || 0;
   if (killer !== null && killer !== e.team) {
     // bounty is taxed at the killer's current income tax rate (not rounded, like income)
@@ -390,6 +382,19 @@ function onDeath(s, e) {
     if (bounty >= 1 && killer === 0) s.fx.push({ kind: 'text', x: e.x, y: e.y, text: `+${Math.floor(bounty)}`, color: 'gold', t: 0, life: 0.9 });
   }
   s.fx.push({ kind: 'death', x: e.x, y: e.y, team: e.team, t: 0, life: 0.5, big: e.cx !== undefined });
+}
+
+// What a building takes with it when it is destroyed or sold: its income, its Treasure Box bonus,
+// and (for a legendary) the food it used.
+function loseBuilding(s, e) {
+  const owner = s.players[e.team];
+  owner.baseIncome = cents(owner.baseIncome - (e.incomeValue || 0));
+  // (the genre's code means to remove the box bonus too, but a wrong name check leaves it in place)
+  if (e.progress >= 1 && bdef(s, e).box) owner.boxes = Math.max(0, owner.boxes - 1);
+  // A legendary gives its food back. The genre does so only for a finished one, and sells more
+  // food in its shop; with no shop here, losing it unfinished would end legendaries for the
+  // match, so it is refunded either way (docs/open-questions.md).
+  if (e.invested?.cheese) owner.cheese += e.invested.cheese;
 }
 
 // ---------- commands (the only way input changes the game) ----------
@@ -461,6 +466,28 @@ export function cancel(s, team, id) {
   p.cheese += d.cost.cheese || 0;
   s.buildings = s.buildings.filter((x) => x !== b); // removed now, so it can never finish or be cancelled twice
   s.fx.push({ kind: 'death', x: b.x, y: b.y, team: b.team, t: 0, life: 0.5, big: true });
+  return null;
+}
+
+// Seconds until a building may be sold again after enemy damage (0: it may be sold now).
+export const sellLock = (s, b) => Math.max(0, (b.hitAt ?? -Infinity) + SELL.lockAfterHit - s.t);
+export const sellValue = (b) => (b.invested?.gold || 0) * SELL.share;
+
+// Sell a finished building (genre rule, "self destruct"): half the gold put into it, upgrades
+// included; no lumber; no bounty to the enemy; its income goes, and a legendary's food comes back.
+// Not while it is upgrading: cancelling the upgrade first refunds it in full, which is never worse.
+export function sell(s, team, id) {
+  const p = s.players[team], b = s.buildings.find((x) => x.id === id && x.team === team);
+  if (s.over || !b || b.castle || b.hp <= 0) return 'nothing to sell';
+  if (b.progress < 1) return 'still being built: cancel it instead';
+  if (b.upgrading) return 'cancel the upgrade first';
+  if (sellLock(s, b) > 0) return 'under attack: wait a moment';
+  const value = sellValue(b);
+  p.gold += value;
+  loseBuilding(s, b);
+  s.buildings = s.buildings.filter((x) => x !== b);
+  s.fx.push({ kind: 'death', x: b.x, y: b.y, team: b.team, t: 0, life: 0.5, big: true });
+  if (team === 0 && value >= 1) s.fx.push({ kind: 'text', x: b.x, y: b.y, text: `+${Math.floor(value)}`, color: 'gold', t: 0, life: 0.9 });
   return null;
 }
 

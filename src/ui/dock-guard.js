@@ -6,7 +6,8 @@
 // 1. Hold: while a finger is down on the dock (up to HOLD_MS), the dock is not changed; the
 //    newest version waits and is applied when the finger lifts.
 // 2. Changed under the finger: each press remembers the action under it. If the click lands on a
-//    slot that now holds a different action (possible after the hold limit), it does not run.
+//    slot that now holds a different action (possible after the hold limit), it does not run,
+//    and the person is told when the finger lifts (changedUnder), whether or not a click follows.
 // 3. Settle: a slot whose action just changed ignores clicks for SETTLE_MS, so a quick second tap
 //    cannot hit the button that replaced the first (Upgrade, then Cancel upgrade in the same place).
 //    Changes made right after an "exempt" moment (a tap on the field, a match starting or
@@ -51,6 +52,11 @@ export function createDockGuard() {
 
     /** The press recorded for this pointer, if any. */
     pressOf(pointerId) { return presses.get(pointerId); },
+
+    /** Whether the action this press went down on has changed or gone since. Asked when the
+     *  finger lifts, because then no click may follow at all (the buttons moved, so the release
+     *  lands on another one, or the button was removed) and the person still needs to be told. */
+    changedUnder(press) { return press.slot >= 0 && press.id !== ids[press.slot]; },
 
     /** Forget a press. With `press`, only if that exact press is still the one recorded: a pointer
      *  id is reused for the next press (a mouse always has the same one), and a late timer from an

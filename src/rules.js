@@ -40,6 +40,9 @@ export const ECON = {
 
 export const STRIKE = { radius: 2.4, charges: 1 };
 export const UPGRADE_TIME = 5; // every upgrade takes the same time, as in the genre
+// Selling a finished building (the genre's "self destruct"): back comes this share of the gold put
+// into it, upgrades included, and no lumber. Not within lockAfterHit seconds of enemy damage.
+export const SELL = { share: 0.5, lockAfterHit: 5 };
 // Army cap per team, counted in pop: each unit counts its type's `pop` (default 1; swarm units
 // 0.5). A building whose next unit does not fit waits. The genre has no cap; ours keeps fights
 // readable on a phone.

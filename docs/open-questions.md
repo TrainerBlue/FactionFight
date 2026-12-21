@@ -11,7 +11,7 @@ history, not here.
 
 ### A. Game design
 
-1. **Castle shop.** Selling buildings is decided (comes in the next step). The genre also has a
+1. **Castle shop.** Selling buildings is in. The genre also has a
    team shop of 9 items: damage and speed auras, a repair aura, a lightning orb, extra food for
    1500 gold, and others. Now: no shop. Add one in v1, later, or never?
 2. **Regeneration and damage ranges.** The genre gives units 0.5–3 HP/s regeneration and rolls
@@ -47,7 +47,7 @@ history, not here.
 ### C. Choices I made (review or override)
 
 1. **Starting numbers:** castle 8000 HP, 350 starting gold, +10 base income (genre: 5000, 250, 5),
-   to stretch matches toward 8–12 minutes. To be re-checked after selling and the balance pass.
+   to stretch matches toward 8–12 minutes. To be re-checked after the balance pass.
 2. **Treasure Box pays 1.2% income.** The genre's comments say 1.2%; its code pays 0.9% (the box
    is classed as a "killing" building there). I went with the stated intent.
 3. **A destroyed Treasure Box takes its income bonus with it.** The genre's code means to do this,
@@ -58,7 +58,8 @@ history, not here.
    the match. Keep the refund, or follow the genre (and add a way to buy food)?
 5. **Tap safety in the dock.** A button whose action just changed ignores taps for 350 ms; while
    a finger is on the dock, the dock does not change (up to 3 s); and if a press ends on a slot
-   whose action changed, it is ignored with the toast "That button changed. Tap again." Is a
+   whose action changed, it is ignored and the toast "That button changed. Tap again." shows when
+   the finger lifts (even if the buttons moved and no click follows). Is a
    dropped tap with a toast the right feedback, or should it run what was under the finger at
    the start?
 6. **Page zoom is off** (no browser pinch or double-tap zoom), because a stray pinch left the page
@@ -69,6 +70,10 @@ history, not here.
    information. AI vs AI on the 8 × 20 field: Hard beats Normal 74%, Normal beats Easy 81%, Hard
    beats Easy 95%. (An earlier design, where "harder" meant leaning on counters and buying boxes
    sooner, turned out upside down: Easy beat Hard 74%.)
+8. **Selling.** Two taps (the first arms it for 4 s), because a sale cannot be undone. Not
+   offered while a building is upgrading: in the genre the old building can still be sold then
+   and the upgrade's gold is simply lost, so we ask you to cancel the upgrade first (full refund)
+   instead. The computer opponent never sells, so selling does not change AI-vs-AI results.
 
 ### D. Phones and platforms
 
@@ -148,7 +153,7 @@ will be redone in the balance step with the counter-matrix test, so it is not li
   damage instead. Kept modest so the type stays the headline.
 - **Unit cap:** 50 per side; swarm units count as half a unit. *Built.*
 - **Selling buildings:** yes (genre rule: 50% of the gold put in, no lumber, locked for 5 s after
-  taking damage, no bounty to the enemy).
+  taking damage, no bounty to the enemy). *Built.*
 - **Information:** an enemy army summary for now; later, scouting should be a skill, so the
   summary is built to depend on what you can see once there is fog of war.
 - **Backline:** several archetypes to reach the back row, a different mix per faction, each with
@@ -160,7 +165,7 @@ will be redone in the balance step with the counter-matrix test, so it is not li
 - **Art:** real art later (image generator or artist); placeholders tracked in docs/assets.md.
 - **Process:** validate, then merge as we go. No environment setup script for now.
 
-Not built yet (planned order): selling, the enemy army summary
+Not built yet (planned order): the enemy army summary
 and armor amounts; then the balance test; then the backline engine pieces and the factions.
 
 ### Genre rules adopted from its source code

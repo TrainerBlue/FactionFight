@@ -51,7 +51,8 @@ generator or an artist. Sounds are catalogued but not played yet.
   drag on it to jump there. Keys: arrows scroll, + and − zoom, 0 resets the view. A drag
   never counts as a tap.
 - **Taps:** tap an empty square, then tap a building once for details and again to
-  build. Tap your own building to upgrade it or cancel construction or an upgrade. Tap
+  build. Tap your own building to upgrade it, sell it (two taps), or cancel construction or an
+  upgrade. Tap
   anything else to see its stats. For the Strike, tap the button, tap your half to aim
   (the circle can reach past the middle), then tap Fire. One Strike per match.
 - **Economy:** you start with 350 gold, 125 lumber and 1 food, on +10 gold every 10 s.
@@ -70,6 +71,10 @@ generator or an artist. Sounds are catalogued but not played yet.
   has added so far that is still there (the 10% a building starts with does not count);
   cancelling an upgrade refunds it in full. Towers take 20 s to build, most buildings 3–6 s,
   every upgrade 5 s. A building does not train while it is being upgraded.
+- **Sell:** a finished building sells for half the gold put into it, upgrades included, and no
+  lumber (genre rule). Not within 5 s of enemy damage, and not while upgrading (cancel the
+  upgrade first, which refunds it in full). The enemy gets no bounty; the building's income goes
+  with it, and a sold legendary gives its food back. The computer opponent does not sell.
 - **Units:** the first unit comes one full timer after a building is finished. Each later timer
   is the building's base timer plus 1 s for every 125 s of match time (+4 s at 10 minutes), as
   in the genre. Army cap: 50 per side (our own limit; the genre has none). A unit counts its
@@ -132,8 +137,8 @@ income):
 
 Both are longer than the target. The 50 cap barely changed them (from 19.7 and 14.3 with a cap
 of 90): in these matches a side reaches 50 in about half the games but spends only 2–3% of its
-time there. Selling and the balance pass come next and will move these numbers, so length is not
-being tuned until they are in. Normal keeps 100 gold
+time there. Selling does not change them either, because the computer never sells. The balance
+pass comes next and will move these numbers, so length is not being tuned until it is in. Normal keeps 100 gold
 in reserve before building, so a Normal mirror is slow; a person playing against Normal is the
 case that matters, and AI-vs-AI length is only a proxy for it.
 

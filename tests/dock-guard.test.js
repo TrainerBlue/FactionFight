@@ -73,3 +73,16 @@ test('a click ends only the press that started on that slot; keyboard clicks hav
   g.releaseAll();
   assert.equal(g.held(1500), false);
 });
+
+test('on release, a press knows whether its action changed or vanished under it', () => {
+  const g = createDockGuard();
+  g.show(['cancel', 'close'], 0);
+  const p = g.press(1, 0, 10);
+  assert.equal(g.changedUnder(p), false, 'unchanged');
+  g.show(['upgrade', 'sell', 'close'], 10 + HOLD_MS); // after the hold limit the dock may change
+  assert.equal(g.changedUnder(p), true, 'a different action in that slot');
+  const q = g.press(2, 2, 20 + HOLD_MS);
+  g.show(['close'], 40 + 2 * HOLD_MS);
+  assert.equal(g.changedUnder(q), true, 'the slot is gone');
+  assert.equal(g.changedUnder(g.press(3, -1, 50)), false, 'a press between buttons');
+});

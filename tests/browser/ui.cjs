@@ -87,6 +87,31 @@ async function run(engine, url) {
     await ctx.close();
   });
 
+  await check('selling takes two taps, ignores a fast double tap, and pays half (touch)', async () => {
+    const { ctx, p } = await open({ hasTouch: true, isMobile: true });
+    await p.tap('#ovButtons button'); await wait(p, 200);
+    const [x, y] = await cellXY(p, 3, 1);
+    await p.touchscreen.tap(x, y); await wait(p, 150);
+    const b = await btn(p, 'Barracks');
+    await p.touchscreen.tap(...b); await wait(p, 120); await p.touchscreen.tap(...b);
+    await wait(p, 3600); // construction takes 3 s
+    await p.touchscreen.tap(x, y); await wait(p, 150);
+    assert.ok((await dock(p)).includes('Sell'), `finished building offers Sell: ${await dock(p)}`);
+    const g = await gold(p);
+    const sellAt = await btn(p, 'Sell');
+    await p.touchscreen.tap(...sellAt); await wait(p, 60);
+    assert.ok((await dock(p)).includes('Tap again to sell'), 'first tap only arms it');
+    await p.touchscreen.tap(...sellAt); await wait(p, 150); // within the dock's 350 ms settle
+    assert.ok((await gold(p)) < g + 50, 'a fast double tap does not sell');
+    await wait(p, 400);
+    await p.touchscreen.tap(...(await btn(p, 'Tap again to sell'))); await wait(p, 150);
+    const after = await gold(p);
+    assert.ok(after >= g + 50 && after < g + 60, `sold for half of 100 (gold ${g} -> ${after}; income may tick)`);
+    assert.ok(!(await dock(p)).includes('Sell'), 'selection cleared');
+    assert.deepEqual(p.errs, []);
+    await ctx.close();
+  });
+
   await check('a button held while its action changes does not run the new action (mouse)', async () => {
     const { ctx, p } = await open();
     await p.click('#ovButtons button'); await wait(p, 200);
