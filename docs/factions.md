@@ -212,7 +212,7 @@ back row and mixes with none.
 
 - Factions get a trait and unique units on top of the shared roles. Mirror matches are allowed.
 - 50 units per side; swarm units count as half a unit, so Brood's small units do not fill the
-  cap 2–3× sooner. Built: a unit type's `pop` sets what it counts (default 1).
+  cap 2–3× sooner. Built: a unit type's `pop` sets what it counts (default 1), and its card says so when it is not 1.
 - Balance by value per gold, measured army against army (above).
 - Backline archetypes and the back-row rule (above).
 - General mechanics with settings; a faction picks and names them (above).

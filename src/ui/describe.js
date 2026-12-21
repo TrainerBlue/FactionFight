@@ -51,6 +51,8 @@ export function abilityText(d) {
   const sp = d.spread;
   if (sp?.shape === 'chain') say.push(`Each hit jumps on to up to ${sp.jumps} more ${sp.jumps === 1 ? 'enemy' : 'enemies'}, weaker each jump.`);
   if (sp?.shape === 'line') say.push(`Its attacks hit every enemy on the line through the target and ${sp.length} beyond.`);
+  // army cap (pop, rules.js UNIT_CAP): say so when a unit counts as anything but one
+  if (d.pop !== undefined && d.pop !== 1) say.push(d.pop === 0.5 ? 'Counts as half a unit toward the army cap.' : `Counts as ${d.pop} units toward the army cap.`);
   return say.join(' ');
 }
 

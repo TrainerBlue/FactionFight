@@ -393,6 +393,9 @@ test('unit cards say what each piece does', () => {
   const u = lab.units;
   assert.equal(abilityText(u.archer), '');
   assert.match(unitLine(u.catapult), /Siege 47 splash/);
+  assert.equal(abilityText({ ...u.soldier, pop: 0.5 }), 'Counts as half a unit toward the army cap.');
+  assert.equal(abilityText({ ...u.soldier, pop: 2 }), 'Counts as 2 units toward the army cap.');
+  assert.equal(abilityText({ ...u.soldier, pop: 1 }), '');
   assert.doesNotMatch(unitLine(u.arcer), /splash/, 'a chain is not splash');
   assert.match(abilityText(u.sniper), /ranged units, casters and siege first/);
   assert.match(abilityText(u.lobber), /farthest enemy in range\. Cannot hit anything closer than 1\.2\./);
