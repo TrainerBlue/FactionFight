@@ -65,11 +65,34 @@ fights more than raw stats do. Balance is measured with **army mix against army 
 gold**, not unit duels, because some units are not meant to fight alone. Raw stats stay modest
 so the type table and armor amounts are not drowned out.
 
-How it will be checked (not built yet): a counter-matrix test in the repo fights each army mix
-against each other at equal gold and checks that the intended counter wins clearly and that no
-mix beats everything. A faction's version of a role can trade stats (for example +25% HP for −20%
-damage, or +40% cost for +40% stats) as long as it still passes. Traits that break this on
-purpose are paid for somewhere else, and we write down where.
+**Price.** A unit's price is the gold in the building that trains it (an upgrade adds the
+building it upgrades from) times its spawn time, divided by the units per spawn. Two armies at
+"equal gold" come from the same gold in buildings running for the same time. Not in the price:
+grid squares, the army cap, and the income and lumber a building pays back (a share of its cost,
+so the same per gold for every trainer). Upgraded units are priced at par with the unit they
+replace; what they add is fewer units for the same strength (army cap, grid squares).
+
+**How it is checked** (`tests/balance.test.js`, part of `npm test`; `node tools/matrix.mjs` prints
+the tables): armies fight in the real simulation, starting in their own build grids, over several
+layouts with sides swapped.
+
+1. **Value per gold:** with the type table switched off, every pair of unit types breaks even
+   within 0.88–1.14 times each other's gold. Exception by design: **splash against unit size.**
+   Splash is worth more against many cheap units and less against a few big ones (Soldiers need
+   about 1.4 times the gold against a Magus or Catapult army; a Champion needs about 0.6 times),
+   so pairs with splash only need to fall within 0.5–1.6. Melee against flyers is left out: not
+   being hittable is the flyer's edge, and Ranged is its counter.
+2. **The type table decides:** each counter (Line > Ranged > Caster > Line, at both tiers) wins
+   at equal gold and still wins against 1.5 times the gold, but not 3 times. Ranged against
+   flyers: 1.25 times. Measured now: 1.6–2.1 times, and 1.35 against flyers.
+3. **Tiers:** an upgraded unit breaks even with the one it replaces within 0.85–1.2.
+4. **No unit type beats every other one,** and with mixes: an all-round army holds against every
+   one-type army, and each two-role mix has an answering mix that beats it.
+
+A faction's version of a role can trade stats (for example +25% HP for −20% damage, or +40% cost
+for +40% stats) as long as it still passes. Traits that break this on purpose are paid for
+somewhere else, and we write down where. `node tools/calibrate.mjs` suggests HP and damage that
+make each unit worth its price.
 
 ## The three v1 factions (working names, all changeable)
 

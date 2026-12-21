@@ -46,8 +46,10 @@ history, not here.
 
 ### C. Choices I made (review or override)
 
-1. **Starting numbers:** castle 8000 HP, 350 starting gold, +10 base income (genre: 5000, 250, 5),
-   to stretch matches toward 8–12 minutes. To be re-checked after the balance pass.
+1. **Starting numbers:** castle 8000 HP, 350 starting gold, +10 base income (genre: 5000, 250, 5).
+   Re-checked after the balance pass: castle HP barely changes match length (5000 or 8000: within
+   0.2 minutes), and buildings are now back at the genre's HP, the setting that does. Keep 8000,
+   or go back to the genre's 5000?
 2. **Treasure Box pays 1.2% income.** The genre's comments say 1.2%; its code pays 0.9% (the box
    is classed as a "killing" building there). I went with the stated intent.
 3. **A destroyed Treasure Box takes its income bonus with it.** The genre's code means to do this,
@@ -67,17 +69,30 @@ history, not here.
    enlarged, so zoom as an accessibility aid is missing. Keep, or allow page zoom on the menus?
 7. **How difficulty works.** All levels play the same strongest tested way; easier levels keep a
    gold reserve before building (Normal 100, Easy 200). No level gets extra resources or
-   information. AI vs AI on the 8 × 20 field: Hard beats Normal 74%, Normal beats Easy 81%, Hard
-   beats Easy 95%. (An earlier design, where "harder" meant leaning on counters and buying boxes
+   information. AI vs AI on the 8 × 20 field: Hard beats Normal 91%, Normal beats Easy 93%, Hard
+   beats Easy 100%. (An earlier design, where "harder" meant leaning on counters and buying boxes
    sooner, turned out upside down: Easy beat Hard 74%.)
 8. **Selling.** Two taps (the first arms it for 4 s), because a sale cannot be undone. Not
    offered while a building is upgrading: in the genre the old building can still be sold then
    and the upgrade's gold is simply lost, so we ask you to cancel the upgrade first (full refund)
    instead. The computer opponent never sells, so selling does not change AI-vs-AI results.
-9. **The enemy army breakdown names your best units** for their current mix, from the attack/armor
-   table only (not stats or cost). Helpful while learning, but it does some of the player's
+9. **The enemy army breakdown names your best units** for their current mix, from attack and
+   armor only (not HP, damage or cost). Helpful while learning, but it does some of the player's
    thinking, which works against reading the enemy being a skill later. Keep it, keep it only on
    Easy, or show the shares without naming units?
+
+10. **Upgraded units are priced at par** with the unit they replace: an upgrade gives the same
+    value per gold, in fewer units (which matters at the army cap and saves grid squares). The
+    cap is rarely reached in AI matches (2–3% of the time), so that edge is small. Keep par, or
+    give upgrades a premium (for example 10% more value per gold)?
+11. **Flyers are the strongest single pick.** At equal gold a Skimmer army beats every melee,
+    caster and siege army, and loses only to Ranged, and Ranged beats it by less (it needs 1.35
+    times the gold) than the triangle's counters (1.6–2.1 times), because Pierce against Light is
+    1.75 but the flyer's own Pierce does 1.0 against Medium. In mixes with Ranged in them the
+    flyer is fine. Options: leave it (scouting for flyers and keeping Ranged is the skill), price
+    flyers higher, or give Ranged extra damage against air.
+12. **The legendary is priced at par** (its food is the extra price). It loses to casters and
+    flyers like any Heavy unit. Should a legendary be above par for its price?
 
 ### D. Phones and platforms
 
@@ -152,7 +167,9 @@ will be redone in the balance step with the counter-matrix test, so it is not li
   unique units. Mirror matches are allowed.
 - **Balance:** the attack/armor matchup should decide matches more than anything else (before
   faction traits and unique units). Units are balanced by value per gold, measured army mix
-  against army mix at equal gold, with raw stats kept modest so modifiers matter.
+  against army mix at equal gold, with raw stats kept modest so modifiers matter. *Built:* the
+  test is tests/balance.test.js (rules in docs/factions.md); stats of the placeholder faction
+  came from tools/calibrate.mjs.
 - **Armor:** amounts on top of the type table, plus a magic resist amount that reduces Magic
   damage instead. Kept modest so the type stays the headline. *Built* (amounts 0–4 and resist
   0–25% in the placeholder faction). Unlike the genre: there, the armor amount cuts every attack,
@@ -173,7 +190,7 @@ will be redone in the balance step with the counter-matrix test, so it is not li
 - **Art:** real art later (image generator or artist); placeholders tracked in docs/assets.md.
 - **Process:** validate, then merge as we go. No environment setup script for now.
 
-Not built yet (planned order): the balance test; then the backline engine pieces and the factions.
+Not built yet (planned order): the backline engine pieces, then the factions.
 
 ### Genre rules adopted from its source code
 
@@ -191,6 +208,11 @@ All in `src/rules.js` or the faction file, easy to turn back.
 - **Bounty** is not rounded down after tax.
 
 ### Mine, not up for review
+
+- **Splash against unit size** is the one planned exception to value per gold: splash beats many
+  cheap units and loses to a few big ones (numbers in docs/factions.md).
+- **Building HP is the genre's** (it was 1.5 times): the main lever on match length, and it did
+  not change how often the side far ahead loses (README, Tuning notes).
 
 - **Armor curve:** 1 / (1 + 0.06 × amount), the Warcraft 3 curve. The genre's Dota recreation
   uses Dota's own curve, which is within 1 point of it for amounts 0–16. Chaos is cut by the

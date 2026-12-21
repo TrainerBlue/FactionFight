@@ -1,7 +1,8 @@
 // Global rules. Distances are in field cells (the field is FIELD.w x FIELD.h cells, below), times in seconds.
 // The economy follows the Castle Fight genre's rules (income %, lumber, tax bands, boxes).
-// Starting gold (genre: 250), base income (genre: 5) and castle HP (genre: 5000) are
-// deliberately higher here, tuned toward 8-12 minute matches on this smaller field.
+// Starting gold (genre: 250), base income (genre: 5) and castle HP (genre: 5000) are higher
+// here. Castle HP barely changes match length (most matches are decided before the castle);
+// building HP (TUNE below) does.
 
 // Field layout along the lane (y), from team 1's castle to team 0's:
 //   castle zone (BACK cells) | team 1's grid | open middle (MIDDLE cells) | team 0's grid | castle zone
@@ -58,7 +59,9 @@ export const SPAWN_SLOWDOWN = 125;
 export const SPLASH = [[0.26, 1], [0.57, 0.65], [1, 0.25]];
 
 // Global multipliers for balancing passes. Set from AI-vs-AI runs aiming at 8-12 minute matches.
-export const TUNE = { speed: 0.75, buildingHp: 1.5 };
+// buildingHp is how fast armies break bases, the main lever on match length (README, Tuning notes);
+// 1 is the genre's. Castle HP barely changes match length: most matches are decided before it.
+export const TUNE = { speed: 0.75, buildingHp: 1 };
 
 // Unit targeting (genre: acquire 900, pursue 1600, think 0.3 s, at about 280 genre units per cell).
 // stickiness: how much closer (in cells) the current target counts when choosing between

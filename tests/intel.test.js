@@ -65,5 +65,5 @@ test('unit cards show armor amounts and magic resist only where a unit has them'
   assert.equal(armorText(u.adept), 'Light armor, magic resist 15%');
   assert.equal(armorText(u.soldier), 'Heavy armor 2');
   assert.equal(armorText({ ...u.soldier, armorAmt: 0 }), 'Heavy armor');
-  assert.match(unitLine(u.champion), /1900 HP · Heavy armor 4, magic resist 25% · Chaos 70/);
+  assert.ok(unitLine(u.champion).includes(`${u.champion.hp} HP · Heavy armor 4, magic resist 25% · Chaos ${u.champion.dmg}`));
 });

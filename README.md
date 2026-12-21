@@ -15,12 +15,14 @@ No build step. Serve the folder and open it:
 ```sh
 npm run serve        # python3 -m http.server 8080
 # open http://localhost:8080
-npm test             # rules, commands, dock tap safety, determinism, AI-vs-AI matches
+npm test             # rules, commands, dock tap safety, determinism, balance, AI-vs-AI matches
 npm run test:browser # the real page in Chromium and WebKit (needs Playwright and its browsers)
 npm run test:smoke   # AI-vs-AI matches drawn in Chromium and WebKit; must end exactly as in Node
 node tools/batch.mjs # AI-vs-AI match lengths for seeds 1-40 (the tuning notes below)
 node tools/comeback.mjs 1 200 # how often the side far ahead at minute 9 / 12 still loses (AI vs AI)
 node tools/ladder.mjs hard normal # how often one AI level beats another (both seats)
+node tools/matrix.mjs # unit-vs-unit armies at equal gold (--blind: with the type table off)
+node tools/calibrate.mjs # suggested HP and damage so every unit is worth its price
 npm run assets       # check image files against the catalog, rewrite docs/assets.md
 npm run placeholders # redraw placeholder images (needs Playwright + Chromium)
 ```
@@ -123,7 +125,8 @@ src/render/                 canvas drawing
   procedural.js             drawn stand-ins (also used to make the placeholder images)
 src/assets/catalog.js       list of every image and sound, sizes, briefs, status
 assets/                     image files (placeholders for now)
-tools/                      AI-vs-AI measures (batch, ladder, comeback), asset audit, placeholders
+tools/                      AI-vs-AI measures (batch, ladder, comeback), balance (battle.js,
+                            matrix, calibrate), asset audit, placeholders
 src/main.js                 loop, field input, HUD, menu screens
 tests/                      unit tests (node --test); tests/browser/ drives the real page
 ```
@@ -134,35 +137,45 @@ later (they will also need the player's commands recorded with their step).
 
 ## Tuning notes
 
-Matches are aimed at 8–12 minutes. `node tools/batch.mjs 1 40 <level>` plays the computer
-against itself on the 8 × 20 field (seeds 1–40, castle 8000 HP, 350 starting gold, +10 base
-income):
+**Balance.** Units are balanced by value per gold (docs/factions.md, "Keeping it balanced").
+`tests/balance.test.js` fights armies at equal gold in the real simulation (`tools/battle.js`)
+and checks that, with the type table switched off, every unit is worth its price; that each
+counter wins at equal gold and against 1.5 times the gold, but not 3 times; that an upgraded unit
+is worth about as much per gold as the one it replaces; and that no unit type beats all the
+others. `node tools/matrix.mjs` prints the full table, and `--blind` prints it with the type
+table off. `node tools/calibrate.mjs` suggests HP and damage for each unit; the placeholder
+faction's stats come from it (Soldier and Veteran went down, the ranged units, casters and the
+flyer went up). The countered army needs 1.6–2.1 times the gold to break even (Ranged against
+flyers: 1.35 times). Limit: these battles are whole armies meeting at once; in a match units also
+arrive a few at a time.
+
+**Match length,** aimed at 8–12 minutes. `node tools/batch.mjs 1 40 <level>` plays the computer
+against itself on the 8 × 20 field (castle 8000 HP, buildings at the genre's HP, 350 starting
+gold, +10 base income):
 
 | Level (both sides) | Median | 10th pct | 90th pct | Inside 8–12 min | Unfinished at 45 min |
 |---|---|---|---|---|---|
-| Normal | 19.5 min | 6.5 | 23.7 | 2 of 40 | 0 |
-| Hard | 11.2 min | 6.8 | 21.6 | 13 of 40 | 0 |
+| Easy | 16.6 min | 7.3 | 21.1 | 4 of 40 | 0 |
+| Normal | 13.1 min | 6.5 | 20.7 | 6 of 40 | 0 |
+| Hard | 11.7 min | 5.7 | 18.3 | 7 of 40 | 0 |
 
-Normal is still longer than the target. Armor amounts moved these from 19.8 and 14.4. The 50 cap
-barely changed them (from 19.7 and 14.3 with a cap of 90): a side reaches 50 in about half the
-games but spends only 2–3% of its time there. Selling does not change them, because the computer
-never sells. The balance pass comes next and will move these numbers, so length is not being
-tuned until it is in. Normal keeps 100 gold
-in reserve before building, so a Normal mirror is slow; a person playing against Normal is the
-case that matters, and AI-vs-AI length is only a proxy for it.
+A median over 40 matches moves by up to 3 minutes with the seeds: seeds 41–120 gave Normal 16.3
+and Hard 12.6. The spread is wide at every setting tried, so few matches land inside 8–12.
+Building HP is the lever: with the new unit stats and buildings at 1.5 times the genre's HP (the
+setting before), the medians were 18.6 and 17.5. Castle HP barely matters (5000 or 8000: within 0.2 minutes), because most matches
+are decided before the castle is reached. Normal keeps 100 gold in reserve before building, so a
+Normal mirror is slow; a person playing against Normal is the case that matters, and AI-vs-AI
+length is only a proxy for it. Neither the 50 cap (a side spends 2–3% of its time there) nor
+selling (the computer never sells) changes these.
 
-Difficulty, `node tools/ladder.mjs <a> <b>` (80 games each: seeds 1–40, each level in both seats): Hard beats Normal
-78%, Normal beats Easy 85%, Hard beats Easy 96%.
+**Difficulty,** `node tools/ladder.mjs <a> <b>` (80 games each: seeds 1–40, each level in both
+seats): Hard beats Normal 91%, Normal beats Easy 93%, Hard beats Easy 100%.
 
-Why the open middle is 9 cells: once one army was clearly bigger there was no coming back.
-`node tools/comeback.mjs` (Hard vs Hard, 200 seeds) counts matches where one side had at least
-1.5× the other's total unit HP at a checkpoint and then lost. From minute 9: 20% with a 5-cell
-middle, 35% with 9 cells; from minute 12: 31% with both. A 13-cell middle (80 seeds) was noisy
-(13% and 37%) and longer still. Earlier checkpoints say little on a long lane because the armies
-have not met yet.
-
-Armor amounts made comebacks rarer: from minute 9, 22% (was 35%); from minute 12, 27% (was 31%,
-a change inside the noise of about ±4 points at these sample sizes). Setting every amount to 0
-gives back 35% and 31% exactly. Giving every tier the same amounts (26%, 23%), leaving out magic
-resist (21%, 21%) or letting tower shots ignore armor (26%, 25%) did not bring it back, so the
-cause is not one of those. The balance pass will measure this alongside the counter matrix.
+**Comebacks.** `node tools/comeback.mjs 1 200` (Hard vs Hard) counts matches where one side had
+at least 1.5 times the other's total unit HP at a checkpoint and then lost; the noise is about ±4
+points. From minute 9: 21%, from minute 12: 22%. History: the open middle went from 5 to 9 cells
+because it raised the minute-9 figure from 20% to 35%; armor amounts brought it down to 22%
+(none of the variants tried brought it back); the balance pass and building HP left it there.
+The computer only partly adapts its army to the enemy's (it weighs new trainers by the type
+table), so this measures how far the rules let a lead run, not whether a person who answers with
+the right counter can turn a match: the counter matrix above is the measure of that.

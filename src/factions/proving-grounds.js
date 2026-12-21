@@ -8,15 +8,15 @@ export const provingGrounds = {
   placeholder: true,
 
   units: {
-    soldier: { name: 'Soldier', role: 'melee', hp: 220, armor: 'heavy', armorAmt: 2, atk: 'normal', dmg: 14, cd: 1.2, range: 0.45, speed: 0.95, bounty: 4, art: 'Foot soldier with sword and square shield, plain helmet; sturdy, armoured.' },
-    veteran: { name: 'Veteran', role: 'melee', hp: 560, armor: 'heavy', armorAmt: 3, atk: 'normal', dmg: 30, cd: 1.2, range: 0.5, speed: 0.95, bounty: 9, size: 1.2, art: 'Bigger, heavier version of the Soldier: full plate, tower shield, plumed helmet.' },
-    archer: { name: 'Archer', role: 'ranged', hp: 230, armor: 'medium', armorAmt: 1, atk: 'pierce', dmg: 18, cd: 1.5, range: 2.0, speed: 0.9, air: true, bounty: 5, art: 'Light archer in a hooded tunic drawing a shortbow.' },
-    marksman: { name: 'Marksman', role: 'ranged', hp: 420, armor: 'medium', armorAmt: 2, atk: 'pierce', dmg: 34, cd: 1.5, range: 2.4, speed: 0.9, air: true, bounty: 9, art: 'Elite archer with a longbow and quiver, leather armour, feathered cap.' },
-    adept: { name: 'Adept', role: 'caster', hp: 240, armor: 'light', resist: 0.15, atk: 'magic', dmg: 20, cd: 1.6, range: 1.8, speed: 0.9, air: true, bounty: 6, art: 'Young mage in a simple robe holding a glowing orb.' },
-    magus: { name: 'Magus', role: 'caster', hp: 430, armor: 'light', resist: 0.25, atk: 'magic', dmg: 28, cd: 1.7, range: 2.0, speed: 0.9, air: true, splash: 0.7, bounty: 11, art: 'Senior mage in a tall-collared robe with a staff crackling with arcane energy.' },
-    skimmer: { name: 'Skimmer', role: 'flyer', hp: 320, armor: 'light', armorAmt: 1, atk: 'pierce', dmg: 17, cd: 1.3, range: 1.5, speed: 1.15, fly: true, air: true, bounty: 7, art: 'Small flying glider creature or winged scout, light and fast; reads clearly as airborne.' },
-    catapult: { name: 'Catapult', role: 'siege', hp: 380, armor: 'heavy', armorAmt: 2, atk: 'siege', dmg: 60, cd: 3.4, range: 3.0, speed: 0.75, splash: 0.8, ground: true, air: false, bounty: 10, art: 'Wooden siege catapult on wheels with a loaded stone.' },
-    champion: { name: 'Champion', role: 'melee', hp: 1900, armor: 'heavy', armorAmt: 4, resist: 0.25, atk: 'chaos', dmg: 70, cd: 1.4, range: 0.6, speed: 0.9, bounty: 30, size: 1.6, art: 'Legendary hero: large armoured champion with a great weapon and a cape; clearly the biggest unit.' },
+    soldier: { name: 'Soldier', role: 'melee', hp: 155, armor: 'heavy', armorAmt: 2, atk: 'normal', dmg: 10, cd: 1.2, range: 0.45, speed: 0.95, bounty: 4, art: 'Foot soldier with sword and square shield, plain helmet; sturdy, armoured.' },
+    veteran: { name: 'Veteran', role: 'melee', hp: 429, armor: 'heavy', armorAmt: 3, atk: 'normal', dmg: 23, cd: 1.2, range: 0.5, speed: 0.95, bounty: 9, size: 1.2, art: 'Bigger, heavier version of the Soldier: full plate, tower shield, plumed helmet.' },
+    archer: { name: 'Archer', role: 'ranged', hp: 207, armor: 'medium', armorAmt: 1, atk: 'pierce', dmg: 16, cd: 1.5, range: 2.0, speed: 0.9, air: true, bounty: 5, art: 'Light archer in a hooded tunic drawing a shortbow.' },
+    marksman: { name: 'Marksman', role: 'ranged', hp: 499, armor: 'medium', armorAmt: 2, atk: 'pierce', dmg: 40, cd: 1.5, range: 2.4, speed: 0.9, air: true, bounty: 9, art: 'Elite archer with a longbow and quiver, leather armour, feathered cap.' },
+    adept: { name: 'Adept', role: 'caster', hp: 279, armor: 'light', resist: 0.15, atk: 'magic', dmg: 23, cd: 1.6, range: 1.8, speed: 0.9, air: true, bounty: 6, art: 'Young mage in a simple robe holding a glowing orb.' },
+    magus: { name: 'Magus', role: 'caster', hp: 502, armor: 'light', resist: 0.25, atk: 'magic', dmg: 33, cd: 1.7, range: 2.0, speed: 0.9, air: true, splash: 0.7, bounty: 11, art: 'Senior mage in a tall-collared robe with a staff crackling with arcane energy.' },
+    skimmer: { name: 'Skimmer', role: 'flyer', hp: 421, armor: 'light', armorAmt: 1, atk: 'pierce', dmg: 22, cd: 1.3, range: 1.5, speed: 1.15, fly: true, air: true, bounty: 7, art: 'Small flying glider creature or winged scout, light and fast; reads clearly as airborne.' },
+    catapult: { name: 'Catapult', role: 'siege', hp: 299, armor: 'heavy', armorAmt: 2, atk: 'siege', dmg: 47, cd: 3.4, range: 3.0, speed: 0.75, splash: 0.8, ground: true, air: false, bounty: 10, art: 'Wooden siege catapult on wheels with a loaded stone.' },
+    champion: { name: 'Champion', role: 'melee', hp: 1698, armor: 'heavy', armorAmt: 4, resist: 0.25, atk: 'chaos', dmg: 63, cd: 1.4, range: 0.6, speed: 0.9, bounty: 30, size: 1.6, art: 'Legendary hero: large armoured champion with a great weapon and a cape; clearly the biggest unit.' },
   },
 
   buildings: {

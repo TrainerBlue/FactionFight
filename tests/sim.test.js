@@ -367,12 +367,16 @@ function firstHit(atk, def) {
 
 test('armor amounts cut every attack type but Magic; magic resist cuts only Magic', () => {
   const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-9, `${what}: ${a}, expected ${b}`);
-  // Veteran: Heavy armor 3, no resist. Adept: Light armor 0, resist 15%. Magus: Light, resist 25%.
-  near(firstHit('soldier', 'veteran'), 14 * 1.0 / (1 + 0.06 * 3), 'Normal 14 on Heavy armor 3');
-  near(firstHit('champion', 'veteran'), 70 * 1.0 / (1 + 0.06 * 3), 'Chaos 70 on Heavy armor 3');
-  near(firstHit('soldier', 'adept'), 14 * 0.7, 'Normal 14 on Light, resist does not apply');
-  near(firstHit('adept', 'veteran'), 20 * 1.75, 'Magic 20 on Heavy armor 3, armor does not apply');
-  near(firstHit('adept', 'magus'), 20 * 1.0 * 0.75, 'Magic 20 on Light with 25% resist');
+  const u = FACTIONS.proving.units;
+  // the armor and resist these cases rely on (if the faction file changes them, pick other units)
+  assert.ok(u.veteran.armor === 'heavy' && u.veteran.armorAmt === 3 && !u.veteran.resist);
+  assert.ok(u.adept.armor === 'light' && !u.adept.armorAmt && u.adept.resist === 0.15);
+  assert.ok(u.magus.armor === 'light' && !u.magus.armorAmt && u.magus.resist === 0.25);
+  near(firstHit('soldier', 'veteran'), u.soldier.dmg * 1.0 / (1 + 0.06 * 3), 'Normal on Heavy armor 3');
+  near(firstHit('champion', 'veteran'), u.champion.dmg * 1.0 / (1 + 0.06 * 3), 'Chaos on Heavy armor 3');
+  near(firstHit('soldier', 'adept'), u.soldier.dmg * 0.7, 'Normal on Light, resist does not apply');
+  near(firstHit('adept', 'veteran'), u.adept.dmg * 1.75, 'Magic on Heavy armor 3, armor does not apply');
+  near(firstHit('adept', 'magus'), u.adept.dmg * 1.0 * 0.75, 'Magic on Light with 25% resist');
 });
 
 test('faction files: known attack and armor types, armor amounts of 0 or more, resist below 1', () => {
