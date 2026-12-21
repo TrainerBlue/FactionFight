@@ -35,7 +35,7 @@ const SPREAD_SHAPES = {
 };
 const BUILDING = {
   name: str, art: str, kind: oneOf('trainer', 'siege', 'support', 'tower', 'econ'),
-  cost: (v) => !!v && typeof v === 'object' && Object.entries(v).every(([k, x]) => ['gold', 'lumber', 'cheese'].includes(k) && num(0)(x)),
+  cost: (v) => !!v && typeof v === 'object' && Object.entries(v).every(([k, x]) => ['gold', 'cheese'].includes(k) && num(0)(x)),
   hp: pos, build: pos, unit: str, every: pos, count: (v) => Number.isInteger(v) && v >= 1,
   upgrades: (v) => Array.isArray(v), upgradeOnly: bool, legendary: bool, box: bool, bounty: num(0),
   atk: oneOf(...ATTACK_TYPES), dmg: num(0), cd: pos, range: pos, air: bool, ground: bool, detect: pos,

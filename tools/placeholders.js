@@ -56,7 +56,6 @@ function drawFrame(g, a, name, j, n, mask) {
     case 'icon': {
       const r = w * 0.42;
       if (a.id === 'icon/gold') { g.fillStyle = '#ffd257'; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#8a6412'; g.lineWidth = w * 0.06; g.stroke(); }
-      else if (a.id === 'icon/lumber') { g.fillStyle = '#8ee6c8'; g.beginPath(); g.roundRect(-r, -r * 0.8, r * 2, r * 1.6, w * 0.1); g.fill(); }
       else if (a.id === 'icon/army') { g.fillStyle = '#e8eaee'; g.beginPath(); g.moveTo(-r * 0.8, -r * 0.85); g.lineTo(r * 0.8, -r * 0.85); g.lineTo(r * 0.8, 0); g.quadraticCurveTo(r * 0.8, r * 0.7, 0, r); g.quadraticCurveTo(-r * 0.8, r * 0.7, -r * 0.8, 0); g.closePath(); g.fill(); }
       else { g.fillStyle = '#ff9f5a'; g.rotate(Math.PI / 4); g.fillRect(-r * 0.75, -r * 0.75, r * 1.5, r * 1.5); }
       break;

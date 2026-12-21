@@ -57,12 +57,12 @@ generator or an artist. Sounds are catalogued but not played yet.
   upgrade. Tap
   anything else to see its stats. For the Strike, tap the button, tap your half to aim
   (the circle can reach past the middle), then tap Fire. One Strike per match.
-- **Economy:** you start with 350 gold, 125 lumber and 1 food, on +10 gold every 10 s.
+- **Economy:** you start with 350 gold and 1 food, on +10 gold every 10 s.
   Each finished building adds a share of its cost to your income for as long as it stands
   (unit buildings 2%, siege 1.8%, Treasure Box 1.2%, tower 0.8%); a destroyed building takes
-  its income with it. Unit and siege buildings, and their upgrades, also pay lumber equal to
-  their gold cost. Treasure Boxes multiply income (+25% for the first, each later one 15%
-  less). Income is taxed progressively in 25-gold bands (0%, 10% … up to 80%). The first
+  its income with it. Gold is the only building resource (the genre also has lumber). Treasure
+  Boxes multiply income (+50% for the first, each later one 15% less) and cost 600 gold, more
+  than you start with. Income is taxed progressively in 25-gold bands (0%, 10% … up to 80%). The first
   player to finish a building gets 20 gold, the second 15.
 - **Bounties:** killing a unit pays its bounty; destroying a building (even one still being
   built) pays 20% of the gold put into it, or its own bounty if it has one (Treasure Box: 100).
@@ -73,15 +73,14 @@ generator or an artist. Sounds are catalogued but not played yet.
   has added so far that is still there (the 10% a building starts with does not count);
   cancelling an upgrade refunds it in full. Towers take 20 s to build, most buildings 3–6 s,
   every upgrade 5 s. A building does not train while it is being upgraded.
-- **Sell:** a finished building sells for half the gold put into it, upgrades included, and no
-  lumber (genre rule). Not within 5 s of enemy damage, and not while upgrading (cancel the
+- **Sell:** a finished building sells for half the gold put into it, upgrades included (genre
+  rule). Not within 5 s of enemy damage, and not while upgrading (cancel the
   upgrade first, which refunds it in full). The enemy gets no bounty; the building's income goes
   with it, and a sold legendary gives its food back. The computer opponent does not sell.
 - **Units:** the first unit comes one full timer after a building is finished. Each later timer
   is the building's base timer plus 1 s for every 125 s of match time (+4 s at 10 minutes), as
   in the genre. Army cap: 50 per side (our own limit; the genre has none). A unit counts its
-  type's pop, 1 unless the type says otherwise (cheap, weak units can count for
-  less); a building whose next unit does not fit waits. The HUD shows your army against the cap.
+  type's pop, 1 unless the type says otherwise (cheap, weak units can count for less); a building whose next unit does not fit waits. The HUD shows your army against the cap.
 - **Combat:** damage is attack × a multiplier from the attack-vs-armor table in
   `src/rules.js`, then cut by the target's armor amount: 1 / (1 + 0.06 × amount), so 6% less
   at 1 and 23% at 5. Magic ignores the armor amount; a magic resist share cuts it instead. Each
@@ -162,29 +161,39 @@ gold, +10 base income):
 
 | Level (both sides) | Median | 10th pct | 90th pct | Inside 8–12 min | Unfinished at 45 min |
 |---|---|---|---|---|---|
-| Easy | 15.9 min | 7.3 | 21.4 | 2 of 40 | 0 |
-| Normal | 13.0 min | 6.7 | 19.4 | 6 of 40 | 0 |
-| Hard | 11.4 min | 6.0 | 18.4 | 9 of 40 | 0 |
+| Easy | 17.5 min | 7.4 | 23.4 | 1 of 40 | 0 |
+| Normal | 16.1 min | 6.9 | 21.2 | 0 of 40 | 0 |
+| Hard | 15.7 min | 6.3 | 20.5 | 1 of 40 | 0 |
 
 A median over 40 matches moves by up to about 4 minutes with the seeds: seeds 41–120 gave
-Normal 16.6 and Hard 12.3. The spread is wide at every setting tried, so few matches land
-inside 8–12. Building HP is the lever: with the current unit stats and buildings at 1.5 times the
-genre's HP (the setting before), the medians are 18.8 and 13.9. Castle HP barely matters (5000 or
+Normal 18.3 and Hard 17.2. Matches either end in an early push (before 8 minutes) or stall past
+12, and hardly any land between (docs/open-questions.md, A5). They were shorter before the change
+to gold only (Hard 11.4, Normal 13.0). Building HP is the lever: with the current unit stats and buildings at 1.5 times the
+genre's HP (the setting before), the medians are 21.0 and 18.8. Castle HP barely matters (5000 or
 8000: within 0.2 minutes), because most matches are decided before the castle is reached.
 Normal keeps 100 gold in reserve before building, so a Normal mirror is slow; a person playing
 against Normal is the case that matters, and AI-vs-AI length is only a proxy for it. Neither the
-50 cap (a side spends about 1.5% of its time there: `atCap` in the batch summary) nor selling
+50 cap (a side spends about 2.5% of its time there: `atCap` in the batch summary) nor selling
 (the computer never sells) changes these.
 
 **Difficulty,** `node tools/ladder.mjs <a> <b>` (80 games each: seeds 1–40, each level in both
-seats): Hard beats Normal 90%, Normal beats Easy 93%, Hard beats Easy 99%.
+seats): Hard beats Normal 86%, Normal beats Easy 95%, Hard beats Easy 100%.
+
+**Tower and Treasure Box prices.** Each was tested by a Hard computer that buys it against one that
+never does, 60–120 matches per setting from both seats (noise about ±5–7 points):
+
+- **Tower:** at 120 gold, building up to 4 when under attack wins 78–85%; at 200, 53%, but then the
+  median Hard match drops to about 6 minutes. At 120, building up to 12 does worse (68%) than 4.
+- **Box at 600 gold:** with the genre's 25% bonus it loses at every timing (17% as the 4th
+  building, 35% as the 10th). With 50% it wins 32% as the 4th and about 50% as the 7th or 10th. A
+  second box wins 40%, four 29%, so the computer buys one, after 9 buildings.
 
 **Comebacks.** `node tools/comeback.mjs 1 200` (Hard vs Hard) counts matches where one side had
 at least 1.5 times the other's total unit HP at a checkpoint and then lost; the noise is about ±4
-points. From minute 9: 22%, from minute 12: 20%. History: the open middle went from 5 to 9 cells
+points. From minute 9: 25%, from minute 12: 21%. History: the open middle went from 5 to 9 cells
 because it raised the minute-9 figure from 20% to 35%; armor amounts brought it down to 22%
 (none of the variants tried brought it back); the balance pass, building HP and later fixes
-left it there.
+left it about there.
 The computer only partly adapts its army to the enemy's (it weighs new trainers by the type
 table), so this measures how far the rules let a lead run, not whether a person who answers with
 the right counter can turn a match: the counter matrix above is the measure of that.

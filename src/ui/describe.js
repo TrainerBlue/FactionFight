@@ -1,12 +1,12 @@
 // Text shown in the dock: costs, unit and building cards. Returns HTML built only from game data
 // (faction files and rules), never from anything a person typed.
 
-import { LABEL, DAMAGE, ARMOR_TYPES, ATTACK_TYPES } from '../rules.js';
+import { LABEL, DAMAGE, ARMOR_TYPES, ATTACK_TYPES, ECON } from '../rules.js';
 import { faction, spawnEvery } from '../sim/game.js';
-import { incomeGain, lumberGain } from '../sim/economy.js';
+import { incomeGain } from '../sim/economy.js';
 
 export const costHTML = (c) =>
-  `<span class="c">${c.gold ? `<span class="g">${c.gold}</span>` : ''}${c.lumber ? `<span class="l">${c.lumber}</span>` : ''}${c.cheese ? `<span class="f">${c.cheese} food</span>` : ''}</span>`;
+  `<span class="c">${c.gold ? `<span class="g">${c.gold}</span>` : ''}${c.cheese ? `<span class="f">${c.cheese} food</span>` : ''}</span>`;
 
 /** "Strong vs Medium, weak to Magic." from the damage table (a multiplier of 1.5 or more counts). */
 export function strongWeak(d) {
@@ -67,13 +67,11 @@ export function buildingLine(s, team, key) {
   const gains = [];
   const inc = incomeGain(d);
   if (inc) gains.push(`+${inc.toFixed(1)} income`);
-  const lum = lumberGain(d);
-  if (lum) gains.push(`+${lum} lumber`);
   if (d.box) gains.push('income ×');
   let what = '';
   if (d.unit) what = `every ${spawnEvery(s, d)}s${d.count > 1 ? ` ×${d.count}` : ''} → ${unitLine(f.units[d.unit])}`;
   else if (d.kind === 'tower') what = `Shoots units in range ${d.range}: ${LABEL[d.atk]} ${d.dmg} every ${d.cd}s, ${hitsText(d)}.`;
-  else if (d.box) what = 'Multiplies your income: +25% for the first box, a little less for each one after.';
+  else if (d.box) what = `Multiplies your income: +${Math.round(ECON.box.first * 100)}% for the first box, a little less for each one after.`;
   return `<b>${d.name}</b>${d.legendary ? ' (legendary, uses food)' : ''}: ${what} ${gains.length ? `<span style="color:var(--gold)">${gains.join(', ')}.</span>` : ''}`;
 }
 

@@ -5,7 +5,7 @@
 // Armies are bought at equal gold: a unit's price is the gold in the building that trains it
 // (an upgrade adds the building it upgrades from) times its spawn time, divided by how many units
 // a spawn gives. Two sides with the same budget have the same gold in buildings running for the
-// same time. Not in the price: build-grid space, the army cap, and the income and lumber that a
+// same time. Not in the price: build-grid space, the army cap, and the income that a
 // building pays back (a share of its cost, so the same per gold for every trainer).
 
 import { newGame, step } from '../src/sim/game.js';

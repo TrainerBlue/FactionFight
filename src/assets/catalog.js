@@ -57,7 +57,6 @@ const SHARED = [
   { id: 'effect/splash', kind: 'effect', brief: 'Ground impact ring for splash damage, 4 frames expanding.' },
   { id: 'effect/strike', kind: 'effect', brief: 'Bright radial blast from the sky for the Strike ability, 4 frames.' },
   { id: 'icon/gold', kind: 'icon', brief: 'Gold coin icon.' },
-  { id: 'icon/lumber', kind: 'icon', brief: 'Lumber icon: two crossed logs.' },
   { id: 'icon/food', kind: 'icon', brief: 'Food icon: a wedge of cheese (the legendary resource).' },
   { id: 'icon/army', kind: 'icon', brief: 'Army size icon: a small shield.' },
   { id: 'ui/logo', kind: 'logo', brief: 'Game logo wordmark "Faction Fight" (the one image that may contain text), heraldic, gold on dark.' },

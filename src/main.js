@@ -30,7 +30,7 @@ const $ = (id) => document.getElementById(id);
 // ---------- images ----------
 // Everything in the asset catalog loads in the background; until it does, procedural stand-ins are drawn.
 loadSprites();
-for (const [id, cls] of [['icon/gold', 'g'], ['icon/lumber', 'l'], ['icon/food', 'f'], ['icon/army', 'a']]) {
+for (const [id, cls] of [['icon/gold', 'g'], ['icon/food', 'f'], ['icon/army', 'a']]) {
   whenLoaded(id, (img) => { for (const el of document.querySelectorAll(`.ic.${cls}`)) { el.classList.add('img'); el.style.backgroundImage = `url("${img.src}")`; } });
 }
 whenLoaded('ui/logo', (img) => { $('ovTitle').classList.add('logo'); $('ovTitle').style.backgroundImage = `url("${img.src}")`; });
@@ -108,7 +108,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && s &
 
 // ---------- HUD ----------
 // income may come out a hair under a whole number from float maths (9.9999999): show it as 10.
-// Gold and lumber are floored plainly, so what is shown always matches what you can afford.
+// Gold is floored plainly, so what is shown always matches what you can afford.
 const whole = (n) => Math.floor(n + 1e-6);
 const fmt = (n) => Math.floor(n).toLocaleString();
 let hudCache = '';
@@ -116,11 +116,10 @@ function hud() {
   const p = s.players[0];
   const net = netIncome(p);
   const army = armyPop(s, 0);
-  const key = [Math.floor(p.gold), Math.floor(p.lumber), p.cheese, army, whole(net), Math.floor(s.t)].join();
+  const key = [Math.floor(p.gold), p.cheese, army, whole(net), Math.floor(s.t)].join();
   if (key !== hudCache) {
     hudCache = key;
     $('gold').textContent = fmt(p.gold);
-    $('lumber').textContent = fmt(p.lumber);
     $('cheese').textContent = p.cheese;
     $('army').textContent = `${army}/${UNIT_CAP}`;
     $('army').parentElement.classList.toggle('full', army >= UNIT_CAP);

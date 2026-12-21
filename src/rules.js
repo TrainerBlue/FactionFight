@@ -1,5 +1,6 @@
 // Global rules. Distances are in field cells (the field is FIELD.w x FIELD.h cells, below), times in seconds.
-// The economy follows the Castle Fight genre's rules (income %, lumber, tax bands, boxes).
+// The economy follows the Castle Fight genre's rules (income %, tax bands, boxes),
+// except that gold is the only building resource (the genre also has lumber).
 // Starting gold (genre: 250), base income (genre: 5) and castle HP (genre: 5000) are higher
 // here. Castle HP barely changes match length (most matches are decided before the castle);
 // building HP (TUNE below) does.
@@ -26,7 +27,6 @@ export const TICK = 1 / 20; // simulation step
 
 export const ECON = {
   startGold: 350,
-  startLumber: 125,
   startCheese: 1,
   startIncome: 10,
   incomeInterval: 10,
@@ -34,7 +34,10 @@ export const ECON = {
   // econ (Treasure Box) 1.2%: the figure the genre's design notes give. The Dota 2 recreation's
   // code actually pays 0.9% for the box, because it classes it as a "Killing" building.
   incomePct: { trainer: 0.02, siege: 0.018, support: 0.012, tower: 0.008, econ: 0.012 },
-  box: { first: 0.25, decay: 0.15 },
+  // The first box adds 50% (genre: 25%), each later one 15% less than the one before. At its 600 gold
+  // price a 25% box lost to buying none at every timing tested; at 50% it loses early and breaks
+  // even from about 6 buildings on (README, Tuning notes).
+  box: { first: 0.5, decay: 0.15 },
   tax: { band: 25, step: 0.1, max: 0.8 },
   firstBuildBonus: [20, 15],
 };
@@ -42,7 +45,7 @@ export const ECON = {
 export const STRIKE = { radius: 2.4, charges: 1 };
 export const UPGRADE_TIME = 5; // every upgrade takes the same time, as in the genre
 // Selling a finished building (the genre's "self destruct"): back comes this share of the gold put
-// into it, upgrades included, and no lumber. Not within lockAfterHit seconds of enemy damage.
+// into it, upgrades included. Not within lockAfterHit seconds of enemy damage.
 export const SELL = { share: 0.5, lockAfterHit: 5 };
 // Army cap per team, counted in pop: each unit counts its type's `pop` (default 1; cheap, weak
 // units can count for less). A building whose next unit does not fit waits.

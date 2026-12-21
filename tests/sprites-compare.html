@@ -13,7 +13,7 @@ import { catalog } from '../src/assets/catalog.js';
 const W = 900, H = 380, dpr = 2; // landscape, wide enough to show the whole field
 const M = FIELD.h / 2;            // the middle of the lane
 const s = newGame({ seed: 1 });
-for (const p of s.players) { p.gold = 1e5; p.lumber = 1e5; p.cheese = 5; }
+for (const p of s.players) { p.gold = 1e5; p.cheese = 5; }
 const f = Object.values((await import('../src/factions/index.js')).FACTIONS)[0];
 const keys = Object.keys(f.buildings);
 keys.forEach((k, i) => { for (const team of [0, 1]) { build(s, team, f.buildings[k].upgradeOnly ? 'barracks' : k, i % 8, Math.floor(i / 8) * 2); const b = s.buildings.at(-1); b.key = k; b.progress = 1; b.hp = b.max * (i % 3 ? 1 : 0.6); } });

@@ -24,48 +24,38 @@ history, not here.
    block movement, so placement shapes the lane, and a player can even wall in ("cage") their own
    units (allowed by default there; a lobby option turns it off). Fine for v1, or must units path
    around buildings? If yes: walls allowed or not?
+5. **Match length.** Computer matches either end in an early push (before 8 minutes) or stall well
+   past 12; almost none land in the 8–12 aim. Of 40 Hard matches: 8 under 8 minutes, 1 inside, 12
+   from 12 to 16, 19 over 16. Tower prices from 80 to 160, building HP from 0.6 to 1 times the
+   genre's, and Treasure Box size only move matches between the two groups. *Lean: something that
+   makes a stalled match end, tuned once the first real faction exists.*
 
 ### B. Factions (details in docs/factions.md)
 
-1. **Division (Sporadia):** do all its units split (flyers, siege, the legendary)? What does each
-   copy keep of the original's HP and damage, what pop does it count, and which death pays the
-   enemy its bounty? *Lean: every unit but the legendary; about 30% HP and damage each; half the
-   original's pop each, so a split never breaks the cap; the bounty is split between the copies'
-   deaths.*
-2. **The raiser (Sporadia's unique unit):** does it need the killing blow, or is an enemy it hit
-   recently enough? For how long does the raised unit stay, at what HP, and what cannot be raised?
-   (Measured kills per life: melee 0.1 to 0.4, basic ranged 0.6 to 0.8, upgraded ranged 1.5 to 1.9.)
-3. **Salvage (Clockwork):** step on the corpse, or take it from a short distance? What happens at
-   full HP? (Measured in docs/factions.md: stepping on it wastes most of the healing and favours
-   the side already ahead.)
-4. **Evolution (Animal Kingdom):** armor or magic resist, or protection against the exact attack
-   type? How much, how fast, can it change, and do units already on the field get it? (Measured:
-   armor cuts four of the five attack types, so it would be armor for 69 of 80 sides.)
-5. **Lumber:** keep it as a second resource, or gold only? Now: unit buildings pay lumber equal to
-   their gold cost; the Tower (250) and Treasure Box (400) cost it. Nothing else uses it.
-6. First pass of about 15 buildings and 12 units per faction, growing to 16–18 later: OK? Which
+1. First pass of about 15 buildings and 12 units per faction, growing to 16–18 later: OK? Which
    faction first?
-7. **Who hits air:** only Ranged (yes) and Siege (no) are defined. Line, Caster, Flyer, Tower?
+2. **Who hits air:** only Ranged (yes) and Siege (no) are defined. Line, Caster, Flyer, Tower?
    (The placeholder faction: ranged units, casters, flyers and towers hit air, so a flyer is a
    hard counter to 4 of its 9 units: Soldier, Veteran, Champion, Catapult. The genre's rule is
    the same: melee cannot hit flyers unless a unit says otherwise.)
-8. **Armor lean vs. fixed role armor.** Each role has a fixed armor type, but Clockwork leans Heavy
+3. **Armor lean vs. fixed role armor.** Each role has a fixed armor type, but Clockwork leans Heavy
    and Animal Kingdom mixes sizes. Proposal: a faction may change the armor of at most 2 roles,
    paid for in stats, so counter-play still works by role.
-9. Should T3 upgrades need a lumber "tech" building first? Clearer tech progression; the genre
-   did not do it.
-10. **Costs not set:** lumber for T3, towers and support buildings; the legendary's gold and
-   lumber; whether a legendary is a trainer, a building with an effect, or an upgrade (in the
-   genre it can be an upgrade that costs food).
-11. **Pop by worth?** Each unit type sets its own pop. If pop follows a unit's price (half the
+4. Should T3 upgrades need a "tech" building first? Clearer tech progression; the genre did not do
+   it.
+5. **Costs not set:** the T3 upgrades and support buildings; whether a legendary is a trainer, a
+   building with an effect, or an upgrade (in the genre it can be an upgrade that costs food).
+6. **Pop by worth?** Each unit type sets its own pop. If pop follows a unit's price (half the
    value per spawn, half the pop), the cap limits every army to about the same gold's worth,
    cheap units or not. If cheap units count for less than their price, a capped army of them holds
    more value than a capped heavy army: an edge only late in long matches (computer sides spend about
-   1.5% of their time at the cap). Proposal: pop follows price, rounded to halves, unless a faction is
+   2.5% of their time at the cap). Proposal: pop follows price, rounded to halves, unless a faction is
    meant to win at the cap.
-12. **Building kinds beyond trainers:** Support (auras and effects, 1.2% income in the genre) and
+7. **Building kinds beyond trainers:** Support (auras and effects, 1.2% income in the genre) and
    the genre's "Killing" kind (attacks the enemy base, 0.9% income). Both, one, or neither in v1?
-13. **Factions 4 and 5:** themes. Three older ideas are in docs/factions.md.
+8. **Factions 4 and 5:** themes. Three older ideas are in docs/factions.md.
+9. **Animal Kingdom's ranged, caster and siege units:** most animals fight up close, but the counter
+   triangle needs Ranged and Caster. Which animals?
 
 ### C. Choices I made (review or override)
 
@@ -92,8 +82,8 @@ history, not here.
    enlarged, so zoom as an accessibility aid is missing. Keep, or allow page zoom on the menus?
 7. **How difficulty works.** All levels play the same strongest tested way; easier levels keep a
    gold reserve before building (Normal 100, Easy 200). No level gets extra resources or
-   information. AI vs AI on the 8 × 20 field: Hard beats Normal 90%, Normal beats Easy 93%, Hard
-   beats Easy 99%. (An earlier design, where "harder" meant leaning on counters and buying boxes
+   information. AI vs AI on the 8 × 20 field: Hard beats Normal 86%, Normal beats Easy 95%, Hard
+   beats Easy 100%. (An earlier design, where "harder" meant leaning on counters and buying boxes
    sooner, turned out upside down: Easy beat Hard 74%.)
 8. **Selling.** Two taps (the first arms it for 4 s), because a sale cannot be undone. Not
    offered while a building is upgrading: in the genre the old building can still be sold then
@@ -105,7 +95,7 @@ history, not here.
    Easy, or show the shares without naming units?
 10. **Upgraded units are priced at par** with the unit they replace: an upgrade gives the same
     value per gold, in fewer units (which matters at the army cap and saves grid squares). The
-    cap is rarely reached in AI matches (about 1.5% of the time), so that edge is small. Keep par, or
+    cap is rarely reached in AI matches (about 2.5% of the time), so that edge is small. Keep par, or
     give upgrades a premium (for example 10% more value per gold)?
 11. **Flyers are the strongest single pick.** At equal gold a Skimmer army beats every melee,
     caster and siege army, and loses only to Ranged, and Ranged beats it by less (it needs 1.35
@@ -196,6 +186,18 @@ history, not here.
   what kills them most). Names can still change. Unit diversity and tech progression matter most:
   shared roles, tweaked per faction, plus faction traits and unique units. Mirror matches are
   allowed.
+- **Division (Sporadia):** everything splits except the legendary, flyers included. Each copy has
+  about 30% of the original's HP and damage and counts as half its pop; the bounty is paid as the
+  copies die.
+- **The raiser (Sporadia):** a ranged unit that marks what it hits; a marked enemy that dies within
+  about 3 s comes back on its side at half HP and stays until killed. Legendaries cannot be raised.
+- **Salvage (Clockwork):** the nearest wounded ally within 1 cell takes a corpse and heals. Short on
+  purpose, so Clockwork wants to fight in a tight group.
+- **Evolution (Animal Kingdom):** protection against the exact attack type that has killed the most,
+  up to about 15%, rechecked every minute, given only to newly trained units.
+- **Gold only:** no lumber. *Built:* the Treasure Box costs 600 gold (was 350 and 400 lumber), so it
+  cannot be an opening. Mine, to override: its first bonus is +50% income (the genre's 25% never
+  paid off at that price); the Tower stays at 120 gold.
 - **Balance:** the attack/armor matchup should decide matches more than anything else (before
   faction traits and unique units). Units are balanced by value per gold, measured army mix
   against army mix at equal gold, with raw stats kept modest so modifiers matter. *Built:* the
@@ -208,7 +210,7 @@ history, not here.
   README, Tuning notes.
 - **Unit cap:** 50 per side, counted in pop set per unit type, so cheap, weak units can count
   for less. *Built* (no unit uses it yet).
-- **Selling buildings:** yes (genre rule: 50% of the gold put in, no lumber, locked for 5 s after
+- **Selling buildings:** yes (genre rule: 50% of the gold put in, locked for 5 s after
   taking damage, no bounty to the enemy). *Built.*
 - **Information:** an enemy army summary for now; later, scouting should be a skill, so the
   summary is built to depend on what you can see once there is fog of war. *Built* (every enemy
@@ -236,7 +238,7 @@ All in `src/rules.js` or the faction file, easy to turn back.
 - **Spawn timers slow down:** each next timer is its base plus 1 s per 125 s of match time
   (+4 s at 10 minutes, +9 s at 20). `SPAWN_SLOWDOWN = 0` turns it off.
 - **Towers take 20 s to build** (genre 20–30 s).
-- **Treasure Box:** 650 HP and a flat 100 gold bounty.
+- **Treasure Box:** 650 HP and a flat 100 gold bounty (its price and bonus are ours).
 - **Cancel refund:** only the HP that construction has added counts; the free 10% a building
   starts with does not.
 - **Splash:** 100% / 65% / 25% in three rings out to the radius.

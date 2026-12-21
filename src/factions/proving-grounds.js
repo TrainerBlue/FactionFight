@@ -28,8 +28,8 @@ export const provingGrounds = {
     spire: { name: 'Arcane Spire', kind: 'trainer', upgradeOnly: true, cost: { gold: 200 }, hp: 1300, unit: 'magus', every: 33, art: 'Arcane spire: tall thin tower with a floating crystal at the top.' },
     aerie: { name: 'Aerie', kind: 'trainer', cost: { gold: 240 }, hp: 1200, build: 4, unit: 'skimmer', every: 26, art: 'Aerie: tall roost with perches and nests for the flyers.' },
     workshop: { name: 'Workshop', kind: 'siege', cost: { gold: 300 }, hp: 1200, build: 4, unit: 'catapult', every: 30, art: 'Siege workshop: timber yard with a crane and spare wheels.' },
-    tower: { name: 'Tower', kind: 'tower', cost: { gold: 120, lumber: 250 }, hp: 1100, build: 20, atk: 'pierce', dmg: 30, cd: 1.0, range: 2.6, air: true, art: 'Defensive arrow tower: stone tower with a wooden top and arrow slits.' },
-    box: { name: 'Treasure Box', kind: 'econ', cost: { gold: 350, lumber: 400 }, hp: 650, build: 5, box: true, bounty: 100, art: 'Treasure box: an ornate chest overflowing with gold coins, on a small plinth.' },
+    tower: { name: 'Tower', kind: 'tower', cost: { gold: 120 }, hp: 1100, build: 20, atk: 'pierce', dmg: 30, cd: 1.0, range: 2.6, air: true, art: 'Defensive arrow tower: stone tower with a wooden top and arrow slits.' },
+    box: { name: 'Treasure Box', kind: 'econ', cost: { gold: 600 }, hp: 650, build: 5, box: true, bounty: 100, art: 'Treasure box: an ornate chest overflowing with gold coins, on a small plinth.' },
     arena: { name: 'Champion Arena', kind: 'trainer', legendary: true, cost: { gold: 500, cheese: 1 }, hp: 1700, build: 6, unit: 'champion', every: 42, art: 'Champion arena: small round colosseum with golden trim; legendary, should look special.' },
   },
 

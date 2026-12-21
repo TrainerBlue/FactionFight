@@ -148,7 +148,7 @@ test('invisible units: unseen and untargetable until they attack or are detected
   assert.equal(isHidden(s, 0, sin), true);
 
   // a detecting tower, once finished
-  s.players[0].gold = 1000; s.players[0].lumber = 1000;
+  s.players[0].gold = 1000;
   build(s, 0, 'beacon', 4, 0);
   const b = s.buildings.at(-1);
   sin.x = b.x; sin.y = b.y - 1.5;
@@ -161,7 +161,7 @@ test('invisible units: unseen and untargetable until they attack or are detected
 
 test('a tower does not shoot an invisible unit it cannot detect', () => {
   const s = game();
-  s.players[0].gold = 1000; s.players[0].lumber = 1000;
+  s.players[0].gold = 1000;
   build(s, 0, 'tower', 4, 0);
   const b = s.buildings.at(-1);
   b.progress = 1; b.hp = b.max;

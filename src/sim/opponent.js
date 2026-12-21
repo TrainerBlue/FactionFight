@@ -3,7 +3,6 @@
 
 import { GRID, DAMAGE, FIELD } from '../rules.js';
 import { faction, build, upgrade, strike, canAfford, buildingAt, bdef, udef, len, isHidden } from './game.js';
-import { grossIncome } from './economy.js';
 import { rng } from './rng.js';
 
 // Hard plays the strongest settings found in AI-vs-AI testing. Easier levels play the same way but
@@ -11,11 +10,11 @@ import { rng } from './rng.js';
 // counters, boxing earlier or striking sooner all made the opponent weaker in testing, so they are
 // not used as difficulty; see docs/open-questions.md.)
 export const LEVELS = {
-  // reserve: gold kept back before any build. How often each level beats the others: README,
-  // Tuning notes (node tools/ladder.mjs).
-  easy: { think: 4.0, counter: 0.2, boxAt: 30, strikeAt: 14, upgradeChance: 0.25, reserve: 200 },
-  normal: { think: 4.0, counter: 0.2, boxAt: 30, strikeAt: 14, upgradeChance: 0.25, reserve: 100 },
-  hard: { think: 4.0, counter: 0.2, boxAt: 30, strikeAt: 14, upgradeChance: 0.25, reserve: 0 },
+  // boxAt: buildings before its Treasure Box. reserve: gold kept back before any build. How often
+  // each level beats the others: README, Tuning notes (node tools/ladder.mjs).
+  easy: { think: 4.0, counter: 0.2, boxAt: 9, strikeAt: 14, upgradeChance: 0.25, reserve: 200 },
+  normal: { think: 4.0, counter: 0.2, boxAt: 9, strikeAt: 14, upgradeChance: 0.25, reserve: 100 },
+  hard: { think: 4.0, counter: 0.2, boxAt: 9, strikeAt: 14, upgradeChance: 0.25, reserve: 0 },
 };
 
 export function stepOpponent(s, team, dt) {
@@ -69,7 +68,6 @@ function choosePlan(s, team, L, enemyUnits, inMyHalf) {
   const count = (kind) => mine.filter((b) => bdef(s, b).kind === kind).length;
   const keys = f.buildOrder;
   const keyOf = (kind) => keys.find((k) => f.buildings[k].kind === kind);
-  const lumberOK = (k) => p.lumber >= (f.buildings[k].cost.lumber || 0);
   const gridFull = mine.length >= GRID.cols * GRID.rows;
   const upgradePlan = () => {
     const up = mine.filter((b) => b.progress >= 1 && !b.upgrading && bdef(s, b).upgrades?.length);
@@ -80,13 +78,13 @@ function choosePlan(s, team, L, enemyUnits, inMyHalf) {
   // with no free cell, upgrading is the only useful move
   if (gridFull) return upgradePlan();
 
-  // economy: a Treasure Box once income is high enough
+  // economy: one Treasure Box once the base is established (more of them, or earlier, lost in testing)
   const boxKey = keys.find((k) => f.buildings[k].box);
-  if (boxKey && lumberOK(boxKey) && grossIncome(p) >= L.boxAt + p.boxes * 12 && p.boxes < 4) return { key: boxKey };
+  if (boxKey && count('econ') === 0 && mine.length >= L.boxAt) return { key: boxKey };
 
   // defence: a tower when enemies are in our half
   const towerKey = keyOf('tower');
-  if (towerKey && lumberOK(towerKey) && inMyHalf.length >= 3 && count('tower') < 4) return { key: towerKey };
+  if (towerKey && inMyHalf.length >= 3 && count('tower') < 4) return { key: towerKey };
 
   // legendary once the base is established
   const legKey = keys.find((k) => f.buildings[k].legendary);

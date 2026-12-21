@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Faction Fight</title>
-<meta name="claude:search" content="Faction Fight is a landscape lane strategy game: tap squares in your grid to place buildings that train units on timers, and the units march and fight on their own to destroy the enemy castle. It has gold, lumber, income tax, treasure boxes, an armor and attack counter triangle, and a one-shot strike. Played against a computer opponent, styled as a three-quarter-view field with blue and red armies. Similar to the castle fight genre of custom strategy maps.">
+<meta name="claude:search" content="Faction Fight is a landscape lane strategy game: tap squares in your grid to place buildings that train units on timers, and the units march and fight on their own to destroy the enemy castle. It has gold, income tax, treasure boxes, an armor and attack counter triangle, and a one-shot strike. Played against a computer opponent, styled as a three-quarter-view field with blue and red armies. Similar to the castle fight genre of custom strategy maps.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <!-- web fonts are added by src/main.js, so a slow font server cannot hold up the game -->
 <link rel="stylesheet" href="css/style.css">
@@ -14,7 +14,6 @@
   <header id="hud">
     <div class="res">
       <span class="r" aria-label="Gold"><i class="ic g"></i><b id="gold">0</b></span>
-      <span class="r" aria-label="Lumber"><i class="ic l"></i><b id="lumber">0</b></span>
       <span class="r" aria-label="Food"><i class="ic f"></i><b id="cheese">0</b></span>
       <span class="r" aria-label="Army size, of the most allowed"><i class="ic a"></i><b id="army">0/50</b></span>
     </div>
@@ -49,8 +48,8 @@
         <li>Tap a square in your grid (next to your castle), then tap a building twice to place it.</li>
         <li>Drag to scroll the field, pinch or use the mouse wheel to zoom. The small map at the bottom shows the whole lane; tap it to jump there.</li>
         <li>Buildings train units on a timer. Units march and fight on their own.</li>
-        <li>Every finished building raises your income, paid every 10 seconds, until it is destroyed. Unit buildings also give lumber equal to their gold cost.</li>
-        <li>Lumber pays for towers and Treasure Boxes. Each box multiplies income, but high income is taxed.</li>
+        <li>Every finished building raises your income, paid every 10 seconds, until it is destroyed.</li>
+        <li>Treasure Boxes are a big investment: each one multiplies your income, but high income is taxed.</li>
         <li>Enemy army (in the dock) shows what they field and which of your units match up well against it.</li>
         <li>Counters: Normal beats Medium armor, Pierce beats Light, Magic beats Heavy, Siege beats buildings. Armor amounts (and magic resist, against Magic) trim damage a little more. Tap any unit to see its armor.</li>
         <li>Strike: once per match, wipe out enemy units in a circle centred on your half.</li>

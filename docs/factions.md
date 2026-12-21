@@ -8,6 +8,8 @@ from the same skeleton: **universal roles** (same job, different theme and look)
 
 ## Reference: how big a Castle Fight race was
 
+(The genre has a second resource, lumber; ours uses gold only.)
+
 Counted from the open Dota 2 recreation's data files (fact-checked in a second pass; the WC3
 versions may differ a little):
 
@@ -34,8 +36,8 @@ Linker). The other 4 have one.
 |---|---|---|---|
 | T1 | Build with gold | 6 unit buildings | 5 universal roles + 1 unique |
 | T2 | Upgrade a T1 building with gold | about 5 | stronger unit, longer timer |
-| T3 | Upgrade a T2 building with gold + lumber | 1–2 | elite or signature unit |
-| Lumber buildings | Build with lumber (+ some gold) | Tower + 1–2 support buildings | support buildings carry the faction's flavour (auras, healing, abilities) |
+| T3 | Upgrade a T2 building with gold | 1–2 | elite or signature unit |
+| Other buildings | Build with gold | Tower + 1–2 support buildings | support buildings carry the faction's flavour (auras, healing, abilities) |
 | Treasure Box | Universal | 1 type | same for everyone |
 | Legendary | Costs 1 food | 1 | faction-unique |
 
@@ -52,7 +54,7 @@ first playable version of each faction, I suggest starting smaller: 6 T1, 4 T2, 
 | Caster | Magic | Light | ranged damage, sometimes an ability | Line, Siege (Heavy) |
 | Flyer | Pierce or Magic | Light, flying | melee can't hit it | depends on attack |
 | Siege | Siege, long range, ground only | Heavy | breaks buildings and towers | Fortified |
-| Tower | Pierce | Fortified | lumber-cost defence | Light units |
+| Tower | Pierce | Fortified | defence | Light units |
 
 The roles form a closed loop on purpose: Line beats Ranged, Ranged beats Caster, and Caster
 beats Line. No single role wins everything, so you always have a reason to build something
@@ -68,7 +70,7 @@ so the type table and armor amounts are not drowned out.
 **Price.** A unit's price is the gold in the building that trains it (an upgrade adds the
 building it upgrades from) times its spawn time, divided by the units per spawn. Two armies at
 "equal gold" come from the same gold in buildings running for the same time. Not in the price:
-grid squares, the army cap, and the income and lumber a building pays back (a share of its cost,
+grid squares, the army cap, and the income a building pays back (a share of its cost,
 so the same per gold for every trainer). Upgraded units are priced at par with the unit they
 replace; what they add is fewer units for the same strength (army cap, grid squares).
 
@@ -101,22 +103,27 @@ are in [`open-questions.md`](open-questions.md), section B. Nothing below is bui
 
 ### Sporadia (fungal colony)
 - **Trait, Division:** its units die twice. On its first death a unit splits into two much
-  weaker copies; those die for good. That is how it swarms: it does not train cheap units in
-  numbers.
-- **Unique unit, a raiser:** can bring an enemy it kills back to life on its own side, with a
-  cooldown.
+  weaker copies; those die for good. Everything but the legendary splits, flyers included. Each
+  copy has about 30% of the original's HP and damage and counts as half its pop; the bounty is
+  paid as the copies die. That is how it swarms: it does not train cheap units in numbers. Its
+  natural counter is splash.
+- **Unique unit, a raiser:** a ranged unit that marks what it hits. A marked enemy that dies within
+  about 3 s comes back on Sporadia's side at half HP and stays until killed; then the raiser waits
+  out a cooldown. Legendaries cannot be raised.
 
 ### Clockwork (tinkerers)
 - **Theme:** the heavy faction: fewer, bigger, more expensive units.
-- **Trait, Salvage:** its units build parts of fallen allies into themselves: a unit that passes
-  an ally's corpse heals by a share of the dead unit's HP. (Replaces the earlier lumber salvage.)
+- **Trait, Salvage:** its units build parts of fallen allies into themselves: the nearest
+  wounded ally within 1 cell of a corpse takes it and heals by a share of the dead unit's HP. The
+  short reach is on purpose: it makes Clockwork want to fight in a tight group.
 
 ### Animal Kingdom
 - **Theme:** the balanced faction, with a bit of everything: insects (cheap, small, counted for
   less pop), predators (middle), birds (flyers) and megafauna such as elephants (heavy). More
   options than the other factions, each weaker than a specialist's.
-- **Trait, Evolution:** over time its units toughen a little against whatever has killed the most
-  of them.
+- **Trait, Evolution:** once a minute it looks at which attack type has killed the most of its units;
+  newly trained units take less damage from that type, up to about 15%. The answer is to switch
+  damage types.
 
 ### Measured for these traits
 
@@ -211,7 +218,7 @@ hunter should be tested against both.
 - **Tidewatch:** coastal wardens. Was the balanced v1 faction; its trait, Drill, lets you tap a
   building to switch how its units fight.
 - **Ember Caravan:** desert nomads on fire beasts; burn damage over time; fast and fragile.
-- **Starwatch:** astronomer-mages; economy and lumber tech; few elite units; strongest towers.
+- **Starwatch:** astronomer-mages; economy and tech; few elite units; strongest towers.
 
 (Beastbound Wilds, tamed beasts that grow with age, was dropped: Animal Kingdom covers it.)
 

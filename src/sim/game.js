@@ -7,7 +7,7 @@ import {
   SPAWN_SLOWDOWN, SPLASH,
 } from '../rules.js';
 import { FACTIONS } from '../factions/index.js';
-import { netIncome, grossIncome, incomeGain, lumberGain } from './economy.js';
+import { netIncome, grossIncome, incomeGain } from './economy.js';
 import { rng } from './rng.js';
 
 export const BUILDING_R = 0.42;
@@ -20,7 +20,7 @@ export function newGame({ seed = Date.now() % 2147483647, factions = ['proving',
     version: STATE_VERSION, seed, seed0: seed, t: 0, nextId: 1, over: null, difficulty, firstBuilds: 0,
     players: [0, 1].map((team) => ({
       team, faction: factions[team],
-      gold: ECON.startGold, lumber: ECON.startLumber, cheese: ECON.startCheese,
+      gold: ECON.startGold, cheese: ECON.startCheese,
       baseIncome: ECON.startIncome, boxes: 0, strikes: STRIKE.charges,
       incomeT: ECON.incomeInterval, built: 0, kills: 0, spawned: 0, lastIncome: 0,
     })),
@@ -197,7 +197,6 @@ function completed(s, b, d, cost) {
   const inc = incomeGain(d);
   p.baseIncome = cents(p.baseIncome + inc);
   b.incomeValue = (b.incomeValue || 0) + inc; // lost again if the building is destroyed
-  p.lumber += lumberGain(d);
   if (d.box) p.boxes += 1;
   b.spawnT = b.spawnLen = d.every || 0; // the first unit comes one full timer after completion
   if (p.built === 0) {
@@ -205,8 +204,6 @@ function completed(s, b, d, cost) {
     p.gold += bonus;
   }
   p.built++;
-  const gain = lumberGain(d);
-  if (gain) s.fx.push({ kind: 'text', x: b.x, y: b.y - 0.3, text: `+${gain} lumber`, color: 'lumber', t: 0, life: 1.4 });
 }
 
 function spawnUnit(s, b, key, idx) {
@@ -607,18 +604,17 @@ function loseBuilding(s, e) {
 // ---------- commands (the only way input changes the game) ----------
 
 export function canAfford(p, cost) {
-  return p.gold >= (cost.gold || 0) && p.lumber >= (cost.lumber || 0) && p.cheese >= (cost.cheese || 0);
+  return p.gold >= (cost.gold || 0) && p.cheese >= (cost.cheese || 0);
 }
 
 function pay(p, cost, sign = -1) {
   p.gold += sign * (cost.gold || 0);
-  p.lumber += sign * (cost.lumber || 0);
   p.cheese += sign * (cost.cheese || 0);
 }
 
 // what has been put into a building, upgrades included (bounty, food refund, a future sell)
 function invest(b, cost, sign) {
-  for (const k of ['gold', 'lumber', 'cheese']) if (cost[k]) b.invested[k] = (b.invested[k] || 0) + sign * cost[k];
+  for (const k of ['gold', 'cheese']) if (cost[k]) b.invested[k] = (b.invested[k] || 0) + sign * cost[k];
 }
 
 export function build(s, team, key, cx, cy) {
@@ -669,7 +665,6 @@ export function cancel(s, team, id) {
   const added = b.max * 0.9 * b.progress, lost = b.max * (0.1 + 0.9 * b.progress) - b.hp;
   const ratio = lost <= 1e-6 * b.max ? 1 : added > 0 ? Math.max(0, 1 - lost / added) : 0;
   p.gold += Math.floor((d.cost.gold || 0) * ratio);
-  p.lumber += Math.floor((d.cost.lumber || 0) * ratio);
   p.cheese += d.cost.cheese || 0;
   s.buildings = s.buildings.filter((x) => x !== b); // removed now, so it can never finish or be cancelled twice
   s.fx.push({ kind: 'death', x: b.x, y: b.y, team: b.team, t: 0, life: 0.5, big: true });
@@ -681,7 +676,7 @@ export const sellLock = (s, b) => Math.max(0, (b.hitAt ?? -Infinity) + SELL.lock
 export const sellValue = (b) => (b.invested?.gold || 0) * SELL.share;
 
 // Sell a finished building (genre rule, "self destruct"): half the gold put into it, upgrades
-// included; no lumber; no bounty to the enemy; its income goes, and a legendary's food comes back.
+// included; no bounty to the enemy; its income goes, and a legendary's food comes back.
 // Not while it is upgrading: cancelling the upgrade first refunds it in full, which is never worse.
 export function sell(s, team, id) {
   const p = s.players[team], b = s.buildings.find((x) => x.id === id && x.team === team);

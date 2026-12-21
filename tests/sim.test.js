@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, build, upgrade, cancel, strike, cellCenter, armyPop, faction, sell, sellLock, spawnEvery, spawnProgress } from '../src/sim/game.js';
-import { FIELD, GRID, UNIT_CAP, ATTACK_TYPES, ARMOR_TYPES } from '../src/rules.js';
+import { ECON, FIELD, GRID, UNIT_CAP, ATTACK_TYPES, ARMOR_TYPES } from '../src/rules.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { checkFaction } from '../src/factions/check.js';
 import { stepOpponent } from '../src/sim/opponent.js';
@@ -59,12 +59,11 @@ test('units killed by a strike do not act afterwards', () => {
   assert.ok(s.buildings[0].hp >= hp);
 });
 
-test('finished trainer adds income and lumber, then spawns', () => {
+test('finished trainer adds income, then spawns', () => {
   const s = newGame({ seed: 2 });
   build(s, 0, 'barracks', 3, 1);
   for (let i = 0; i < 4 / TICK; i++) step(s);
   assert.equal(s.players[0].baseIncome, 12);
-  assert.equal(s.players[0].lumber, 225);
   assert.ok(!s.units.some((u) => u.key === 'soldier'), 'first unit waits one full timer');
   for (let i = 0; i < 20 / TICK; i++) step(s);
   assert.ok(s.units.some((u) => u.key === 'soldier'));
@@ -72,7 +71,6 @@ test('finished trainer adds income and lumber, then spawns', () => {
 
 test('a tower can shoot anything that can shoot it', () => {
   const s = newGame({ seed: 9 });
-  s.players[1].lumber = 1000;
   build(s, 1, 'tower', 3, 0);
   for (let i = 0; i < 100; i++) step(s);
   const t = s.buildings.find((b) => b.key === 'tower');
@@ -84,7 +82,7 @@ test('a tower can shoot anything that can shoot it', () => {
 
 test('a destroyed building takes its income and box bonus with it', () => {
   const s = newGame({ seed: 10 });
-  s.players[0].gold = 1000; s.players[0].lumber = 1000;
+  s.players[0].gold = 1000;
   build(s, 0, 'barracks', 0, 0); build(s, 0, 'box', 1, 0);
   for (let i = 0; i < 6 / TICK; i++) step(s);
   assert.equal(s.players[0].boxes, 1);
@@ -126,16 +124,15 @@ test('cancelling an undamaged building refunds in full at every moment of constr
     for (let ticks = 0; ticks < 120; ticks += 1) {
       const s = newGame({ seed: 12 });
       const p = s.players[0];
-      p.gold = 2000; p.lumber = 2000;
+      p.gold = 2000;
       build(s, 0, key, 3, 1);
       const b = s.buildings.at(-1);
       for (let i = 0; i < ticks && b.progress < 1; i++) step(s);
       if (b.progress >= 1) break;
-      const gold0 = 2000 - (b.invested.gold || 0), lum0 = 2000 - (b.invested.lumber || 0);
+      const gold0 = 2000 - (b.invested.gold || 0);
       const incomeSoFar = p.gold - gold0; // only income can have arrived since the build
       assert.equal(cancel(s, 0, b.id), null);
       assert.equal(p.gold, gold0 + incomeSoFar + (b.invested.gold || 0), `${key} after ${ticks} ticks`);
-      assert.equal(p.lumber, lum0 + (b.invested.lumber || 0), `${key} lumber after ${ticks} ticks`);
     }
   }
 });
@@ -302,7 +299,7 @@ function finish(s, b, max = 30) {
   assert.ok(b.progress >= 1 && !b.upgrading, 'finished');
 }
 
-test('selling: half the gold put in, upgrades included, no lumber, income goes, enemy gets nothing', () => {
+test('selling: half the gold put in, upgrades included, income goes, enemy gets nothing', () => {
   const s = newGame({ seed: 21 });
   const p = s.players[0], enemy = s.players[1];
   p.gold = 1000;
@@ -313,10 +310,9 @@ test('selling: half the gold put in, upgrades included, no lumber, income goes, 
   assert.equal(upgrade(s, 0, b.id, 'hall'), null);
   assert.equal(sell(s, 0, b.id), 'cancel the upgrade first');
   finish(s, b);
-  const gold = p.gold, lumber = p.lumber, enemyGold = enemy.gold;
+  const gold = p.gold, enemyGold = enemy.gold;
   assert.equal(sell(s, 0, b.id), null);
   assert.equal(p.gold - gold, (100 + 130) / 2);
-  assert.equal(p.lumber, lumber, 'no lumber back');
   assert.equal(enemy.gold, enemyGold, 'no bounty to the enemy');
   assert.ok(!s.buildings.includes(b), 'gone');
   assert.ok(Math.abs(p.baseIncome - 10) < 1e-9, `income back to base, was ${p.baseIncome}`);
@@ -345,7 +341,7 @@ test('a building cannot be sold for 5 s after enemy damage', () => {
 test('selling a Treasure Box removes its bonus; selling a legendary gives its food back', () => {
   const s = newGame({ seed: 23 });
   const p = s.players[0];
-  p.gold = 2000; p.lumber = 1000;
+  p.gold = 2000;
   build(s, 0, 'box', 1, 0); const box = s.buildings.at(-1);
   build(s, 0, 'arena', 3, 0); const arena = s.buildings.at(-1);
   finish(s, box); finish(s, arena);
@@ -427,4 +423,26 @@ test('spawn progress runs 0 to 1 over the current timer, also once timers have s
   assert.ok(Math.abs(spawnProgress(b, d) - 0.5) < 0.01, `halfway: ${spawnProgress(b, d)}`);
   // a match saved before spawnLen existed still draws something sensible
   assert.ok(spawnProgress({ spawnT: 25 }, d) === 0 && spawnProgress({ spawnT: -1 }, d) === 1);
+});
+
+test('the computer buys one Treasure Box at a time, once it has 9 other buildings; it cannot be an opening', () => {
+  assert.ok(ECON.startGold < FACTIONS.proving.buildings.box.cost.gold, 'not affordable at the start');
+  const seen = new Set();
+  let most = 0, fewestBefore = Infinity;
+  for (const seed of [5, 7, 8]) {
+    const s = newGame({ seed, difficulty: 'hard' });
+    while (!s.over && s.t < 20 * 60) {
+      for (const team of [0, 1]) {
+        const own = () => s.buildings.filter((b) => b.team === team && !b.castle);
+        const before = own().length;
+        stepOpponent(s, team, TICK);
+        const boxes = own().filter((b) => b.key === 'box');
+        for (const b of boxes) if (!seen.has(`${seed}:${b.id}`)) { seen.add(`${seed}:${b.id}`); fewestBefore = Math.min(fewestBefore, before); }
+        most = Math.max(most, boxes.length);
+      }
+      step(s);
+    }
+  }
+  assert.equal(most, 1);
+  assert.ok(fewestBefore >= 9, `one was bought with ${fewestBefore} other buildings`);
 });
