@@ -4,7 +4,7 @@
 // always drawn here.
 
 import { FIELD, GRID, CASTLE, CASTLE_POS, STRIKE, UPGRADE_TIME } from '../rules.js';
-import { bdef, udef, faction, cellCenter, unitRadius } from '../sim/game.js';
+import { bdef, udef, faction, cellCenter, unitRadius, seenUnits, isCloaked } from '../sim/game.js';
 import { TEAM, TEAM_DARK, ATK, TEXT, GOLD } from './palette.js';
 import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape } from './procedural.js';
 import { drawSprite, drawField } from './sprites.js';
@@ -88,8 +88,14 @@ export function draw(ctx, v, s, ui) {
   const byId = new Map();
   for (const e of s.units) byId.set(e.id, e);
   for (const e of s.buildings) byId.set(e.id, e);
-  const sorted = [...s.units].sort((a, b) => (udef(s, a).fly ? 1 : 0) - (udef(s, b).fly ? 1 : 0));
-  for (const u of sorted) drawUnit(ctx, v, s, u, ui.selected === u.id, byId);
+  // only what you (team 0) can see; your own invisible or burrowed units are drawn faded
+  const sorted = seenUnits(s, 0).sort((a, b) => (udef(s, a).fly ? 1 : 0) - (udef(s, b).fly ? 1 : 0));
+  for (const u of sorted) {
+    const faded = u.team === 0 && isCloaked(s, u);
+    if (faded) ctx.globalAlpha = 0.45;
+    drawUnit(ctx, v, s, u, ui.selected === u.id, byId);
+    if (faded) ctx.globalAlpha = 1;
+  }
 
   // shots
   for (const sh of s.shots) {

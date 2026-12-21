@@ -3,7 +3,7 @@
 import { TICK, ECON, UNIT_CAP } from './rules.js';
 import {
   newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford, STATE_VERSION,
-  faction, bdef, udef, cellAt, buildingAt, unitRadius, armyPop, roomFor, sell, sellLock, sellValue,
+  faction, bdef, udef, cellAt, buildingAt, unitRadius, armyPop, roomFor, sell, sellLock, sellValue, isHidden,
 } from './sim/game.js';
 import { stepOpponent } from './sim/opponent.js';
 import { netIncome } from './sim/economy.js';
@@ -183,7 +183,7 @@ function refreshDock() {
 
   if (ui.selected) {
     const e = s.buildings.find((x) => x.id === ui.selected) || s.units.find((x) => x.id === ui.selected);
-    if (!e) { clearSel(); return; }
+    if (!e || isHidden(s, 0, e)) { clearSel(); return; } // gone, or an enemy that went out of sight
     if (e.cx === undefined && !e.castle) {
       setDock(`${e.team === 0 ? 'Your' : 'Enemy'} ${unitLine(udef(s, e))} Current HP ${Math.ceil(e.hp)}.`, [{ label: 'Close', go: clearSel }]);
       return;
@@ -282,6 +282,7 @@ function tap(x, y) {
   // then units (small targets get a generous radius)
   let best = null, bd = 0.45;
   for (const u of s.units) {
+    if (isHidden(s, 0, u)) continue;
     const dd = Math.hypot(u.x - x, u.y - y) - unitRadius(udef(s, u));
     if (dd < bd) { bd = dd; best = u; }
   }

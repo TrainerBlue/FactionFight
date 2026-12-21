@@ -3,6 +3,7 @@
 
 import { FIELD, GRID, GRID_Y } from '../rules.js';
 import { TEAM } from './palette.js';
+import { seenUnits } from '../sim/game.js';
 
 const MAX_W = 240, MARGIN = 8;
 
@@ -42,7 +43,7 @@ export function drawMinimap(ctx, cam, s) {
     ctx.fillStyle = TEAM[b.team];
     ctx.fillRect(x - size / 2, y - size / 2, size, size);
   }
-  for (const u of s.units) {
+  for (const u of seenUnits(s, 0)) {
     const [x, y] = px(u.x, u.y);
     ctx.fillStyle = TEAM[u.team];
     ctx.fillRect(x - 1, y - 1, 2, 2);

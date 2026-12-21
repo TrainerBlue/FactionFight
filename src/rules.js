@@ -66,6 +66,15 @@ export const TUNE = { speed: 0.75, buildingHp: 1 };
 // Unit targeting (genre: acquire 900, pursue 1600, think 0.3 s, at about 280 genre units per cell).
 // stickiness: how much closer (in cells) the current target counts when choosing between
 // buildings; between units the nearest always wins, as in the genre.
+// Reaching the back row (docs/factions.md, "Backline archetypes"). A unit is in the back row if
+// its attack range is at least BACK_ROW_RANGE cells: ranged units, casters and siege; not melee
+// (0.45-0.6) or the flyer (1.5). An invisible unit (`stealth`) shows for revealAfterAttack
+// seconds after each attack. A burrowed unit takes surfaceTime seconds to come up before it can
+// attack. Detection (`detect`, a radius to the centre) shows both.
+export const BACK_ROW_RANGE = 1.8;
+export const STEALTH = { revealAfterAttack: 1.5 };
+export const BURROW = { surfaceTime: 0.6 };
+
 export const AI_RANGES = { acquire: 3.2, pursue: 5.2, think: 0.3, stickiness: 0.7 };
 
 export const ATTACK_TYPES = ['normal', 'pierce', 'magic', 'siege', 'chaos'];

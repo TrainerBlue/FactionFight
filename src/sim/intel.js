@@ -1,12 +1,13 @@
 // What a player knows about the enemy army, for the dock's summary. Everything here goes through
-// visible(), which is true for every enemy for now. When fog of war comes, visible() decides what
-// each side can see, so scouting matters without changing the summary. No DOM here; the text is
+// visible(): for now everything except invisible or burrowed units outside detection (isHidden
+// in game.js). When fog of war comes, it decides what each side can see, so scouting matters
+// without changing the summary. No DOM here; the text is
 // in src/ui/describe.js.
 
 import { DAMAGE } from '../rules.js';
-import { faction, udef, bdef, canHitType, mitigation } from './game.js';
+import { faction, udef, bdef, canHitType, mitigation, isHidden } from './game.js';
 
-export const visible = (s, viewer, e) => true;
+export const visible = (s, viewer, e) => !isHidden(s, viewer, e);
 
 const byCount = (m) => [...m.entries()].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n || (a.name < b.name ? -1 : 1));
 

@@ -92,12 +92,15 @@ generator or an artist. Sounds are catalogued but not played yet.
 - **Unit AI:** units walk to the enemy castle. They target enemy units and towers before
   other buildings, and always the nearest enemy unit; between buildings, the current target
   counts as 0.7 cells closer, so they only switch for a clearly closer one. Everything alive at
-  the start of a simulation step acts in it, so list order never decides an even fight.
+  the start of a simulation step acts in it, so list order never decides an even fight. The
+  engine also has back-row hunting, other target rules, minimum range, invisibility, burrowing
+  and detection (docs/factions.md, "Backline archetypes"); no unit in the game uses them yet.
 - **Enemy army:** with nothing selected, the dock sums up the enemy army in one line; the Enemy
   army button breaks it down: shares of their HP by attack and armor type and flying, unit types,
   the buildings they train from, and which of your unit types the attack/armor table favours
   against that mix (type matchup only, not stats or cost). Everything goes through one visibility
-  check, which shows every enemy for now; fog of war can later limit it to what you have scouted.
+  check, which shows every enemy except hidden ones (invisible or burrowed, and not detected);
+  fog of war can later limit it to what you have scouted.
 - **Buttons:** Speed cycles 1×, 2× and 0.5×. Menu pauses (switching tabs pauses too).
   The opponent's difficulty is chosen on the start and pause screens and remembered.
 
@@ -111,6 +114,7 @@ Everything awaiting a decision is collected in [`docs/open-questions.md`](docs/o
 index.html, css/style.css   page shell and HUD
 src/rules.js                all global numbers (field, economy, damage table, tuning)
 src/factions/               faction data (buildings and units), registered in index.js
+  check.js                  lists unknown or bad fields in a faction file (used by the tests)
 src/sim/game.js             deterministic simulation: step() and the player commands
 src/sim/opponent.js         computer opponent; uses the same commands as a player
 src/sim/economy.js          income, tax, and Treasure Box formulas

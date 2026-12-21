@@ -127,15 +127,35 @@ make each unit worth its price.
   (buildings next to it train 15% faster).
 - **Legendary idea:** Steam Titan, slow and enormous, with a ground-pound splash.
 
-## Backline archetypes (ideas; none built or tested)
+## Backline archetypes (engine pieces partly built; no unit uses them yet)
 
 Decided: several ways to reach the units behind the enemy's front line, a different mix per
 faction, each with a counter you can build. Units have no formation in this game, so the back
 row needs a rule:
 
-- **The back row** (decided): any enemy unit whose attack range is 3 cells or more (ranged
-  units, casters, siege). A unit card can say it plainly: "hunts ranged units". (The rejected
-  alternative was "at least 2 cells behind the enemy's front-most unit".)
+- **The back row** (decided): any enemy unit whose attack range is 1.8 cells or more
+  (`BACK_ROW_RANGE` in `src/rules.js`). With today's units that is the Archer, Marksman, Adept,
+  Magus and Catapult; the Soldier, Veteran, Skimmer and Champion are front-liners. (First set at
+  3 cells, which only the Catapult reached. The rejected alternative was "at least 2 cells behind
+  the enemy's front-most unit".)
+
+**Built so far (engine only):** the unit fields below work in the simulation, are listed on the
+unit card, and are tested with test-only units in `tests/backline.test.js`. No unit in the
+game uses them until the factions are designed.
+
+| Field | What it does |
+|---|---|
+| `hunt: 'backrow'` | Prefers back-row targets over anything closer |
+| `hunt: 'backrow-only'` | Attacks only back-row units (ignores front-liners and buildings) |
+| `pick: 'farthest'` / `'weakest'` | Among targets it can reach, takes the farthest, or the one with least HP |
+| `minRange` | Cannot hit closer than this; it stands its ground instead of backing off |
+| `stealth` | Unseen by the enemy until detected; seen for 1.5 s after it attacks |
+| `burrow` | Spawns underground: unseen, not pushed, not hit by splash; surfaces (0.6 s) to attack its first target |
+| `detect` (units and towers) | Reveals hidden enemy units within this many cells; a tower only once built |
+
+Hidden enemy units cannot be targeted by units or towers, are not drawn, are not on the minimap
+or in the enemy army summary, and cannot be tapped. Your own hidden units are drawn faded.
+Still to build: leap, pull and knockback (forced movement), chain hits, line hits.
 
 | Archetype | How it gets to the back | Its counter | Engine piece needed | Fits |
 |---|---|---|---|---|
@@ -179,7 +199,7 @@ who hits air, armor lean, costs, building kinds) are in
 
 ## Engine support needed
 
-None of this exists yet. The prototype has no ability, aura, status or healing system, no
+Apart from the backline pieces, none of this exists yet. The prototype has no ability, aura, status or healing system, no
 on-death effects, no per-building train-speed modifiers, no grid adjacency, no player toggle
 command, and no Support building kind. What needs what:
 
@@ -188,9 +208,9 @@ command, and no Support building kind. What needs what:
   (on-death), sea giant (knockback), Repair Drone (repair), Bloom and Boiler (train speed,
   adjacency), Drill (toggle command, also usable by the computer opponent), Salvage (lumber on
   death), Brood (half-size units).
-- **Backline archetypes:** target filters (assassin, sniper, harasser), invisibility and
-  detection (assassin, burrower), an untargetable state (burrower), a one-off leap, minimum range
-  (lobber), forced movement (hook, sea giant), chain and line hits.
+- **Backline archetypes:** built: target filters, minimum range, invisibility, burrowing and
+  detection (above). Still needed: a one-off leap, forced movement (hook, sea giant), chain and
+  line hits.
 
 Terms still to pin down: Drill's "Heavy-armor focus" (mixes an attack type with an armor type),
 what counts as a "copy" for Bloom, and which tier and role each unique unit fills.

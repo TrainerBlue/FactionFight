@@ -3,7 +3,7 @@
 // they call the command functions at the bottom.
 
 import {
-  FIELD, GRID, GRID_Y, CASTLE_POS, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE_TIME, SELL, ARMOR_PER_POINT,
+  FIELD, GRID, GRID_Y, CASTLE_POS, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE_TIME, SELL, ARMOR_PER_POINT, BACK_ROW_RANGE, STEALTH, BURROW,
   SPAWN_SLOWDOWN, SPLASH,
 } from '../rules.js';
 import { FACTIONS } from '../factions/index.js';
@@ -210,8 +210,38 @@ function spawnUnit(s, b, key) {
     x: b.x + (rng(s) - 0.5) * 0.5, y: b.y + dir * 0.55,
     hp: d.hp, cd: rng(s) * 0.5, target: 0, think: rng(s) * AI_RANGES.think,
   };
+  if (d.burrow) u.burrowed = true;
   s.units.push(u);
   s.players[b.team].spawned++;
+}
+
+// ---------- who can be seen ----------
+
+// The back row: units whose attack range is at least BACK_ROW_RANGE (rules.js).
+export const inBackRow = (d) => d.range >= BACK_ROW_RANGE;
+
+// Whether team `viewer` cannot see e right now: an enemy unit that is invisible (`stealth`, and
+// not just revealed by attacking) or burrowed, with none of viewer's detectors in reach. Used by
+// targeting, towers, splash (burrowed units only), the enemy army summary and drawing; fog of war
+// will extend it.
+export function isHidden(s, viewer, e) {
+  if (e.team === viewer || e.cx !== undefined || e.castle) return false;
+  return isCloaked(s, e) && !detected(s, viewer, e);
+}
+// the units team `viewer` can see (all of its own, and enemies that are not hidden)
+export const seenUnits = (s, viewer) => s.units.filter((u) => !isHidden(s, viewer, u));
+// one of a team's own units that the enemy cannot see without detection (drawn faded)
+export const isCloaked = (s, u) => !!(u.burrowed || (udef(s, u).stealth && !(u.revealT > 0)));
+function detected(s, viewer, e) {
+  for (const x of s.units) {
+    const r = x.team === viewer && x.hp > 0 && udef(s, x).detect;
+    if (r && dist(x, e) <= r) return true;
+  }
+  for (const b of s.buildings) {
+    const r = b.team === viewer && !b.castle && b.progress >= 1 && bdef(s, b).detect;
+    if (r && dist(b, e) <= r) return true;
+  }
+  return false;
 }
 
 // ---------- unit AI ----------
@@ -230,48 +260,85 @@ function priority(s, e) {
   return 3;
 }
 
+const isUnit = (e) => e.cx === undefined && !e.castle;
+// gap from a unit's edge to a target's edge: what attack range is measured against
+const reachTo = (s, u, d, e) => edgeDist(s, u, e) - unitRadius(d);
+
+// Whether unit u (type d) may attack e at all: an enemy it can hit and see, outside its minimum
+// range, and a back-row unit if it hunts only those.
+function canTarget(s, u, d, e) {
+  if (e.team === u.team || e.hp <= 0 || !canHit(s, d, e) || isHidden(s, u.team, e)) return false;
+  if (d.minRange && reachTo(s, u, d, e) < d.minRange) return false;
+  if (d.hunt === 'backrow-only' && isUnit(e) && !inBackRow(udef(s, e))) return false;
+  return true;
+}
+
+// Target choice. Highest priority first: units and towers (3) over other buildings (1), and for a
+// unit that hunts the back row, back-row units above both (4). Among equals, by its `pick`:
+// nearest (the default, as in the genre), farthest within attack range (then nearest), or weakest
+// (least HP, then nearest).
 function pickTarget(s, u, d, idx) {
   const cur = idx.get(u.target);
-  const curUnit = cur && cur.hp > 0 && cur.cx === undefined && !cur.castle;
+  const curUnit = cur && cur.hp > 0 && isUnit(cur);
   const radius = Math.max(curUnit ? AI_RANGES.pursue : AI_RANGES.acquire, d.range + 0.3);
-  let best = null, bestScore = -Infinity;
+  let best = null, bestKey = null;
   const consider = (e) => {
-    if (e.team === u.team || e.hp <= 0 || !canHit(s, d, e)) return;
+    if (!canTarget(s, u, d, e)) return;
     const dd = edgeDist(s, u, e);
     if (dd > radius) return;
-    const pri = priority(s, e);
-    let score = pri * 100 - dd;
+    let pri = priority(s, e);
+    if (d.hunt && isUnit(e) && inBackRow(udef(s, e))) pri = 4;
+    let near = -dd;
     // stick with the current target only among buildings (genre: units always take the nearest unit)
-    if (e.id === u.target && pri < 3) score += AI_RANGES.stickiness;
-    if (score > bestScore) { bestScore = score; best = e; }
+    if (e.id === u.target && pri < 3) near += AI_RANGES.stickiness;
+    let key;
+    if (d.pick === 'farthest') { const inRange = reachTo(s, u, d, e) <= d.range; key = [pri, inRange ? 1 : 0, inRange ? dd : near]; }
+    else if (d.pick === 'weakest') key = [pri, -e.hp, near];
+    else key = [pri, near];
+    if (!bestKey || greater(key, bestKey)) { bestKey = key; best = e; }
   };
   for (const e of s.units) consider(e);
   for (const e of s.buildings) consider(e);
   u.target = best ? best.id : 0;
+}
+function greater(a, b) {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] > b[i];
+  return false;
 }
 
 function stepUnit(s, u, dt, idx) {
   const d = udef(s, u);
   u.cd -= dt;
   u.think -= dt;
+  if (u.revealT > 0) u.revealT -= dt;
   if (u.think <= 0) { pickTarget(s, u, d, idx); u.think = AI_RANGES.think; }
 
   let t = idx.get(u.target);
-  if (!t || t.hp <= 0) { // target gone: look again now rather than drift toward the castle
+  if (!t || !canTarget(s, u, d, t)) { // target gone, hidden or too close: look again now
     pickTarget(s, u, d, idx);
     t = idx.get(u.target);
   }
 
   if (t) {
-    const reach = edgeDist(s, u, t) - unitRadius(d);
-    if (reach <= d.range) {
-      if (u.cd <= 0) { attack(s, u, d, t); u.cd = d.cd; }
+    if (reachTo(s, u, d, t) <= d.range) {
+      if (u.burrowed) { u.burrowed = false; u.cd = Math.max(u.cd, BURROW.surfaceTime); return; }
+      if (u.cd <= 0) {
+        attack(s, u, d, t);
+        u.cd = d.cd;
+        if (d.stealth) u.revealT = STEALTH.revealAfterAttack;
+      }
       return;
     }
     moveToward(u, t, d.speed * TUNE.speed * dt);
+  } else if (d.minRange && enemyWithin(s, u, d, d.minRange)) {
+    // nothing it may shoot, and an enemy too close to shoot: hold rather than walk into the fight
   } else {
     moveToward(u, CASTLE_POS[1 - u.team], d.speed * TUNE.speed * dt);
   }
+}
+
+function enemyWithin(s, u, d, r) {
+  return s.units.some((e) => e.team !== u.team && e.hp > 0 && !isHidden(s, u.team, e) && reachTo(s, u, d, e) < r);
 }
 
 function moveToward(u, p, step) {
@@ -284,8 +351,8 @@ function moveToward(u, p, step) {
 
 function separate(s) {
   const us = s.units, n = us.length;
-  const rad = new Float64Array(n), fly = new Uint8Array(n);
-  for (let i = 0; i < n; i++) { const d = udef(s, us[i]); rad[i] = unitRadius(d); fly[i] = d.fly ? 1 : 0; }
+  const rad = new Float64Array(n), fly = new Uint8Array(n); // layer: ground, air, underground
+  for (let i = 0; i < n; i++) { const d = udef(s, us[i]); rad[i] = unitRadius(d); fly[i] = us[i].burrowed ? 2 : d.fly ? 1 : 0; }
   for (let i = 0; i < n; i++) {
     const a = us[i], ra = rad[i], fa = fly[i];
     for (let j = i + 1; j < n; j++) {
@@ -321,11 +388,11 @@ function towerAttack(s, b, d, dt, idx) {
   // range is measured edge to edge, the same way units measure theirs
   const gap = (u) => dist(b, u) - BUILDING_R - unitRadius(udef(s, u));
   let t = idx.get(b.target);
-  if (!t || t.hp <= 0 || gap(t) > d.range) {
+  if (!t || t.hp <= 0 || gap(t) > d.range || isHidden(s, b.team, t)) {
     t = null;
     let bd = Infinity;
     for (const u of s.units) {
-      if (u.team === b.team || u.hp <= 0 || !canHit(s, d, u)) continue;
+      if (u.team === b.team || u.hp <= 0 || !canHit(s, d, u) || isHidden(s, b.team, u)) continue;
       const dd = gap(u);
       if (dd <= d.range && dd < bd) { bd = dd; t = u; }
     }
@@ -353,6 +420,7 @@ function splash(s, sh) {
   const p = { x: sh.tx, y: sh.ty };
   for (const e of [...s.units, ...s.buildings]) {
     if (e.team === sh.team || e.hp <= 0) continue;
+    if (e.burrowed && isHidden(s, sh.team, e)) continue; // underground and not detected
     const fly = isFlying(s, e);
     if (fly && !sh.air) continue;
     if (!fly && !sh.ground && !e.castle) continue;

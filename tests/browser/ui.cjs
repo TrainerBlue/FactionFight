@@ -196,6 +196,37 @@ async function run(engine, url) {
     await r.ctx.close();
   });
 
+  await check('an unseen enemy cannot be tapped; your own burrowed units are drawn faded', async () => {
+    const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
+    const { ctx, p } = await open({}, hot);
+    await p.click('#ovButtons button'); await wait(p, 300);
+    const data = await p.evaluate(() => window.__snapshot());
+    await ctx.close();
+    // burrowed is per-unit state, so plain Soldiers can stand in for burrowers here
+    const unit = (id, team, x, y, extra = {}) => ({ id, team, key: 'soldier', x, y, hp: 155, cd: 9, target: 0, think: 9, ...extra });
+    const d = { ...data, s: { ...data.s, units: [unit(9200, 1, 2.5, 13), unit(9201, 1, 4.2, 13, { burrowed: true }), unit(9202, 0, 4, 16, { burrowed: true })] } };
+    const r = await open({ hasTouch: true, isMobile: true }, { fn: (d) => { window.claude = { hot: { data: d } }; }, arg: d });
+    const at = (x, y) => r.p.evaluate(async ([x, y]) => {
+      const { createCamera } = await import('./src/render/view.js');
+      const { minimapRect } = await import('./src/render/minimap.js');
+      const rect = document.getElementById('stage').getBoundingClientRect();
+      const cam = createCamera(); cam.resize(rect.width, rect.height);
+      const [sx, sy] = cam.toScreen(x, y), m = minimapRect(cam);
+      const onMap = !!m && sx >= m.x && sx <= m.x + m.w && sy >= m.y && sy <= m.y + m.h;
+      return [rect.x + sx, rect.y + sy, sx >= 0 && sy >= 0 && sx <= rect.width && sy <= rect.height && !onMap];
+    }, [x, y]);
+    const seen = await at(2.5, 13), unseen = await at(4.2, 13);
+    assert.ok(seen[2] && unseen[2], 'both spots are in the starting view, clear of the minimap');
+    await r.p.click('#ovButtons button'); await wait(r.p, 100); // resume
+    await r.p.touchscreen.tap(seen[0], seen[1]); await wait(r.p, 150);
+    assert.match(await info(r.p), /^Enemy Soldier/, 'the visible enemy opens its card');
+    await r.p.click('#actions .act >> text=Close'); await wait(r.p, 150);
+    await r.p.touchscreen.tap(unseen[0], unseen[1]); await wait(r.p, 150);
+    assert.doesNotMatch(await info(r.p), /Enemy Soldier/, 'the burrowed enemy is not selectable');
+    assert.deepEqual(r.p.errs, [], 'drawing a faded unit of yours raised no error');
+    await r.ctx.close();
+  });
+
   await check('a font server that never answers does not hold up the game', async () => {
     const ctx = await browser.newContext();
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/, () => {}); // never answers

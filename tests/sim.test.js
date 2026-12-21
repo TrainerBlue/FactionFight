@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { newGame, step, build, upgrade, cancel, strike, cellCenter, armyPop, faction, sell, sellLock } from '../src/sim/game.js';
 import { FIELD, GRID, UNIT_CAP, ATTACK_TYPES, ARMOR_TYPES } from '../src/rules.js';
 import { FACTIONS } from '../src/factions/index.js';
+import { checkFaction } from '../src/factions/check.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 import { TICK } from '../src/rules.js';
 
@@ -379,16 +380,13 @@ test('armor amounts cut every attack type but Magic; magic resist cuts only Magi
   near(firstHit('adept', 'magus'), u.adept.dmg * 1.0 * 0.75, 'Magic on Light with 25% resist');
 });
 
-test('faction files: known attack and armor types, armor amounts of 0 or more, resist below 1', () => {
-  for (const f of Object.values(FACTIONS)) {
-    for (const [key, d] of Object.entries(f.units)) {
-      assert.ok(ATTACK_TYPES.includes(d.atk) && ARMOR_TYPES.includes(d.armor), `${f.id}.${key} types`);
-      assert.ok(d.armorAmt === undefined || (Number.isFinite(d.armorAmt) && d.armorAmt >= 0), `${f.id}.${key} armorAmt`);
-      assert.ok(d.resist === undefined || (d.resist >= 0 && d.resist < 1), `${f.id}.${key} resist`);
-    }
-    for (const [key, d] of Object.entries(f.buildings)) {
-      if (d.atk) assert.ok(ATTACK_TYPES.includes(d.atk), `${f.id}.${key} attack type`);
-      assert.equal(d.armorAmt ?? 0, 0, `${f.id}.${key}: buildings have no armor amount yet (rules.js)`);
-    }
-  }
+test('faction files: every field is one the game reads, with a value it understands', () => {
+  for (const f of Object.values(FACTIONS)) assert.deepEqual(checkFaction(f), [], f.id);
+  // and the checker does catch mistakes
+  const bad = { id: 'bad', units: { a: { name: 'A', hp: 1, atk: 'normal', armor: 'heavy', dmg: 1, cd: 1, range: 2, speed: 1, hunts: 'backrow', pick: 'closest', minRange: 3 } },
+    buildings: { b: { name: 'B', kind: 'trainer', cost: { gold: 1 }, hp: 1, unit: 'zz', armorAmt: 2 } } };
+  assert.deepEqual(checkFaction(bad), [
+    'bad.units.a: unknown field "hunts"', 'bad.units.a: bad value for "pick": "closest"', 'bad.units.a: minRange must be below range',
+    'bad.buildings.b: unknown field "armorAmt"', 'bad.buildings.b: trains unknown unit "zz"',
+  ]);
 });

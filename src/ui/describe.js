@@ -30,9 +30,29 @@ export function armorText(d) {
   return `${LABEL[d.armor]} armor${amt}${d.resist ? `, magic resist ${Math.round(d.resist * 100)}%` : ''}`;
 }
 
+/** What a unit does beyond attacking the nearest enemy, one short sentence each (empty if nothing). */
+export function abilityText(d) {
+  const say = [];
+  if (d.hunt === 'backrow') say.push('Goes for ranged units, casters and siege first.');
+  if (d.hunt === 'backrow-only') say.push('Attacks only ranged units, casters, siege and buildings.');
+  if (d.pick === 'farthest') say.push('Shoots the farthest enemy in range.');
+  if (d.pick === 'weakest') say.push('Picks the target with the least HP.');
+  if (d.minRange) say.push(`Cannot hit anything closer than ${d.minRange}.`);
+  if (d.stealth) say.push('Invisible; seen for a moment after it attacks, or by detection.');
+  if (d.burrow) say.push('Travels underground where only detection finds it, and surfaces to attack.');
+  if (d.detect) say.push(`Reveals invisible and burrowed enemies within ${d.detect}.`);
+  if (d.leap) say.push(`Once per life, leaps up to ${d.leap} onto a ranged unit, caster or siege.`);
+  if (d.pull) say.push(`Its hits pull the target ${d.pull} toward it (not Heavy armor).`);
+  if (d.knock) say.push(`Its hits knock the target back ${d.knock} (not Heavy armor).`);
+  if (d.chain) say.push(`Each hit jumps to ${d.chain.jumps} more ${d.chain.jumps === 1 ? 'enemy' : 'enemies'}, weaker each jump.`);
+  if (d.line) say.push('Its shots hit every enemy on the line through the target.');
+  return say.join(' ');
+}
+
 export function unitLine(d) {
   const reach = d.fly ? 'flying, ' : '';
-  return `<b>${d.name}</b> ${d.hp} HP · ${armorText(d)} · ${LABEL[d.atk]} ${d.dmg}${d.splash ? ' splash' : ''} · range ${d.range} · ${reach}${hitsText(d)}. ${strongWeak(d)}`;
+  const more = abilityText(d);
+  return `<b>${d.name}</b> ${d.hp} HP · ${armorText(d)} · ${LABEL[d.atk]} ${d.dmg}${d.splash ? ' splash' : ''} · range ${d.range} · ${reach}${hitsText(d)}. ${strongWeak(d)}${more ? ` ${more}` : ''}`;
 }
 
 export function buildingLine(s, team, key) {
