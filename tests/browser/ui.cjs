@@ -237,7 +237,7 @@ async function run(engine, url) {
     assert.match(await p.textContent('#factionNote'), /scrap/);
     await p.tap('#ovButtons button'); await wait(p, 200);
     await p.touchscreen.tap(...(await cellXY(p, 3, 1))); await wait(p, 150);
-    assert.equal((await dock(p)).length, 9, 'nine buildings to place');
+    assert.equal((await dock(p)).length, 10, 'ten buildings to place');
     assert.ok((await dock(p)).includes('Horse Yard'));
     const sheet = await p.$$eval('#actions .act', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return [r.width, r.height]; }));
     assert.ok(sheet.every(([w, h]) => w >= 44 && h >= 44), 'buttons big enough to tap');
@@ -259,12 +259,93 @@ async function run(engine, url) {
     await p.mouse.click(...(await cellXY(p, 1, 0))); await wait(p, 150);
     const at = await btn(p, 'Treasure Box');
     await p.mouse.click(...at); await wait(p, 450);
-    assert.match(await info(p), /Needs 3 finished unit buildings first/);
+    assert.match(await info(p), /Needs 3 finished unit buildings/);
     assert.match(await p.locator('#actions .act', { hasText: 'Treasure Box' }).textContent(), /Locked/);
     await p.mouse.click(...at); await wait(p, 150);
     assert.match(await p.textContent('#toast'), /^Needs 3 finished unit buildings first/);
     assert.deepEqual(p.errs, []);
     await ctx.close();
+  });
+
+  await check('build buttons name attack and armor type, fit their text, and holding one opens its details without building', async () => {
+    for (const viewport of [{ width: 568, height: 320 }, { width: 844, height: 390 }, { width: 1280, height: 720 }]) {
+      const { ctx, p } = await open({ viewport }, null, ['clockwork', 'proving']);
+      await p.click('#ovButtons button'); await wait(p, 200);
+      await p.mouse.click(...(await cellXY(p, 3, 1))); await wait(p, 150);
+      const types = Object.fromEntries(await p.$$eval('#actions .act', (bs) => bs.map((b) => [b.querySelector('.n').textContent, b.querySelector('.ty').textContent])));
+      assert.deepEqual([types.Foundry, types['Coil Lab'], types['Horse Yard'], types['Treasure Box'], types['Strike Beacon']], ['NormalHeavy', 'MagicLight', 'SiegeHeavy', 'Income', 'Extra Strike']);
+      const cut = await p.$$eval('#actions .act', (bs) => bs.filter((b) => { const r = b.getBoundingClientRect(); return b.scrollHeight > b.clientHeight || [...b.querySelectorAll('span,i')].some((x) => { const q = x.getBoundingClientRect(); return q.right > r.right || q.left < r.left; }); }).map((b) => b.textContent));
+      assert.deepEqual(cut, [], `text cut off at ${viewport.width}`);
+      const g = await gold(p), at = await btn(p, 'Rivet Shop');
+      const cardShown = () => p.isVisible('#card');
+      const hold = async (drift = 0) => { await p.mouse.move(...at); await p.mouse.down(); await wait(p, 100); await p.mouse.move(at[0], at[1] + drift); await wait(p, 550); const shown = await cardShown(); await p.mouse.up(); await wait(p, 120); return shown; };
+      assert.equal(await hold(20), false, 'a drag is not a long press');
+      await wait(p, 600);
+      await p.mouse.click(...(await cellXY(p, 3, 1))); await wait(p, 150);
+      await p.mouse.click(...at); await wait(p, 150); // selected: one more tap would build it
+      const before = await btn(p, 'Rivet Shop');
+      assert.deepEqual(before, at, 'the buttons do not move between the two taps');
+      assert.equal(await hold(), true);
+      assert.equal(await cardShown(), true, 'it stays open after the finger lifts');
+      assert.match(await p.textContent('#card'), /Rivet Gunner.*PierceHeavy.*Strong vs Light, weak to Magic.*Upgrade: Rifle Works/s);
+      assert.equal(await gold(p), g, 'the long press did not build');
+      await p.click('#card'); await wait(p, 100);
+      assert.equal(await cardShown(), false, 'a tap closes it');
+      await p.mouse.click(...at, { button: 'right' }); await wait(p, 100);
+      assert.equal(await cardShown(), true, 'a right click opens it too');
+      await p.keyboard.press('Escape'); await wait(p, 100);
+      assert.equal(await cardShown(), false, 'Escape closes only the card');
+      assert.ok((await dock(p)).includes('Rivet Shop'));
+      await p.mouse.click(...at); await wait(p, 150);
+      assert.equal(await gold(p), g - 190, 'the next tap builds');
+      assert.deepEqual(p.errs, []);
+      await ctx.close();
+    }
+  });
+
+  if (engine === 'chromium') await check('holding a build button with a finger opens its details; the next tap closes them', async () => {
+    const { ctx, p } = await open({ hasTouch: true, isMobile: true });
+    await p.tap('#ovButtons button'); await wait(p, 200);
+    await p.touchscreen.tap(...(await cellXY(p, 3, 1))); await wait(p, 150);
+    const [x, y] = await btn(p, 'Sanctum'), g = await gold(p);
+    const cdp = await ctx.newCDPSession(p);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] }); await wait(p, 900);
+    assert.equal(await p.isVisible('#card'), true);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await wait(p, 700);
+    assert.match(await p.textContent('#card'), /Adept/);
+    assert.equal(await p.isVisible('#card'), true);
+    const field = await cellXY(p, 3, 1);
+    await p.touchscreen.tap(...field); await wait(p, 150);
+    assert.equal(await p.isVisible('#card'), false);
+    await p.touchscreen.tap(...(await btn(p, 'Sanctum'))); await wait(p, 150);
+    await p.touchscreen.tap(...(await btn(p, 'Sanctum'))); await wait(p, 150);
+    assert.equal(await gold(p), g - 190, 'and two taps still build');
+    assert.deepEqual(p.errs, []);
+    await ctx.close();
+  });
+
+  await check('an upgrade button shows the types and details of the upgrade, also when it costs too much', async () => {
+    const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
+    const { ctx, p } = await open({}, hot);
+    await p.click('#ovButtons button'); await wait(p, 300);
+    const data = await p.evaluate(() => window.__snapshot());
+    const c = await p.evaluate(async () => (await import('./src/sim/game.js')).cellCenter(0, 3, 1));
+    await ctx.close();
+    const made = (id, key, cx, cy, at) => ({ id, team: 0, key, cx, cy, ...at, hp: 650, max: 650, progress: 1, spawnT: 99, invested: { gold: 100 } });
+    const s = { ...data.s, buildings: [...data.s.buildings, made(9200, 'barracks', 3, 1, c), made(9201, 'beacon', 0, 3, { x: 99, y: 99 })] };
+    s.players[0].gold = 5;
+    const r = await open({}, { fn: (d) => { window.claude = { hot: { data: d } }; }, arg: { ...data, s } });
+    await r.p.click('#ovButtons button'); await wait(r.p, 200);
+    assert.ok((await dock(r.p)).includes('Strike (2)'), 'a finished Strike Beacon counts');
+    await r.p.mouse.click(...(await cellXY(r.p, 3, 1))); await wait(r.p, 450);
+    const up = await btn(r.p, 'Upgrade');
+    assert.match(await r.p.locator('#actions .act', { hasText: 'Upgrade' }).textContent(), /NormalHeavy/);
+    await r.p.mouse.click(...up); await wait(r.p, 150);
+    assert.match(await r.p.textContent('#toast'), /not enough|can't afford|gold/i);
+    await r.p.mouse.move(...up); await r.p.mouse.down(); await wait(r.p, 600); await r.p.mouse.up(); await wait(r.p, 100);
+    assert.match(await r.p.textContent('#card'), /Veteran/);
+    assert.deepEqual(r.p.errs, []);
+    await r.ctx.close();
   });
 
   await check('the dock summarises the enemy army and opens a full breakdown', async () => {

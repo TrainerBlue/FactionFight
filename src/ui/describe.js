@@ -3,10 +3,29 @@
 
 import { LABEL, DAMAGE, ARMOR_TYPES, ATTACK_TYPES, ECON, TOWER } from '../rules.js';
 import { faction, spawnEvery } from '../sim/game.js';
+import { ATK } from '../render/palette.js';
 import { incomeGain } from '../sim/economy.js';
 
 export const costHTML = (c) =>
   `<span class="c">${c.gold ? `<span class="g">${c.gold}</span>` : ''}${c.cheese ? `<span class="f">${c.cheese} food</span>` : ''}</span>`;
+
+// An armor type wears the colour of the attack that beats it, so an attack is strong against
+// shields of its own colour.
+const armorColor = (armor) => ATK[ATTACK_TYPES.find((a) => (DAMAGE[a][armor] ?? 1) >= 1.5)] ?? '#9aa4b2';
+
+/** A unit's attack and armor type at a glance: a coloured dot and a coloured shield, each with its
+ *  name. A carrier shows the attack of what it lets out. */
+export function typeChips(d, units = {}) {
+  const atk = d.spill ? units[d.spill.unit].atk : d.atk;
+  return `<span class="ty"><i class="at" style="background:${ATK[atk]}"></i>${LABEL[atk]}<i class="ar" style="background:${armorColor(d.armor)}"></i>${LABEL[d.armor]}</span>`;
+}
+
+/** What a building is for, in the place of the type chips where it trains nothing. */
+const roleWord = (d) => (d.box ? 'Income' : d.strike ? 'Extra Strike' : d.salvage ? 'Better repairs' : '');
+export function buildingChips(f, key) {
+  const d = f.buildings[key];
+  return d.unit ? typeChips(f.units[d.unit], f.units) : `<span class="ty">${roleWord(d)}</span>`;
+}
 
 /** "Strong vs Medium, weak to Magic." from the damage table (a multiplier of 1.5 or more counts). */
 export function strongWeak(d) {
@@ -69,6 +88,44 @@ export function unitLine(d, units) {
 
 export const towerLine = () => `Shoots units in range ${TOWER.range}: ${LABEL[TOWER.atk]} ${TOWER.dmg} every ${TOWER.cd}s, ${hitsText(TOWER)}. Cannot be rebuilt.`;
 
+// What a building that trains nothing does.
+function purpose(f, d) {
+  if (d.box) return `Multiplies your income: +${Math.round(ECON.box.first * 100)}% for the first box, a little less for each one after. Needs ${ECON.box.needs} finished unit buildings first.`;
+  if (d.strike) return 'Gives you one extra Strike, once per match. It burns out when that Strike is fired. If it is destroyed first, the Strike is lost, but you can build it again.';
+  if (d.salvage) return `Your machines repair ${Math.round((f.trait.salvage.share + d.salvage) * 100)}% of a fallen ally's HP from its scrap instead of ${Math.round(f.trait.salvage.share * 100)}%. A second one adds nothing.`;
+  return '';
+}
+
+/** Two short lines for the build sheet. The rest is in the details card (hold the button). */
+export function buildSummary(s, team, key) {
+  const f = faction(s, team), d = f.buildings[key], u = f.units[d.unit];
+  if (d.box) return `<b>${d.name}</b>: +${Math.round(ECON.box.first * 100)}% income, less for each more. Needs ${ECON.box.needs} finished unit buildings.`;
+  if (d.strike) return `<b>${d.name}</b>: one extra Strike, once per match.`;
+  if (!u) return `<b>${d.name}</b>: ${purpose(f, d).split('. ')[0]}.`;
+  const fight = u.dmg ? `${u.dmg} damage, range ${u.range}` : `lets out ${u.spill.count} ${f.units[u.spill.unit].name}s`;
+  return `<b>${u.name}</b>: ${u.hp} HP, ${fight}, every ${spawnEvery(s, d)}s${d.count > 1 ? ` ×${d.count}` : ''}.`;
+}
+
+const row = (name, value) => `<dt>${name}</dt><dd>${value}</dd>`;
+/** The details card of a building: what it trains, in full, and what it can become. */
+export function buildingCard(s, team, key) {
+  const f = faction(s, team), d = f.buildings[key], u = f.units[d.unit], inc = incomeGain(d);
+  const own = [row('Cost', costHTML(d.cost)), row('Building', `${d.hp} HP${inc ? `, +${inc.toFixed(1)} income` : ''}`)];
+  if (!u) return `<h2>${d.name}</h2><dl>${own.join('')}</dl><p>${purpose(f, d)}</p>`;
+  const stats = [
+    row('Trains', `every ${spawnEvery(s, d)}s${d.count > 1 ? ` ×${d.count}` : ''}`),
+    row('Health', `${u.hp}, ${armorText(u)}`),
+    u.dmg ? row('Attack', `${u.dmg} ${LABEL[u.atk]}${u.spread?.shape === 'splash' ? ' splash' : ''} every ${u.cd}s, range ${u.range}`) : '',
+    u.dmg ? row('Reach', `${u.fly ? 'flying, ' : ''}${hitsText(u)}`) : '',
+  ];
+  const more = [strongWeak(u), abilityText(u, f.units)].filter(Boolean);
+  const next = (d.upgrades || []).map((k) => {
+    const b = f.buildings[k], v = f.units[b.unit];
+    return `<p class="up"><b>Upgrade: ${b.name}</b> ${costHTML(b.cost)}<br>${v.name}, ${v.hp} HP, ${v.dmg} damage, range ${v.range}. ${typeChips(v, f.units)}</p>`;
+  });
+  return `<h2>${u.name}</h2><p class="from">${d.name}${d.legendary ? ', legendary (uses food)' : ''}</p>${typeChips(u, f.units)}<dl>${stats.join('')}${own.join('')}</dl>${more.map((t) => `<p>${t}</p>`).join('')}${next.join('')}`;
+}
+
 export function buildingLine(s, team, key) {
   const f = faction(s, team), d = f.buildings[key];
   const gains = [];
@@ -77,8 +134,7 @@ export function buildingLine(s, team, key) {
   if (d.box) gains.push('income ×');
   let what = '';
   if (d.unit) what = `every ${spawnEvery(s, d)}s${d.count > 1 ? ` ×${d.count}` : ''} → ${unitLine(f.units[d.unit], f.units)}`;
-  else if (d.box) what = `Multiplies your income: +${Math.round(ECON.box.first * 100)}% for the first box, a little less for each one after. Needs ${ECON.box.needs} finished unit buildings first.`;
-  else if (d.salvage) what = `Your machines repair ${Math.round((f.trait.salvage.share + d.salvage) * 100)}% of a fallen ally's HP from its scrap instead of ${Math.round(f.trait.salvage.share * 100)}%. A second one adds nothing.`;
+  else what = purpose(f, d);
   return `<b>${d.name}</b>${d.legendary ? ' (legendary, uses food)' : ''}: ${what} ${gains.length ? `<span style="color:var(--gold)">${gains.join(', ')}.</span>` : ''}`;
 }
 

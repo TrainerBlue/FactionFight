@@ -12,7 +12,7 @@ import { rng } from './rng.js';
 
 export const BUILDING_R = 0.42;
 // Bump when saved matches can no longer be restored (renamed keys, new state shape).
-export const STATE_VERSION = 6; // 6: scrap on the field (s.scrap)
+export const STATE_VERSION = 7; // 7: Strike Beacons, target locking
 const CASTLE_R = 0.95;
 
 export function newGame({ seed = Date.now() % 2147483647, factions = ['proving', 'proving'], difficulty = 'normal' } = {}) {
@@ -307,14 +307,19 @@ function canTarget(s, u, d, e) {
   return true;
 }
 
-// Target choice. Highest priority first: units and towers (3) over other buildings (1), and for a
-// unit that hunts the back row, back-row units above both (4). Among equals, by its `pick`:
-// nearest (the default, as in the genre), farthest within attack range (then nearest), or weakest
-// (least HP, then nearest).
+// A unit keeps its target until that dies, whatever else comes near. It only lets go early of one it
+// may no longer attack (hidden, inside its minimum range) or that got away (beyond pursue range).
+function keepsTarget(s, u, d, t) {
+  return !!t && canTarget(s, u, d, t) && edgeDist(s, u, t) <= Math.max(AI_RANGES.pursue, d.range + 0.3);
+}
+
+// Target choice, when it has none. Highest priority first: units and towers (3) over other
+// buildings (1), and for a unit that hunts the back row, back-row units above both (4). Among
+// equals, by its `pick`: nearest (the default, as in the genre), farthest within attack range (then
+// nearest), or weakest (least HP, then nearest).
 function pickTarget(s, u, d, idx) {
-  const cur = idx.get(u.target);
-  const curUnit = cur && cur.hp > 0 && isUnit(cur);
-  const radius = Math.max(curUnit ? AI_RANGES.pursue : AI_RANGES.acquire, d.range + 0.3);
+  if (keepsTarget(s, u, d, idx.get(u.target))) return;
+  const radius = Math.max(AI_RANGES.acquire, d.range + 0.3);
   let best = null, bestKey = null;
   const consider = (e) => {
     if (!canTarget(s, u, d, e)) return;
@@ -322,9 +327,7 @@ function pickTarget(s, u, d, idx) {
     if (dd > radius) return;
     let pri = priority(e);
     if (d.hunt?.startsWith('backrow') && isUnit(e) && inBackRow(udef(s, e))) pri = 4;
-    let near = -dd;
-    // stick with the current target only among buildings (genre: units always take the nearest unit)
-    if (e.id === u.target && pri < 3) near += AI_RANGES.stickiness;
+    const near = -dd;
     let key;
     if (d.pick === 'farthest') { const inRange = reachTo(s, u, d, e) <= d.range; key = [pri, inRange ? 1 : 0, inRange ? dd : near]; }
     else if (d.pick === 'weakest') key = [pri, -e.hp, near];
@@ -706,9 +709,20 @@ function invest(b, cost, sign) {
   for (const k of ['gold', 'cheese']) if (cost[k]) b.invested[k] = (b.invested[k] || 0) + sign * cost[k];
 }
 
-// Why a team may not build this type yet, or null. A Treasure Box needs finished unit buildings first.
+// Strikes a team can fire now: its own, then one from each finished Strike Beacon (`strike`).
+const beacons = (s, team) => s.buildings.filter((b) => b.team === team && b.hp > 0 && b.progress >= 1 && bdef(s, b).strike);
+export const strikesLeft = (s, team) => s.players[team].strikes + beacons(s, team).length;
+
+// Why a team may not build this type now, or null. A Treasure Box needs finished unit buildings
+// first. A Strike Beacon gives one extra Strike per match (more made matches endless, every push
+// being wiped out): one at a time, and none after its Strike was fired. One lost unused can be rebuilt.
 export function locked(s, team, key) {
-  if (!faction(s, team).buildings[key].box) return null;
+  const d = faction(s, team).buildings[key];
+  if (d.strike) {
+    if (s.players[team].beaconFired) return 'only one extra Strike per match';
+    return s.buildings.some((b) => b.team === team && bdef(s, b).strike) ? 'you already have one' : null;
+  }
+  if (!d.box) return null;
   const n = s.buildings.filter((b) => b.team === team && b.progress >= 1 && bdef(s, b).unit).length;
   return n < ECON.box.needs ? `needs ${ECON.box.needs} finished unit buildings first` : null;
 }
@@ -800,9 +814,16 @@ export function strike(s, team, x, y) {
   if (team !== 0 && team !== 1) return 'bad team';
   if (!Number.isFinite(x) || !Number.isFinite(y)) return 'strike must land on your half';
   const p = s.players[team];
-  if (s.over || p.strikes <= 0) return 'no strike left';
+  if (s.over || strikesLeft(s, team) <= 0) return 'no strike left';
   if (!strikeAllowed(team, y, x)) return 'strike must land on your half';
-  p.strikes--;
+  if (p.strikes > 0) p.strikes--;
+  else { // a beacon burns out with its strike: its square is free again, its income ends
+    const b = beacons(s, team)[0];
+    p.beaconFired = true;
+    loseBuilding(s, b);
+    s.buildings = s.buildings.filter((x) => x !== b);
+    s.fx.push({ kind: 'death', x: b.x, y: b.y, team, t: 0, life: 0.5, big: true });
+  }
   let killed = 0;
   for (const u of s.units) {
     if (u.team !== team && dist(u, { x, y }) <= STRIKE.radius + unitRadius(udef(s, u))) {

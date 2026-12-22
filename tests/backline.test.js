@@ -8,7 +8,7 @@ import { abilityText, unitLine, armyHTML } from '../src/ui/describe.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { checkFaction } from '../src/factions/check.js';
-import { TICK, HIDE, DASH } from '../src/rules.js';
+import { TICK, HIDE, DASH, AI_RANGES } from '../src/rules.js';
 
 const P = FACTIONS.proving;
 const burrow = { reveal: 'surface', passUnder: true, areaSafe: true }; // one way to dress up hide
@@ -112,6 +112,46 @@ test('pick: farthest in range (never inside the minimum range); weakest', () => 
   const weak = put(s2, 1, 'post', 4.8, 12.6, { hp: 100 });
   step(s2);
   assert.equal(pk.target, weak.id);
+});
+
+test('a unit keeps its target until that dies: nearer or preferred enemies do not draw it off, out of reach does', () => {
+  // [attacker, first target, what turns up later, where]
+  const switches = (key, first, later, y) => {
+    const s = game();
+    const u = put(s, 0, key, 4, 12), a = put(s, 1, first, 4, 10.2);
+    run(s, 1);
+    assert.equal(u.target, a.id, `${key} takes the ${first}`);
+    const b = put(s, 1, later, u.x, u.y - y);
+    run(s, 2);
+    const kept = u.target === a.id;
+    a.hp = 0; a.killedBy = 0;
+    run(s, 0.5);
+    assert.equal(u.target, b.id, `${key} takes the ${later} once its target is gone`);
+    return !kept;
+  };
+  assert.equal(switches('archer', 'wall', 'wall', 0.9), false, 'something nearer');
+  assert.equal(switches('sniper', 'wall', 'post', 1.8), false, 'a back-row unit for one that hunts them');
+  assert.equal(switches('picker', 'wall', 'post', 1.8), false, 'a different pick');
+  // the target runs away beyond the pursue range: it takes the next one
+  const s = game();
+  const u = put(s, 0, 'archer', 4, 14), a = put(s, 1, 'wall', 4, 12.5);
+  run(s, 0.5);
+  assert.equal(u.target, a.id);
+  a.y = u.y - AI_RANGES.pursue - 0.8;
+  const b = put(s, 1, 'wall', 4, 12.5);
+  run(s, 0.5);
+  assert.equal(u.target, b.id);
+});
+
+test('target lock holds for buildings too: units that arrive do not draw a siege off a tower', () => {
+  const s = game(true);
+  const t = s.buildings.find((b) => b.tower && b.team === 1);
+  const u = put(s, 0, 'archer', t.x, t.y + 2.2, { hp: 1e6 });
+  run(s, 1);
+  assert.equal(u.target, t.id);
+  put(s, 1, 'wall', t.x, t.y + 1.5);
+  run(s, 2);
+  assert.equal(u.target, t.id);
 });
 
 test('minimum range: an enemy too close is never a target, and the unit holds instead of walking in', () => {
@@ -436,7 +476,7 @@ test('passing under lasts while concealed, also during the moment it is seen aft
 test('the computer opponent does not see or strike hidden units', () => {
   const struck = (concealed) => {
     const s = game();
-    for (let i = 0; i < 16; i++) put(s, 0, 'assassin', 3 + (i % 4) * 0.4, 6 + Math.floor(i / 4) * 0.4, { concealed, cd: 99 });
+    for (let i = 0; i < 16; i++) put(s, 0, 'assassin', 3 + (i % 4) * 0.4, 6 + Math.floor(i / 4) * 0.4, { concealed, cd: 99, hp: 400 });
     for (let i = 0; i < 40; i++) { stepOpponent(s, 1, TICK); }
     return s.players[1].strikes === 0;
   };
@@ -471,7 +511,7 @@ test('the faction checker knows the settings of each mechanic', () => {
 test('unit cards say what each piece does', () => {
   const u = lab.units;
   assert.equal(abilityText(u.archer), '');
-  assert.match(unitLine(u.catapult), /Siege 47 splash/);
+  assert.match(unitLine(u.catapult), new RegExp(`Siege ${P.units.catapult.dmg} splash`));
   assert.equal(abilityText({ ...u.soldier, pop: 0.5 }), 'Counts as half a unit toward the army cap.');
   assert.equal(abilityText({ ...u.soldier, pop: 2 }), 'Counts as 2 units toward the army cap.');
   assert.equal(abilityText({ ...u.soldier, pop: 1 }), '');

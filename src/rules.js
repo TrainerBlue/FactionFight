@@ -50,11 +50,10 @@ export const ECON = {
   // share of a building's gold cost added to base income when it is finished.
   // econ (Treasure Box) 0 (genre: 1.2%): its price would make a flat share a huge opening income.
   incomePct: { trainer: 0.02, siege: 0.018, support: 0.012, econ: 0 },
-  // The first box adds 125% (genre: 25%), each later one 15% less than the one before. At its 600
-  // gold price that is an even trade as soon as it unlocks, and too late to pay back after about 6
-  // buildings (README, Tuning notes).
+  // The first box adds 100% (genre: 25%), each later one 15% less than the one before. At its 600
+  // gold price it costs the computer a little more than it gives (README, Tuning notes).
   // needs: finished unit buildings you must have standing before you can build one.
-  box: { first: 1.25, decay: 0.15, needs: 3 },
+  box: { first: 1, decay: 0.15, needs: 3 },
   tax: { band: 25, step: 0.1, max: 0.8 },
   firstBuildBonus: [20, 15],
 };
@@ -83,9 +82,6 @@ export const SPLASH = [[0.26, 1], [0.57, 0.65], [1, 0.25]];
 // 1 is the genre's. Castle HP barely changes match length: most matches are decided before it.
 export const TUNE = { speed: 0.75, buildingHp: 1 };
 
-// Unit targeting (genre: acquire 900, pursue 1600, think 0.3 s, at about 280 genre units per cell).
-// stickiness: how much closer (in cells) the current target counts when choosing between
-// buildings; between units the nearest always wins, as in the genre.
 // Reaching the back row (docs/factions.md, "Backline archetypes"). A unit is in the back row if
 // its attack range is at least BACK_ROW_RANGE cells: ranged units, casters and siege; not melee
 // (0.45-0.6) or the flyer (1.5). A hidden unit (`hide`) set to reveal on attack shows for
@@ -97,7 +93,10 @@ export const HIDE = { revealAfterAttack: 1.5, surfaceTime: 0.6 };
 // it moves it does nothing else. A leaping unit is in the air: ground units do not push it.
 export const DASH = { speed: 8 };
 
-export const AI_RANGES = { acquire: 3.2, pursue: 5.2, think: 0.3, stickiness: 0.7 };
+// Unit targeting (genre: acquire 900, pursue 1600, think 0.3 s, at about 280 genre units per cell).
+// A unit picks a target within `acquire` and keeps it until it dies or gets farther than `pursue`
+// (the genre switches to whatever is nearest).
+export const AI_RANGES = { acquire: 3.2, pursue: 5.2, think: 0.3 };
 
 export const ATTACK_TYPES = ['normal', 'pierce', 'magic', 'siege', 'chaos'];
 export const ARMOR_TYPES = ['unarmored', 'light', 'medium', 'heavy', 'fortified'];

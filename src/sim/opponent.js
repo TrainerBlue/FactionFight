@@ -1,117 +1,151 @@
-// Computer opponent. It plays through the same commands as a person and sees
-// the same information (the visible armies), with no resource bonus.
+// Computer opponent. It plays through the same commands as a person and sees the same information
+// (enemy units and buildings that are not hidden), with no resource bonus at any level.
+//
+// Every `think` seconds it scores everything it could buy and buys the best, as long as it has the
+// gold. It waits for something dearer only if that is a few seconds of income away, so gold does
+// not pile up. Easier levels think less often, look less at the enemy, choose more at random and
+// keep gold back.
 
-import { GRID, DAMAGE, FIELD } from '../rules.js';
-import { faction, build, upgrade, strike, canAfford, buildingAt, bdef, udef, len, isHidden, isFixed, locked } from './game.js';
+import { GRID, DAMAGE, FIELD, ECON } from '../rules.js';
+import {
+  faction, build, upgrade, strike, canAfford, buildingAt, bdef, udef, len, isHidden, isFixed, locked, strikesLeft,
+  canHitType, mitigation, inBackRow,
+} from './game.js';
+import { afterTax, boxMultiplier, netIncome } from './economy.js';
 import { rng } from './rng.js';
 
-// Hard plays the strongest settings found in AI-vs-AI testing. Easier levels play the same way but
-// keep a reserve of gold before building, so their army grows more slowly. (Leaning harder on
-// counters, boxing earlier or striking sooner all made the opponent weaker in testing, so they are
-// not used as difficulty; see docs/open-questions.md.)
+// counter: how much the matchup against the enemy's army decides (1: fully, 0: not at all)
+// noise: how much chance is mixed into each score
+// reserve: gold kept back before any purchase
+// wait: how many seconds of income it saves for a better purchase
+// payback: buys a Treasure Box once it earns its price back within this many seconds (at Hard's 120,
+//   hardly ever: gold in units wins more often)
+// strikeHp: enemy HP a Strike must catch
+// beacon: builds a Strike Beacon once its own Strike is used
+// How often each level beats the others, and simple fixed build orders: README, Tuning notes.
 export const LEVELS = {
-  // boxAt: buildings before its Treasure Box. reserve: gold kept back before any build. How often
-  // each level beats the others: README, Tuning notes (node tools/ladder.mjs).
-  easy: { think: 4.0, counter: 0.2, boxAt: 3, strikeAt: 14, upgradeChance: 0.25, reserve: 200 },
-  normal: { think: 4.0, counter: 0.2, boxAt: 3, strikeAt: 14, upgradeChance: 0.25, reserve: 100 },
-  hard: { think: 4.0, counter: 0.2, boxAt: 3, strikeAt: 14, upgradeChance: 0.25, reserve: 0 },
+  easy: { think: 6, counter: 0.2, noise: 1, reserve: 200, wait: 60, payback: 0, strikeHp: 5000, beacon: false },
+  normal: { think: 3, counter: 0.5, noise: 0.5, reserve: 75, wait: 40, payback: 200, strikeHp: 3500, beacon: false },
+  hard: { think: 1, counter: 1, noise: 0.25, reserve: 0, wait: 20, payback: 120, strikeHp: 2500, beacon: true },
 };
+const FRONT_TARGET = 0.25; // share of a unit's worth judged against towers and buildings
+// What the matchup does not show, found by playing against fixed build orders: units that fight from
+// behind the front live longer, and an upgrade gives more army for the same square.
+const BACK_ROW = 1.3;
+const UPGRADE = 1.15;
+const BUYS_PER_THINK = 4;
 
 export function stepOpponent(s, team, dt) {
   const L = LEVELS[s.difficulty] || LEVELS.normal;
-  const ai = (s.ai[team] ||= { t: 1.5, plan: null });
+  const ai = (s.ai[team] ||= { t: 1.5, luck: {} });
   ai.t -= dt;
   if (ai.t > 0 || s.over) return;
   ai.t = L.think * (0.8 + rng(s) * 0.4);
+  rescue(s, team, L);
+  for (let i = 0; i < BUYS_PER_THINK; i++) {
+    if (!buyBest(s, team, L)) break;
+    ai.luck = {};
+  }
+}
 
+// Strike when enough enemy HP stands close together in our half.
+function rescue(s, team, L) {
+  if (strikesLeft(s, team) <= 0) return;
+  const near = s.units.filter((u) => u.team !== team && !isHidden(s, team, u) && (team === 1 ? u.y < FIELD.h / 2 : u.y > FIELD.h / 2));
+  let best = null, most = L.strikeHp;
+  for (const a of near) {
+    let hp = 0;
+    for (const b of near) if (len(a.x - b.x, a.y - b.y) < 2) hp += b.hp;
+    if (hp >= most) { most = hp; best = a; }
+  }
+  if (best) strike(s, team, best.x, best.y);
+}
+
+// Buys the best thing it can. Returns whether it bought something.
+function buyBest(s, team, L) {
   const p = s.players[team], f = faction(s, team);
-  const enemyUnits = s.units.filter((u) => u.team !== team && !isHidden(s, team, u)); // what it can see
-  const inMyHalf = enemyUnits.filter((u) => (team === 1 ? u.y < FIELD.h / 2 : u.y > FIELD.h / 2));
-
-  // 1. Rescue Strike on a big push into our half
-  if (p.strikes > 0 && inMyHalf.length >= L.strikeAt) {
-    const c = densest(inMyHalf);
-    if (!strike(s, team, c.x, c.y)) return;
+  const options = choices(s, team, L).sort((a, b) => b.score - a.score);
+  const gold = p.gold - L.reserve, perSecond = netIncome(p) / ECON.incomeInterval;
+  for (const o of options) {
+    const cost = f.buildings[o.key].cost;
+    if (gold >= (cost.gold || 0) && canAfford(p, cost)) {
+      if (o.upgradeOf) return !upgrade(s, team, o.upgradeOf, o.key);
+      const cell = pickCell(s, team, f.buildings[o.key]);
+      return !build(s, team, o.key, cell.cx, cell.cy);
+    }
+    // worth waiting for? (food cannot be earned, so never wait for that)
+    if (p.cheese >= (cost.cheese || 0) && cost.gold - gold <= perSecond * (o.wait ?? L.wait)) return false;
   }
-
-  // 2. Decide what to save for, then build it once affordable
-  // re-plan if the plan went stale, or if it has waited too long while under pressure
-  const waited = ai.plan ? s.t - ai.plan.at : 0;
-  if (!ai.plan || !stillValid(s, team, ai.plan) || waited > 20 || (waited > 6 && inMyHalf.length >= 3)) {
-    ai.plan = choosePlan(s, team, L, enemyUnits);
-    if (ai.plan) ai.plan.at = s.t;
-  }
-  const plan = ai.plan;
-  if (!plan) return;
-  const cost = f.buildings[plan.key].cost;
-  if (!canAfford(p, { ...cost, gold: (cost.gold || 0) + L.reserve })) return;
-
-  let err;
-  if (plan.upgradeOf) err = upgrade(s, team, plan.upgradeOf, plan.key);
-  else {
-    const cell = pickCell(s, team, f.buildings[plan.key]);
-    err = cell ? build(s, team, plan.key, cell.cx, cell.cy) : 'grid full';
-  }
-  ai.plan = null;
-  return err;
+  return false;
 }
 
-function stillValid(s, team, plan) {
-  if (!plan.upgradeOf) return true;
-  const b = s.buildings.find((x) => x.id === plan.upgradeOf);
-  return b && b.progress >= 1 && !b.upgrading;
-}
-
-function choosePlan(s, team, L, enemyUnits) {
+// Everything it could buy now or soon, each with a score (1: an even matchup).
+function choices(s, team, L) {
   const p = s.players[team], f = faction(s, team);
   const mine = s.buildings.filter((b) => b.team === team && !isFixed(b));
-  const count = (kind) => mine.filter((b) => bdef(s, b).kind === kind).length;
-  const keys = f.buildOrder;
-  const gridFull = !freeCells(s, team).length;
-  const upgradePlan = () => {
-    const up = mine.filter((b) => b.progress >= 1 && !b.upgrading && bdef(s, b).upgrades?.length);
-    if (!up.length) return null;
-    const b = up[Math.floor(rng(s) * up.length)];
-    return { key: bdef(s, b).upgrades[0], upgradeOf: b.id };
+  const has = (k) => mine.some((b) => b.key === k);
+  const free = freeCells(s, team).length > 0;
+  const foes = enemyArmy(s, team);
+  // rolled once per type and kept until something is bought, so it saves for what it likes instead
+  // of changing its mind until something cheap comes up
+  const { luck } = s.ai[team];
+  const chance = (key) => (luck[key] ??= 1 + (rng(s) - 0.5) * L.noise);
+  const out = [];
+  const trainer = (key, upgradeOf) => {
+    const u = f.units[f.buildings[key].unit];
+    const skill = (bonus) => 1 + L.counter * (bonus - 1);
+    out.push({ key, upgradeOf, score: skill(worth(f, u, foes)) * (inBackRow(u) ? skill(BACK_ROW) : 1) * (upgradeOf ? skill(UPGRADE) : 1) * chance(key) });
   };
-  // with no free cell, upgrading is the only useful move
-  if (gridFull) return upgradePlan();
-
-  // economy: one Treasure Box after a few buildings (after about 6 it comes too late to pay back)
-  const boxKey = keys.find((k) => f.buildings[k].box);
-  if (boxKey && count('econ') === 0 && mine.length >= L.boxAt && !locked(s, team, boxKey)) return { key: boxKey };
-
-  // one support building once there is an army for it to help
-  const supKey = keys.find((k) => f.buildings[k].kind === 'support');
-  if (supKey && count('support') === 0 && mine.length >= 8) return { key: supKey };
-
-  // legendary once the base is established
-  const legKey = keys.find((k) => f.buildings[k].legendary);
-  if (legKey && p.cheese > 0 && mine.length >= 8) return { key: legKey };
-
-  // upgrade an existing trainer
-  if (rng(s) < L.upgradeChance) {
-    const plan = upgradePlan();
-    if (plan) return plan;
+  for (const b of mine) {
+    if (b.progress >= 1 && !b.upgrading) for (const key of bdef(s, b).upgrades || []) trainer(key, b.id);
   }
-
-  // a new trainer, weighted toward countering the enemy's armor
-  const trainers = keys.filter((k) => {
-    const d = f.buildings[k];
-    return (d.kind === 'trainer' || d.kind === 'siege') && !d.legendary && !d.upgradeOnly;
-  });
-  const armorCount = {};
-  for (const u of enemyUnits) { const a = udef(s, u).armor; armorCount[a] = (armorCount[a] || 0) + 1; }
-  const total = enemyUnits.length || 1;
-  let best = null, bestScore = -Infinity;
-  for (const k of trainers) {
-    const ud = f.units[f.buildings[k].unit];
-    let counter = 0;
-    for (const a in armorCount) counter += (DAMAGE[ud.atk][a] ?? 1) * (armorCount[a] / total);
-    const score = L.counter * counter + (1 - L.counter) * rng(s) * 1.5 + rng(s) * 0.3;
-    if (score > bestScore) { bestScore = score; best = k; }
+  if (!free) return out;
+  for (const key of f.buildOrder) {
+    const d = f.buildings[key];
+    if (d.unit) {
+      if (!d.legendary) trainer(key);
+      else if (p.cheese >= (d.cost.cheese || 0) && mine.length >= 8) out.push({ key, score: 2, wait: 40 });
+    } else if (d.box) {
+      if (!locked(s, team, key) && L.payback && boxPayback(p, d) <= L.payback) out.push({ key, score: 3, wait: 60 });
+    } else if (d.strike) {
+      if (L.beacon && strikesLeft(s, team) === 0 && !locked(s, team, key) && mine.length >= 6) out.push({ key, score: 2 });
+    } else if (d.salvage && !has(key) && mine.length >= 8) out.push({ key, score: 2 });
   }
-  return best ? { key: best } : null;
+  return out;
+}
+
+// seconds until one more Treasure Box has earned its price back
+function boxPayback(p, d) {
+  const more = afterTax(p.baseIncome * (1 + boxMultiplier(p.boxes + 1))) - netIncome(p);
+  return more > 0 ? (d.cost.gold / more) * ECON.incomeInterval : Infinity;
+}
+
+// What the enemy fields, as [unit type, share]: what its buildings train, weighted by the gold in
+// them. Before it has any, nothing.
+function enemyArmy(s, team) {
+  const list = [], f = faction(s, 1 - team);
+  let total = 0;
+  for (const b of s.buildings) {
+    if (b.team === team || isFixed(b) || isHidden(s, team, b)) continue;
+    const d = b.upgrading ? f.buildings[b.upgrading.key] : bdef(s, b);
+    if (!d.unit) continue;
+    const gold = b.invested.gold || 0;
+    list.push([f.units[d.unit], gold]);
+    total += gold;
+  }
+  return list.map(([d, g]) => [d, g / total]);
+}
+
+// How well a unit type of faction f trades against that army, by attack and armor type and who can
+// hit whom: damage it deals over damage it takes. Prices are even, so this is what decides.
+function worth(f, d, foes) {
+  const hits = d.spill ? { ...f.units[d.spill.unit], armor: d.armor } : d; // a carrier fights with what it lets out
+  let deals = FRONT_TARGET * DAMAGE[hits.atk].fortified, takes = FRONT_TARGET;
+  for (const [e, share] of foes) {
+    if (canHitType(hits, !!e.fly)) deals += share * DAMAGE[hits.atk][e.armor] * mitigation(e, hits.atk);
+    if (canHitType(e, !!d.fly)) takes += share * DAMAGE[e.atk][d.armor] * mitigation(d, e.atk);
+  }
+  return Math.sqrt(deals / takes);
 }
 
 function freeCells(s, team) {
@@ -122,23 +156,12 @@ function freeCells(s, team) {
 }
 
 function pickCell(s, team, d) {
-  const free = freeCells(s, team);
-  if (!free.length) return null;
-  // boxes go far back, the rest in the middle rows near the centre
-  const want = d.box ? GRID.rows - 1 : 1.5;
+  // buildings that train nothing go far back, the rest in the middle rows near the centre
+  const want = d.unit ? 1.5 : GRID.rows - 1;
   let best = null, bestCost = Infinity;
-  for (const c of free) {
+  for (const c of freeCells(s, team)) {
     const v = Math.abs(c.cy - want) * 2 + Math.abs(c.cx + 0.5 - GRID.cols / 2) * 0.4 + rng(s) * 1.5;
     if (v < bestCost) { bestCost = v; best = c; }
   }
   return best;
-}
-
-function densest(units) {
-  let best = units[0], n = -1;
-  for (const a of units) {
-    const k = units.filter((b) => len(a.x - b.x, a.y - b.y) < 2).length;
-    if (k > n) { n = k; best = a; }
-  }
-  return { x: best.x, y: best.y };
 }

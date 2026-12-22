@@ -6,7 +6,7 @@
 // Proving Grounds is measured against itself, over several rounds because each unit's value depends
 // on the others'. Every other faction is measured against Proving Grounds, which stays fixed, so
 // one round is enough and its units can be run in parallel (name them).
-import { matchup, typeBlind } from './battle.js';
+import { matchup, typeBlind, shiftOf } from './battle.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { canHitType } from '../src/sim/game.js';
 
@@ -18,7 +18,7 @@ const trained = new Set(Object.values(FACTIONS[faction].buildings).map((b) => b.
 const keys = (only ? only.split(',') : Object.keys(units)).filter((k) => trained.has(k) && units[k].dmg > 0);
 const base = Object.fromEntries(keys.map((k) => [k, { hp: units[k].hp, dmg: units[k].dmg }]));
 const m = Object.fromEntries(keys.map((k) => [k, 1]));
-const set = (k, x) => { units[k].hp = base[k].hp * x; units[k].dmg = base[k].dmg * x; };
+const set = (k, x) => { x /= shiftOf(units[k]); units[k].hp = base[k].hp * x; units[k].dmg = base[k].dmg * x; }; // typeBlind divides the match shift out
 // pairs where both sides can hurt each other (melee against flyers is the flyer's edge, not price)
 const rivals = (k) => Object.keys(others).filter((o) => !(own && o === k) && canHitType(units[k], !!others[o].fly) && canHitType(others[o], !!units[k].fly));
 const meanScore = (k) => { const l = rivals(k); return l.reduce((s, o) => s + matchup({ [k]: 1 }, { [o]: 1 }, { seeds, factionA: faction, factionB: 'proving' }).score, 0) / l.length; };

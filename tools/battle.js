@@ -28,21 +28,31 @@ export function unitPrice(f, key) {
   return (t.gold * t.def.every) / (t.def.count || 1);
 }
 
-// Runs fn with every damage-table multiplier at 1 and no armor amounts or magic resist, then puts
-// them back: the "type-blind" check that units are worth their price on raw stats alone.
+// What an open battle does not show: in a match units arrive a few at a time and towers shoot, which
+// favours those that fight from behind. At even prices, opening with Ranged alone beat every other
+// opening (README, Tuning notes). So front-line units get this factor on HP and damage on top of
+// their even price, and ranged units this one.
+export const MATCH_SHIFT = { melee: 1.15, ranged: 0.9 };
+export const shiftOf = (d) => MATCH_SHIFT[d.role] ?? 1;
+
+// Runs fn with every damage-table multiplier at 1, no armor amounts or magic resist and the match
+// shift divided out, then puts them back: the "type-blind" check that units are worth their price
+// on raw stats alone.
 export function typeBlind(fn) {
   const table = JSON.parse(JSON.stringify(DAMAGE));
   const saved = [];
   for (const f of Object.values(FACTIONS)) {
     for (const d of Object.values(f.units)) {
-      saved.push([d, d.armorAmt, d.resist]);
+      saved.push([d, d.armorAmt, d.resist, d.hp, d.dmg]);
+      d.hp /= shiftOf(d); d.dmg /= shiftOf(d);
       delete d.armorAmt; delete d.resist;
     }
   }
   for (const row of Object.values(DAMAGE)) for (const k of Object.keys(row)) row[k] = 1;
   try { return fn(); } finally {
     for (const [a, row] of Object.entries(table)) Object.assign(DAMAGE[a], row);
-    for (const [d, amt, res] of saved) {
+    for (const [d, amt, res, hp, dmg] of saved) {
+      d.hp = hp; d.dmg = dmg;
       if (amt !== undefined) d.armorAmt = amt;
       if (res !== undefined) d.resist = res;
     }

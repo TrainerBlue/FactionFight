@@ -4,7 +4,7 @@ import { TICK, ECON, UNIT_CAP, BURN } from './rules.js';
 import {
   newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford, STATE_VERSION,
   faction, bdef, udef, cellAt, buildingAt, unitRadius, armyPop, roomFor, sell, sellLock, sellValue, isHidden,
-  isUnit, isFixed, locked,
+  isUnit, isFixed, locked, strikesLeft,
 } from './sim/game.js';
 import { stepOpponent } from './sim/opponent.js';
 import { netIncome } from './sim/economy.js';
@@ -14,7 +14,7 @@ import { loadSprites, whenLoaded } from './render/sprites.js';
 import { FACTIONS } from './factions/index.js';
 import { createDock } from './ui/dock.js';
 import { attachFieldInput } from './ui/field-input.js';
-import { costHTML, unitLine, buildingLine, clock, armyLine, armyHTML, towerLine } from './ui/describe.js';
+import { costHTML, unitLine, buildingLine, buildingChips, buildSummary, buildingCard, clock, armyLine, armyHTML, towerLine } from './ui/describe.js';
 import { armySummary, matchups } from './sim/intel.js';
 
 const $ = (id) => document.getElementById(id);
@@ -149,12 +149,23 @@ function toast(msg) {
 const dock = createDock({ info: $('info'), actions: $('actions'), toast });
 const setDock = (info, actions) => dock.show(info, actions);
 
+// The details card, opened by holding a build or upgrade button. Any tap, or Escape, closes it.
+function openCard(key) { $('card').innerHTML = buildingCard(s, 0, key); $('card').hidden = false; $('card').scrollTop = 0; }
+function closeCard() { $('card').hidden = true; }
+let cardScrolls = null; // where a press on the card began: dragging scrolls it, a tap closes it
+window.addEventListener('pointerdown', (e) => {
+  cardScrolls = $('card').contains(e.target) ? [e.clientX, e.clientY] : null;
+  if (!cardScrolls) closeCard();
+}, true);
+$('card').addEventListener('pointerup', (e) => { if (cardScrolls && Math.hypot(e.clientX - cardScrolls[0], e.clientY - cardScrolls[1]) < 10) closeCard(); });
+
 function refreshDock() {
   if (!s) return;
   const p = s.players[0];
+  $('dock').classList.toggle('sheet', ui.mode === 'build' && !!ui.cell);
 
   if (ui.mode === 'strike') {
-    setDock(ui.aim ? `Strike destroys every enemy unit in the circle. You have ${p.strikes}.` : 'Tap your half of the field to aim the strike.', [
+    setDock(ui.aim ? `Strike destroys every enemy unit in the circle. You have ${strikesLeft(s, 0)}.` : 'Tap your half of the field to aim the strike.', [
       { label: 'Fire', cls: 'danger', disabled: !ui.aim, go: fireStrike },
       { label: 'Cancel', go: clearSel },
     ]);
@@ -170,11 +181,12 @@ function refreshDock() {
   if (ui.mode === 'build' && ui.cell) {
     const f = faction(s, 0);
     const keys = f.buildOrder;
-    const info = ui.card ? buildingLine(s, 0, ui.card) : 'Tap a building once for details, twice to build. Tap the field to close.';
+    const info = ui.card ? buildSummary(s, 0, ui.card) : 'Tap a building twice to build it. Hold it for all details.';
     setDock(info, keys.map((k) => {
       const d = f.buildings[k], lock = locked(s, 0, k), ok = !lock && canAfford(p, d.cost);
       return {
-        label: d.name, sub: ui.card === k ? `<span class="c">${ok ? 'Tap to build' : lock ? 'Locked' : 'Not enough'}</span>` : costHTML(d.cost), cls: (ui.card === k ? 'sel ' : '') + (ok ? '' : 'short'),
+        label: d.name, hold: () => openCard(k),
+        sub: buildingChips(f, k) + (ui.card === k ? `<span class="c">${ok ? 'Tap to build' : lock ? 'Locked' : 'Not enough'}</span>` : costHTML(d.cost)), cls: (ui.card === k ? 'sel ' : '') + (ok ? '' : 'short'),
         go: () => {
           if (ui.card === k) {
             const err = build(s, 0, k, ui.cell.cx, ui.cell.cy);
@@ -217,7 +229,7 @@ function refreshDock() {
     if (e.team === 0) {
       if (e.progress >= 1 && !e.upgrading) for (const k of d.upgrades || []) {
         const nd = faction(s, 0).buildings[k];
-        acts.push({ label: `Upgrade: ${nd.name}`, sub: costHTML(nd.cost), cls: 'primary', disabled: !canAfford(p, nd.cost),
+        acts.push({ label: `Upgrade: ${nd.name}`, sub: buildingChips(faction(s, 0), k) + costHTML(nd.cost), cls: `primary wide${canAfford(p, nd.cost) ? '' : ' short'}`, hold: () => openCard(k),
           go: () => { const err = upgrade(s, 0, e.id, k); if (err) toast(err); refreshDock(); } });
       }
       if (e.progress >= 1 && !e.upgrading) {
@@ -248,7 +260,7 @@ function refreshDock() {
 
   setDock(armyLine(armySummary(s, 0)) || `Tap a square in your grid to build. Tap any unit or building for details.`, [
     { id: 'intel', label: 'Enemy army', go: () => { clearSel(); ui.mode = 'intel'; refreshDock(); } },
-    { id: 'strike', label: `Strike (${p.strikes})`, cls: 'danger', disabled: p.strikes <= 0, go: () => { clearSel(); ui.mode = 'strike'; refreshDock(); } },
+    { id: 'strike', label: `Strike (${strikesLeft(s, 0)})`, cls: 'danger', disabled: strikesLeft(s, 0) <= 0, go: () => { clearSel(); ui.mode = 'strike'; refreshDock(); } },
     { id: 'speed', label: `Speed ${speed}×`, go: () => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; refreshDock(); } },
   ]);
 }
@@ -319,6 +331,7 @@ window.addEventListener('keydown', (e) => {
     if (e.key === '0') { view.home(); return; }
   }
   if (e.key !== 'Escape' || e.repeat) return;
+  if (!$('card').hidden) { closeCard(); return; }
   if (!$('overlay').hidden) { onEscape?.(); return; }
   if (!s || s.over) return;
   if (ui.mode !== 'idle' || ui.selected || ui.cell) clearSel(); else openMenu();
@@ -334,6 +347,7 @@ function overlay(text, buttons, escape = null) {
   for (const b of document.querySelectorAll('[data-diff]')) b.setAttribute('aria-pressed', String(b.dataset.diff === difficulty));
   showPicked();
   $('overlay').hidden = false;
+  closeCard();
   $('app').inert = true;
   // Inside an embedded frame (the Claude artifact viewer) browsers refuse focus before the first tap,
   // and log an error saying so; a top-level page may focus at once (Enter starts the match).
@@ -444,7 +458,6 @@ function restorable(saved) {
       if (b.upgrading && !has(b.team, b.upgrading.key)) return false;
     }
     for (const u of saved.units) if (!own(faction(saved, u.team).units, u.key)) return false;
-    for (const [team, ai] of Object.entries(saved.ai || {})) if (ai?.plan && !has(+team, ai.plan.key)) return false;
     return true;
   } catch { return false; }
 }

@@ -51,6 +51,31 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* two or fewer actions (a selected building, the strike): each takes the whole row, so long labels fit */
 #actions.few .act{grid-column:span 2}
 .act .c .g{color:var(--gold)}.act .c .f{color:var(--food)}
+/* attack type (dot) and armor type (shield) of what a button trains */
+.ty{font-size:10.5px;line-height:1.1;display:flex;align-items:center;gap:3px;white-space:nowrap;color:#d5dbe3}
+.ty .at,.ty .ar{width:8px;height:8px;flex:none}
+.ty .at{border-radius:50%}
+.ty .ar{margin-left:3px;width:9px;height:10px;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+.act.wide{grid-column:span 2}
+/* the build sheet: a short text of fixed height, so buttons stay put between the two taps */
+#dock.sheet #info{min-height:0;height:2.8em;font-size:12px;overflow:hidden}
+#dock.sheet .act{padding:3px 2px;gap:1px}
+#dock.sheet .act .n{font-size:12px}
+#dock.sheet #actions{grid-auto-rows:52px;gap:5px}
+@media (max-width:760px){#dock.sheet .ty{font-size:9.5px;gap:2px}#dock.sheet .act .n{font-size:11px}}
+
+#card{position:absolute;top:8px;right:8px;width:min(300px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;touch-action:pan-y;z-index:2;background:var(--panel);border:1px solid #ffffff33;border-radius:12px;padding:12px 14px;font-size:13px;box-shadow:0 6px 24px #0009}
+#card[hidden]{display:none}
+#card h2{font-size:17px;line-height:1.2;margin:0}
+#card p{margin:6px 0 0}
+#card .from{margin:0 0 6px;color:var(--mute)}
+#card .ty{font-size:13px;gap:5px}
+#card .ty .at,#card .ty .ar{width:11px;height:11px}
+#card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:8px 0 0}
+#card dt{color:var(--mute)}
+#card dd{margin:0}
+#card .c{display:inline-flex;gap:6px}#card .c .g{color:var(--gold)}#card .c .f{color:var(--food)}
+#card .up{border-top:1px solid #ffffff1a;padding-top:8px}
 .act.sel{border-color:var(--gold);background:#4a3d14}
 .act.primary{background:#2c5fb8;border-color:#5b95ff}
 .act.danger{background:#7a2026;border-color:#e5484d}

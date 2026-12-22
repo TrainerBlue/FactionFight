@@ -9,7 +9,7 @@ Every image and sound the game uses. Images marked *placeholder* are generated s
 | Kind | final | placeholder | needed | total |
 |---|---:|---:|---:|---:|
 | castle | 0 | 1 | 0 | 1 |
-| building | 0 | 25 | 0 | 25 |
+| building | 0 | 27 | 0 | 27 |
 | ruins | 0 | 1 | 0 | 1 |
 | terrain | 0 | 1 | 0 | 1 |
 | projectile | 0 | 5 | 0 | 5 |
@@ -20,7 +20,7 @@ Every image and sound the game uses. Images marked *placeholder* are generated s
 | appIcon | 0 | 1 | 0 | 1 |
 | sound | 0 | 0 | 20 | 20 |
 | unit | 0 | 22 | 0 | 22 |
-| **all** | **0** | **65** | **20** | **85** |
+| **all** | **0** | **67** | **20** | **87** |
 
 Sounds are listed so they can be made, but the game does not play sound yet.
 
@@ -130,6 +130,7 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | building/clockwork/horseyard (Horse Yard) | placeholder | `assets/building/clockwork/horseyard.png` | 192 x 192 | `assets/building/clockwork/horseyard.team.png` |
 | building/clockwork/scrapyard (Scrapyard) | placeholder | `assets/building/clockwork/scrapyard.png` | 192 x 192 | `assets/building/clockwork/scrapyard.team.png` |
 | building/clockwork/box (Treasure Box) | placeholder | `assets/building/clockwork/box.png` | 192 x 192 | `assets/building/clockwork/box.team.png` |
+| building/clockwork/beacon (Strike Beacon) | placeholder | `assets/building/clockwork/beacon.png` | 192 x 192 | `assets/building/clockwork/beacon.team.png` |
 | building/clockwork/enginehall (Engine Hall) | placeholder | `assets/building/clockwork/enginehall.png` | 192 x 192 | `assets/building/clockwork/enginehall.team.png` |
 | unit/proving/soldier (Soldier) | placeholder | `assets/unit/proving/soldier.png` | 512 x 128 | `assets/unit/proving/soldier.team.png` |
 | unit/proving/veteran (Veteran) | placeholder | `assets/unit/proving/veteran.png` | 512 x 128 | `assets/unit/proving/veteran.team.png` |
@@ -149,6 +150,7 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | building/proving/aerie (Aerie) | placeholder | `assets/building/proving/aerie.png` | 192 x 192 | `assets/building/proving/aerie.team.png` |
 | building/proving/workshop (Workshop) | placeholder | `assets/building/proving/workshop.png` | 192 x 192 | `assets/building/proving/workshop.team.png` |
 | building/proving/box (Treasure Box) | placeholder | `assets/building/proving/box.png` | 192 x 192 | `assets/building/proving/box.team.png` |
+| building/proving/beacon (Strike Beacon) | placeholder | `assets/building/proving/beacon.png` | 192 x 192 | `assets/building/proving/beacon.team.png` |
 | building/proving/arena (Champion Arena) | placeholder | `assets/building/proving/arena.png` | 192 x 192 | `assets/building/proving/arena.team.png` |
 
 ## Briefs
@@ -415,6 +417,10 @@ Match music loop, building tension, 2–3 min. MP3 or OGG, mono, 44.1 kHz; effec
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Treasure box: an ornate chest overflowing with gold coins, on a small plinth. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
+### building/clockwork/beacon — Strike Beacon
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Tall mast on a small brass base with a spinning signal lamp on top, ready to call a strike from the sky. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
 ### building/clockwork/enginehall — Engine Hall
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Grand locomotive hall with a glass roof and golden trim; legendary, should look special. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
@@ -490,6 +496,10 @@ Match music loop, building tension, 2–3 min. MP3 or OGG, mono, 44.1 kHz; effec
 ### building/proving/box — Treasure Box
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Treasure box: an ornate chest overflowing with gold coins, on a small plinth. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/proving/beacon — Strike Beacon
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Tall mast on a small stone base with a glowing signal crystal on top, ready to call a strike from the sky. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
 ### building/proving/arena — Champion Arena
 

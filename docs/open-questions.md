@@ -49,12 +49,9 @@ history, not here.
 1. **Starting numbers:** castle 8000 HP, 350 starting gold, +10 base income (genre: 5000, 250, 5).
    Castle HP does not change the median match length (5000 or 8000). Keep 8000, or go back to the
    genre's 5000?
-   Match length itself still misses the 8–12 aim in computer matches: Hard median 12.9, Normal 13.8
-   (README). An earlier or faster burn is the lever if real matches also run long.
-   **Tower strength** (2200 HP, 45 damage): between Hard computers 18 of 120 matches still end before
-   8 minutes, 2 of them before 6. Your call: leave it, people will be more creative than the computer.
-2. **The Treasure Box only multiplies income** (+125% for the first), with no flat share of its price
-   (genre: 1.2%, and +25%): at 600 gold a flat 1.2% would add 7.2 to a starting income of 10.
+   Computer matches now last 11 minutes in the middle, and none of 600 ended before 8 (README).
+2. **The Treasure Box only multiplies income** (+100% for the first, your call), with no flat share of its
+   price (genre: 1.2%, and +25%): at 600 gold a flat 1.2% would add 7.2 to a starting income of 10.
 3. **A destroyed Treasure Box takes its income bonus with it.** The genre's code means to do this,
    but a wrong name check there leaves the bonus in place.
 4. **A destroyed legendary gives its food back, finished or not.** The genre refunds food only
@@ -70,11 +67,10 @@ history, not here.
 6. **Page zoom is off** (no browser pinch or double-tap zoom), because a stray pinch left the page
    stuck at 3×. Pinch and wheel zoom the field itself, but the menus, HUD and dock text cannot be
    enlarged, so zoom as an accessibility aid is missing. Keep, or allow page zoom on the menus?
-7. **How difficulty works.** All levels play the same strongest tested way; easier levels keep a
-   gold reserve before building (Normal 100, Easy 200). No level gets extra resources or
-   information. AI vs AI on the 8 × 20 field: Hard beats Normal 93%, Normal beats Easy 90%, Hard
-   beats Easy 100%. (An earlier design, where "harder" meant leaning on counters and buying boxes
-   sooner, turned out upside down: Easy beat Hard 74%.)
+7. **How difficulty works.** Easier levels think less often, answer the enemy's army less, choose more
+   at random and keep gold back (Normal 75, Easy 200). No level gets extra resources or information.
+   Hard beats Normal 99%, Normal beats Easy 94%. Against 12 fixed build orders Hard wins 92%,
+   Normal 68%, Easy 19% (README).
 8. **Selling.** Two taps (the first arms it for 4 s), because a sale cannot be undone. Not
    offered while a building is upgrading: in the genre the old building can still be sold then
    and the upgrade's gold is simply lost, so we ask you to cancel the upgrade first (full refund)
@@ -88,8 +84,8 @@ history, not here.
     cap is rarely reached in AI matches (about 0.4% of the time), so that edge is small. Keep par, or
     give upgrades a premium (for example 10% more value per gold)?
 11. **Flyers are the strongest single pick.** At equal gold a Skimmer army beats every melee,
-    caster and siege army, and loses only to Ranged, and Ranged beats it by less (it needs 1.35
-    times the gold) than the triangle's counters (1.6–2.1 times), because Pierce against Light is
+    caster and siege army, and loses only to Ranged, and Ranged beats it by less (it needs 1.2–1.3
+    times the gold) than the triangle's counters (1.4–2.3 times), because Pierce against Light is
     1.75 but the flyer's own Pierce does 1.0 against Medium. In mixes with Ranged in them the
     flyer is fine. Options: leave it (scouting for flyers and keeping Ranged is the skill), price
     flyers higher, or give Ranged extra damage against air.
@@ -162,10 +158,12 @@ history, not here.
 
 ### G. Computer opponent
 
-1. **Easy may be too easy.** Easy plays like Hard but keeps 200 gold in reserve before
-   building. An old measurement (before the longer field and the balance pass, with a tool since
-   removed) had 5 of 6 scripted build orders beating it, most in about 5 minutes; not re-measured.
-   Your own play against it is the better test. Fine for a first level, or soften its reserve?
+1. **Is Hard hard enough now, and Easy still easy?** Hard was rebuilt after you found it too easy
+   (C7 has the figures). It still only answers the army it sees and does not plan ahead, and it never
+   sells. Your own play is the better test.
+2. **Mass Ranged is the strongest opening for someone who does not react** (README, Tuning notes,
+   Openings). Mass front line beats it with Proving Grounds, and Hard beats it 88% of the time. Watch for it
+   when you play; more Pierce armor or a shorter range would be the levers.
 
 ## Decided
 
@@ -193,14 +191,19 @@ history, not here.
 - **Evolution (Animal Kingdom):** protection against the exact attack type that has killed the most,
   up to about 15%, rechecked every minute, given only to newly trained units.
 - **Gold only:** no lumber. *Built:* the Treasure Box costs 600 gold (was 350 and 400 lumber), and
-  needs 3 finished unit buildings first. The size of its bonus is my choice (C2).
+  needs 3 finished unit buildings first. The first adds 100%, each later one 15% less; several are allowed.
 - **Towers** are fixed, not built: two per side in the lane, one 2 cells back from the middle line,
-  one as a last resort just in front of the castle. They are there to stop very quick wins (done on Normal, only
-  partly on Hard: C1) and players towering up; an army without siege can still win. *Built.* My choice: the inner one
+  one as a last resort just in front of the castle. They are there to stop very quick wins and players towering up; an army without siege can still win. *Built.* My choice: the inner one
   stands one row from the castle and takes 2 of the 32 build squares until it falls.
+- **Targets:** a unit keeps its target until that dies (the genre switches to the nearest all the time).
+  *Built,* for buildings and towers too (mine): a unit already hitting a tower does not turn on the
+  units that arrive.
+- **Strike Beacon:** a building that gives an additional Strike. *Built:* 400 gold. My choices: one
+  extra Strike per match (with several at once, matches became endless), and it burns out when used.
+- **Build buttons** show attack and armor type; a long press shows the details. *Built.*
 - **Burning from minute 8:** buildings lose health down to 10%, never to zero. *Built:* full to 10%
   in 2 minutes; towers and castles burn too (mine; `BURN.castle` turns the castle off).
-- **Clockwork first,** then the others. 9 buildings to place plus 5 upgrades, 12 unit types you train;
+- **Clockwork first,** then the others. 10 buildings to place plus 5 upgrades, 12 unit types you train;
   not more to start with. *Built.*
 - **Animal Kingdom's roles:** porcupine (Ranged), poison frog (Caster, venom is Magic), gorilla
   throwing boulders (Siege), hawk (Flyer), rhino (heavy front line), mammoth (legendary).
@@ -255,8 +258,6 @@ All in `src/rules.js` or the faction file, easy to turn back.
 - **Cancel refund:** only the HP that construction has added counts; the free 10% a building
   starts with does not.
 - **Splash:** 100% / 65% / 25% in three rings out to the radius.
-- **Targeting:** among enemy units, always the nearest; the "stick with the current target" bonus
-  applies only between buildings.
 - **Bounty** is not rounded down after tax.
 
 ### Mine, not up for review

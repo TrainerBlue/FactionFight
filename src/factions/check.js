@@ -39,7 +39,7 @@ const BUILDING = {
   cost: (v) => !!v && typeof v === 'object' && Object.entries(v).every(([k, x]) => ['gold', 'cheese'].includes(k) && num(0)(x)),
   hp: pos, build: pos, unit: str, every: pos, count: (v) => Number.isInteger(v) && v >= 1,
   upgrades: (v) => Array.isArray(v), upgradeOnly: bool, legendary: bool, box: bool, bounty: num(0),
-  detect: pos, salvage: num(0, 1),
+  detect: pos, salvage: num(0, 1), strike: bool,
 };
 const FACTION = {
   id: str, name: str, blurb: str, placeholder: bool, units: (v) => !!v, buildings: (v) => !!v, buildOrder: Array.isArray,

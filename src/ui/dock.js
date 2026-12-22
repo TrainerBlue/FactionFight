@@ -1,4 +1,4 @@
-// The dock under (or beside) the field: an info line and up to eight action buttons.
+// The dock under (or beside) the field: an info line and its action buttons.
 // show() may be called every frame; buttons are only touched when what they show changes,
 // because replacing a button under a finger swallows the tap. Whether a click runs is decided
 // by the tap-safety rules in dock-guard.js.
@@ -6,16 +6,21 @@
 import { createDockGuard } from './dock-guard.js';
 
 const RELEASE_AFTER_UP_MS = 500; // a press that ends without a click is forgotten this long after pointerup
+export const HOLD_FOR_DETAILS_MS = 450;
+const HOLD_SLOP = 10; // px a finger may drift during a long press; more is a scroll
 const CHANGED = 'That button changed. Tap again.';
 
 /**
  * @param {{ info: HTMLElement, actions: HTMLElement, toast: (msg: string) => void, now?: () => number }} o
- * An action is { id?, label, sub?, cls?, disabled?, go }. `id` names what it does (default: its label);
- * a slot whose id changes counts as a different button for the tap-safety rules.
+ * An action is { id?, label, sub?, cls?, disabled?, go, hold? }. `id` names what it does (default: its
+ * label); a slot whose id changes counts as a different button for the tap-safety rules. `hold` runs
+ * on a long press (or right click, or the keyboard's menu key) in place of `go`; a disabled button
+ * gets no presses, so an action with `hold` should stay enabled and refuse in `go`.
  */
 export function createDock({ info, actions: box, toast, now = () => performance.now() }) {
   const guard = createDockGuard();
   let current = [], infoHTML = null, pending = null;
+  let holding = null, wasHeld = false; // the long press being timed; whether the last press became one
 
   const inner = (a) => `<span class="n">${a.label}</span>${a.sub || ''}`;
 
@@ -62,7 +67,14 @@ export function createDock({ info, actions: box, toast, now = () => performance.
     if (e.button !== 0) return; // right or middle button: no click follows
     const b = e.target.closest('.act');
     guard.press(e.pointerId, b ? +b.dataset.i : -1, now());
+    stopHold();
+    wasHeld = false;
+    const hold = b && current[+b.dataset.i]?.hold;
+    if (hold && e.isPrimary) holding = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { holding = null; wasHeld = true; hold(); }, HOLD_FOR_DETAILS_MS) };
   });
+  function stopHold() { if (holding) clearTimeout(holding.timer); holding = null; }
+  window.addEventListener('pointermove', (e) => { if (holding && Math.hypot(e.clientX - holding.x, e.clientY - holding.y) > HOLD_SLOP) stopHold(); });
+  for (const type of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(type, stopHold);
   // The click comes after pointerup (on iOS, possibly after a short delay) and ends the press
   // itself; this timer only catches a press that ends without a click (finger slid off, disabled
   // button). It is bound to this press, so it cannot release a later press with the same id.
@@ -77,13 +89,23 @@ export function createDock({ info, actions: box, toast, now = () => performance.
   window.addEventListener('pointercancel', (e) => release(e.pointerId));
   const releaseAll = () => { guard.releaseAll(); flush(); };
   window.addEventListener('blur', releaseAll);
-  box.addEventListener('contextmenu', releaseAll);
+  // a right click or the keyboard's menu key; Android also sends this during a long press, which has
+  // opened the details by then
+  box.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    releaseAll();
+    const hold = current[e.target.closest('.act')?.dataset.i]?.hold;
+    if (!hold || wasHeld) return;
+    stopHold();
+    hold();
+  });
   box.addEventListener('click', (e) => {
     const b = e.target.closest('.act');
     if (!b) return;
     const i = +b.dataset.i;
     try {
       const verdict = guard.click(i, now());
+      if (wasHeld) { wasHeld = false; return; } // the finger lifting after a long press
       if (b.disabled) return;
       if (verdict === 'run') current[i]?.go(); // 'changed' was announced on pointerup
     } finally {

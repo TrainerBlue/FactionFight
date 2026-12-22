@@ -38,11 +38,11 @@ Linker). The other 4 have one.
 | T2 | Upgrade a T1 building with gold | about 5 | stronger unit, longer timer |
 | T3 | Upgrade a T2 building with gold | 1–2 | elite or signature unit |
 | Support buildings | Build with gold | 1–2 | support buildings carry the faction's flavour (auras, healing, abilities) |
-| Treasure Box | Universal | 1 type | same for everyone |
+| Treasure Box, Strike Beacon | Universal | 1 type each | same for everyone |
 | Legendary | Costs 1 food | 1 | faction-unique |
 
-Decided for the first playable version of each faction: 6 T1, 1 support, the box and 1 legendary to
-place (9 buildings), plus 4 T2 and 1 T3 upgrades; 12 unit types. Later about 15–17 buildings.
+Decided for the first playable version of each faction: 6 T1, 1 support, the box, the Strike Beacon
+and 1 legendary to place (10 buildings), plus 4 T2 and 1 T3 upgrades; 12 unit types. Later about 15–17 buildings.
 
 **Universal roles** (every faction has its own themed version of each)
 
@@ -52,7 +52,7 @@ place (9 buildings), plus 4 T2 and 1 T3 upgrades; 12 unit types. Later about 15�
 | Ranged | Pierce | Medium | shoots ground and air | Caster, Flyer, swarms (Light) |
 | Caster | Magic | Light | ranged damage, sometimes an ability | Line, Siege (Heavy) |
 | Flyer | Pierce or Magic | Light, flying | melee can't hit it | depends on attack |
-| Siege | Siege, long range, ground only | Heavy | breaks buildings and towers | Fortified |
+| Siege | Siege, splash, ground only; has to come within tower range | Heavy | breaks buildings and towers | Fortified |
 
 Towers are not a faction role: each side has two fixed ones in the lane, the same for everyone
 (`TOWER` in `src/rules.js`). Ranged, Caster, Flyer and the towers hit air; Line and Siege do not,
@@ -82,17 +82,19 @@ the tables): armies fight in the real simulation, starting in their own build gr
 layouts with sides swapped.
 
 1. **Value per gold:** with the type table switched off, every pair of unit types breaks even
-   within 0.88–1.14 times each other's gold. Exception by design: **splash against unit size.**
+   within 0.85–1.25 times each other's gold (the average of each type is within 3%). Front-line
+   units then get 15% more HP and damage and ranged units 10% less, because in a match units arrive
+   a few at a time (README, Tuning notes); the check divides that out. Exception by design: **splash against unit size.**
    Splash is worth more against many cheap units and less against a few big ones (Soldiers need
-   about 1.4 times the gold against a Magus or Catapult army; a Champion needs about 0.6 times),
+   about 1.3–1.4 times the gold against a Magus or Catapult army; a Champion needs about 0.7 times),
    so pairs with splash only need to fall within 0.5–1.6. Melee against flyers is left out: not
    being hittable is the flyer's edge, and Ranged is its counter.
 2. **The type table decides:** each counter (Line > Ranged > Caster > Line, at both tiers) wins
-   at equal gold and still wins against 1.5 times the gold, but not 3 times. Ranged against
-   flyers: 1.25 times. Measured now: 1.6–2.1 times, and 1.35 against flyers.
+   at equal gold and still wins against 1.25 times the gold, but not 3 times. Ranged against
+   flyers: 1.1 times. Measured now: 1.4–2.3 times, and 1.2–1.3 against flyers.
 3. **Tiers:** an upgraded unit breaks even with the one it replaces within 0.85–1.2.
 4. **No unit type beats every other one,** and with mixes: an all-round army holds against every
-   one-type army, and each two-role mix has an answering mix that beats it.
+   one-type army, and each two-role mix has another army that beats it.
 
 A faction's version of a role can trade stats (for example +25% HP for −20% damage, or +40% cost
 for +40% stats) as long as it still passes. Traits that break this on purpose are paid for
@@ -137,7 +139,7 @@ are in [`open-questions.md`](open-questions.md), section B. Clockwork is built; 
 | Flyer | Gyro Hangar: Gyrocopter |
 | Unique | Horse Yard: Trojan Horse |
 | Legendary | Engine Hall: The Great Engine |
-| Other | Scrapyard, Treasure Box |
+| Other | Scrapyard, Treasure Box, Strike Beacon |
 
 Two changes from the first plan, both because measuring showed the trait did nothing (it won no
 more matches than Clockwork without it): scrap was taken whole by the first scratched unit, which

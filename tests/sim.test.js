@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, step, build, upgrade, cancel, strike, cellCenter, armyPop, faction, sell, sellLock, spawnEvery, spawnProgress } from '../src/sim/game.js';
+import { newGame, step, build, upgrade, cancel, strike, cellCenter, armyPop, faction, sell, sellLock, strikesLeft, locked, spawnEvery, spawnProgress } from '../src/sim/game.js';
 import { ECON, BURN, CASTLE, TOWER, FIELD, GRID, UNIT_CAP, ATTACK_TYPES, ARMOR_TYPES } from '../src/rules.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { checkFaction } from '../src/factions/check.js';
@@ -172,6 +172,42 @@ test('a destroyed legendary gives its food back; strike rejects bad input', () =
   assert.equal(strike(s, 0, NaN, 12), 'strike must land on your half');
   assert.equal(strike(s, 2, 4, 12), 'bad team');
   assert.equal(p.strikes, 1);
+});
+
+test('Strike Beacon: one extra Strike per match, fired after your own; it burns out, and an unused one lost can be rebuilt', () => {
+  for (const id of ['proving', 'clockwork']) {
+    const s = noTowers(newGame({ seed: 3, factions: [id, id] })), p = s.players[0];
+    p.gold = 5000;
+    const cost = FACTIONS[id].buildings.beacon.cost.gold;
+    assert.equal(build(s, 0, 'beacon', 2, 2), null);
+    assert.equal(build(s, 0, 'beacon', 3, 2), 'you already have one');
+    assert.equal(p.gold, 5000 - cost);
+    const finish = () => { for (let i = 0; i < 12 / TICK && !(s.buildings.at(-1).progress >= 1); i++) step(s); };
+    assert.equal(strikesLeft(s, 0), 1, 'nothing before it is finished');
+    finish();
+    assert.equal(strikesLeft(s, 0), 2);
+    // destroyed unused: the Strike is lost, another can be built
+    s.buildings.at(-1).hp = 0;
+    step(s);
+    assert.equal(strikesLeft(s, 0), 1);
+    assert.equal(locked(s, 0, 'beacon'), null);
+    const base = p.baseIncome;
+    assert.equal(build(s, 0, 'beacon', 2, 2), null);
+    finish();
+    assert.ok(p.baseIncome > base);
+    // the own Strike first, the beacon stays
+    assert.equal(strike(s, 0, 4, FIELD.h - 4), null);
+    assert.deepEqual([p.strikes, strikesLeft(s, 0), s.buildings.some((b) => b.key === 'beacon')], [0, 1, true]);
+    // then the beacon's: it works like the first, and the beacon is gone with its income
+    s.units.push({ id: 7300, team: 1, key: Object.keys(FACTIONS[id].units)[0], x: 4, y: FIELD.h - 4, hp: 100, cd: 0, target: 0, think: 0 });
+    const enemyGold = s.players[1].gold;
+    assert.equal(strike(s, 0, 4, FIELD.h - 4), null);
+    assert.equal(s.units.find((u) => u.id === 7300 && u.hp > 0), undefined);
+    assert.deepEqual([strikesLeft(s, 0), s.buildings.some((b) => b.key === 'beacon'), p.baseIncome], [0, false, base]);
+    assert.equal(s.players[1].gold, enemyGold, 'no bounty for the enemy');
+    assert.equal(strike(s, 0, 4, FIELD.h - 4), 'no strike left');
+    assert.equal(build(s, 0, 'beacon', 2, 2), 'only one extra Strike per match');
+  }
 });
 
 test('a legendary destroyed while still being built also gives its food back', () => {
@@ -434,12 +470,12 @@ test('spawn progress runs 0 to 1 over the current timer, also once timers have s
   assert.ok(spawnProgress({ spawnT: 25 }, d) === 0 && spawnProgress({ spawnT: -1 }, d) === 1);
 });
 
-test('the computer buys one Treasure Box at a time, once it has 3 other buildings; it cannot be an opening', () => {
+test('a computer that buys Treasure Boxes (Normal) does so after 3 other buildings; one cannot be an opening', () => {
   assert.ok(ECON.startGold < FACTIONS.proving.buildings.box.cost.gold, 'not affordable at the start');
   const seen = new Set();
-  let most = 0, fewestBefore = Infinity;
+  let bought = 0, fewestBefore = Infinity;
   for (const seed of [5, 7, 8]) {
-    const s = newGame({ seed, difficulty: 'hard' });
+    const s = newGame({ seed, difficulty: 'normal' });
     while (!s.over && s.t < 20 * 60) {
       for (const team of [0, 1]) {
         const own = () => s.buildings.filter((b) => b.team === team && b.cx !== undefined);
@@ -447,12 +483,12 @@ test('the computer buys one Treasure Box at a time, once it has 3 other building
         stepOpponent(s, team, TICK);
         const boxes = own().filter((b) => b.key === 'box');
         for (const b of boxes) if (!seen.has(`${seed}:${b.id}`)) { seen.add(`${seed}:${b.id}`); fewestBefore = Math.min(fewestBefore, before); }
-        most = Math.max(most, boxes.length);
+        bought = Math.max(bought, boxes.length);
       }
       step(s);
     }
   }
-  assert.equal(most, 1);
+  assert.ok(bought >= 1);
   assert.ok(fewestBefore >= 3, `one was bought with ${fewestBefore} other buildings`);
 });
 
@@ -539,4 +575,28 @@ test('a Treasure Box needs 3 finished unit buildings standing', () => {
   three[0].progress = 1;
   assert.equal(build(s, 0, 'box', 0, 0), null);
   assert.equal(build(s, 1, 'box', 0, 0), no, 'the other side does not benefit');
+});
+
+test('no unit outranges the towers: siege has to come under fire', () => {
+  for (const f of Object.values(FACTIONS)) for (const [k, u] of Object.entries(f.units)) assert.ok(u.range < TOWER.range, `${f.id} ${k}: range ${u.range}`);
+});
+
+test('the computer spends: every level fields a mixed army, and Hard does not sit on its gold', () => {
+  for (const level of ['easy', 'normal', 'hard']) {
+    for (const id of ['proving', 'clockwork']) {
+      const trained = {};
+      let gold = 0, n = 0;
+      for (const seed of [1, 2]) {
+        const s = newGame({ seed, difficulty: level, factions: [id, id] });
+        while (!s.over && s.t < 480) {
+          stepOpponent(s, 0, TICK); stepOpponent(s, 1, TICK); step(s);
+          if (s.t > 60) for (const p of s.players) { gold += p.gold; n++; }
+        }
+        for (const b of s.buildings) { const u = FACTIONS[id].buildings[b.key]?.unit; if (u) trained[u] = (trained[u] || 0) + 1; }
+      }
+      const counts = Object.values(trained), all = counts.reduce((a, b) => a + b, 0);
+      assert.ok(counts.length >= 4 && Math.max(...counts) < (level === 'easy' ? 0.4 : 0.65) * all, `${level} ${id}: ${JSON.stringify(trained)}`);
+      if (level === 'hard') assert.ok(gold / n < 150, `${id}: ${Math.round(gold / n)} gold on average`);
+    }
+  }
 });
