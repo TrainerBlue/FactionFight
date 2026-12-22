@@ -16,7 +16,7 @@ const armorColor = (armor) => ATK[ATTACK_TYPES.find((a) => counters(a, armor))] 
 /** A unit's attack and armor type at a glance: a coloured dot and a coloured shield, each with its
  *  name. A carrier shows the attack of what it lets out. */
 export function typeChips(d, units = {}) {
-  const atk = d.spill ? units[d.spill.unit].atk : d.atk;
+  const out = d.spill || d.brood, atk = out ? units[out.unit].atk : d.atk;
   return `<span class="ty"><i class="at" style="background:${ATK[atk]}"></i>${LABEL[atk]}<i class="ar" style="background:${armorColor(d.armor)}"></i>${LABEL[d.armor]}</span>`;
 }
 
@@ -57,6 +57,8 @@ export function abilityText(d, units = {}) {
   const say = [];
   if (d.hunt === 'backrow') say.push('Goes for ranged units, casters and siege first.');
   if (d.hunt === 'buildings') say.push('Ignores units and heads for buildings and towers.');
+  if (d.standoff) say.push(`Stops ${d.standoff} cells short of enemy units.`);
+  if (d.brood) say.push(`While enemies are near it lets out a ${units[d.brood.unit].name} every ${d.brood.every} s (${unitStats(units[d.brood.unit])}). Destroyed, it lets out none.`);
   if (d.spill) say.push(`Opens at the first building it reaches, or when destroyed, and lets out ${d.spill.count} ${units[d.spill.unit].name}s (${unitStats(units[d.spill.unit])}).`);
   else if (d.selfDestruct) say.push('Runs at the nearest enemy and blows up; shoot it first and it does nothing.');
   if (d.hunt === 'backrow-only') say.push('Attacks only ranged units, casters, siege and buildings.');
@@ -109,7 +111,7 @@ export function buildSummary(s, team, key) {
   if (d.box) return `<b>${d.name}</b>: +${Math.round(ECON.box.first * 100)}% income, less for each more. Needs ${ECON.box.needs} finished unit buildings.`;
   if (d.strike) return `<b>${d.name}</b>: one extra Strike, once per match.`;
   if (!u) return `<b>${d.name}</b>: ${purpose(f, d).split('. ')[0]}.`;
-  const fight = u.dmg ? `${u.dmg} damage, range ${u.range}` : `lets out ${u.spill.count} ${f.units[u.spill.unit].name}s`;
+  const fight = u.dmg ? `${u.dmg} damage, range ${u.range}` : u.brood ? `lets out a ${f.units[u.brood.unit].name} every ${u.brood.every} s near enemies` : `lets out ${u.spill.count} ${f.units[u.spill.unit].name}s`;
   return `<b>${u.name}</b>: ${u.hp} HP, ${fight}, ${d.legendary ? `one at a time, ${spawnEvery(s, d)}s to train` : rhythm(s, d)}.`;
 }
 

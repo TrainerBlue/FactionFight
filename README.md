@@ -17,7 +17,7 @@ No build step. Serve the folder and open it:
 npm run serve        # python3 -m http.server 8080
 # open http://localhost:8080
 npm test             # rules, commands, mechanics, every faction's data, the computer, balance of units, dock tap safety, assets
-npm run test:balance # can every plan and every upgrade rush of every faction be beaten? (about 5 minutes)
+npm run test:balance # can every plan and every upgrade rush of every faction be beaten? (about 9 minutes)
 npm run test:browser # the real page in Chromium and WebKit (needs Playwright and its browsers)
 npm run test:smoke   # AI-vs-AI matches drawn in Chromium and WebKit; must end exactly as in Node
 node tools/batch.mjs # AI-vs-AI match lengths for seeds 1-40 (the tuning notes below; any two factions)
@@ -112,7 +112,7 @@ generator or an artist. Sounds are catalogued but not played yet.
   start of a simulation step acts in it, so list order never decides an even fight. The engine also has
   general mechanics that factions will dress up in their own way: hiding (invisibility, burrowing) and
   detection, extra targets (splash, chain, line), shoves (pull, knockback), leaps, target preferences
-  and minimum range (docs/factions.md, "Mechanics"), and units that let others out when they fall or
+  and minimum range (docs/factions.md, "Mechanics"), units that let others out (as they walk, or when they fall) and units that
   blow themselves up.
 - **Enemy army:** with nothing selected, the dock sums up the enemy army in one line; the Enemy army
   button breaks it down: shares of their HP by attack and armor type and flying, unit types, the
@@ -210,8 +210,8 @@ seldom matters: a side is within 4 of the cap 0–1.2% of the time.
 
 **What balanced means.** Not a 50% win rate. A faction is balanced if it can win by playing to its
 strengths and to the other's weaknesses, and if nothing it does beats everything the other can do.
-`npm run test:balance` checks that for every pair of factions, with ten fixed build orders and a few
-upgrade rushes each: every one of them loses to some plan of every faction. "Loses" means in at least 12
+`npm run test:balance` checks that for every pair of factions, with ten fixed build orders, a few
+upgrade rushes each and Clockwork's horses-only plans: every one of them loses to some plan of every faction. "Loses" means in at least 12
 of 20 matches on seeds that were not used to find the answer. It passes. One rush is close: Sporadia
 upgrading its first Mold Pool at once beats almost everything of Clockwork's; the best answer found
 (`RrRRR/RRR`, one early upgrade and then Rivet Shops only) wins 72% of 40.
@@ -265,7 +265,9 @@ against one that may.
 
 **Clockwork.** Each unit was first priced like the others, against Proving Grounds with the type
 table and Salvage off (`node tools/calibrate.mjs clockwork`), then cut to pay for Salvage: HP and
-damage by 7–10%, casters 15–18%, siege hardly at all. An all-magic army is its counter.
+damage by 7–10%, casters 15–18%, siege hardly at all. An all-magic army is its counter. The Trojan Horse
+is a walking trainer: a plan with a Horse Yard as every fourth or fifth building wins 53% against the ten
+plans of each faction, the same as with a Foundry in its place (54%); plans of nothing but horses 52%.
 
 **Sporadia.** Priced the same way with Division off, then HP and damage cut by 18% on every unit to pay
 for Division, which is worth 1.2 to 1.45 times the gold.
@@ -303,7 +305,8 @@ matches), and `node tools/ladder.mjs <a> <b>` against another level (50 matches)
 Hard has most trouble with openings that put siege or casters into a front line and Ranged (`LSR/LRCS`
 44%, `LLRC/LRCU` 61%). Left to its scoring, it built no flyers and no Trojan Horse; a small bonus for
 flyers and one horse yard once it has 8 buildings changed that at no measurable cost (51% and 47% against
-the version without). More horses than one made it lose more. In a mirror match both computers see the
+the version without). That was measured with the horse as it was before it became a walking trainer; the
+computer still builds one yard. In a mirror match both computers see the
 same things and the side that thinks first has an edge, so every comparison here plays both seats.
 
 **Treasure Box and Strike Beacon.** A Hard computer that buys one box as soon as it can, against one

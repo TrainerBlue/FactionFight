@@ -21,6 +21,7 @@ const UNIT = {
   hide: (v) => shaped(v, { reveal: oneOf('attack', 'surface'), passUnder: bool, areaSafe: bool }, ['reveal']),
   hunt: oneOf('backrow', 'backrow-only', 'buildings'), pick: oneOf('nearest', 'farthest', 'weakest'),
   minRange: pos, detect: pos, leap: pos,
+  brood: (v) => shaped(v, { unit: str, every: pos, within: pos }), standoff: pos,
   selfDestruct: bool, spill: (v) => shaped(v, { unit: str, count: (n) => Number.isInteger(n) && n >= 1 }),
   raise: (v) => shaped(v, { within: pos, share: num(0.01, 1), cooldown: num(0) }),
 };
@@ -67,6 +68,7 @@ export function checkFaction(f) {
     fields(`${f.id}.units.${key}`, d, UNIT);
     for (const k of REQUIRED_UNIT) if (!Object.hasOwn(d, k)) problems.push(`${f.id}.units.${key}: missing "${k}"`);
     if (d.minRange && d.minRange >= d.range) problems.push(`${f.id}.units.${key}: minRange must be below range`);
+    if (d.brood && !Object.hasOwn(f.units, d.brood.unit)) problems.push(`${f.id}.units.${key}: lets out unknown unit "${d.brood.unit}"`);
     if (d.spill) { // what comes out must exist and fit in the army cap room the unit frees
       const o = Object.hasOwn(f.units, d.spill.unit) ? f.units[d.spill.unit] : null;
       if (!o) problems.push(`${f.id}.units.${key}: spills unknown unit "${d.spill.unit}"`);

@@ -33,7 +33,7 @@ export function unitPrice(f, key) {
 // price over CAP_GOLD, a quarter more if it has an ability, to the nearest half. A full army of
 // anything without an ability is then worth about UNIT_CAP x CAP_GOLD.
 export const CAP_GOLD = 6000;
-export const hasAbility = (d) => d.role === 'caster' || !!(d.fly || d.hide || d.leap || d.shove || d.raise || d.spill);
+export const hasAbility = (d) => d.role === 'caster' || !!(d.fly || d.hide || d.leap || d.shove || d.raise || d.spill || d.brood);
 export const popFor = (f, key) => Math.max(0.5, Math.round((2 * unitPrice(f, key) * (hasAbility(f.units[key]) ? 1.25 : 1)) / CAP_GOLD) / 2);
 
 // What an open battle does not show: in a match units arrive a few at a time and towers shoot, which

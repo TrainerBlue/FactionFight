@@ -148,7 +148,7 @@ test('value per gold: with type table and trait off, each faction pays for its t
       typeBlind(() => {
         for (const k of trained(f)) {
           const u = f.units[k];
-          if (u.spill || ['siege'].includes(u.role) || Object.values(f.buildings).find((b) => b.unit === k).legendary) continue; // not worth its price in an open fight, on purpose
+          if (u.spill || u.brood || ['siege'].includes(u.role) || Object.values(f.buildings).find((b) => b.unit === k).legendary) continue; // not worth its price in an open fight, on purpose
           const foes = u.fly ? ['archer', 'adept'] : ['soldier', 'archer', 'adept'], by = evasionOf(u);
           const mean = (ratio) => foes.reduce((n, b) => n + matchup({ [k]: 1 }, { [b]: 1 }, { factionA: f.id, factionB: 'proving', ratio, seeds: 2 }).score, 0) / foes.length;
           const low = mean(lo * by * 0.93), high = mean(hi * by);

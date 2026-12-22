@@ -19,17 +19,18 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 
 ### B. Factions (details in docs/factions.md)
 
-1. **Animal Kingdom** (next): its missing units, to talk through before it is built. Proposal:
+1. **Animal Kingdom** (next): what is still missing. Proposal, with upgrades along real lines of descent
+   and ice-age forms on top (all names but your animals are mine; nothing is tested):
+   - Front line: Tapir > Rhino (they are relatives). Ranged: Porcupine > Crested Porcupine. Caster: Skunk >
+     Stink Badger. Flyer: Hawk > Eagle > Teratorn (tier 3; the other factions have theirs on the front
+     line and the caster). Siege: Gorilla, no upgrade (later: Gigantopithecus). Legendary: Mammoth.
    - Unique unit: a Panther that leaps onto the back row once (Normal attack, strong against Ranged's
-     Medium armor). No faction has an answer of that kind to mass Ranged yet. Burrowing insects would need
-     a detector in every faction first.
-   - Insects as the first front line: two cheap Stag Beetles per timer, upgrading to the Rhino.
-   - Shape: no tier 3; instead two buildings offer a choice of two upgrades (front line: Rhino or Wolf
-     Pack; caster: a splash or a single-target one). Or the same shape as the other two, with one tier 3.
-   - No armor type changed; a support building that raises Evolution's limit from 15% to 20%.
-   All names but your six animals are mine. Nothing of this is tested.
+     Medium armor). No faction has an answer of that kind to mass Ranged yet.
+   - The skunk's cloud: how long it lasts and whether clouds add up.
 2. **Tide hunters** (faction 4): the final name.
-3. **Faction 5:** theme. Two ideas are in docs/factions.md.
+3. **Faction 5:** theme. You have ideas for an insect faction and for a reptile and amphibian faction
+   (tell me when you want them written down); two older ideas are in docs/factions.md. With the tide
+   hunters that would be six factions, and walking sea creatures overlap with amphibians.
 
 ### C. Choices I made (review or override)
 
@@ -65,19 +66,13 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     not count. Tier 3 units are big: Blight Mother 13 of 50, Siege Crawler and Storm Drifter 7.5.
 15. **Units that hunt only the back row still attack buildings.** Or should they ignore those too?
 16. **Hiding and moving details** (no unit uses them yet): docs/factions.md, "Mechanics".
-17. **Clockwork's numbers and names:** scrap is shared, worth 40%, and lasts 10 s; the horse holds 4
-    Bombers, ignores units and also opens when shot down; a second Scrapyard adds nothing.
-18. **The Trojan Horse is weak, and you want it to be a walking spawn building** at the same price. Now
-    it is used up at the first building it reaches and lets out its 4 Bombers at once. Plans in which every
-    fourth or fifth building is a Horse Yard win 37%; with a Foundry in its place, 54%. Tried in a copy,
-    not in the game (300 matches a figure, about 5 points of noise):
-    - a Bomber every 4 s while enemies are near, walking in as now: 38%. It dies after 16 s with fewer than
-      3 Bombers out.
-    - the same, stopping 2 cells short of enemy units: 53-58%. It lives 25 s and lets out about 6.
-    - but only such horses and nothing else: 85% against every plan of every faction at 4 s, 19% at 8 s.
-    So it works if it stops short, and the pace (or a fixed load per horse) has to be tuned until massing
-    it can be beaten; the balance check needs a horses-only plan. Open: does a destroyed one still let
-    Bombers out? *Lean: no.*
+17. **Clockwork's numbers and names:** scrap is shared, worth 40%, and lasts 10 s; a second Scrapyard adds
+    nothing; the horse lets out Bombers while enemies are within 3.2 cells (my number).
+18. **The Trojan Horse's numbers.** Yours: stops 2 cells short, a Bomber every 6 s, 1 HP, none when
+    destroyed. Mine: a Bomber does 125 (was 160). It used to go off a little too far away and did only 65%
+    to what it ran into; with that fixed and 160, plans of nothing but horses won 74%. Now a plan with a
+    Horse Yard as every fourth or fifth building wins 53% (a Foundry in its place 54%, the old horse 37%),
+    and horses-only plans 52% on average, 70% with Rivet Gunners mixed in. Fine, or less?
 19. **Sporadia's numbers and names:** all names are mine. Its front line wears Medium armor (its one
     change); a Nursery Log makes copies 40%; a raise costs the Grave Caller 8 s; what a Strike kills
     neither splits nor gets up; a raised unit does not split.
@@ -172,11 +167,14 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
   faction, plus a trait and a unique unit. A faction may change the armor type of at most 2 roles.
 - To start with, 10 buildings to place, 5 upgrades and 12 unit types each.
 - **Clockwork:** Salvage (repair from fallen allies within 1 cell, so it fights in a tight group) and
-  the Trojan Horse with its suicide bombers.
+  the Trojan Horse, a walking spawn building: it stops 2 cells short of enemy units and lets out a suicide
+  bomber with 1 HP every 6 s; destroyed, it lets out none.
 - **Sporadia:** Division (everything but the legendary splits in two on its first death) and the raiser
   (marked enemies that die within about 3 s come back on its side at half HP; not legendaries).
-- **Animal Kingdom:** Evolution (up to about 15% less damage from the attack type that has killed the
-  most, rechecked every minute, new units only). Porcupine, poison frog, gorilla, hawk, rhino, mammoth.
+- **Animal Kingdom:** mammals and birds only. Evolution (up to about 15% less damage from the attack type
+  that has killed the most, rechecked every minute, new units only; a support building raises it to 20%).
+  Rhino, porcupine, hawk, gorilla, mammoth, and a skunk as a bulky melee caster with damage over time in an
+  area. Upgrades make evolutionary sense, and it has a tier 3. No armor type changed.
 - **Tide hunters** (faction 4): more bounty per kill, a little less building income, and a market that
   sells the enemy's unit types at a higher price; bought units keep their faction's trait. High
   risk, high reward: good only when played well.

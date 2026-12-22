@@ -362,6 +362,8 @@ function stepUnit(s, u, dt, idx, after) {
   u.think -= dt;
   if (u.dash) { dashStep(u, dt); return; } // leaping, pulled or knocked back: nothing else
   if (u.think <= 0) { pickTarget(s, u, d, idx); u.think = AI_RANGES.think; }
+  if (d.brood) brood(s, u, d, dt, after);
+  if (d.standoff && enemyWithin(s, u, d, d.standoff)) return; // keeps its distance: waits rather than walk in
 
   let t = idx.get(u.target);
   if (!t || !canTarget(s, u, d, t)) { // target gone, hidden or too close: look again now
@@ -384,6 +386,7 @@ function stepUnit(s, u, dt, idx, after) {
       if (waitingToSurface(s, u)) { after.push(() => { u.concealed = false; }); u.cd = Math.max(u.cd, HIDE.surfaceTime); return; }
       if (u.cd <= 0) {
         if (d.selfDestruct) { selfDestruct(s, u, d); return; }
+        if (!d.dmg) return; // nothing to hit with: it stands there
         attack(s, u, d, t);
         u.cd = d.cd;
         if (u.concealed) after.push(() => { u.revealT = HIDE.revealAfterAttack; });
@@ -423,6 +426,20 @@ function dashStep(u, dt) {
   u.y += u.dash.vy * k;
   u.dash.t -= k;
   if (u.dash.t <= 1e-9) u.dash = null;
+}
+
+// A walking trainer (`brood`: { unit, every, within }): while an enemy it can see, unit or building, is
+// within `within` cells, it lets out one `unit` every `every` seconds, if the army cap has room. The
+// timer only runs near enemies, so the first one comes `every` seconds after it gets there.
+function brood(s, u, d, dt, after) {
+  const b = d.brood, near = (e) => e.team !== u.team && e.hp > 0 && !isHidden(s, u.team, e) && reachTo(s, u, d, e) < b.within;
+  if (!s.units.some(near) && !s.buildings.some(near)) return;
+  u.brood = (u.brood ?? b.every) - dt;
+  if (u.brood > 1e-9) return;
+  u.brood = b.every;
+  const c = faction(s, u.team).units[b.unit];
+  if (roomFor(s, u.team, c) < 1) return;
+  after.push(() => s.units.push({ id: s.nextId++, team: u.team, key: b.unit, hp: c.hp, cd: 0, target: 0, think: 0, x: u.x, y: u.y + (u.team ? 0.4 : -0.4) }));
 }
 
 function enemyWithin(s, u, d, r) {
@@ -690,7 +707,7 @@ function raise(s, e) {
   const m = e.mark;
   if (!m || m.until < s.t || e.struck || e.gone) return;
   const by = s.units.find((u) => u.id === m.by && u.hp > 0), d = udef(s, e), from = e.from ?? s.players[e.team].faction;
-  if (!by || by.readyAt > s.t || d.spill || isLegend(FACTIONS[from], e.key) || roomFor(s, by.team, d) < 1) return;
+  if (!by || by.readyAt > s.t || d.spill || d.brood || isLegend(FACTIONS[from], e.key) || roomFor(s, by.team, d) < 1) return;
   const { share, cooldown } = udef(s, by).raise;
   const u = { id: s.nextId++, team: by.team, key: e.key, from, raised: true, x: e.x, y: e.y, hp: fullHp(s, e) * share, cd: 0.5, target: 0, think: 0 };
   if (e.copy) u.copy = e.copy;

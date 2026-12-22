@@ -157,10 +157,11 @@ not.
   second the nearest wounded ground ally within 1 cell repairs what it is missing from it; what it
   does not need stays for others. The short reach is on purpose: it makes Clockwork want to fight in
   a tight group. A unit that blew itself up leaves none.
-- **Unique unit, the Trojan Horse:** ignores units and heads for buildings and towers. At the first
-  one it reaches, or when destroyed on the way, it lets out 4 Bombers. A Bomber runs at the nearest
-  enemy and blows up (Siege splash); shot first, it does nothing. The horse takes 2 of
-  the army cap and each Bomber half, so opening never goes over it.
+- **Unique unit, the Trojan Horse** (decided): a walking spawn building. It has no attack, ignores units
+  and heads for buildings and towers, but stops 2 cells short of enemy units. While enemies are within
+  3.2 cells it lets out a Bomber every 6 s; destroyed, it lets out none. A Bomber runs at the nearest
+  enemy and blows up (Siege splash, so full damage to buildings and half to units). It has 1 HP: any
+  hit sets it off harmlessly. The horse takes 2 of the army cap and each Bomber half.
 - **Scrapyard** (support): raises the scrap's worth from 40% to 60%. A second one adds nothing.
 
 | Role | Building → unit (upgrades after the arrow) |
@@ -178,16 +179,20 @@ Why the scrap is shared and worth 40%: taken whole by the first scratched unit, 
 no difference to who won. How strong it is now: README, Tuning notes (Clockwork).
 
 ### Animal Kingdom
-- **Theme:** the balanced faction, with a bit of everything: insects (cheap and weak, so they take
-  little cap room), predators (middle), birds (flyers) and megafauna (heavy). More options than the
-  other factions, each weaker than a specialist's.
-- **Roles:** porcupine (Ranged), poison frog (Caster), gorilla throwing boulders (Siege), hawk
-  (Flyer), rhino (heavy front line), mammoth (legendary).
+- **Theme (decided):** the balanced faction: mammals and birds, with predators in the middle, birds as
+  flyers and megafauna as the heavy units. More options than the other factions, each weaker than a
+  specialist's. No insects, reptiles or amphibians: those are ideas for factions of their own.
+- **Roles (decided):** rhino (heavy front line), porcupine (Ranged), skunk (Caster), hawk (Flyer), gorilla
+  throwing boulders (Siege), mammoth (legendary).
+- **The skunk** is a melee caster: bulkier than other casters, and it deals damage over time in an area.
+  It gives up a caster's safe distance for that. Needs a new mechanic (a lingering cloud).
+- **Upgrades** follow real lines of descent, and it has a tier 3 like the others (decided).
 - **Trait, Evolution:** once a minute it looks at which attack type has killed the most of its units;
   newly trained units take less damage from that type, up to about 15%. The answer is to switch
   damage types.
-- **Not decided yet:** the unique unit, the support building, which units upgrade to what, and whether any
-  role changes armor type. A proposal is in open-questions.md, B1.
+- **Support building (decided):** raises Evolution's limit from 15% to 20%. No armor type changed.
+- **Not decided yet:** the unique unit, which line gets the tier 3, and the upgrades' names. A proposal is
+  in open-questions.md, B1.
 
 ### Measured for the trait still to build
 
@@ -206,7 +211,7 @@ submerged diver or an assassin's cloak. Factions are mostly data, so they stay c
 
 **Built** (listed on the unit card; tested with test units in `tests/backline.test.js` and
 `tests/clockwork.test.js`; `tests/sporadia.test.js` for the last two). Sporadia uses splash, Division
-and raising. Clockwork uses splash, chain, `minRange`, `hunt: 'buildings'`, `spill`, `selfDestruct` and
+and raising. Clockwork uses splash, chain, `minRange`, `hunt: 'buildings'`, `brood`, `standoff`, `selfDestruct` and
 Salvage; no unit in the game uses the others yet:
 
 | Field | Mechanic and settings |
@@ -218,6 +223,7 @@ Salvage; no unit in the game uses the others yet:
 | `leap` | **Self movement.** Once per life, jumps onto the nearest back-row enemy it may attack that is out of attack range but within this many cells (edge to edge), landing beside it; ground units do not block it. Not while waiting to surface |
 | `hunt`, `pick` | **Target preference.** `hunt: 'backrow'` prefers back-row units over anything closer; `'backrow-only'` attacks no front-line units (buildings still); `'buildings'` attacks no units at all. `pick: 'farthest'` (within range) or `'weakest'` (least HP) instead of the nearest |
 | `minRange` | **Minimum range.** Cannot hit closer than this; it holds its ground instead of walking in |
+| `brood: { unit, every, within }`, `standoff` | **A walking trainer.** While an enemy it can see is within `within` cells it lets out one `unit` every `every` seconds, if the army cap has room. `standoff`: stops while an enemy unit is within this many cells |
 | `spill: { unit, count }` | **On death, units come out** where it fell, whoever or whatever killed it. Together they may count no more toward the army cap than it did |
 | `selfDestruct` | **Its attack is itself:** at its target it goes off with its own splash, if any, and dies. The enemy gets no bounty for that |
 | faction `trait.division: { share }`, building `division` | **Splitting.** On its first death a unit becomes two copies with `share` of its HP and damage, half its bounty and half its count toward the cap. Not legendaries or raised units; a finished support building with `division` adds to the share |
@@ -262,7 +268,7 @@ which settings.
 |---|---|---|---|---|
 | **Assassin** (the genre has one: invisible, hunts the softest target) | Invisible while moving; ignores front-liners; picks light-armored, low-HP, ranged or caster targets | **Detection** (a building or unit that reveals invisible units nearby); a bodyguard | `hide` (reveal on attack), `hunt`, `pick: 'weakest'`; countered by `detect` | Open |
 | **Sniper** | Very long range; prefers back-row targets over the nearest | Fast divers or flyers that reach it; Heavy armor (Pierce does little to it) | Long `range`, `hunt: 'backrow'` | Open |
-| **Burrower** | Travels underground, cannot be hit, surfaces behind the front line | **Detection** also reveals it; splash where it surfaces; it is fragile once up | `hide` (surface, passUnder, areaSafe); countered by `detect` | Animal Kingdom (insects) |
+| **Burrower** | Travels underground, cannot be hit, surfaces behind the front line | **Detection** also reveals it; splash where it surfaces; it is fragile once up | `hide` (surface, passUnder, areaSafe); countered by `detect` | An insect faction (idea) |
 | **Leaper** | Once per life, jumps over the front line onto a back-row unit | Stuns or slows; a sturdier back row; it lands alone among enemies | `leap`, `hunt: 'backrow'` | Open |
 | **Lobber** (artillery) | Arcing shot at the farthest enemy in range; cannot hit anything closer than 2 cells | Divers that get inside its minimum range | `minRange`, `pick: 'farthest'` | Clockwork's mortars have the minimum range (1 cell), not the farthest target |
 | **Hook** | Pulls a back-row unit into its own front line | Heavy units cannot be pulled; magic resist; kill it first | Negative `shove` | Open |
@@ -291,6 +297,9 @@ hunter should be tested against both.
   they would be a bad buy. Measured below.
 
 Ideas for faction 5, not decided:
+
+- **An insect faction** and **a reptile and amphibian faction:** you have an idea for each; not written
+  down yet. With the tide hunters that makes more candidates than the five planned.
 
 - **Ember Caravan:** desert nomads on fire beasts; burn damage over time; fast and fragile.
 - **Starwatch:** astronomer-mages; economy and tech; few elite units; strongest towers.

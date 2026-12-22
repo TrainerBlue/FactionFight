@@ -34,12 +34,14 @@ const finished = (s, team, key, cx, cy) => {
   return b;
 };
 
-test('the checker knows spill, self-destruct, the trait and the support building', () => {
+test('the checker knows spill, brood, standoff, the trait and the support building', () => {
+  const { brood, standoff, ...plain } = U.horse;
   const bad = { id: 'x', name: 'X', trait: { name: 'T', salvage: { share: 0.4, reach: 1 } },
-    units: { a: { ...U.horse, spill: { unit: 'nobody', count: 2 } }, b: { ...U.horse, spill: { unit: 'c', count: 5 } }, c: U.bomber, d: { ...U.horse, spill: { unit: 'b', count: 1 } } }, buildings: {} };
+    units: { a: { ...plain, spill: { unit: 'nobody', count: 2 } }, b: { ...plain, spill: { unit: 'c', count: 5 } }, c: U.bomber, d: { ...plain, spill: { unit: 'b', count: 1 } }, e: { ...plain, brood: { unit: 'nobody', every: 6, within: 3 } }, f: { ...plain, brood: { unit: 'c', every: 0, within: 3 }, standoff: -1 } }, buildings: {} };
   assert.deepEqual(checkFaction(bad), [
     'x: bad value for "trait": {"name":"T","salvage":{"share":0.4,"reach":1}}',
     'x.units.a: spills unknown unit "nobody"', 'x.units.b: spills more pop than its own', 'x.units.d: spills a unit that spills',
+    'x.units.e: lets out unknown unit "nobody"', 'x.units.f: bad value for "brood": {"unit":"c","every":0,"within":3}', 'x.units.f: bad value for "standoff": -1',
   ]);
   assert.deepEqual(checkFaction({ id: 'y', name: 'Y', units: {}, buildings: { s: C.buildings.scrapyard } }), ['y.buildings.s: "salvage" without the trait']);
 });
@@ -103,34 +105,75 @@ test('a finished Scrapyard raises the share; a second adds nothing', () => {
   near(w.hp, 10 + U.guard.hp * more, 'used for the repair');
 });
 
-test('Trojan Horse: walks past units, opens at the first building it reaches, and pays the enemy nothing for that', () => {
+// bombers a side has let out so far, by id
+const bombers = (s, seen) => { for (const u of s.units) if (u.key === 'bomber') seen.add(u.id); return seen.size; };
+
+test('Trojan Horse: ignores units, stops 2 cells short of them, and lets out a Bomber every 6 s while enemies are near', () => {
+  const s = game();
+  const horse = put(s, 0, 'horse', 4, 12), guard = put(s, 1, 'guard', 4, 7, { cd: 99, hp: 1e6 });
+  const seen = new Set(), gap = () => Math.abs(horse.y - guard.y) - 0.2 * (U.horse.size + 1);
+  let first = 0, t = 0;
+  for (; t < 20; t += TICK) {
+    step(s);
+    guard.y = 7; // held in place
+    assert.notEqual(horse.target, guard.id, 'never targets a unit');
+    if (bombers(s, seen) && !first) first = t;
+  }
+  near(Math.round(gap() * 10) / 10, U.horse.standoff, 'stopped at its distance');
+  const arrive = (5 - 0.2 * (U.horse.size + 1) - U.horse.brood.within) / (U.horse.speed * 0.75);
+  assert.ok(Math.abs(first - (arrive + U.horse.brood.every)) < 0.2, `first Bomber one timer after enemies came near (${first.toFixed(2)})`);
+  assert.equal(seen.size, Math.floor((20 - arrive) / U.horse.brood.every), 'one per timer');
+  assert.ok(guard.hp < 1e6, 'they blew up on the enemy');
+  assert.ok(s.units.includes(horse) && horse.hp === U.horse.hp, 'the horse itself is not used up');
+});
+
+test('Trojan Horse: lets out nothing with no enemy near, nothing when destroyed, and nothing without room under the cap', () => {
+  const s = game();
+  const horse = put(s, 0, 'horse', 0.5, 12), seen = new Set();
+  run(s, 8);
+  assert.equal(bombers(s, seen), 0, 'nobody near');
+  const gold = s.players[1].gold;
+  kill(horse, 1);
+  step(s);
+  assert.equal(bombers(s, seen), 0, 'destroyed: none');
+  assert.ok(s.players[1].gold > gold, 'the killer is paid for the horse');
+  assert.equal(s.scrap.length, 1, 'and it leaves scrap like any machine');
+
+  const s2 = game();
+  put(s2, 0, 'horse', 4, 9.5);
+  put(s2, 1, 'guard', 4, 7, { cd: 99, hp: 1e6 });
+  for (let i = 0; i < 8; i++) put(s2, 0, 'colossus', 0.5 + i * 0.9, 21, { cd: 99 }); // 52 of 50
+  run(s2, 7);
+  assert.equal(bombers(s2, new Set()), 0, 'army cap full');
+});
+
+test('Trojan Horse: stands at an enemy building, does it no harm itself, and keeps letting out Bombers there', () => {
   const s = game();
   const cell = cellCenter(1, 4, 0);
   const b = finished(s, 1, 'foundry', 4, 0);
-  const horse = put(s, 0, 'horse', cell.x, cell.y + 3);
-  const guard = put(s, 1, 'guard', cell.x + 1.2, cell.y + 2.5, { cd: 99 });
-  const gold = s.players[1].gold, incomeT = s.players[1].incomeT;
-  let t = 0;
-  while (!s.units.some((u) => u.key === 'bomber') && t < 8) { step(s); t += TICK; assert.notEqual(horse.target, guard.id, 'never targets a unit'); }
-  assert.ok(t < 8 && t < incomeT, 'opened');
-  assert.ok(!s.units.includes(horse), 'the horse is used up');
-  assert.equal(s.units.filter((u) => u.key === 'bomber' && u.team === 0).length, U.horse.spill.count);
-  assert.ok(Math.abs(horse.y - b.y) < 1.5, 'next to the building');
-  assert.equal(s.players[1].gold, gold, 'no bounty for a horse that opened itself');
-  assert.equal(s.scrap.length, 0, 'and no scrap');
+  const horse = put(s, 0, 'horse', cell.x, cell.y + 1.5), seen = new Set(), full = b.hp = C.buildings.foundry.hp;
+  b.spawnT = 99; // trains nothing during the test
+  let hurtBefore = false;
+  for (let t = 0; t < 13; t += TICK) { step(s); if (!bombers(s, seen) && b.hp < full) hurtBefore = true; }
+  assert.ok(!hurtBefore, 'the horse has no attack');
+  assert.equal(seen.size, 2);
+  near(b.hp, full - 2 * U.bomber.dmg, 'each Bomber does its full Siege damage to the building');
+  assert.ok(Math.abs(horse.y - b.y) < 1.4 && s.units.includes(horse), 'still standing next to it');
 });
 
-test('Trojan Horse: shot down in the lane it still lets the bombers out, taking no more of the army cap', () => {
-  const s = game();
-  const horse = put(s, 0, 'horse', 0.1, 10);
-  const pop = armyPop(s, 0), gold = s.players[1].gold;
-  kill(horse, 1);
-  step(s);
-  const out = s.units.filter((u) => u.key === 'bomber');
-  assert.equal(out.length, U.horse.spill.count);
-  assert.ok(out.every((u) => u.team === 0 && u.x >= 0.1 && u.x < FIELD.w && u.hp === U.bomber.hp));
-  assert.equal(armyPop(s, 0), pop);
-  assert.ok(s.players[1].gold > gold, 'the killer is paid for the horse');
+test('spill (general mechanic, no unit uses it now): what dies lets its units out, taking no more of the army cap', () => {
+  const s = game(), { brood } = U.horse;
+  U.horse.spill = { unit: 'bomber', count: 4 };
+  delete U.horse.brood;
+  try {
+    const horse = put(s, 0, 'horse', 0.1, 10), pop = armyPop(s, 0);
+    kill(horse, 1);
+    step(s);
+    const out = s.units.filter((u) => u.key === 'bomber');
+    assert.equal(out.length, 4);
+    assert.ok(out.every((u) => u.team === 0 && u.x >= 0.1 && u.x < FIELD.w && u.hp === U.bomber.hp));
+    assert.equal(armyPop(s, 0), pop);
+  } finally { delete U.horse.spill; U.horse.brood = brood; }
 });
 
 test('a bomber blows up once: hurts enemies around it, not its own side, and dies without a bounty; shot first, it does nothing', () => {
@@ -167,7 +210,7 @@ test('Clockwork upgrades twice on the front line, and prices count the whole cha
 
 test('cards: the horse, bomber and Scrapyard say what they do; the counter list leaves out units that do not fight or cannot be trained', () => {
   const s = game();
-  assert.match(unitLine(U.horse, U), /no attack of its own.*Ignores units.*lets out 4 Bombers \(\d+ HP each, Siege \d+ splash/);
+  assert.match(unitLine(U.horse, U), /no attack of its own.*Ignores units.*Stops 2 cells short.*lets out a Bomber every 6 s \(1 HP each, Siege \d+ splash.*Destroyed, it lets out none/);
   assert.match(unitLine(U.bomber, U), /blows up/);
   assert.match(buildingLine(s, 0, 'scrapyard'), /60% of a fallen ally's HP from its scrap instead of 40%/);
   put(s, 1, 'guard', 4, 4);

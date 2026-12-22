@@ -5,7 +5,7 @@
 //                                               any plan unbeatable, and does each side have one that wins?
 //   node tools/openings.mjs rush [faction]      upgrading at once, against plans that might answer it
 //   node tools/openings.mjs check               the balance definition (docs/factions.md), all pairs: fails if
-//                                               a plan or a rush goes unbeaten (about 5 minutes; -v: the answers)
+//                                               a plan or a rush goes unbeaten (about 9 minutes; -v: the answers)
 //   node tools/openings.mjs hard|normal|easy    that level against the openings, all faction pairs
 // An opening is "first buildings/then this over and over": L front line, R ranged, C caster,
 // F flyer, S siege, H the unique unit, U upgrade the oldest building that can be. A small letter
@@ -25,6 +25,8 @@ const OPENINGS = {
 };
 // upgrades as fast as the gold allows, then a normal army; and plans to punish that with
 const RUSH = { proving: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC'], clockwork: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Lll/LRC'], sporadia: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Ccc/LRC'] };
+// one unit building and nothing else, where that could be a plan of its own
+const MASS = { clockwork: ['HHH/H', 'HHR/HR'] };
 const ANSWERS = ['RRR/RU', 'CR/CRC', 'CR/URC', 'SS/LRC', 'SLS/LRC', 'LS/LRS', 'RRC/RU', 'RCR/RCR', 'RC/RRC', 'Cc/LRC', 'Rr/RRL', 'RrRRR/RRR', 'CCL/LRC', 'LSC/SCL'];
 const AGAINST_LEVEL = ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'S/LRS', 'LSR/LRCS', 'LLRC/LRCU', 'RRL/RC', 'RRB/RUC', 'LLRB/LRCSU', 'LLR/LRU'];
 const KEYS = {
@@ -109,7 +111,7 @@ else {
   const [what = 'proving', other] = process.argv.slice(2), factions = Object.keys(OPENINGS), jobs = [];
   const list = other ? null : OPENINGS[what], rush = what === 'rush', check = what === 'check';
   if (check) for (const fa of factions) for (const fb of factions) {
-    for (const a of [...RUSH[fa], ...OPENINGS[fa]]) jobs.push({ a, fa, fb, foes: [...ANSWERS, ...OPENINGS[fb]].filter((b) => fa !== fb || a !== b) });
+    for (const a of [...RUSH[fa], ...(MASS[fa] || []), ...OPENINGS[fa]]) jobs.push({ a, fa, fb, foes: [...ANSWERS, ...OPENINGS[fb]].filter((b) => fa !== fb || a !== b) });
   } else if (rush) { for (const fa of other ? [other] : factions) for (const fb of factions) for (const a of RUSH[fa]) for (const b of ANSWERS) jobs.push({ a, b, fa, fb }); }
   else if (other) for (const a of OPENINGS[what]) for (const b of OPENINGS[other]) jobs.push({ a, b, fa: what, fb: other });
   else if (list) list.forEach((a, i) => { for (const b of list.slice(i + 1)) jobs.push({ a, b, fa: what, fb: what }); });

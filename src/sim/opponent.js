@@ -110,7 +110,7 @@ function choices(s, team, L) {
     const d = f.buildings[key];
     if (d.unit) {
       // a carrier heads for buildings only, so its matchup says little: one, once there is an army to follow
-      if (f.units[d.unit].spill && mine.length >= 8 && !has(key)) out.push({ key, score: 2 });
+      if ((f.units[d.unit].spill || f.units[d.unit].brood) && mine.length >= 8 && !has(key)) out.push({ key, score: 2 });
       else if (!d.legendary) trainer(key);
       else if (p.cheese >= (d.cost.cheese || 0) && mine.length >= 7) out.push({ key, score: 4, wait: UPGRADE_WAIT });
     } else if (d.box) {
@@ -147,7 +147,7 @@ function enemyArmy(s, team) {
 // How well a unit type of faction f trades against that army, by attack and armor type and who can
 // hit whom: damage it deals over damage it takes. Prices are even, so they do not come into it.
 function worth(f, d, foes) {
-  const hits = d.spill ? { ...f.units[d.spill.unit], armor: d.armor } : d; // a carrier fights with what it lets out
+  const out = d.spill || d.brood, hits = out ? { ...f.units[out.unit], armor: d.armor } : d; // a carrier fights with what it lets out
   let deals = FRONT_TARGET * DAMAGE[hits.atk].fortified, takes = FRONT_TARGET;
   for (const [e, share] of foes) {
     if (canHitType(hits, !!e.fly)) deals += share * DAMAGE[hits.atk][e.armor] * mitigation(e, hits.atk);
