@@ -8,25 +8,28 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 
 ### A. Game design
 
-1. **Castle shop.** The genre has a team shop of 9 items: damage and speed auras, a repair aura, a
-   lightning orb, extra food for 1500 gold, and others. Now: no shop. Add one in v1, later, or never? *Lean: later.*
-2. **Regeneration and damage ranges.** The genre gives units 0.5–3 HP/s regeneration and rolls each
+1. **Regeneration and damage ranges.** The genre gives units 0.5–3 HP/s regeneration and rolls each
    hit's damage in a range; we have neither. *Lean: neither in v1. Damage ranges add noise without
    adding a decision; regeneration can be a faction trait.*
-3. **Match format.** Now: one match, both factions chosen freely in the menu, 1 food. The genre also
+2. **Match format.** Now: one match, both factions chosen freely in the menu, 1 food. The genre also
    has rounds (2 by default), a faction draft, and buying more food. Any of these for v1?
-4. **Units walk through buildings.** In the genre buildings block movement, so placement shapes the
+3. **Units walk through buildings.** In the genre buildings block movement, so placement shapes the
    lane, and a player can even wall in their own units. Fine for v1, or must units path around
    buildings? If so: walls allowed or not?
 
 ### B. Factions (details in docs/factions.md)
 
-1. **Animal Kingdom** (next): start building it now, or play Sporadia and the new prices first? *Lean: play
-   first, because of C13.* Before it is built it also needs a unique unit, a support building, its
-   upgrades, and which role (if any) changes armor type. I will propose these.
-2. **"Killing" buildings** (the genre's kind that bombards the enemy base): in v1? *Lean: no.*
-3. **Tide hunters** (faction 4): the final name.
-4. **Faction 5:** theme. Two ideas are in docs/factions.md.
+1. **Animal Kingdom** (next): its missing units, to talk through before it is built. Proposal:
+   - Unique unit: a Panther that leaps onto the back row once (Normal attack, strong against Ranged's
+     Medium armor). No faction has an answer of that kind to mass Ranged yet. Burrowing insects would need
+     a detector in every faction first.
+   - Insects as the first front line: two cheap Stag Beetles per timer, upgrading to the Rhino.
+   - Shape: no tier 3; instead two buildings offer a choice of two upgrades (front line: Rhino or Wolf
+     Pack; caster: a splash or a single-target one). Or the same shape as the other two, with one tier 3.
+   - No armor type changed; a support building that raises Evolution's limit from 15% to 20%.
+   All names but your six animals are mine. Nothing of this is tested.
+2. **Tide hunters** (faction 4): the final name.
+3. **Faction 5:** theme. Two ideas are in docs/factions.md.
 
 ### C. Choices I made (review or override)
 
@@ -64,9 +67,17 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 16. **Hiding and moving details** (no unit uses them yet): docs/factions.md, "Mechanics".
 17. **Clockwork's numbers and names:** scrap is shared, worth 40%, and lasts 10 s; the horse holds 4
     Bombers, ignores units and also opens when shot down; a second Scrapyard adds nothing.
-18. **The Trojan Horse is a little weak.** The same plan with a horse in it wins about 7 points less than
-    without, and a computer that builds several loses more. Make it cheaper or stronger, or leave it as a
-    trick for the right moment? *Lean: cheaper.*
+18. **The Trojan Horse is weak, and you want it to be a walking spawn building** at the same price. Now
+    it is used up at the first building it reaches and lets out its 4 Bombers at once. Plans in which every
+    fourth or fifth building is a Horse Yard win 37%; with a Foundry in its place, 54%. Tried in a copy,
+    not in the game (300 matches a figure, about 5 points of noise):
+    - a Bomber every 4 s while enemies are near, walking in as now: 38%. It dies after 16 s with fewer than
+      3 Bombers out.
+    - the same, stopping 2 cells short of enemy units: 53-58%. It lives 25 s and lets out about 6.
+    - but only such horses and nothing else: 85% against every plan of every faction at 4 s, 19% at 8 s.
+    So it works if it stops short, and the pace (or a fixed load per horse) has to be tuned until massing
+    it can be beaten; the balance check needs a horses-only plan. Open: does a destroyed one still let
+    Bombers out? *Lean: no.*
 19. **Sporadia's numbers and names:** all names are mine. Its front line wears Medium armor (its one
     change); a Nursery Log makes copies 40%; a raise costs the Grave Caller 8 s; what a Strike kills
     neither splits nor gets up; a raised unit does not split.
@@ -125,6 +136,10 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 - Selling pays half the gold, not within 5 s of damage, no bounty for the enemy.
 - Strike Beacon: a building that gives an additional Strike.
 - A full-screen button, where the browser allows it.
+- Not in v1, maybe later: a castle shop (the genre's sells team-wide damage and speed boosts for the rest
+  of the match, 30-second double and quadruple damage, building repair, and food for a second legendary).
+  Later or never: buildings that bombard the enemy base (the genre has them: Artillery does 300-400 siege
+  damage every 12 s inside the enemy base).
 - An enemy army summary for now; later, scouting should be a skill, so it already depends on what you
   can see.
 
@@ -163,7 +178,7 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 - **Animal Kingdom:** Evolution (up to about 15% less damage from the attack type that has killed the
   most, rechecked every minute, new units only). Porcupine, poison frog, gorilla, hawk, rhino, mammoth.
 - **Tide hunters** (faction 4): more bounty per kill, a little less building income, and a market that
-  sells the enemy's unit types at a higher price; bought units do not bring their faction's trait. High
+  sells the enemy's unit types at a higher price; bought units keep their faction's trait. High
   risk, high reward: good only when played well.
 
 ### Genre rules adopted from its source code

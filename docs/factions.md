@@ -187,7 +187,7 @@ no difference to who won. How strong it is now: README, Tuning notes (Clockwork)
   newly trained units take less damage from that type, up to about 15%. The answer is to switch
   damage types.
 - **Not decided yet:** the unique unit, the support building, which units upgrade to what, and whether any
-  role changes armor type (open-questions.md, B1).
+  role changes armor type. A proposal is in open-questions.md, B1.
 
 ### Measured for the trait still to build
 
@@ -286,8 +286,9 @@ hunter should be tested against both.
   good only when played well, and otherwise they should lose. **Trait:** more bounty per kill, paid
   for with a little less building income. **Unique building,** in place of a unique unit: a market
   that sells the enemy's unit types (those it has a finished building for, no legendaries) for more
-  than the enemy pays, limited by a cooldown and the army cap. A bought unit does not bring its
-  faction's trait: a bought Capling does not split. Measured below.
+  than the enemy pays, limited by a cooldown and the army cap. A bought unit keeps its
+  faction's trait: a bought Capling splits. Their stats were cut to pay for that trait, so without it
+  they would be a bad buy. Measured below.
 
 Ideas for faction 5, not decided:
 
