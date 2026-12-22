@@ -24,14 +24,15 @@ export const CASTLE_POS = [{ x: FIELD.w / 2, y: FIELD.h - 0.85 }, { x: FIELD.w /
 export const CASTLE = { hp: 8000, regen: 3, armor: 'fortified', w: 2.2, h: 1.2 };
 
 // Two fixed towers per side, on the lane's centre line: nobody builds them, and a destroyed one is
-// gone for good. The outer one stands 2 cells back from the middle line, the inner one 1 cell in
-// front of the build grid. They are the same for every faction and pay no bounty.
+// gone for good. The outer one stands 2 cells back from the middle line. The inner one is the last
+// resort, one row in front of the castle: it stands in the build grid and takes up the two middle
+// squares of the third row until it falls. The same for every faction; they pay no bounty.
 export const TOWER = {
   name: 'Tower', kind: 'tower', armor: 'fortified', hp: 2200, atk: 'pierce', dmg: 45, cd: 1, range: 2.6, air: true,
 };
 export const TOWER_POS = [
-  [FIELD.h / 2 + 2, FRONT[0] - 1],
-  [FIELD.h / 2 - 2, FRONT[1] + 1],
+  [FIELD.h / 2 + 2, GRID_Y[0](2) + 0.5],
+  [FIELD.h / 2 - 2, GRID_Y[1](2) - 0.5],
 ].map((ys) => ys.map((y) => ({ x: FIELD.w / 2, y })));
 
 // From `start` seconds on, every finished building, tower and castle burns: it loses health
@@ -49,10 +50,11 @@ export const ECON = {
   // share of a building's gold cost added to base income when it is finished.
   // econ (Treasure Box) 0 (genre: 1.2%): its price would make a flat share a huge opening income.
   incomePct: { trainer: 0.02, siege: 0.018, support: 0.012, econ: 0 },
-  // The first box adds 100% (genre: 25%), each later one 15% less than the one before. At its 600
-  // gold price that is an even trade early on, and too late to pay back after about 6 buildings
-  // (README, Tuning notes).
-  box: { first: 1, decay: 0.15 },
+  // The first box adds 125% (genre: 25%), each later one 15% less than the one before. At its 600
+  // gold price that is an even trade as soon as it unlocks, and too late to pay back after about 6
+  // buildings (README, Tuning notes).
+  // needs: finished unit buildings you must have standing before you can build one.
+  box: { first: 1.25, decay: 0.15, needs: 3 },
   tax: { band: 25, step: 0.1, max: 0.8 },
   firstBuildBonus: [20, 15],
 };

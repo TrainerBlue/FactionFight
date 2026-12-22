@@ -2,7 +2,7 @@
 // the same information (the visible armies), with no resource bonus.
 
 import { GRID, DAMAGE, FIELD } from '../rules.js';
-import { faction, build, upgrade, strike, canAfford, buildingAt, bdef, udef, len, isHidden, isFixed } from './game.js';
+import { faction, build, upgrade, strike, canAfford, buildingAt, bdef, udef, len, isHidden, isFixed, locked } from './game.js';
 import { rng } from './rng.js';
 
 // Hard plays the strongest settings found in AI-vs-AI testing. Easier levels play the same way but
@@ -67,7 +67,7 @@ function choosePlan(s, team, L, enemyUnits) {
   const mine = s.buildings.filter((b) => b.team === team && !isFixed(b));
   const count = (kind) => mine.filter((b) => bdef(s, b).kind === kind).length;
   const keys = f.buildOrder;
-  const gridFull = mine.length >= GRID.cols * GRID.rows;
+  const gridFull = !freeCells(s, team).length;
   const upgradePlan = () => {
     const up = mine.filter((b) => b.progress >= 1 && !b.upgrading && bdef(s, b).upgrades?.length);
     if (!up.length) return null;
@@ -79,7 +79,7 @@ function choosePlan(s, team, L, enemyUnits) {
 
   // economy: one Treasure Box after a few buildings (after about 6 it comes too late to pay back)
   const boxKey = keys.find((k) => f.buildings[k].box);
-  if (boxKey && count('econ') === 0 && mine.length >= L.boxAt) return { key: boxKey };
+  if (boxKey && count('econ') === 0 && mine.length >= L.boxAt && !locked(s, team, boxKey)) return { key: boxKey };
 
   // legendary once the base is established
   const legKey = keys.find((k) => f.buildings[k].legendary);
@@ -110,10 +110,15 @@ function choosePlan(s, team, L, enemyUnits) {
   return best ? { key: best } : null;
 }
 
-function pickCell(s, team, d) {
+function freeCells(s, team) {
   const free = [];
   for (let cy = 0; cy < GRID.rows; cy++)
     for (let cx = 0; cx < GRID.cols; cx++) if (!buildingAt(s, team, cx, cy)) free.push({ cx, cy });
+  return free;
+}
+
+function pickCell(s, team, d) {
+  const free = freeCells(s, team);
   if (!free.length) return null;
   // boxes go far back, the rest in the middle rows near the centre
   const want = d.box ? GRID.rows - 1 : 1.5;

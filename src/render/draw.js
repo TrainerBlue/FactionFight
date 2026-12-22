@@ -4,7 +4,7 @@
 // always drawn here.
 
 import { FIELD, GRID, CASTLE, CASTLE_POS, TOWER, STRIKE, UPGRADE_TIME } from '../rules.js';
-import { bdef, udef, faction, cellCenter, unitRadius, seenUnits, isCloaked, spawnProgress } from '../sim/game.js';
+import { bdef, udef, faction, cellCenter, buildingAt, unitRadius, seenUnits, isCloaked, spawnProgress } from '../sim/game.js';
 import { TEAM, TEAM_DARK, ATK, TEXT, GOLD } from './palette.js';
 import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape } from './procedural.js';
 import { drawSprite, drawField } from './sprites.js';
@@ -33,6 +33,7 @@ export function draw(ctx, v, s, ui) {
   // grids
   for (const team of [0, 1]) {
     for (let cy = 0; cy < GRID.rows; cy++) for (let cx = 0; cx < GRID.cols; cx++) {
+      if (buildingAt(s, team, cx, cy)?.tower) continue; // the inner tower's squares
       const c = cellCenter(team, cx, cy);
       const [x, y] = v.toScreen(c.x, c.y);
       ctx.strokeStyle = team === 0 ? 'rgba(220,240,255,0.28)' : 'rgba(255,220,220,0.12)';

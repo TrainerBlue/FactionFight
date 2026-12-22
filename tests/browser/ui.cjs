@@ -203,6 +203,45 @@ async function run(engine, url) {
     await r.ctx.close();
   });
 
+  await check('full screen: shown where the browser allows it, toggles, and is hidden where it is forbidden', async () => {
+    const { ctx, p } = await open({ viewport: { width: 1100, height: 700 } });
+    const allowed = await p.evaluate(() => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled));
+    const full = () => p.evaluate(() => !!(document.fullscreenElement || document.webkitFullscreenElement));
+    assert.equal(await p.isVisible('#fsMenu'), allowed);
+    if (engine === 'chromium') assert.ok(allowed, 'Chromium allows it, so the rest is really tested there');
+    if (allowed) {
+      await p.click('#fsMenu'); await wait(p, 400);
+      assert.equal(await full(), true, 'from the menu');
+      assert.equal(await p.textContent('#fsMenu'), 'Exit full screen');
+      await p.click('#ovButtons button'); await wait(p, 200);
+      await p.click('#fsBtn'); await wait(p, 400);
+      assert.equal(await full(), false, 'and out again from the top bar');
+      assert.equal(await p.evaluate(() => document.getElementById('overlay').hidden), true, 'the match goes on');
+    }
+    assert.deepEqual(p.errs, []);
+    // inside a frame that does not allow it, no button that cannot work (WebKit logs an error there
+    // for merely asking whether it is allowed, so page errors are checked above)
+    await p.evaluate(() => { const f = document.createElement('iframe'); f.src = location.href; f.allow = "fullscreen 'none'"; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:99'; document.body.append(f); });
+    const fr = p.frameLocator('iframe');
+    await fr.locator('#ovButtons button').waitFor();
+    for (const id of ['#fsMenu', '#fsBtn']) assert.equal(await fr.locator(id).isVisible(), false, `${id} hidden`);
+    await ctx.close();
+  });
+
+  await check('a Treasure Box is locked in the dock until 3 unit buildings are finished', async () => {
+    const { ctx, p } = await open();
+    await p.click('#ovButtons button'); await wait(p, 200);
+    await p.mouse.click(...(await cellXY(p, 1, 0))); await wait(p, 150);
+    const at = await btn(p, 'Treasure Box');
+    await p.mouse.click(...at); await wait(p, 450);
+    assert.match(await info(p), /Needs 3 finished unit buildings first/);
+    assert.match(await p.locator('#actions .act', { hasText: 'Treasure Box' }).textContent(), /Locked/);
+    await p.mouse.click(...at); await wait(p, 150);
+    assert.match(await p.textContent('#toast'), /^Needs 3 finished unit buildings first/);
+    assert.deepEqual(p.errs, []);
+    await ctx.close();
+  });
+
   await check('the dock summarises the enemy army and opens a full breakdown', async () => {
     const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
     const { ctx, p } = await open({}, hot);

@@ -72,7 +72,7 @@ export function buildingLine(s, team, key) {
   if (d.box) gains.push('income ×');
   let what = '';
   if (d.unit) what = `every ${spawnEvery(s, d)}s${d.count > 1 ? ` ×${d.count}` : ''} → ${unitLine(f.units[d.unit])}`;
-  else if (d.box) what = `Multiplies your income: +${Math.round(ECON.box.first * 100)}% for the first box, a little less for each one after.`;
+  else if (d.box) what = `Multiplies your income: +${Math.round(ECON.box.first * 100)}% for the first box, a little less for each one after. Needs ${ECON.box.needs} finished unit buildings first.`;
   return `<b>${d.name}</b>${d.legendary ? ' (legendary, uses food)' : ''}: ${what} ${gains.length ? `<span style="color:var(--gold)">${gains.join(', ')}.</span>` : ''}`;
 }
 

@@ -12,7 +12,7 @@ import { rng } from './rng.js';
 
 export const BUILDING_R = 0.42;
 // Bump when saved matches can no longer be restored (renamed keys, new state shape).
-export const STATE_VERSION = 4; // 4: fixed towers
+export const STATE_VERSION = 5; // 5: inner tower inside the build grid
 const CASTLE_R = 0.95;
 
 export function newGame({ seed = Date.now() % 2147483647, factions = ['proving', 'proving'], difficulty = 'normal' } = {}) {
@@ -88,8 +88,12 @@ export function cellAt(team, x, y) {
   return null;
 }
 
-export const buildingAt = (s, team, cx, cy) =>
-  s.buildings.find((b) => b.team === team && b.cx === cx && b.cy === cy);
+// what stands on a square of a team's grid: a building, or the fixed tower inside the grid
+export function buildingAt(s, team, cx, cy) {
+  const c = cellCenter(team, cx, cy);
+  return s.buildings.find((b) => b.team === team && (b.cx === cx && b.cy === cy
+    || b.tower && Math.abs(b.x - c.x) <= 0.5 && Math.abs(b.y - c.y) <= 0.5));
+}
 
 function index(s) {
   const m = new Map();
@@ -631,6 +635,13 @@ function invest(b, cost, sign) {
   for (const k of ['gold', 'cheese']) if (cost[k]) b.invested[k] = (b.invested[k] || 0) + sign * cost[k];
 }
 
+// Why a team may not build this type yet, or null. A Treasure Box needs finished unit buildings first.
+export function locked(s, team, key) {
+  if (!faction(s, team).buildings[key].box) return null;
+  const n = s.buildings.filter((b) => b.team === team && b.progress >= 1 && bdef(s, b).unit).length;
+  return n < ECON.box.needs ? `needs ${ECON.box.needs} finished unit buildings first` : null;
+}
+
 export function build(s, team, key, cx, cy) {
   if (team !== 0 && team !== 1) return 'bad team';
   const p = s.players[team], defs = faction(s, team).buildings;
@@ -638,6 +649,8 @@ export function build(s, team, key, cx, cy) {
   if (s.over || !d || d.upgradeOnly) return 'unknown building';
   if (!Number.isInteger(cx) || !Number.isInteger(cy) || cx < 0 || cx >= GRID.cols || cy < 0 || cy >= GRID.rows) return 'outside your grid';
   if (buildingAt(s, team, cx, cy)) return 'cell taken';
+  const lock = locked(s, team, key);
+  if (lock) return lock;
   if (!canAfford(p, d.cost)) return 'not enough resources';
   pay(p, d.cost);
   const c = cellCenter(team, cx, cy);

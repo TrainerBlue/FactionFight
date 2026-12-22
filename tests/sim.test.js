@@ -10,6 +10,11 @@ import { TICK } from '../src/rules.js';
 // an empty lane, for tests of units on their own
 function noTowers(s) { s.buildings = s.buildings.filter((b) => !b.tower); return s; }
 
+// three finished unit buildings that cost nothing, which a Treasure Box needs
+function unlockBox(s, team = 0) {
+  for (const cx of [5, 6, 7]) s.buildings.push({ id: s.nextId++, team, key: 'barracks', cx, cy: 3, ...cellCenter(team, cx, 3), hp: 1200, max: 1200, progress: 1, spawnT: 999, invested: { gold: 100 } });
+}
+
 function run(seed, difficulty = 'normal', maxMin = 40) {
   const s = newGame({ seed, difficulty });
   while (!s.over && s.t < maxMin * 60) {
@@ -84,7 +89,8 @@ test('a tower can shoot anything that can shoot it', () => {
 test('a destroyed building takes its income and box bonus with it', () => {
   const s = newGame({ seed: 10 });
   s.players[0].gold = 1000;
-  build(s, 0, 'barracks', 0, 0); build(s, 0, 'box', 1, 0);
+  unlockBox(s);
+  build(s, 0, 'barracks', 0, 0); assert.equal(build(s, 0, 'box', 1, 0), null);
   for (let i = 0; i < 6 / TICK; i++) step(s);
   assert.equal(s.players[0].boxes, 1);
   const before = s.players[0].baseIncome;
@@ -126,7 +132,8 @@ test('cancelling an undamaged building refunds in full at every moment of constr
       const s = newGame({ seed: 12 });
       const p = s.players[0];
       p.gold = 2000;
-      build(s, 0, key, 3, 1);
+      unlockBox(s);
+      assert.equal(build(s, 0, key, 3, 1), null);
       const b = s.buildings.at(-1);
       for (let i = 0; i < ticks && b.progress < 1; i++) step(s);
       if (b.progress >= 1) break;
@@ -343,7 +350,8 @@ test('selling a Treasure Box removes its bonus; selling a legendary gives its fo
   const s = newGame({ seed: 23 });
   const p = s.players[0];
   p.gold = 2000;
-  build(s, 0, 'box', 1, 0); const box = s.buildings.at(-1);
+  unlockBox(s);
+  assert.equal(build(s, 0, 'box', 1, 0), null); const box = s.buildings.at(-1);
   build(s, 0, 'arena', 3, 0); const arena = s.buildings.at(-1);
   finish(s, box); finish(s, arena);
   assert.equal(p.boxes, 1); assert.equal(p.cheese, 0);
@@ -451,9 +459,9 @@ test('the computer buys one Treasure Box at a time, once it has 3 other building
 test('fixed towers: two per side, mirrored, not anybody\'s to build, sell or upgrade, and no bounty', () => {
   const s = newGame({ seed: 50 });
   const at = (team) => s.buildings.filter((b) => b.tower && b.team === team).map((b) => [b.x, b.y]);
-  // field 8 x 20: middle line at 10, team 0's grid starts at 14.5
-  assert.deepEqual(at(0), [[4, 12], [4, 13.5]]);
-  assert.deepEqual(at(1), [[4, 8], [4, 6.5]]);
+  // field 8 x 20: middle line at 10, the castle's front is at 18.55; the inner tower is in the third row
+  assert.deepEqual(at(0), [[4, 12], [4, 17]]);
+  assert.deepEqual(at(1), [[4, 8], [4, 3]]);
   const t = s.buildings.find((b) => b.tower && b.team === 0);
   assert.equal(build(s, 0, 'tower', 0, 0), 'unknown building');
   assert.equal(sell(s, 0, t.id), 'nothing to sell');
@@ -496,4 +504,39 @@ test('burning: from minute 8 buildings, towers and castles fall to 10% health an
   for (const x of [b, tower, castle]) assert.ok(Math.abs(x.hp / x.max - 0.1) < 1e-9, `${x.key} at the floor: ${x.hp / x.max}`);
   assert.equal(low.hp, TOWER.hp * 0.05, 'already lower: left alone');
   assert.equal(sellLock(s, b), 0, 'burning is not an attack, so it can be sold');
+});
+
+test('the inner tower holds the two middle squares of the third row until it falls', () => {
+  for (const team of [0, 1]) {
+    const s = newGame({ seed: 53 });
+    s.players[team].gold = 5000;
+    let open = 0;
+    for (let cx = 0; cx < 8; cx++) for (let cy = 0; cy < 4; cy++) {
+      const err = build(s, team, 'barracks', cx, cy);
+      if (err) { assert.equal(err, 'cell taken'); assert.ok(cy === 2 && (cx === 3 || cx === 4), `${cx},${cy}`); } else open++;
+    }
+    assert.equal(open, 30);
+    s.buildings.filter((b) => b.tower && b.team === team).forEach((b) => { b.hp = 0; });
+    step(s);
+    assert.equal(build(s, team, 'barracks', 3, 2), null, 'free once the tower is gone');
+  }
+});
+
+test('a Treasure Box needs 3 finished unit buildings standing', () => {
+  assert.equal(ECON.box.needs, 3); // decided
+  const s = newGame({ seed: 54 });
+  s.players[0].gold = 5000;
+  const no = 'needs 3 finished unit buildings first';
+  assert.equal(build(s, 0, 'box', 0, 0), no);
+  for (const cx of [1, 2, 3]) build(s, 0, 'barracks', cx, 0);
+  const three = s.buildings.slice(-3);
+  assert.equal(build(s, 0, 'box', 0, 0), no, 'unfinished ones do not count');
+  finish(s, three[0]); finish(s, three[1]); finish(s, three[2]);
+  const g = s.players[0].gold;
+  three[0].progress = 0.5;
+  assert.equal(build(s, 0, 'box', 0, 0), no, 'two are not enough');
+  assert.equal(s.players[0].gold, g, 'a refusal costs nothing');
+  three[0].progress = 1;
+  assert.equal(build(s, 0, 'box', 0, 0), null);
+  assert.equal(build(s, 1, 'box', 0, 0), no, 'the other side does not benefit');
 });

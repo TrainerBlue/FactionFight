@@ -61,8 +61,8 @@ generator or an artist. Sounds are catalogued but not played yet.
   Each finished building adds a share of its cost to your income for as long as it stands
   (unit buildings 2%, siege 1.8%, Treasure Box none); a destroyed building takes
   its income with it. Gold is the only building resource (the genre also has lumber). Treasure
-  Boxes multiply income (+100% for the first, each later one 15% less) and cost 600 gold, more
-  than you start with. Income is taxed progressively in 25-gold bands (0%, 10% … up to 80%). The first
+  Boxes multiply income (+125% for the first, each later one 15% less), cost 600 gold, and need 3
+  finished unit buildings standing. Income is taxed progressively in 25-gold bands (0%, 10% … up to 80%). The first
   player to finish a building gets 20 gold, the second 15.
 - **Bounties:** killing a unit pays its bounty; destroying a building (even one still being
   built) pays 20% of the gold put into it, or its own bounty if it has one (Treasure Box: 100).
@@ -77,8 +77,9 @@ generator or an artist. Sounds are catalogued but not played yet.
   rule). Not within 5 s of enemy damage, and not while upgrading (cancel the
   upgrade first, which refunds it in full). The enemy gets no bounty; the building's income goes
   with it, and a sold legendary gives its food back. The computer opponent does not sell.
-- **Towers:** two per side stand in the lane from the start, one 2 cells back from the middle line,
-  one 1 cell in front of the build grid. Nobody builds, sells or rebuilds them, and they pay no
+- **Towers:** two per side stand there from the start, one 2 cells back from the middle line,
+  one as the last resort one row in front of the castle, on the two middle squares of the build
+  grid's third row (yours to build on once it falls). Nobody builds, sells or rebuilds them, and they pay no
   bounty. 2200 HP, Pierce 45 a second at range 2.6, ground and air.
 - **Burning:** from minute 8 every finished building, tower and castle loses health, on the pace of
   full to 10% in 2 minutes, and stops at 10%. The castle does not regenerate while it burns.
@@ -160,50 +161,51 @@ flyer went up). The countered army needs 1.6–2.1 times the gold to break even 
 flyers: 1.35 times). Limit: these battles are whole armies meeting at once; in a match units also
 arrive a few at a time.
 
-**Match length,** aimed at 8–12 minutes. `node tools/batch.mjs 1 40 <level>` plays the computer
+**Match length,** aimed at 8–12 minutes. `node tools/batch.mjs 1 120 <level>` plays the computer
 against itself on the 8 × 20 field (castle 8000 HP, buildings at the genre's HP, 350 starting
 gold, +10 base income):
 
 | Level (both sides) | Median | 10th pct | 90th pct | Inside 8–12 min | Unfinished at 45 min |
 |---|---|---|---|---|---|
-| Easy | 15.4 min | 13.4 | 16.8 | 0 of 40 | 0 |
-| Normal | 15.0 min | 12.8 | 16.0 | 2 of 40 | 0 |
-| Hard | 12.9 min | 6.7 | 14.9 | 7 of 40 | 0 |
+| Easy | 14.0 min | 12.4 | 16.6 | 4 of 120 | 0 |
+| Normal | 13.8 min | 11.9 | 15.7 | 17 of 120 | 0 |
+| Hard | 12.9 min | 7.0 | 14.5 | 23 of 120 | 0 |
 
-Seeds 41–120 gave Normal 14.7 (6 of 80 inside) and Hard 13.5 (9 of 80). So the fixed towers and
-the burning end the very long matches, but most computer matches still finish after 12 minutes.
-Quick wins, over seeds 1–120, before and after the fixed towers, burning and new box price: matches
-under 8 minutes went from 17 to 0 on Normal but from 19 to 23 on Hard; under 6 minutes, from 2 to 0
-and from 6 to 2. Much stronger towers (4500 HP, 60 damage) leave 13 Hard matches under 8 minutes.
-Without the burning the medians are Normal 17.6 and Hard 14.8. Buildings at 1.5 times the genre's
-HP give 15.2 and 13.5; a castle of 5000 HP instead of 8000 gives the same medians.
+So the towers and the burning end the very long matches, but most computer matches still finish
+after 12 minutes. Quick wins: before there were fixed towers, 17 of 120 Normal and 19 of 120 Hard
+matches ended under 8 minutes; now 0 and 18 (under 6 minutes: 2 and 6 before, 0 and 2 now). Much
+stronger towers (4500 HP, 60 damage, inner tower further forward) cut the Hard ones only to 13.
+Over seeds 1–40 the medians are Normal 13.3 and Hard 13.0. Without the burning they are 16.2 and
+14.6; with buildings at 1.5 times the genre's HP, 13.5 and 13.2; with a castle of 5000 HP instead of
+8000, the same.
 Normal keeps 100 gold in reserve before building, so a Normal mirror is slow; a person playing
 against Normal is the case that matters, and AI-vs-AI length is only a proxy for it. Neither the
 50 cap (a side spends about 0.5% of its time there: `atCap` in the batch summary) nor selling
 (the computer never sells) changes these.
 
 **Difficulty,** `node tools/ladder.mjs <a> <b>` (80 games each: seeds 1–40, each level in both
-seats): Hard beats Normal 94%, Normal beats Easy 89%, Hard beats Easy 100%.
+seats): Hard beats Normal 93%, Normal beats Easy 90%, Hard beats Easy 100%.
 
-**Siege is not required.** A Hard computer that never builds siege wins 45% of 80 matches against
+**Siege is not required.** A Hard computer that never builds siege wins 41% of 80 matches against
 one that may.
 
 **Treasure Box price.** A Hard computer that buys one box against one that never does, 80 matches
 per setting from both seats (noise about ±6 points), at 600 gold:
 
-| First box adds | as the 1st building | after 3 | after 4 | after 6 |
-|---|---|---|---|---|
-| +100% (used) | 53% | 49% | 45% | 33% |
-| +125% | 68% | 66% | 55% | 38% |
+| First box adds | as soon as it unlocks (3 unit buildings) | after 6 |
+|---|---|---|
+| +100% | 38% | |
+| +125% (used) | 48% | 35% |
+| +150% | 54% | |
 
-The computer buys one after 3 other buildings. Allowed a second box it wins only 16%.
+The computer buys one as soon as it unlocks.
 
 **Comebacks.** `node tools/comeback.mjs 1 200` (Hard vs Hard) counts matches where one side had
 at least 1.5 times the other's total unit HP at a checkpoint and then lost; the noise is about ±4
-points. From minute 9: 30%, from minute 12: 27%. History: the open middle went from 5 to 9 cells
+points. From minute 9: 26%, from minute 12: 8%. History: the open middle went from 5 to 9 cells
 because it raised the minute-9 figure from 20% to 35%; armor amounts brought it down to 22%
 (none of the variants tried brought it back); the balance pass, building HP and later fixes
-left it about there, and the fixed towers, burning and new box price raised it to 30%.
+left it about there. From minute 12 it is low because the burning is over and the match is ending.
 The computer only partly adapts its army to the enemy's (it weighs new trainers by the type
 table), so this measures how far the rules let a lead run, not whether a person who answers with
 the right counter can turn a match: the counter matrix above is the measure of that.

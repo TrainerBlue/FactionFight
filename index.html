@@ -22,6 +22,7 @@
       <span class="bar"><i id="incbar"></i></span>
     </div>
     <span id="clock">0:00</span>
+    <button id="fsBtn" aria-label="Full screen" hidden><i></i></button>
     <button id="menuBtn" aria-label="Menu"><span></span><span></span></button>
   </header>
   <main id="stage"><canvas id="cv"></canvas><div id="toast" role="status"></div></main>
@@ -31,13 +32,14 @@
   </footer>
 </div>
 
-<div id="rotate" role="alert"><p><b>Turn your device sideways</b>Faction Fight plays in landscape. On a computer, make the window wider than it is tall.</p></div>
+<div id="rotate" role="alert"><p><b>Turn your device sideways</b>Faction Fight plays in landscape. On a computer, make the window wider than it is tall.<br><button id="fsRotate" hidden>Full screen</button></p></div>
 
 <div id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ovTitle">
   <div class="panel">
     <h1 id="ovTitle">Faction Fight</h1>
     <p id="ovText"></p>
     <div id="ovButtons"></div>
+    <button id="fsMenu" hidden>Full screen</button>
     <div class="diff" id="diffRow" role="group" aria-label="Difficulty">
       <span>Opponent</span>
       <button data-diff="easy">Easy</button><button data-diff="normal">Normal</button><button data-diff="hard">Hard</button>
@@ -49,8 +51,8 @@
         <li>Drag to scroll the field, pinch or use the mouse wheel to zoom. The small map at the bottom right shows the whole lane; tap it to jump there.</li>
         <li>Buildings train units on a timer. Units march and fight on their own.</li>
         <li>Every finished building raises your income, paid every 10 seconds, until it is destroyed.</li>
-        <li>Treasure Boxes are a big investment: the first one doubles your income, but high income is taxed.</li>
-        <li>Two towers guard each side's half of the lane. They cannot be built or rebuilt.</li>
+        <li>Treasure Boxes are a big investment: you need 3 finished unit buildings first. The first one more than doubles your income, but high income is taxed.</li>
+        <li>Each side has two towers: one out in the lane, one in front of the castle. They cannot be built or rebuilt.</li>
         <li>From minute 8 every building, tower and castle burns down to 10% health, so attacks break through.</li>
         <li>Enemy army (in the dock) shows what they field and which of your units match up well against it.</li>
         <li>Counters: Normal beats Medium armor, Pierce beats Light, Magic beats Heavy, Siege beats buildings. Armor amounts (and magic resist, against Magic) trim damage a little more. Tap any unit to see its armor.</li>

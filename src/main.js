@@ -4,7 +4,7 @@ import { TICK, ECON, UNIT_CAP, BURN } from './rules.js';
 import {
   newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford, STATE_VERSION,
   faction, bdef, udef, cellAt, buildingAt, unitRadius, armyPop, roomFor, sell, sellLock, sellValue, isHidden,
-  isUnit, isFixed,
+  isUnit, isFixed, locked,
 } from './sim/game.js';
 import { stepOpponent } from './sim/opponent.js';
 import { netIncome } from './sim/economy.js';
@@ -169,9 +169,9 @@ function refreshDock() {
     const keys = f.buildOrder;
     const info = ui.card ? buildingLine(s, 0, ui.card) : 'Tap a building once for details, twice to build. Tap the field to close.';
     setDock(info, keys.map((k) => {
-      const d = f.buildings[k], ok = canAfford(p, d.cost);
+      const d = f.buildings[k], lock = locked(s, 0, k), ok = !lock && canAfford(p, d.cost);
       return {
-        label: d.name, sub: ui.card === k ? `<span class="c">${ok ? 'Tap to build' : 'Not enough'}</span>` : costHTML(d.cost), cls: (ui.card === k ? 'sel ' : '') + (ok ? '' : 'short'),
+        label: d.name, sub: ui.card === k ? `<span class="c">${ok ? 'Tap to build' : lock ? 'Locked' : 'Not enough'}</span>` : costHTML(d.cost), cls: (ui.card === k ? 'sel ' : '') + (ok ? '' : 'short'),
         go: () => {
           if (ui.card === k) {
             const err = build(s, 0, k, ui.cell.cx, ui.cell.cy);
@@ -353,6 +353,30 @@ document.querySelector('#diffRow').addEventListener('click', (e) => {
   if (s) s.difficulty = difficulty;
   for (const x of document.querySelectorAll('[data-diff]')) x.setAttribute('aria-pressed', String(x.dataset.diff === difficulty));
 });
+
+// ---------- full screen ----------
+// A page may refuse it (iPhones have no full screen for pages, and an embedding page can forbid it),
+// so the buttons only show where the browser says it is allowed, and a refusal is only a toast.
+const root = document.documentElement;
+const canFull = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+async function toggleFull() {
+  try {
+    if (isFull()) { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+  } catch { $('fsMenu').textContent = 'Full screen was refused here'; toast('Full screen was refused here'); return; }
+  // Android turns the screen sideways by itself once full screen; elsewhere this is refused, which is fine
+  try { await screen.orientation.lock('landscape'); } catch { /* not supported */ }
+}
+function showFull() {
+  const on = isFull();
+  $('fsMenu').textContent = on ? 'Exit full screen' : 'Full screen';
+  $('fsBtn').setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+  $('fsBtn').classList.toggle('on', on);
+}
+for (const id of ['fsBtn', 'fsMenu', 'fsRotate']) { $(id).hidden = !canFull; $(id).addEventListener('click', toggleFull); }
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, showFull);
+showFull();
 
 function startMatch() {
   crashed = false;

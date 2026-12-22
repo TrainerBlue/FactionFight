@@ -1,6 +1,6 @@
 import { ECON } from '../rules.js';
 
-// Extra share of gross income from n Treasure Boxes: the first adds 100%,
+// Extra share of gross income from n Treasure Boxes: the first adds 125%,
 // each later box adds 15% less than the one before.
 export function boxMultiplier(n) {
   let rate = ECON.box.first, sum = 0;

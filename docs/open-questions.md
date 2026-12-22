@@ -24,10 +24,6 @@ history, not here.
    block movement, so placement shapes the lane, and a player can even wall in ("cage") their own
    units (allowed by default there; a lobby option turns it off). Fine for v1, or must units path
    around buildings? If yes: walls allowed or not?
-5. **The Treasure Box as an opening.** 600 gold is more than you start with, but the fixed towers
-   protect a player who saves for it, so a box as the very first building is about an even trade
-   (53% against never buying) rather than a bad one. Leave it as a greedy gamble, or require some
-   unit buildings (say 3) before the first box?
 
 ### B. Factions (details in docs/factions.md)
 
@@ -52,12 +48,11 @@ history, not here.
 1. **Starting numbers:** castle 8000 HP, 350 starting gold, +10 base income (genre: 5000, 250, 5).
    Castle HP does not change the median match length (5000 or 8000). Keep 8000, or go back to the
    genre's 5000?
-   Match length itself still misses the 8–12 aim in computer matches: Hard median 12.9, Normal 15.0
+   Match length itself still misses the 8–12 aim in computer matches: Hard median 12.9, Normal 13.8
    (README). An earlier or faster burn is the lever if real matches also run long.
-   **Tower strength** (2200 HP, 45 damage): between Hard computers 23 of 120 matches still end before
-   8 minutes, 2 of them before 6. Towers of 4500 HP and 60 damage cut that to 13 and 0, but the
-   median match gets about a minute longer.
-2. **The Treasure Box only multiplies income** (+100% for the first), with no flat share of its price
+   **Tower strength** (2200 HP, 45 damage): between Hard computers 18 of 120 matches still end before
+   8 minutes, 2 of them before 6. Your call: leave it, people will be more creative than the computer.
+2. **The Treasure Box only multiplies income** (+125% for the first), with no flat share of its price
    (genre: 1.2%, and +25%): at 600 gold a flat 1.2% would add 7.2 to a starting income of 10.
 3. **A destroyed Treasure Box takes its income bonus with it.** The genre's code means to do this,
    but a wrong name check there leaves the bonus in place.
@@ -76,7 +71,7 @@ history, not here.
    enlarged, so zoom as an accessibility aid is missing. Keep, or allow page zoom on the menus?
 7. **How difficulty works.** All levels play the same strongest tested way; easier levels keep a
    gold reserve before building (Normal 100, Easy 200). No level gets extra resources or
-   information. AI vs AI on the 8 × 20 field: Hard beats Normal 94%, Normal beats Easy 89%, Hard
+   information. AI vs AI on the 8 × 20 field: Hard beats Normal 93%, Normal beats Easy 90%, Hard
    beats Easy 100%. (An earlier design, where "harder" meant leaning on counters and buying boxes
    sooner, turned out upside down: Easy beat Hard 74%.)
 8. **Selling.** Two taps (the first arms it for 4 s), because a sale cannot be undone. Not
@@ -189,11 +184,12 @@ history, not here.
   purpose, so Clockwork wants to fight in a tight group.
 - **Evolution (Animal Kingdom):** protection against the exact attack type that has killed the most,
   up to about 15%, rechecked every minute, given only to newly trained units.
-- **Gold only:** no lumber. *Built:* the Treasure Box costs 600 gold (was 350 and 400 lumber), more
-  than you start with. The size of its bonus is my choice (C2).
+- **Gold only:** no lumber. *Built:* the Treasure Box costs 600 gold (was 350 and 400 lumber), and
+  needs 3 finished unit buildings first. The size of its bonus is my choice (C2).
 - **Towers** are fixed, not built: two per side in the lane, one 2 cells back from the middle line,
-  one 1 cell in front of the build grid. They are there to stop very quick wins (done on Normal, only
-  partly on Hard: C1) and players towering up; an army without siege can still win. *Built.* I read "the base" as the build grid.
+  one as a last resort just in front of the castle. They are there to stop very quick wins (done on Normal, only
+  partly on Hard: C1) and players towering up; an army without siege can still win. *Built.* My choice: the inner one
+  stands one row from the castle and takes 2 of the 32 build squares until it falls.
 - **Burning from minute 8:** buildings lose health down to 10%, never to zero. *Built:* full to 10%
   in 2 minutes; towers and castles burn too (mine; `BURN.castle` turns the castle off).
 - **Clockwork first,** then the others. About 9 buildings to place plus 5 upgrades, 12 unit types;
