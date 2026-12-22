@@ -3,7 +3,7 @@
 // they call the command functions at the bottom.
 
 import {
-  FIELD, GRID, GRID_Y, CASTLE_POS, TOWER, TOWER_POS, BURN, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE_TIME, SELL, ARMOR_PER_POINT, BACK_ROW_RANGE, HIDE, DASH,
+  FIELD, GRID, GRID_Y, CASTLE_POS, TOWER, TOWER_POS, BURN, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE, SELL, ARMOR_PER_POINT, BACK_ROW_RANGE, HIDE, DASH,
   SPAWN_SLOWDOWN, SPLASH,
 } from '../rules.js';
 import { FACTIONS } from '../factions/index.js';
@@ -181,18 +181,21 @@ function stepBuilding(s, b, dt, idx) {
   if (b.upgrading) {
     const nd = faction(s, b.team).buildings[b.upgrading.key];
     b.upgrading.t += dt;
-    if (b.upgrading.t >= UPGRADE_TIME) {
-      const ratio = b.hp / b.max;
+    if (b.upgrading.t >= UPGRADE.time) {
+      const ratio = b.hp / b.max, done = spawnProgress(b, bdef(s, b));
       b.key = b.upgrading.key;
       b.max = nd.hp * TUNE.buildingHp;
       b.hp = b.max * ratio;
       b.upgrading = null;
       completed(s, b, nd, nd.cost);
+      if (nd.unit) b.spawnT = nd.every * (1 - done); // the training under way carries on, at the same share
     }
     return;
   }
 
   if (d.unit) {
+    // one legendary unit at a time: the timer starts again when it dies
+    if (legendaryAlive(s, b)) { b.spawnT = b.spawnLen = spawnEvery(s, d); return; }
     b.spawnT -= dt;
     if (b.spawnT <= 0) {
       const n = Math.min(d.count || 1, roomFor(s, b.team, faction(s, b.team).units[d.unit]));
@@ -203,6 +206,11 @@ function stepBuilding(s, b, dt, idx) {
     }
   }
 }
+
+export const legendaryAlive = (s, b) => {
+  const d = bdef(s, b);
+  return !!d.legendary && s.units.some((u) => u.team === b.team && u.key === d.unit && u.hp > 0);
+};
 
 // Burning never destroys anything: it stops at BURN.floor, and leaves alone what is already lower.
 function burn(b, dt) {
@@ -713,7 +721,7 @@ const beacons = (s, team) => s.buildings.filter((b) => b.team === team && b.hp >
 export const strikesLeft = (s, team) => s.players[team].strikes + beacons(s, team).length;
 
 // Why a team may not build this type now, or null. A Treasure Box needs finished unit buildings
-// first. A Strike Beacon gives one extra Strike per match (more made matches endless, every push
+// first, and so does an upgrade. A Strike Beacon gives one extra Strike per match (more made matches endless, every push
 // being wiped out): one at a time, and none after its Strike was fired. One lost unused can be rebuilt.
 export function locked(s, team, key) {
   const d = faction(s, team).buildings[key];
@@ -721,9 +729,15 @@ export function locked(s, team, key) {
     if (s.players[team].beaconFired) return 'only one extra Strike per match';
     return s.buildings.some((b) => b.team === team && bdef(s, b).strike) ? 'you already have one' : null;
   }
-  if (!d.box) return null;
+  const needs = d.box ? ECON.box.needs : UPGRADE.needs[tierOf(faction(s, team), key)] || 0;
   const n = s.buildings.filter((b) => b.team === team && b.progress >= 1 && bdef(s, b).unit).length;
-  return n < ECON.box.needs ? `needs ${ECON.box.needs} finished unit buildings first` : null;
+  return n < needs ? `needs ${needs} finished unit buildings first` : null;
+}
+
+// 1 for a building you place, 2 for its upgrade, 3 for the upgrade of that.
+export function tierOf(f, key) {
+  const from = Object.keys(f.buildings).find((k) => f.buildings[k].upgrades?.includes(key));
+  return from ? 1 + tierOf(f, from) : 1;
 }
 
 export function build(s, team, key, cx, cy) {
@@ -750,6 +764,8 @@ export function upgrade(s, team, id, key) {
   if (s.over || !b || isFixed(b) || b.progress < 1 || b.upgrading) return 'not ready';
   const d = bdef(s, b), nd = faction(s, team).buildings[key];
   if (!d.upgrades?.includes(key) || !nd) return 'not an upgrade';
+  const lock = locked(s, team, key);
+  if (lock) return lock;
   if (!canAfford(p, nd.cost)) return 'not enough resources';
   pay(p, nd.cost);
   invest(b, nd.cost, +1);

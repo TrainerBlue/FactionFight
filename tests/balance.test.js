@@ -15,7 +15,8 @@ import { matchup, typeBlind, MIXES } from '../tools/battle.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { canHitType } from '../src/sim/game.js';
 
-const f = FACTIONS.proving, u = f.units, keys = Object.keys(u);
+// not the legendary: one at a time and worth more than its price on purpose (tests/sim.test.js)
+const f = FACTIONS.proving, u = f.units, keys = Object.keys(u).filter((k) => k !== 'champion');
 const army = (k) => ({ [k]: 1 });
 // B's score against A with `ratio` times A's gold
 const scoreAt = (a, b, ratio) => matchup(army(b), army(a), { ratio }).score;
@@ -60,6 +61,17 @@ test('the type table decides: each counter wins at equal gold and against 1.25x 
 
 test('tiers: an upgraded unit is worth about as much per gold as the one it replaces', () => {
   for (const [t1, t2] of [['soldier', 'veteran'], ['archer', 'marksman'], ['adept', 'magus']]) breaksEvenWithin(t1, t2, 0.85, 1.2);
+});
+
+test('a legendary unit is clearly worth more than its price: only one can be alive at a time', () => {
+  typeBlind(() => {
+    for (const [id, hero] of [['proving', 'champion'], ['clockwork', 'engine']]) {
+      for (const k of ['soldier', 'archer', 'adept']) {
+        const { score } = matchup(army(hero), army(k), { factionA: id, factionB: 'proving' });
+        assert.ok(score > 0.3, `${hero} against ${k}: ${score.toFixed(2)}`);
+      }
+    }
+  });
 });
 
 test('no single unit type beats every other one at equal gold', () => {

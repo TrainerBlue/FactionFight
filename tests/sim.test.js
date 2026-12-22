@@ -9,9 +9,9 @@ import { stepOpponent } from '../src/sim/opponent.js';
 // an empty lane, for tests of units on their own
 function noTowers(s) { s.buildings = s.buildings.filter((b) => !b.tower); return s; }
 
-// three finished unit buildings that cost nothing, which a Treasure Box needs
-function unlockBox(s, team = 0) {
-  for (const cx of [5, 6, 7]) s.buildings.push({ id: s.nextId++, team, key: 'barracks', cx, cy: 3, ...cellCenter(team, cx, 3), hp: 1200, max: 1200, progress: 1, spawnT: 999, invested: { gold: 100 } });
+// finished unit buildings that cost nothing, in the last row from the right: a Treasure Box needs 3
+function unlockBox(s, team = 0, n = 3) {
+  for (let cx = 8 - n; cx < 8; cx++) s.buildings.push({ id: s.nextId++, team, key: 'barracks', cx, cy: 3, ...cellCenter(team, cx, 3), hp: 1200, max: 1200, progress: 1, spawnT: 999, invested: { gold: 100 } });
 }
 
 function run(seed, difficulty = 'normal', maxMin = 40) {
@@ -105,7 +105,72 @@ test('kill bounty is taxed at the killer\'s rate', () => {
   s.units.push({ id: 7000, team: 0, key: 'champion', x: 4, y: 8, hp: 0, cd: 0, target: 0, think: 0, killedBy: 2 });
   const g = s.players[1].gold;
   step(s);
-  assert.equal(s.players[1].gold - g, Math.floor(30 * 0.9));
+  assert.equal(s.players[1].gold - g, Math.floor(FACTIONS.proving.units.champion.bounty * 0.9));
+});
+
+test('upgrades need finished unit buildings: 5 for tier 2, 8 for tier 3; one still being built does not count', () => {
+  const s = newGame({ seed: 5, factions: ['clockwork', 'proving'] });
+  s.players[0].gold = 1e4;
+  const add = (cx, cy) => { build(s, 0, 'foundry', cx, cy); return s.buildings.at(-1); };
+  const ready = (b) => { b.progress = 1; };
+  const b = add(0, 0); ready(b);
+  for (let i = 1; i < 4; i++) ready(add(i, 0));
+  const last = add(4, 0);
+  const gold = s.players[0].gold;
+  assert.equal(upgrade(s, 0, b.id, 'sentinelworks'), 'needs 5 finished unit buildings first');
+  assert.equal(s.players[0].gold, gold);
+  ready(last);
+  assert.equal(upgrade(s, 0, b.id, 'sentinelworks'), null);
+  b.key = 'sentinelworks'; b.upgrading = null;
+  for (let i = 5; i < 7; i++) ready(add(i, 0));
+  assert.equal(upgrade(s, 0, b.id, 'colossusforge'), 'needs 8 finished unit buildings first');
+  ready(add(7, 0));
+  assert.equal(upgrade(s, 0, b.id, 'colossusforge'), null);
+});
+
+test('prices: the first upgrade costs twice its building, the second four times', () => {
+  for (const f of Object.values(FACTIONS)) for (const k of f.buildOrder) {
+    let d = f.buildings[k];
+    const base = d.cost.gold;
+    for (let by = 2; d.upgrades; by *= 2) { d = f.buildings[d.upgrades[0]]; assert.equal(d.cost.gold, by * base, `${f.id} ${d.name}`); }
+  }
+});
+
+test('an upgrade keeps the training under way, at the same share of the new time', () => {
+  const s = noTowers(newGame({ seed: 5 }));
+  s.players[0].gold = 1e4;
+  build(s, 0, 'barracks', 0, 0);
+  const b = s.buildings.at(-1), d = FACTIONS.proving.buildings;
+  unlockBox(s, 0, 4);
+  while (b.progress < 1) step(s);
+  for (let i = 0; i < 15 / TICK; i++) step(s);
+  const share = spawnProgress(b, d.barracks);
+  assert.ok(share > 0.7 && share < 0.8, `${share}`);
+  upgrade(s, 0, b.id, 'hall');
+  while (b.key !== 'hall') step(s);
+  assert.ok(Math.abs(spawnProgress(b, d.hall) - share) < 1e-9);
+});
+
+test('a legendary trains one unit at a time: its timer starts again, in full, when that one dies', () => {
+  for (const [id, hall, hero] of [['proving', 'arena', 'champion'], ['clockwork', 'enginehall', 'engine']]) {
+    const s = noTowers(newGame({ seed: 5, factions: [id, id] })), every = FACTIONS[id].buildings[hall].every;
+    s.players[0].gold = 1e4;
+    build(s, 0, hall, 0, 3);
+    const b = s.buildings.at(-1), mine = () => s.units.filter((u) => u.key === hero && u.team === 0);
+    const wait = (t) => { for (let i = 0; i < Math.round(t / TICK); i++) { for (const u of mine()) { u.hp = 1e6; u.x = 4; u.y = 20; } step(s); } };
+    b.progress = 1; b.spawnT = b.spawnLen = every;
+    wait(every + 1);
+    assert.equal(mine().length, 1, id);
+    wait(3 * every);
+    assert.equal(mine().length, 1, `${id}: no second one while it lives`);
+    assert.equal(b.spawnT, spawnEvery(s, FACTIONS[id].buildings[hall]));
+    mine()[0].hp = 0;
+    step(s);
+    wait(every - 1);
+    assert.equal(mine().length, 0, `${id}: a full timer after its death`);
+    wait(5); // the timer grows by a second now and then
+    assert.equal(mine().length, 1, `${id}: the next one`);
+  }
 });
 
 test('strike only on own half, once', () => {
@@ -285,13 +350,14 @@ test('two units that kill each other in the same step both die, whichever acts f
 test('an upgrade counts all of its cost as invested, and cancelling it takes that back out', () => {
   const s = newGame({ seed: 33 });
   const p = s.players[0];
-  p.gold = 2000;
+  p.gold = 3000;
   build(s, 0, 'barracks', 3, 1);
   const b = s.buildings.at(-1);
+  unlockBox(s, 0, 4);
   for (let i = 0; i < 4 / TICK; i++) step(s);
   assert.equal(b.invested.gold, 100);
   assert.equal(upgrade(s, 0, b.id, 'hall'), null);
-  assert.equal(b.invested.gold, 230);
+  assert.equal(b.invested.gold, 300);
   assert.equal(cancel(s, 0, b.id), null);
   assert.equal(b.invested.gold, 100);
 });
@@ -350,12 +416,13 @@ test('selling: half the gold put in, upgrades included, income goes, enemy gets 
   const b = s.buildings.at(-1);
   assert.equal(sell(s, 0, b.id), 'still being built: cancel it instead');
   finish(s, b);
+  unlockBox(s, 0, 4);
   assert.equal(upgrade(s, 0, b.id, 'hall'), null);
   assert.equal(sell(s, 0, b.id), 'cancel the upgrade first');
   finish(s, b);
   const gold = p.gold, enemyGold = enemy.gold;
   assert.equal(sell(s, 0, b.id), null);
-  assert.equal(p.gold - gold, (100 + 130) / 2);
+  assert.equal(p.gold - gold, (100 + 200) / 2);
   assert.equal(enemy.gold, enemyGold, 'no bounty to the enemy');
   assert.ok(!s.buildings.includes(b), 'gone');
   assert.ok(Math.abs(p.baseIncome - 10) < 1e-9, `income back to base, was ${p.baseIncome}`);
@@ -604,7 +671,8 @@ test('the computer spends: every level fields a mixed army, and Hard does not si
       }
       const counts = Object.values(trained), all = counts.reduce((a, b) => a + b, 0);
       assert.ok(counts.length >= 4 && Math.max(...counts) < (level === 'easy' ? 0.4 : 0.65) * all, `${level} ${id}: ${JSON.stringify(trained)}`);
-      if (level === 'hard') assert.ok(gold / n < 150, `${id}: ${Math.round(gold / n)} gold on average`);
+      if (level === 'hard') assert.ok(gold / n < 200, // it saves for its legendary and for upgrades
+         `${id}: ${Math.round(gold / n)} gold on average`);
     }
   }
 });

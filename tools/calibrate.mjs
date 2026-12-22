@@ -20,7 +20,8 @@ const base = Object.fromEntries(keys.map((k) => [k, { hp: units[k].hp, dmg: unit
 const m = Object.fromEntries(keys.map((k) => [k, 1]));
 const set = (k, x) => { const by = shiftOf(units[k]); units[k].hp = base[k].hp * x / by.hp; units[k].dmg = base[k].dmg * x / by.dmg; }; // typeBlind divides the match shift out
 // pairs where both sides can hurt each other (melee against flyers is the flyer's edge, not price)
-const rivals = (k) => Object.keys(others).filter((o) => !(own && o === k) && canHitType(units[k], !!others[o].fly) && canHitType(others[o], !!units[k].fly));
+const legends = Object.entries(FACTIONS.proving.buildings).filter(([, b]) => b.legendary).map(([, b]) => b.unit); // worth more than their price on purpose
+const rivals = (k) => Object.keys(others).filter((o) => !legends.includes(o) && !(own && o === k) && canHitType(units[k], !!others[o].fly) && canHitType(others[o], !!units[k].fly));
 const meanScore = (k) => { const l = rivals(k); return l.reduce((s, o) => s + matchup({ [k]: 1 }, { [o]: 1 }, { seeds, factionA: faction, factionB: 'proving' }).score, 0) / l.length; };
 
 const trait = FACTIONS[faction].trait;

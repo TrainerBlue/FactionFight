@@ -336,7 +336,7 @@ async function run(engine, url) {
     await ctx.close();
   });
 
-  await check('an upgrade button shows the types and details of the upgrade, also when it costs too much', async () => {
+  await check('an upgrade button shows the types and details of the upgrade, also while it is locked or costs too much', async () => {
     const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
     const { ctx, p } = await open({}, hot);
     await p.click('#ovButtons button'); await wait(p, 300);
@@ -353,11 +353,22 @@ async function run(engine, url) {
     const up = await btn(r.p, 'Upgrade');
     assert.match(await r.p.locator('#actions .act', { hasText: 'Upgrade' }).textContent(), /NormalHeavy/);
     await r.p.mouse.click(...up); await wait(r.p, 150);
-    assert.match(await r.p.textContent('#toast'), /not enough|can't afford|gold/i);
+    assert.match(await r.p.textContent('#toast'), /needs 5 finished unit buildings/i);
+    assert.match(await r.p.locator('#actions .act', { hasText: 'Upgrade' }).textContent(), /Locked/);
     await r.p.mouse.move(...up); await r.p.mouse.down(); await wait(r.p, 600); await r.p.mouse.up(); await wait(r.p, 100);
     assert.match(await r.p.textContent('#card'), /Veteran/);
     assert.deepEqual(r.p.errs, []);
     await r.ctx.close();
+    // the same with the five unit buildings it needs, but not the gold
+    const more = [0, 1, 2, 3].map((i) => made(9300 + i, 'barracks', 4 + i, 3, { x: 4.5 + i, y: 99 }));
+    const q = await open({}, { fn: (d) => { window.claude = { hot: { data: d } }; }, arg: { ...data, s: { ...s, buildings: [...s.buildings, ...more] } } });
+    await q.p.click('#ovButtons button'); await wait(q.p, 200);
+    await q.p.mouse.click(...(await cellXY(q.p, 3, 1))); await wait(q.p, 450);
+    assert.match(await q.p.locator('#actions .act', { hasText: 'Upgrade' }).textContent(), /200/);
+    await q.p.mouse.click(...(await btn(q.p, 'Upgrade'))); await wait(q.p, 150);
+    assert.match(await q.p.textContent('#toast'), /not enough/i);
+    assert.deepEqual(q.p.errs, []);
+    await q.ctx.close();
   });
 
   await check('the dock summarises the enemy army and opens a full breakdown', async () => {

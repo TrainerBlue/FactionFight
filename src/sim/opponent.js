@@ -18,21 +18,22 @@ import { rng } from './rng.js';
 // noise: how much chance is mixed into each score
 // reserve: gold kept back before any purchase
 // wait: how many seconds of income it saves for a better purchase
-// payback: buys a Treasure Box once it earns its price back within this many seconds (at Hard's 120,
-//   hardly ever: gold in units wins more often)
+// payback: buys a Treasure Box once it earns its price back within this many seconds (140: a
+//   few, after minute 10; at 120 hardly ever, and gold in units wins more often)
 // strikeHp: enemy HP a Strike must catch
 // beacon: builds a Strike Beacon once its own Strike is used
 // How often each level beats the others, and fixed build orders: README, Tuning notes.
 const LEVELS = {
   easy: { think: 6, counter: 0.2, noise: 1, reserve: 200, wait: 60, payback: 0, strikeHp: 5000, beacon: false },
-  normal: { think: 3, counter: 0.5, noise: 0.5, reserve: 75, wait: 40, payback: 200, strikeHp: 3500, beacon: false },
+  normal: { think: 3, counter: 0.5, noise: 0.5, reserve: 75, wait: 40, payback: 140, strikeHp: 3500, beacon: false },
   hard: { think: 1, counter: 1, noise: 0.25, reserve: 0, wait: 20, payback: 120, strikeHp: 2500, beacon: true },
 };
 const FRONT_TARGET = 0.25; // share of a unit's worth judged against towers and buildings
 // What the matchup does not show, found by playing against fixed build orders: units that fight from
 // behind the front live longer, and an upgrade gives more army for the same square.
 const BACK_ROW = 1.3;
-const UPGRADE = 1.15;
+const UPGRADE = 1.6;
+const UPGRADE_WAIT = 70; // seconds of income it saves for an upgrade or its legendary, at least
 // Siege does half damage to units, which the matchup sees, but hits harder and in a circle, which it
 // does not. At 1.6 the computer builds some siege; from 1 to 2 it wins about as often.
 const SIEGE = 1.6;
@@ -97,17 +98,17 @@ function choices(s, team, L) {
   const trainer = (key, upgradeOf) => {
     const u = f.units[f.buildings[key].unit];
     const skill = (bonus) => 1 + L.counter * (bonus - 1);
-    out.push({ key, upgradeOf, score: skill(worth(f, u, foes)) * (inBackRow(u) ? skill(BACK_ROW) : 1) * (upgradeOf ? skill(UPGRADE) : 1) * chance(key) });
+    out.push({ key, upgradeOf, score: skill(worth(f, u, foes)) * (inBackRow(u) ? skill(BACK_ROW) : 1) * (upgradeOf ? skill(UPGRADE) : 1) * chance(key), wait: upgradeOf && Math.max(L.wait, UPGRADE_WAIT) });
   };
   for (const b of mine) {
-    if (b.progress >= 1 && !b.upgrading) for (const key of bdef(s, b).upgrades || []) trainer(key, b.id);
+    if (b.progress >= 1 && !b.upgrading) for (const key of bdef(s, b).upgrades || []) if (!locked(s, team, key)) trainer(key, b.id);
   }
   if (!free) return out;
   for (const key of f.buildOrder) {
     const d = f.buildings[key];
     if (d.unit) {
       if (!d.legendary) trainer(key);
-      else if (p.cheese >= (d.cost.cheese || 0) && mine.length >= 8) out.push({ key, score: 2, wait: 40 });
+      else if (p.cheese >= (d.cost.cheese || 0) && mine.length >= 7) out.push({ key, score: 4, wait: UPGRADE_WAIT });
     } else if (d.box) {
       if (!locked(s, team, key) && L.payback && boxPayback(p, d) <= L.payback) out.push({ key, score: 3, wait: 60 });
     } else if (d.strike) {

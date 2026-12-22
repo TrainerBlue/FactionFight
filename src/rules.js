@@ -58,7 +58,10 @@ export const ECON = {
 };
 
 export const STRIKE = { radius: 2.4, charges: 1 };
-export const UPGRADE_TIME = 5; // every upgrade takes the same time, as in the genre
+// time: every upgrade takes as long, as in the genre. needs: finished unit buildings you must have
+// standing before you can upgrade to that tier. Early fights are a few units at a time, where one
+// strong unit beats several weak ones, so a high price alone does not stop a rush (README, Tuning notes).
+export const UPGRADE = { time: 5, needs: { 2: 5, 3: 8 } };
 // Selling a finished building (the genre's "self destruct"): back comes this share of the gold put
 // into it, upgrades included. Not within lockAfterHit seconds of enemy damage.
 export const SELL = { share: 0.5, lockAfterHit: 5 };

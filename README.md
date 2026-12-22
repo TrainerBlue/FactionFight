@@ -22,7 +22,7 @@ npm run test:smoke   # AI-vs-AI matches drawn in Chromium and WebKit; must end e
 node tools/batch.mjs # AI-vs-AI match lengths for seeds 1-40 (the tuning notes below; any two factions)
 node tools/comeback.mjs 1 200 # how often the side far ahead at minute 9 / 12 still loses (AI vs AI)
 node tools/ladder.mjs hard normal # how often one AI level beats another (both seats)
-node tools/openings.mjs # fixed build orders against each other (add a faction), or against a computer level (hard)
+node tools/openings.mjs # fixed build orders against each other: one faction, two, upgrade rushes (tech) or a computer level (hard)
 node tools/matrix.mjs # unit-vs-unit armies at equal gold (--blind: with the type table off)
 node tools/calibrate.mjs # suggested HP and damage so every unit is worth its price (add a faction id)
 npm run assets       # check image files against the catalog, rewrite docs/assets.md
@@ -75,11 +75,15 @@ generator or an artist. Sounds are catalogued but not played yet.
   built) pays 20% of the gold put into it, or its own bounty if it has one (Treasure Box: 100).
   Both are cut by the same share as your income tax.
 - **Food:** the legendary building costs 1 food, and you have 1. Cancelling, selling or losing
-  it (finished or not) gives the food back.
+  it (finished or not) gives the food back. It trains one unit at a time: the timer for the next one
+  starts when that one dies.
 - **Cancel:** cancelling construction refunds the cost times the share of the HP construction
   has added so far that is still there (the 10% a building starts with does not count);
   cancelling an upgrade refunds it in full. Buildings take 3–6 s to build,
-  every upgrade 5 s. A building does not train while it is being upgraded.
+  every upgrade 5 s. A building does not train while it is being upgraded; it carries on after, at
+  the same share of its timer.
+- **Upgrades:** need finished unit buildings standing: 5 for tier 2, 8 for tier 3. They cost twice and
+  four times what the building did.
 - **Sell:** a finished building sells for half the gold put into it, upgrades included (genre
   rule). Not within 5 s of enemy damage, and not while upgrading (cancel the
   upgrade first, which refunds it in full). The enemy gets no bounty; the building's income goes
@@ -168,8 +172,8 @@ elsewhere.
 `tests/balance.test.js` fights armies at equal gold in the real simulation (`tools/battle.js`)
 and checks that, with the type table switched off, every unit is worth its price; that each
 counter wins at equal gold and against 1.25 times the gold, but not 3 times; that an upgraded unit
-is worth about as much per gold as the one it replaces; and that no unit type beats all the
-others. `node tools/matrix.mjs` prints the full table, and `--blind` prints it with the type
+is worth about as much per gold as the one it replaces; that a legendary is worth clearly more; and
+that no other unit type beats all the rest. `node tools/matrix.mjs` prints the full table, and `--blind` prints it with the type
 table off. `node tools/calibrate.mjs` suggests HP and damage for each unit. The countered army needs
 1.4–2.3 times the gold to break even (Ranged against flyers: 1.2–1.3 times).
 
@@ -181,74 +185,94 @@ shoot, so three groups get a factor on top of their even price (`MATCH_SHIFT` in
 - Siege: 45% more damage (its bombers too), because it does only half to units. Without that, not
   building siege at all was the better play, and Hard matches ran past 12 minutes.
 
+**What balanced means.** Not a 50% win rate. A faction is balanced if it can win by playing to its
+strengths and to the other's weaknesses, and if nothing it does beats everything the other can do.
+`node tools/openings.mjs clockwork proving` checks that with ten fixed build orders for each side:
+no plan of either faction goes unbeaten, and every plan beats something. The best Clockwork
+plan (Ranged only) wins 80%, the best Proving Grounds plan (Ranged, then casters) 70%. Computer
+against computer Clockwork wins 57% on Normal, 47% on Easy (60 matches each) and 33% on Hard (80): the
+computer does not play to its strengths, so read that as a fact about the computer.
+
 **Openings.** `node tools/openings.mjs [faction]` plays fixed build orders, which do not react to the
 enemy, against each other. Average win rate against the other nine:
 
 | Opening | Proving Grounds | Clockwork |
 |---|---|---|
-| Ranged only | 86% | 83% |
-| Casters only | 47% | 83% |
-| Ranged, then casters | 69% | 72% |
-| Front line, Ranged and casters | 61% | 56% |
-| Second building is siege, then everything | 53% | 53% |
-| Flyers with a front line | 44% | 31% |
-| Siege and front line only | 22% | 31% |
-| Front line only | 19% | 19% |
+| Ranged only | 72% | 67% |
+| Casters only | 56% | 89% |
+| Ranged, then casters | 69% | 75% |
+| Front line, Ranged and casters | 58% | 61% |
+| Second building is siege, then everything | 56% | 58% |
+| Flyers with a front line | 53% | 28% |
+| Siege and front line only | 33% | 39% |
+| Front line only | 19% | 8% |
 
 An early Workshop is a fair choice, not a deciding one: siege has to come within tower range (2.0 to
-2.3 cells against the tower's 2.6). Mass Ranged is the strongest blind opening. For Proving Grounds,
-mass front line beats it every time, though that loses to nearly everything else.
+2.3 cells against the tower's 2.6). Mass Ranged is strong if nobody answers it; the Strike, splash and
+units that reach the back row do (neither faction built so far has the last).
 
-**Siege is not required.** A Hard computer that never builds siege wins 47% of 160 matches against
+**Upgrades.** The first costs twice what the building did, the second four times (seven times the
+building's price in all), for a unit worth the same per gold. Price alone does not stop a rush: early
+fights are a few units at a time, where one strong unit beats several weak ones, and the towers cover
+a player with almost no army. With those prices and nothing else, upgrading the very first building at
+once won 45–98% of matches for Proving Grounds and 43–100% for Clockwork, tier 3 included (73%). Making
+upgraded units weak enough to stop that made upgrades pointless later. Hence the count: 5 finished
+unit buildings for tier 2, 8 for tier 3. In fixed plans that go for them as fast as they can, tier 2
+comes at about minute 4 and tier 3 at about minute 8, and going straight for tier 3 wins 15%
+(`node tools/openings.mjs tech`). In a normal match upgrades pay: a Hard computer that may upgrade
+beats one that never does in 70% (Proving Grounds) and 55% (Clockwork) of 40 matches each.
+
+**Legendaries** are worth much more than their price, because only one is alive at a time and the next
+starts training when it dies. A Hard computer that saves for one early wins 71% (Champion) and 54%
+(Engine, dearer) of 24 matches against one that never builds it. Without the raise it was 33% and 42%.
+
+**Siege is not required.** A Hard computer that never builds siege wins 57 of 120 matches against
 one that may.
 
 **Clockwork.** Each unit was first priced like the others, against Proving Grounds with the type
 table and Salvage off (`node tools/calibrate.mjs clockwork`), then cut to pay for Salvage: HP and
-damage by 7–10%, casters 15–18%, siege hardly at all. Computer against computer, against Proving
-Grounds, 240 matches per level from both seats, it wins 51% on Hard, 73% on Normal and 52% on Easy.
-Hard is the reference, because there both sides choose their army well. Normal is out of line and
-not explained. Without Salvage it wins 32% on Hard (120 matches), so the faction leans on its trait.
-An all-magic army is its counter.
+damage by 7–10%, casters 15–18%, siege hardly at all. An all-magic army is its counter.
 
-**Match length,** aimed at 8–12 minutes. `node tools/batch.mjs 1 120 <level> <faction>` plays the
-computer against itself:
+**Match length,** aimed at 8–12 minutes. `node tools/batch.mjs 1 80 <level> <faction>` plays the
+computer against itself (60 or 80 seeds here):
 
 | Both sides | Median | 10th pct | 90th pct | Inside 8–12 min | Under 8 min |
 |---|---|---|---|---|---|
-| Proving Grounds, Easy | 11.1 min | 10.3 | 12.6 | 99 of 120 | 0 |
-| Proving Grounds, Normal | 11.1 min | 10.2 | 12.3 | 102 of 120 | 0 |
-| Proving Grounds, Hard | 11.5 min | 10.1 | 14.1 | 76 of 120 | 0 |
-| Clockwork, Normal | 10.9 min | 10.0 | 12.6 | 99 of 120 | 0 |
-| Clockwork, Hard | 12.2 min | 9.9 | 15.2 | 57 of 120 | 0 |
-
-Two Hard computers with Clockwork run long: about half of those matches pass 12 minutes.
+| Proving Grounds, Easy | 11.1 min | 10.4 | 12.7 | 49 of 60 | 0 |
+| Proving Grounds, Normal | 11.4 min | 10.1 | 12.8 | 42 of 60 | 0 |
+| Proving Grounds, Hard | 11.0 min | 10.0 | 13.3 | 61 of 80 | 0 |
+| Clockwork, Normal | 11.3 min | 10.3 | 12.9 | 48 of 60 | 0 |
+| Clockwork, Hard | 10.3 min | 9.4 | 12.1 | 69 of 80 | 0 |
 
 **Difficulty.** Every level buys the best-scoring thing it can and saves for it at most a set time;
 the levels differ in how often they think, how much the enemy's army counts, how much chance is in
 the choice and how much gold they keep back (`LEVELS` in `src/sim/opponent.js`). None gets extra
 gold. `node tools/openings.mjs <level>` plays it against 12 fixed openings, all faction pairs (192
-matches), and `node tools/ladder.mjs <a> <b>` against another level (80 matches):
+matches), and `node tools/ladder.mjs <a> <b>` against another level (50 matches):
 
 | Level | Beats the fixed openings | Beats the level below |
 |---|---|---|
-| Hard | 88% | 99% |
-| Normal | 68% | 93% |
-| Easy | 23% | |
+| Hard | 84% | 94% |
+| Normal | 64% | 92% |
+| Easy | 15% | |
 
-Hard has most trouble with Ranged and an early Treasure Box (it wins 63%) and with openings that mix
-siege or casters into a front line and Ranged (75%). It beats Ranged alone 88% of the time.
-It rarely upgrades the front line: a Clockwork Colossus shows up in about 1 match in 25.
+Hard has most trouble with openings that mix siege, casters or a Treasure Box into a front line and
+Ranged (50–75%). It beats Ranged alone every time, and seldom goes to tier 3. Before it can see anything it always opens with siege, and a second Hard computer
+answers that with casters and usually loses: in a Clockwork mirror the side that thinks first wins 76
+of 80. That is the computer's habit, not a rule that favours a side (swap who thinks first and the
+advantage swaps too), so every comparison here plays both seats.
 
-**Treasure Box and Strike Beacon.** A Hard computer with the building against one without, 160
-matches: one box as soon as it unlocks wins 43%, up to three 41%. The gold is missing on the field at
-the wrong moment, and tax takes a share. So Hard only buys a box that earns its 600 gold back within
-2 minutes, which hardly ever happens; Normal buys them. A Strike Beacon comes out even (51%).
-Several beacons at once made matches endless (every push was wiped out), hence one extra Strike per
-match.
+**Treasure Box and Strike Beacon.** A Hard computer that buys one box as soon as it can, against one
+that does not, wins 14 of 60 matches with Proving Grounds and 4 of 60 with Clockwork: the gold is
+missing on the field at the wrong moment, and tax takes a share. Bought late or against someone
+passive it can still pay. Hard and Normal buy one only when it earns its price back soon enough
+(`payback`), which for Normal is after minute 10. A Strike Beacon came out even (51%, before upgrades
+became dearer). Several beacons at once made matches endless (every push was wiped out), hence one
+extra Strike per match.
 
 **Comebacks.** `node tools/comeback.mjs 1 200` (Hard vs Hard, Proving Grounds) counts matches where
 one side had at least 1.5 times the other's total unit HP at a checkpoint and then lost: from minute
-7 27%, from minute 9 29%, from minute 12 12% (6 of 49; by then the burning is over and the match is
+7 42%, from minute 9 23%, from minute 12 5% (2 of 42; by then the burning is over and the match is
 ending). The computer only answers the army it sees, so this measures how far the rules let a lead
 run, not whether a person with the right counter can turn a match: the counter matrix above is the
 measure of that.

@@ -1,8 +1,8 @@
 // Text shown in the dock: costs, unit and building cards. Returns HTML built only from game data
 // (faction files and rules), never from anything a person typed.
 
-import { LABEL, counters, ARMOR_TYPES, ATTACK_TYPES, ECON, TOWER } from '../rules.js';
-import { faction, spawnEvery } from '../sim/game.js';
+import { LABEL, counters, ARMOR_TYPES, ATTACK_TYPES, ECON, TOWER, UPGRADE } from '../rules.js';
+import { faction, spawnEvery, tierOf } from '../sim/game.js';
 import { ATK } from '../render/palette.js';
 import { incomeGain } from '../sim/economy.js';
 
@@ -98,6 +98,10 @@ function purpose(f, d) {
   return '';
 }
 
+// how often a building trains, and how many
+const ONE_LEGEND = 'One at a time: training starts again when it dies';
+const rhythm = (s, d) => `every ${spawnEvery(s, d)}s${d.count > 1 ? ` ×${d.count}` : ''}`;
+
 /** Two short lines for the build sheet. The rest is in the details card (hold the button). */
 export function buildSummary(s, team, key) {
   const f = faction(s, team), d = f.buildings[key], u = f.units[d.unit];
@@ -105,7 +109,7 @@ export function buildSummary(s, team, key) {
   if (d.strike) return `<b>${d.name}</b>: one extra Strike, once per match.`;
   if (!u) return `<b>${d.name}</b>: ${purpose(f, d).split('. ')[0]}.`;
   const fight = u.dmg ? `${u.dmg} damage, range ${u.range}` : `lets out ${u.spill.count} ${f.units[u.spill.unit].name}s`;
-  return `<b>${u.name}</b>: ${u.hp} HP, ${fight}, every ${spawnEvery(s, d)}s${d.count > 1 ? ` ×${d.count}` : ''}.`;
+  return `<b>${u.name}</b>: ${u.hp} HP, ${fight}, ${d.legendary ? `one at a time, ${spawnEvery(s, d)}s to train` : rhythm(s, d)}.`;
 }
 
 const row = (name, value) => `<dt>${name}</dt><dd>${value}</dd>`;
@@ -115,15 +119,15 @@ export function buildingCard(s, team, key) {
   const own = [row('Cost', costHTML(d.cost)), row('Building', `${d.hp} HP${inc ? `, +${inc.toFixed(1)} income` : ''}`)];
   if (!u) return `<h2>${d.name}</h2><dl>${own.join('')}</dl><p>${purpose(f, d)}</p>`;
   const stats = [
-    row('Trains', `every ${spawnEvery(s, d)}s${d.count > 1 ? ` ×${d.count}` : ''}`),
+    row('Trains', d.legendary ? `in ${spawnEvery(s, d)}s` : rhythm(s, d)),
     row('Health', `${u.hp}, ${armorText(u)}`),
     u.dmg ? row('Attack', `${u.dmg} ${LABEL[u.atk]}${u.spread?.shape === 'splash' ? ' splash' : ''} every ${u.cd}s, range ${u.range}`) : '',
     u.dmg ? row('Reach', `${u.fly ? 'flying, ' : ''}${hitsText(u)}`) : '',
   ];
-  const more = [strongWeak(u), abilityText(u, f.units)].filter(Boolean);
+  const more = [strongWeak(u), abilityText(u, f.units), d.legendary && `${ONE_LEGEND}.`].filter(Boolean);
   const next = (d.upgrades || []).map((k) => {
     const b = f.buildings[k], v = f.units[b.unit];
-    return `<p class="up"><b>Upgrade: ${b.name}</b> ${costHTML(b.cost)}<br>${v.name}, ${v.hp} HP, ${v.dmg} damage, range ${v.range}. ${typeChips(v, f.units)}</p>`;
+    return `<p class="up"><b>Upgrade: ${b.name}</b> ${costHTML(b.cost)}<br>${v.name}, ${v.hp} HP, ${v.dmg} damage, range ${v.range}. ${typeChips(v, f.units)}<br>Needs ${UPGRADE.needs[tierOf(f, k)]} finished unit buildings first.</p>`;
   });
   return `<h2>${u.name}</h2><p class="from">${d.name}${d.legendary ? ', legendary (uses food)' : ''}</p>${typeChips(u, f.units)}<dl>${stats.join('')}${own.join('')}</dl>${more.map((t) => `<p>${t}</p>`).join('')}${next.join('')}`;
 }
@@ -135,7 +139,7 @@ export function buildingLine(s, team, key) {
   if (inc) gains.push(`+${inc.toFixed(1)} income`);
   if (d.box) gains.push('income ×');
   let what = '';
-  if (d.unit) what = `every ${spawnEvery(s, d)}s${d.count > 1 ? ` ×${d.count}` : ''} → ${unitLine(f.units[d.unit], f.units)}`;
+  if (d.unit) what = `${rhythm(s, d)} → ${unitLine(f.units[d.unit], f.units)}${d.legendary ? ` ${ONE_LEGEND}.` : ''}`;
   else what = purpose(f, d);
   return `<b>${d.name}</b>${d.legendary ? ' (legendary, uses food)' : ''}: ${what} ${gains.length ? `<span style="color:var(--gold)">${gains.join(', ')}.</span>` : ''}`;
 }

@@ -3,7 +3,7 @@
 // otherwise. The game's own overlays (grid, selection, progress rings, HP bars, text) are
 // always drawn here.
 
-import { FIELD, GRID, CASTLE, CASTLE_POS, TOWER, STRIKE, UPGRADE_TIME } from '../rules.js';
+import { FIELD, GRID, CASTLE, CASTLE_POS, TOWER, STRIKE, UPGRADE } from '../rules.js';
 import { bdef, udef, faction, cellCenter, buildingAt, unitRadius, seenUnits, isCloaked, spawnProgress } from '../sim/game.js';
 import { TEAM, TEAM_DARK, ATK, TEXT, GOLD } from './palette.js';
 import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape, scrapShape } from './procedural.js';
@@ -75,7 +75,7 @@ export function draw(ctx, v, s, ui) {
     // progress: construction, upgrade, or next spawn (own side only)
     let prog = null, col = '#ffffff';
     if (b.progress < 1) prog = b.progress;
-    else if (b.upgrading) { prog = b.upgrading.t / UPGRADE_TIME; col = GOLD; }
+    else if (b.upgrading) { prog = b.upgrading.t / UPGRADE.time; col = GOLD; }
     else if (d.unit && b.team === 0) prog = spawnProgress(b, d);
     if (prog !== null) {
       ctx.strokeStyle = col; ctx.lineWidth = 2.5;

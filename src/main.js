@@ -4,7 +4,7 @@ import { TICK, ECON, UNIT_CAP, BURN } from './rules.js';
 import {
   newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford, STATE_VERSION,
   faction, bdef, udef, cellAt, buildingAt, unitRadius, armyPop, roomFor, sell, sellLock, sellValue, isHidden,
-  isUnit, isFixed, locked, strikesLeft,
+  isUnit, isFixed, legendaryAlive, locked, strikesLeft,
 } from './sim/game.js';
 import { stepOpponent } from './sim/opponent.js';
 import { netIncome } from './sim/economy.js';
@@ -219,7 +219,8 @@ function refreshDock() {
     else if (e.upgrading) status = `Upgrading to ${faction(s, e.team).buildings[e.upgrading.key].name}.`;
     else if (d.unit && e.team === 0) { // enemy timers stay hidden
       const atCap = e.spawnT <= 0 && roomFor(s, 0, faction(s, 0).units[d.unit]) === 0;
-      status = atCap ? `Waiting: your army is full (${UNIT_CAP}).` : `Next unit in ${Math.ceil(Math.max(0, e.spawnT))}s.`;
+      if (legendaryAlive(s, e)) status = `Your ${faction(s, 0).units[d.unit].name} is alive. The next one starts when it dies.`;
+      else status = atCap ? `Waiting: your army is full (${UNIT_CAP}).` : `Next unit in ${Math.ceil(Math.max(0, e.spawnT))}s.`;
     }
     else status = '';
     // live status first, so it is never the line cut off at the bottom
@@ -227,8 +228,8 @@ function refreshDock() {
     const acts = [];
     if (e.team === 0) {
       if (e.progress >= 1 && !e.upgrading) for (const k of d.upgrades || []) {
-        const nd = faction(s, 0).buildings[k];
-        acts.push({ label: `Upgrade: ${nd.name}`, sub: buildingChips(faction(s, 0), k) + costHTML(nd.cost), cls: `primary wide${canAfford(p, nd.cost) ? '' : ' short'}`, hold: () => openCard(k),
+        const nd = faction(s, 0).buildings[k], lock = locked(s, 0, k);
+        acts.push({ label: `Upgrade: ${nd.name}`, sub: buildingChips(faction(s, 0), k) + (lock ? '<span class="c">Locked</span>' : costHTML(nd.cost)), cls: `primary wide${!lock && canAfford(p, nd.cost) ? '' : ' short'}`, hold: () => openCard(k),
           go: () => { const err = upgrade(s, 0, e.id, k); if (err) toast(err); refreshDock(); } });
       }
       if (e.progress >= 1 && !e.upgrading) {

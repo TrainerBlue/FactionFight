@@ -157,6 +157,7 @@ test('a bomber blows up once: hurts enemies around it, not its own side, and die
 test('Clockwork upgrades twice on the front line, and prices count the whole chain', () => {
   const s = game();
   const b = finished(s, 0, 'foundry', 0, 0);
+  for (let i = 1; i < 8; i++) finished(s, 0, 'foundry', i, 0); // tier 3 needs eight unit buildings
   for (const k of ['sentinelworks', 'colossusforge']) {
     assert.equal(upgrade(s, 0, b.id, k), null);
     run(s, 6);
@@ -197,8 +198,17 @@ test('a Clockwork match saved and restored midway plays on exactly the same, and
     }
     assert.ok(g.over, `seed ${seed} ends`);
   }
-  assert.deepEqual(roster.filter((k) => !used.has(k)), []);
+  // tier 3 is dear, so rare in a match: see the next test
+  assert.deepEqual(roster.filter((k) => !used.has(k) && !['colossus', 'colossusforge'].includes(k)), []);
   assert.ok(salvaged);
+});
+
+test('a computer with a full grid and gold to spend upgrades all the way to tier 3', () => {
+  const s = game();
+  s.difficulty = 'hard';
+  for (let cy = 0; cy < 4; cy++) for (let cx = 0; cx < 8; cx++) finished(s, 0, 'foundry', cx, cy);
+  for (let i = 0; i < 60 / TICK && !s.units.some((u) => u.key === 'colossus'); i++) { stepOpponent(s, 0, TICK); step(s); }
+  assert.ok(s.units.some((u) => u.key === 'colossus' && u.team === 0));
 });
 
 // ---------- value per gold ----------

@@ -39,7 +39,7 @@ Linker). The other 4 have one.
 | T3 | Upgrade a T2 building with gold | 1–2 | elite or signature unit |
 | Support buildings | Build with gold | 1–2 | support buildings carry the faction's flavour (auras, healing, abilities) |
 | Treasure Box, Strike Beacon | Universal | 1 type each | same for everyone |
-| Legendary | Costs 1 food | 1 | faction-unique |
+| Legendary | Costs 1 food | 1 | faction-unique; one unit alive at a time |
 
 Decided for the first playable version of each faction: 6 T1, 1 support, the box, the Strike Beacon
 and 1 legendary to place (10 buildings), plus 4 T2 and 1 T3 upgrades; 12 unit types. Later about 15–17 buildings.
@@ -65,6 +65,12 @@ new.
 
 ## Keeping it balanced
 
+**What balanced means (decided).** Not a 50% win rate. Each faction can win when played to its
+strengths and against the other's weaknesses, and no faction or plan wins on its own without playing
+strategically. The check is therefore: does any fixed plan of one faction beat everything the other
+can do, and does each side have plans that win (`node tools/openings.mjs <faction> <enemy>`)? Win rates
+between computers are only a hint, because the computer does not play to a faction's strengths.
+
 Decided: units are balanced by **value per gold**, and the attack/armor matchup should decide
 fights more than raw stats do. Balance is measured with **army mix against army mix at equal
 gold**, not unit duels, because some units are not meant to fight alone. Raw stats stay modest
@@ -74,18 +80,25 @@ so the type table and armor amounts are not drowned out.
 building it upgrades from) times its spawn time, divided by the units per spawn. Two armies at
 "equal gold" come from the same gold in buildings running for the same time. Not in the price:
 grid squares, the army cap, and the income a building pays back (a share of its cost,
-so the same per gold for every trainer). Upgraded units are priced at par with the unit they
-replace; what they add is fewer units for the same strength (army cap, grid squares).
+so the same per gold for every trainer).
+
+**Upgrades** cost twice what the building did, and four times for tier 3. An upgraded unit is worth
+the same per gold as the one it replaces; it adds strength in fewer units and squares. Tier 2 needs 5
+finished unit buildings and tier 3 needs 8, so nobody can rush them; no tech buildings (decided).
+Why the price is not enough: README, Tuning notes.
+
+**Legendary** units are worth clearly more than their price, because only one can be alive: the next
+one starts training when it dies (decided).
 
 **How it is checked** (`tests/balance.test.js`, part of `npm test`; `node tools/matrix.mjs` prints
 the tables): armies fight in the real simulation, starting in their own build grids, over several
 layouts with sides swapped.
 
 1. **Value per gold:** with the type table switched off, every pair of unit types breaks even
-   within 0.85–1.25 times each other's gold. Front-line, ranged and siege units then get a factor on
+   within 0.85–1.25 times each other's gold (legendaries aside: they must be worth clearly more). Front-line, ranged and siege units then get a factor on
    top (`MATCH_SHIFT`; reasons in README, Tuning notes); the check divides that out. Exception by design: **splash against unit size.**
    Splash is worth more against many cheap units and less against a few big ones (Soldiers need
-   about 1.3–1.4 times the gold against a Magus or Catapult army; a Champion needs about 0.7 times),
+   about 1.5 times the gold against a Magus or Catapult army),
    so pairs with splash only need to fall within 0.5–1.6. Melee against flyers is left out: not
    being hittable is the flyer's edge, and Ranged is its counter.
 2. **The type table decides:** each counter (Line > Ranged > Caster > Line, at both tiers) wins

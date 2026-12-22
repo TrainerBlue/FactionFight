@@ -18,27 +18,16 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 4. **Units walk through buildings.** In the genre buildings block movement, so placement shapes the
    lane, and a player can even wall in their own units. Fine for v1, or must units path around
    buildings? If so: walls allowed or not?
-5. **Is mass Ranged too strong?** It is the best opening against someone who does not react (README,
-   Openings). Mass front line beats it with Proving Grounds, and Hard beats it 88% of the time.
-   *Lean: wait for your play; a shorter range would be the first lever.*
-6. **Treasure Box value.** A strong computer loses slightly by buying one (README). Keep it as a
-   gamble for calm games, or make it cheaper? *Lean: keep until you have tried it against Hard.*
 
 ### B. Factions (details in docs/factions.md)
 
-1. **Which faction next?** Sporadia or Animal Kingdom. *Lean: Sporadia; its splitting units play
-   least like Clockwork.*
-2. **Tech building before T3 upgrades?** Clearer progression; the genre did not do it. *Lean: no.*
-3. **Legendaries above par?** Now they are worth their price, and the 1 food comes on top. The
-   Champion loses to Adepts, Veterans and flyers at equal gold. *Lean: about 15% above par, because
-   you only get one.*
-4. **Army-cap count by price?** Each unit type sets its own count. If it follows price (half the
+1. **Army-cap count by price?** Each unit type sets its own count. If it follows price (half the
    value per spawn, half the count), a full army is worth about the same gold for everyone.
    *Lean: yes, rounded to halves, unless a faction is meant to win at the cap.*
-5. **"Killing" buildings** (the genre's kind that bombards the enemy base): in v1? *Lean: no.*
-6. **Tide hunters** (faction 4): do units they buy bring their faction's trait? You have no lean.
+2. **"Killing" buildings** (the genre's kind that bombards the enemy base): in v1? *Lean: no.*
+3. **Tide hunters** (faction 4): do units they buy bring their faction's trait? You have no lean.
    *Lean: no, simpler and easier to balance.* The final name is open too.
-7. **Faction 5:** theme. Two ideas are in docs/factions.md.
+4. **Faction 5:** theme. Two ideas are in docs/factions.md.
 
 ### C. Choices I made (review or override)
 
@@ -65,14 +54,19 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     The computer never sells.
 12. **The enemy army breakdown names your best units** against their mix, by attack and armor only.
     Helpful while learning, but it does some of the thinking. Keep it, only on Easy, or never?
-13. **Upgraded units are priced at par** with what they replace: the same value per gold in fewer
-    units and squares. Or give upgrades a premium?
+13. **Upgrades need finished unit buildings: 5 for tier 2, 8 for tier 3.** You asked for no tech buildings
+    and a high price. The price is there (2 and 4 times the building), but a high price alone did not
+    stop a rush: upgrading the first building at once still won most matches (README, Upgrades). This is
+    the rule the Treasure Box already has. Fine, other numbers, or drop it?
 14. **Flyers are the strongest single pick:** at equal gold they lose only to Ranged, and more
     narrowly than other counters (1.2–1.3 times the gold to break even, against 1.4–2.3). Leave it
     (scouting and keeping some Ranged is the skill), price them up, or let Ranged hit air harder?
 15. **Units that hunt only the back row still attack buildings.** Or should they ignore those too?
 16. **Hiding and moving details** (no unit uses them yet): docs/factions.md, "Mechanics".
-17. **Clockwork's numbers and names:** scrap is shared, worth 40%, and lasts 10 s; the horse holds 4
+17. **The legendary waits for its predecessor to die.** I read "once killed, can start spawning again"
+    as: one alive at a time, and a full timer (42 to 50 s) after its death. Because that makes it rarer,
+    it got 2 to 2.5 times the health and damage, not 15%: at 15% building one lost matches.
+18. **Clockwork's numbers and names:** scrap is shared, worth 40%, and lasts 10 s; the horse holds 4
     Bombers, ignores units and also opens when shot down; a second Scrapyard adds nothing.
 
 ### D. Phones and platforms
@@ -119,7 +113,7 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 - The player chooses their own faction and the enemy's. Mirror matches are allowed.
 - Gold only, no lumber.
 - Treasure Box: 600 gold, needs 3 finished unit buildings; the first adds 100%, each later one 15%
-  less. Several are allowed.
+  less. Several are allowed. Kept as it is, as an option for the player.
 - Two fixed towers per side, never built: one 2 cells back from the middle line, one in front of the
   castle as a last resort.
 - From minute 8 buildings burn down to 10% health, never to zero.
@@ -129,6 +123,11 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
   can see.
 
 **Units and balance**
+- Balanced does not mean a 50% win rate: each faction can win by playing to its strengths and the other's
+  weaknesses, and none wins without playing strategically.
+- No tech buildings. Tier 2 is dear and tier 3 dearer still; rushing either is not viable.
+- Legendaries are stronger than their price. Once one is killed, the next can start training.
+- Mass Ranged is left as it is: a Strike, splash and units that reach the back row answer it.
 - Attack against armor type decides more than anything else, before traits. Units are balanced by
   value per gold, army mix against army mix, with modest raw stats.
 - Siege does half damage to units and full damage to buildings. An army without siege can still win.
@@ -141,7 +140,7 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 - Mechanics are general, with settings; factions give them their own name and look.
 
 **Factions** (details in docs/factions.md)
-- 5 planned, 3 first: Clockwork (built), Sporadia and Animal Kingdom. Shared roles, tweaked per
+- 5 planned, 3 first: Clockwork (built), Sporadia (next) and Animal Kingdom. Shared roles, tweaked per
   faction, plus a trait and a unique unit. A faction may change the armor type of at most 2 roles.
 - To start with, 10 buildings to place, 5 upgrades and 12 unit types each.
 - **Clockwork:** Salvage (repair from fallen allies within 1 cell, so it fights in a tight group) and
