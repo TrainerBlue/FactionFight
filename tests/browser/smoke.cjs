@@ -11,7 +11,7 @@ const playwright = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../..');
 const engines = process.argv.slice(2).length ? process.argv.slice(2) : ['chromium', 'webkit'];
-const MATCHES = [[5, 'proving', 'clockwork'], [6, 'clockwork', 'clockwork']]; // must match tests/render-smoke.html
+const MATCHES = [[5, 'proving', 'clockwork'], [6, 'clockwork', 'clockwork'], [7, 'sporadia', 'clockwork']]; // must match tests/render-smoke.html
 
 const freePort = () => new Promise((ok) => { const s = net.createServer(); s.listen(0, () => { const p = s.address().port; s.close(() => ok(p)); }); });
 

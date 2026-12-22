@@ -5,7 +5,7 @@
 
 import { FIELD, GRID, CASTLE, CASTLE_POS, TOWER, STRIKE, UPGRADE } from '../rules.js';
 import { bdef, udef, faction, cellCenter, buildingAt, unitRadius, seenUnits, isCloaked, spawnProgress } from '../sim/game.js';
-import { TEAM, TEAM_DARK, ATK, TEXT, GOLD } from './palette.js';
+import { TEAM, TEAM_DARK, ATK, TEXT, GOLD, RAISE } from './palette.js';
 import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape, scrapShape } from './procedural.js';
 import { drawSprite, drawField } from './sprites.js';
 import { drawMinimap } from './minimap.js';
@@ -16,7 +16,7 @@ export const UNIT_ART_SCALE = 1.45;
 const ATTACK_ANIM = 0.2; // seconds the attack frames show after each attack
 
 const teamPal = (team) => ({ main: TEAM[team], dark: TEAM_DARK[team], gold: GOLD, goldDark: '#8a6412' });
-const unitId = (s, u) => `unit/${s.players[u.team].faction}/${u.key}`;
+const unitId = (s, u) => `unit/${u.from ?? s.players[u.team].faction}/${u.key}`; // from: a raised unit's own faction
 const buildingId = (s, team, key) => `building/${s.players[team].faction}/${key}`;
 
 export function draw(ctx, v, s, ui) {
@@ -187,6 +187,13 @@ function drawUnit(ctx, v, s, u, selected, byId) {
     unitShape(ctx, d.role, r, { main: TEAM[u.team], atk: ATK[d.atk] });
     ctx.restore();
   }
+  // marked by a raiser: a ring until the mark ends; raised: a small stalk on its head
+  if (u.mark?.until > s.t) { ctx.strokeStyle = RAISE; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, r + 2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+  if (u.raised) {
+    ctx.strokeStyle = ctx.fillStyle = RAISE; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, y - r * 0.5); ctx.lineTo(x, y - r * 1.3); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y - r * 1.4, Math.max(2, r * 0.3), 0, Math.PI * 2); ctx.fill();
+  }
   if (selected) { ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 4, 0, Math.PI * 2); ctx.stroke(); }
   if (u.hp < d.hp) hpBar(ctx, x, y - r - 5, Math.max(14, r * 2.2), u.hp / d.hp, u.team);
 }
@@ -243,6 +250,12 @@ function drawFx(ctx, v, f) {
     ctx.globalAlpha = Math.max(0, a);
     ctx.fillStyle = '#7dffa8'; ctx.beginPath(); ctx.arc(x + (x2 - x) * p, y + (y2 - y) * p, k * 0.08, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#7dffa8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x2, y2, k * 0.26, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+    return;
+  }
+  if (f.kind === 'raise') { // a fallen enemy gets up again
+    ctx.globalAlpha = Math.max(0, a);
+    ctx.strokeStyle = RAISE; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, k * (0.15 + 0.35 * p), 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = 1;
     return;
   }

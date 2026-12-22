@@ -2,7 +2,7 @@
 // per gold against Proving Grounds.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, step, build, upgrade, armyPop, cellCenter, salvageShare } from '../src/sim/game.js';
+import { newGame, step, build, upgrade, armyPop, cellCenter, traitShare } from '../src/sim/game.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 import { unitLine, buildingLine } from '../src/ui/describe.js';
 import { armySummary, matchups } from '../src/sim/intel.js';
@@ -89,15 +89,15 @@ test('Salvage: not beyond 1 cell, not for flyers, not for the enemy, gone after 
 
 test('a finished Scrapyard raises the share; a second adds nothing', () => {
   const s = game(), base = C.trait.salvage.share, more = base + C.buildings.scrapyard.salvage;
-  assert.equal(salvageShare(s, 0), base);
+  assert.equal(traitShare(s, 0, 'salvage'), base);
   const a = finished(s, 0, 'scrapyard', 0, 0);
   a.progress = 0.5;
-  assert.equal(salvageShare(s, 0), base, 'not while under construction');
+  assert.equal(traitShare(s, 0, 'salvage'), base, 'not while under construction');
   a.progress = 1;
-  near(salvageShare(s, 0), more, 'one');
+  near(traitShare(s, 0, 'salvage'), more, 'one');
   finished(s, 0, 'scrapyard', 1, 0);
-  near(salvageShare(s, 0), more, 'two');
-  assert.equal(salvageShare(s, 1), base, 'only your own');
+  near(traitShare(s, 0, 'salvage'), more, 'two');
+  assert.equal(traitShare(s, 1, 'salvage'), base, 'only your own');
   const w = put(s, 0, 'colossus', 4, 10, { hp: 10 });
   kill(put(s, 0, 'guard', 4, 10.5), 1);
   step(s);

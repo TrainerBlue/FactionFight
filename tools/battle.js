@@ -8,7 +8,7 @@
 // same time. Not in the price: build-grid space, the army cap, and the income that a
 // building pays back (a share of its cost, so the same per gold for every trainer).
 
-import { newGame, step } from '../src/sim/game.js';
+import { newGame, step, udef } from '../src/sim/game.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { FIELD, MIDDLE, TICK, DAMAGE } from '../src/rules.js';
 
@@ -108,10 +108,12 @@ export function battle(armies, { seed = 1, budget, maxT = 180, factions = ['prov
       }
     }
   }
+  // copies (Division) and raised units were not bought: a copy is worth its share of the original
+  const value = (u) => worth.get(u.id) ?? unitPrice(FACTIONS[u.from ?? factions[u.team]], u.key) * (u.copy ?? 1);
   const alive = (team) => s.units.some((u) => u.team === team);
   while (s.t < maxT && !s.over && alive(0) && alive(1)) step(s, TICK);
   const left = [0, 1].map((team) => s.units.filter((u) => u.team === team)
-    .reduce((v, u) => v + (worth.get(u.id) * u.hp) / u.max, 0) / budget);
+    .reduce((v, u) => v + value(u) * (u.hp / (u.max ?? udef(s, u).hp)), 0) / budget);
   const winner = alive(0) && alive(1) ? -1 : alive(0) ? 0 : alive(1) ? 1 : -1;
   return { winner, t: s.t, left };
 }

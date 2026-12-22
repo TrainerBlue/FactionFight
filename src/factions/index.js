@@ -1,5 +1,6 @@
 import { clockwork } from './clockwork.js';
 import { provingGrounds } from './proving-grounds.js';
+import { sporadia } from './sporadia.js';
 
 // Every playable faction, by id. New factions are added here.
-export const FACTIONS = { [clockwork.id]: clockwork, [provingGrounds.id]: provingGrounds };
+export const FACTIONS = { [clockwork.id]: clockwork, [sporadia.id]: sporadia, [provingGrounds.id]: provingGrounds };

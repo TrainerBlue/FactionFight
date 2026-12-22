@@ -49,6 +49,9 @@ export function buildingShape(ctx, d, unitRole, k, pal, done = true) {
     ctx.fillStyle = pal.atk; ctx.beginPath(); ctx.arc(0, 0, e * 0.45, 0, Math.PI * 2); ctx.fill();
   } else if (d.salvage) {
     scrapShape(ctx, e * 1.2, pal.main, pal.gold);
+  } else if (d.division) { // one large, two small
+    ctx.fillStyle = pal.main;
+    for (const [x, y, r] of [[0, -0.5, 0.6], [-0.6, 0.6, 0.4], [0.6, 0.6, 0.4]]) { ctx.beginPath(); ctx.arc(x * e, y * e, r * e, 0, Math.PI * 2); ctx.fill(); }
   } else if (d.box) {
     ctx.fillStyle = pal.gold; ctx.fillRect(-e, -e * 0.7, e * 2, e * 1.4);
     ctx.fillStyle = pal.goldDark; ctx.fillRect(-e, -e * 0.1, e * 2, e * 0.2);

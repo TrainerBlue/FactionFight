@@ -12,7 +12,7 @@ import { rng } from './rng.js';
 
 export const BUILDING_R = 0.42;
 // Bump when saved matches can no longer be restored (renamed keys, new state shape).
-export const STATE_VERSION = 7; // 7: Strike Beacons, target locking
+export const STATE_VERSION = 8; // 8: copies (Division), marks and raised units
 const CASTLE_R = 0.95;
 
 export function newGame({ seed = Date.now() % 2147483647, factions = ['proving', 'proving'], difficulty = 'normal' } = {}) {
@@ -52,7 +52,12 @@ export function bdef(s, b) {
   if (b.tower) return TOWER;
   return faction(s, b.team).buildings[b.key];
 }
-export const udef = (s, u) => faction(s, u.team).units[u.key];
+// A unit's type. Normally from its side's faction; a raised one (`from`) keeps the faction it came
+// from, and a copy (Division: `copy`, its share) is a weaker, smaller version of its type.
+export function udef(s, u) {
+  const d = (u.from ? FACTIONS[u.from] : faction(s, u.team)).units[u.key];
+  return u.copy ? copyOf(d, u.copy) : d;
+}
 // a trainer's timer right now: its base plus 1 s per SPAWN_SLOWDOWN seconds of match time
 export const spawnEvery = (s, d) => d.every + (SPAWN_SLOWDOWN ? Math.floor(s.t / SPAWN_SLOWDOWN) : 0);
 // how far a trainer is through its current timer, 0 to 1 (spawnLen: the timer's length when set)
@@ -471,6 +476,7 @@ function attack(s, src, d, t) {
     return;
   }
   const sh = { x: src.x, y: src.y, target: t.id, tx: t.x, ty: t.y, team: src.team, atk: d.atk, dmg: d.dmg, splash: splashOf(d), ground: d.ground ?? true, air: d.air ?? false, speed: d.atk === 'siege' ? 5 : 9 };
+  if (canMark(s, src, d)) sh.mark = { by: src.id, within: d.raise.within };
   if (d.shove || (d.spread && !sh.splash)) { // what the hit carries beyond its damage
     sh.o = o;
     if (d.shove) sh.shove = d.shove;
@@ -513,7 +519,10 @@ function stepShots(s, dt, idx) {
     if (l <= stepL) {
       sh.done = true;
       if (sh.splash) splash(s, sh);
-      else if (t && t.hp > 0) strikeTarget(s, sh.team, sh, t, sh.dmg, sh.o);
+      else if (t && t.hp > 0) {
+        if (sh.mark && isUnit(t)) t.mark = { by: sh.mark.by, until: s.t + sh.mark.within };
+        strikeTarget(s, sh.team, sh, t, sh.dmg, sh.o);
+      }
     } else { sh.x += (dx / l) * stepL; sh.y += (dy / l) * stepL; }
   }
   s.shots = s.shots.filter((x) => !x.done);
@@ -617,15 +626,15 @@ function onDeath(s, e) {
     loseBuilding(s, e);
   } else {
     bounty = udef(s, e).bounty || 0;
-    spill(s, e);
-    leaveScrap(s, e);
+    if (divides(s, e)) { divide(s, e); bounty = 0; } // paid as the copies die
+    else { spill(s, e); leaveScrap(s, e); raise(s, e); }
   }
   if (killer !== null && killer !== e.team) {
     // bounty is taxed at the killer's current income tax rate (not rounded, like income)
     const kp = s.players[killer], gross = grossIncome(kp);
     bounty *= gross > 0 ? netIncome(kp) / gross : 1;
     kp.gold += bounty;
-    if (isUnit(e)) s.players[killer].kills++;
+    if (isUnit(e) && !e.copy) s.players[killer].kills++; // a unit and its copies are one kill
     if (bounty >= 1 && killer === 0) s.fx.push({ kind: 'text', x: e.x, y: e.y, text: `+${Math.floor(bounty)}`, color: 'gold', t: 0, life: 0.9 });
   }
   s.fx.push({ kind: 'death', x: e.x, y: e.y, team: e.team, t: 0, life: 0.5, big: !isUnit(e) });
@@ -645,6 +654,51 @@ function spill(s, e) {
   }
 }
 
+// ---------- Division (faction trait: { share }) ----------
+// The first death of a unit of a faction with this trait splits it into two copies with `share` of
+// its HP and damage, half its bounty and half its army-cap count. Copies die for good, and so do
+// legendaries, raised units and anything a Strike hits.
+const SPLIT_GAP = 0.18; // cells each copy stands to the side of where the unit fell
+const copies = new WeakMap(); // unit type -> { share: copy type }
+function copyOf(d, share) {
+  let made = copies.get(d);
+  if (!made) copies.set(d, made = {});
+  return (made[share] ||= Object.create(d, { // whatever is not listed here is the original's
+    name: { get: () => `${d.name} copy` },
+    hp: { get: () => d.hp * share }, dmg: { get: () => d.dmg * share }, bounty: { get: () => (d.bounty || 0) / 2 },
+    pop: { get: () => popOf(d) / 2 }, size: { get: () => (d.size || 1) * 0.75 }, raise: { value: undefined },
+  }));
+}
+const isLegend = (f, key) => Object.values(f.buildings).some((b) => b.legendary && b.unit === key);
+export const divides = (s, e) => !!faction(s, e.team).trait?.division && !e.copy && !e.raised && !e.struck && !e.gone && !isLegend(faction(s, e.team), e.key);
+function divide(s, e) {
+  const copy = traitShare(s, e.team, 'division');
+  for (const side of [-1, 1]) {
+    const u = { id: s.nextId++, team: e.team, key: e.key, copy, x: Math.max(0.15, Math.min(FIELD.w - 0.15, e.x + side * SPLIT_GAP)), y: e.y, cd: 0.3, target: 0, think: 0 };
+    u.hp = udef(s, u).hp;
+    s.units.push(u);
+  }
+}
+
+// ---------- raising (`raise`: { within, share, cooldown }) ----------
+// A shot of a unit with `raise` marks the unit it hits. If that one dies for good within `within`
+// seconds, it comes back on the raiser's side with `share` of its HP and stays until killed. Then the
+// raiser cannot mark for `cooldown` seconds. Not raised: legendaries, units that open or blow
+// themselves up, anything a Strike hits, and what does not fit under the army cap.
+const canMark = (s, u, d) => !!d.raise && (u.readyAt || 0) <= s.t;
+function raise(s, e) {
+  const m = e.mark;
+  if (!m || m.until < s.t || e.struck || e.gone) return;
+  const by = s.units.find((u) => u.id === m.by && u.hp > 0), d = udef(s, e), from = e.from ?? s.players[e.team].faction;
+  if (!by || by.readyAt > s.t || d.spill || isLegend(FACTIONS[from], e.key) || roomFor(s, by.team, d) < 1) return;
+  const { share, cooldown } = udef(s, by).raise;
+  const u = { id: s.nextId++, team: by.team, key: e.key, from, raised: true, x: e.x, y: e.y, hp: fullHp(s, e) * share, cd: 0.5, target: 0, think: 0 };
+  if (e.copy) u.copy = e.copy;
+  s.units.push(u);
+  by.readyAt = s.t + cooldown;
+  s.fx.push({ kind: 'raise', x: e.x, y: e.y, t: 0, life: 0.7 });
+}
+
 // ---------- Salvage (faction trait: { share, reach, lasts }) ----------
 // A ground unit of a faction with this trait leaves scrap where it is killed, for `lasts` seconds.
 // It is worth `share` of the dead unit's full HP. Every REPAIR_EVERY seconds the nearest wounded
@@ -657,11 +711,12 @@ function leaveScrap(s, e) {
   const t = salvageOf(s, e.team);
   if (t && !e.gone && !udef(s, e).fly) s.scrap.push({ team: e.team, x: e.x, y: e.y, hp: fullHp(s, e), t: t.lasts, next: 0 });
 }
-// a finished support building with `salvage` adds to the share; more than one does not add more
-export function salvageShare(s, team) {
+// the share of a trait (`salvage` or `division`). A finished support building with a field of that
+// name adds to it; more than one does not add more
+export function traitShare(s, team, trait) {
   let extra = 0;
-  for (const b of s.buildings) if (b.team === team && !isFixed(b) && b.progress >= 1) extra = Math.max(extra, bdef(s, b).salvage || 0);
-  return salvageOf(s, team).share + extra;
+  for (const b of s.buildings) if (b.team === team && !isFixed(b) && b.progress >= 1) extra = Math.max(extra, bdef(s, b)[trait] || 0);
+  return faction(s, team).trait[trait].share + extra;
 }
 function salvage(s, dt) {
   if (!s.scrap.length) return;
@@ -678,7 +733,7 @@ function salvage(s, dt) {
     }
     if (!best) continue;
     // c.hp: what is left of the dead unit's HP; the repair uses up its worth of it
-    const share = salvageShare(s, c.team), fix = Math.min(fullHp(s, best) - best.hp, c.hp * share);
+    const share = traitShare(s, c.team, 'salvage'), fix = Math.min(fullHp(s, best) - best.hp, c.hp * share);
     best.hp += fix;
     c.hp -= fix / share;
     c.next = REPAIR_EVERY;
@@ -721,8 +776,9 @@ const beacons = (s, team) => s.buildings.filter((b) => b.team === team && b.hp >
 export const strikesLeft = (s, team) => s.players[team].strikes + beacons(s, team).length;
 
 // Why a team may not build this type now, or null. A Treasure Box needs finished unit buildings
-// first, and so does an upgrade. A Strike Beacon gives one extra Strike per match (more made matches endless, every push
-// being wiped out): one at a time, and none after its Strike was fired. One lost unused can be rebuilt.
+// first, and so does an upgrade. A Strike Beacon gives one extra Strike per match (more made matches
+// endless, every push being wiped out): one at a time, and none after its Strike was fired. One lost
+// unused can be rebuilt.
 export function locked(s, team, key) {
   const d = faction(s, team).buildings[key];
   if (d.strike) {
@@ -842,7 +898,7 @@ export function strike(s, team, x, y) {
   let killed = 0;
   for (const u of s.units) {
     if (u.team !== team && dist(u, { x, y }) <= STRIKE.radius + unitRadius(udef(s, u))) {
-      u.hp = 0; u.killedBy = team + 1; killed++;
+      u.hp = 0; u.killedBy = team + 1; u.struck = true; killed++;
     }
   }
   s.fx.push({ kind: 'strike', x, y, r: STRIKE.radius, t: 0, life: 0.9 });

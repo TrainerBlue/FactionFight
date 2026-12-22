@@ -5,8 +5,8 @@ You tap squares in your grid to place buildings, the buildings train units on ti
 the units march and fight on their own. Destroy the enemy castle to win.
 
 Status: **v1 prototype**. You play against a computer opponent. The menu lets you choose your
-faction, the enemy's and the computer's level: **Clockwork**, the first real faction, or
-**Proving Grounds**, a plain stand-in until the others are built (see
+faction, the enemy's and the computer's level: **Clockwork** and **Sporadia**, the first two
+real factions, or **Proving Grounds**, a plain stand-in until the others are built (see
 [docs/factions.md](docs/factions.md)). Both sides may take the same one.
 
 ## Run it
@@ -193,23 +193,30 @@ plan (Ranged only) wins 80%, the best Proving Grounds plan (Ranged, then casters
 against computer Clockwork wins 57% on Normal, 47% on Easy (60 matches each) and 33% on Hard (80): the
 computer does not play to its strengths, so read that as a fact about the computer.
 
+The same check for Sporadia: no plan goes unbeaten on either side and every plan beats something, against
+both. Its best plans win 88% against Proving Grounds (front line, Ranged and casters, then upgrades) and
+80% against Clockwork (casters only, or Ranged with casters). The best answers to it are Ranged only: 70%
+for Proving Grounds, 93% for Clockwork. That last one looked too strong, but a front line, siege and
+casters together (`LSC/SCL`) beats it every time. Averaged over all plans Sporadia wins 63% and 55%.
+Computer against computer on Hard it wins 68% and 70% (40 matches each).
+
 **Openings.** `node tools/openings.mjs [faction]` plays fixed build orders, which do not react to the
 enemy, against each other. Average win rate against the other nine:
 
-| Opening | Proving Grounds | Clockwork |
-|---|---|---|
-| Ranged only | 72% | 67% |
-| Casters only | 56% | 89% |
-| Ranged, then casters | 69% | 75% |
-| Front line, Ranged and casters | 58% | 61% |
-| Second building is siege, then everything | 56% | 58% |
-| Flyers with a front line | 53% | 28% |
-| Siege and front line only | 33% | 39% |
-| Front line only | 19% | 8% |
+| Opening | Proving Grounds | Clockwork | Sporadia |
+|---|---|---|---|
+| Ranged only | 72% | 67% | 75% |
+| Casters only | 56% | 89% | 22% |
+| Ranged, then casters | 69% | 75% | 64% |
+| Front line, Ranged and casters | 58% | 61% | 39% |
+| Second building is siege, then everything | 56% | 58% | 75% |
+| Flyers with a front line | 53% | 28% | 64% |
+| Siege and front line only | 33% | 39% | 50% |
+| Front line only | 19% | 8% | 17% |
 
 An early Workshop is a fair choice, not a deciding one: siege has to come within tower range (2.0 to
 2.3 cells against the tower's 2.6). Mass Ranged is strong if nobody answers it; the Strike, splash and
-units that reach the back row do (neither faction built so far has the last).
+units that reach the back row do (no faction built so far has the last).
 
 **Upgrades.** The first costs twice what the building did, the second four times (seven times the
 building's price in all), for a unit worth the same per gold. Price alone does not stop a rush: early
@@ -233,6 +240,11 @@ one that may.
 table and Salvage off (`node tools/calibrate.mjs clockwork`), then cut to pay for Salvage: HP and
 damage by 7–10%, casters 15–18%, siege hardly at all. An all-magic army is its counter.
 
+**Sporadia.** Priced the same way with Division off, then HP and damage cut by 18% on every unit to pay
+for Division, which is worth 1.2 to 1.45 times the gold. At a cut of 13% computer Sporadia won 75% of
+its Hard matches, at 5% 94%. A Hard computer that may upgrade beats one that never does in 69% of 32
+matches; with the legendary it is even (50%), because matches mostly end before it can pay for one.
+
 **Match length,** aimed at 8–12 minutes. `node tools/batch.mjs 1 80 <level> <faction>` plays the
 computer against itself (60 or 80 seeds here):
 
@@ -243,18 +255,24 @@ computer against itself (60 or 80 seeds here):
 | Proving Grounds, Hard | 11.0 min | 10.0 | 13.3 | 61 of 80 | 0 |
 | Clockwork, Normal | 11.3 min | 10.3 | 12.9 | 48 of 60 | 0 |
 | Clockwork, Hard | 10.3 min | 9.4 | 12.1 | 69 of 80 | 0 |
+| Sporadia, Easy | 11.7 min | 10.4 | 13.7 | 24 of 40 | 0 |
+| Sporadia, Normal | 12.5 min | 10.9 | 14.9 | 15 of 40 | 0 |
+| Sporadia, Hard | 10.0 min | 9.2 | 12.7 | 32 of 40 | 0 |
+
+Sporadia against itself on Normal runs over the target. Stronger siege (tried: 15 and 23% more) does not
+shorten it. Against Clockwork on Normal it is 10.9 and 12.6 minutes, by seat (8 matches each).
 
 **Difficulty.** Every level buys the best-scoring thing it can and saves for it at most a set time;
 the levels differ in how often they think, how much the enemy's army counts, how much chance is in
 the choice and how much gold they keep back (`LEVELS` in `src/sim/opponent.js`). None gets extra
-gold. `node tools/openings.mjs <level>` plays it against 12 fixed openings, all faction pairs (192
+gold. `node tools/openings.mjs <level>` plays it against 12 fixed openings, all faction pairs (432
 matches), and `node tools/ladder.mjs <a> <b>` against another level (50 matches):
 
 | Level | Beats the fixed openings | Beats the level below |
 |---|---|---|
-| Hard | 84% | 94% |
-| Normal | 64% | 92% |
-| Easy | 15% | |
+| Hard | 83% | 94% |
+| Normal | 57% | 92% |
+| Easy | 13% | |
 
 Hard has most trouble with openings that mix siege, casters or a Treasure Box into a front line and
 Ranged (50–75%). It beats Ranged alone every time, and seldom goes to tier 3. Before it can see anything it always opens with siege, and a second Hard computer

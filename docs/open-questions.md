@@ -69,6 +69,17 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 18. **Clockwork's numbers and names:** scrap is shared, worth 40%, and lasts 10 s; the horse holds 4
     Bombers, ignores units and also opens when shot down; a second Scrapyard adds nothing.
 
+19. **Sporadia's numbers and names:** all names are mine. Its front line wears Medium armor (its one
+    change); a Nursery Log makes copies 40%; a raise costs the Grave Caller 8 s; what a Strike kills
+    neither splits nor gets up; a raised unit does not split.
+20. **Splash is not really Division's counter.** You and I assumed it was. Measured, it takes the trait
+    from about 1.34 to 1.20 times the gold, and an enemy front line answers Sporadia better. Leave
+    it, or make it true (for example: a unit killed by splash does not split)? *Lean: leave it until
+    you have played against it.*
+21. **Sporadia against Sporadia on Normal lasts 12.5 minutes** (median), over the 8 to 12 you asked for.
+    So can Clockwork against Sporadia on Normal (12.6 and 10.9 by seat, only 8 matches
+    each). Fine?
+
 ### D. Phones and platforms
 
 1. **Build squares on small phones.** At the start of a match they are 41 px on an iPhone SE (36 with
@@ -140,7 +151,7 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 - Mechanics are general, with settings; factions give them their own name and look.
 
 **Factions** (details in docs/factions.md)
-- 5 planned, 3 first: Clockwork (built), Sporadia (next) and Animal Kingdom. Shared roles, tweaked per
+- 5 planned, 3 first: Clockwork (built), Sporadia (built) and Animal Kingdom (next). Shared roles, tweaked per
   faction, plus a trait and a unique unit. A faction may change the armor type of at most 2 roles.
 - To start with, 10 buildings to place, 5 upgrades and 12 unit types each.
 - **Clockwork:** Salvage (repair from fallen allies within 1 cell, so it fights in a tight group) and

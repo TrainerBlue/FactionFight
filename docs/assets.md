@@ -9,7 +9,7 @@ Every image and sound the game uses. Images marked *placeholder* are generated s
 | Kind | final | placeholder | needed | total |
 |---|---:|---:|---:|---:|
 | castle | 0 | 1 | 0 | 1 |
-| building | 0 | 27 | 0 | 27 |
+| building | 0 | 42 | 0 | 42 |
 | ruins | 0 | 1 | 0 | 1 |
 | terrain | 0 | 1 | 0 | 1 |
 | projectile | 0 | 5 | 0 | 5 |
@@ -19,8 +19,8 @@ Every image and sound the game uses. Images marked *placeholder* are generated s
 | logo | 0 | 1 | 0 | 1 |
 | appIcon | 0 | 1 | 0 | 1 |
 | sound | 0 | 0 | 20 | 20 |
-| unit | 0 | 22 | 0 | 22 |
-| **all** | **0** | **67** | **20** | **87** |
+| unit | 0 | 34 | 0 | 34 |
+| **all** | **0** | **94** | **20** | **114** |
 
 Sounds are listed so they can be made, but the game does not play sound yet.
 
@@ -132,6 +132,33 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | building/clockwork/box (Treasure Box) | placeholder | `assets/building/clockwork/box.png` | 192 x 192 | `assets/building/clockwork/box.team.png` |
 | building/clockwork/beacon (Strike Beacon) | placeholder | `assets/building/clockwork/beacon.png` | 192 x 192 | `assets/building/clockwork/beacon.team.png` |
 | building/clockwork/enginehall (Engine Hall) | placeholder | `assets/building/clockwork/enginehall.png` | 192 x 192 | `assets/building/clockwork/enginehall.team.png` |
+| unit/sporadia/capling (Capling) | placeholder | `assets/unit/sporadia/capling.png` | 512 x 128 | `assets/unit/sporadia/capling.team.png` |
+| unit/sporadia/bracket (Bracket Brute) | placeholder | `assets/unit/sporadia/bracket.png` | 512 x 128 | `assets/unit/sporadia/bracket.team.png` |
+| unit/sporadia/slinger (Spore Slinger) | placeholder | `assets/unit/sporadia/slinger.png` | 512 x 128 | `assets/unit/sporadia/slinger.team.png` |
+| unit/sporadia/barbcap (Barbcap) | placeholder | `assets/unit/sporadia/barbcap.png` | 512 x 128 | `assets/unit/sporadia/barbcap.team.png` |
+| unit/sporadia/moldling (Mold Witch) | placeholder | `assets/unit/sporadia/moldling.png` | 512 x 128 | `assets/unit/sporadia/moldling.team.png` |
+| unit/sporadia/rotwitch (Rot Witch) | placeholder | `assets/unit/sporadia/rotwitch.png` | 512 x 128 | `assets/unit/sporadia/rotwitch.team.png` |
+| unit/sporadia/blight (Blight Mother) | placeholder | `assets/unit/sporadia/blight.png` | 512 x 128 | `assets/unit/sporadia/blight.team.png` |
+| unit/sporadia/drifter (Drifter) | placeholder | `assets/unit/sporadia/drifter.png` | 512 x 128 | `assets/unit/sporadia/drifter.team.png` |
+| unit/sporadia/stormcap (Storm Drifter) | placeholder | `assets/unit/sporadia/stormcap.png` | 512 x 128 | `assets/unit/sporadia/stormcap.team.png` |
+| unit/sporadia/burstcap (Burstcap) | placeholder | `assets/unit/sporadia/burstcap.png` | 512 x 128 | `assets/unit/sporadia/burstcap.team.png` |
+| unit/sporadia/caller (Grave Caller) | placeholder | `assets/unit/sporadia/caller.png` | 512 x 128 | `assets/unit/sporadia/caller.team.png` |
+| unit/sporadia/elder (The Elder Cap) | placeholder | `assets/unit/sporadia/elder.png` | 512 x 128 | `assets/unit/sporadia/elder.team.png` |
+| building/sporadia/capbed (Cap Bed) | placeholder | `assets/building/sporadia/capbed.png` | 192 x 192 | `assets/building/sporadia/capbed.team.png` |
+| building/sporadia/shelfgrove (Shelf Grove) | placeholder | `assets/building/sporadia/shelfgrove.png` | 192 x 192 | `assets/building/sporadia/shelfgrove.team.png` |
+| building/sporadia/sporepatch (Spore Patch) | placeholder | `assets/building/sporadia/sporepatch.png` | 192 x 192 | `assets/building/sporadia/sporepatch.team.png` |
+| building/sporadia/thorngrove (Thorn Grove) | placeholder | `assets/building/sporadia/thorngrove.png` | 192 x 192 | `assets/building/sporadia/thorngrove.team.png` |
+| building/sporadia/moldpool (Mold Pool) | placeholder | `assets/building/sporadia/moldpool.png` | 192 x 192 | `assets/building/sporadia/moldpool.team.png` |
+| building/sporadia/rotbasin (Rot Basin) | placeholder | `assets/building/sporadia/rotbasin.png` | 192 x 192 | `assets/building/sporadia/rotbasin.team.png` |
+| building/sporadia/blightheart (Blight Heart) | placeholder | `assets/building/sporadia/blightheart.png` | 192 x 192 | `assets/building/sporadia/blightheart.team.png` |
+| building/sporadia/gillloft (Gill Loft) | placeholder | `assets/building/sporadia/gillloft.png` | 192 x 192 | `assets/building/sporadia/gillloft.team.png` |
+| building/sporadia/stormloft (Storm Loft) | placeholder | `assets/building/sporadia/stormloft.png` | 192 x 192 | `assets/building/sporadia/stormloft.team.png` |
+| building/sporadia/burstpit (Burst Pit) | placeholder | `assets/building/sporadia/burstpit.png` | 192 x 192 | `assets/building/sporadia/burstpit.team.png` |
+| building/sporadia/gravegarden (Grave Garden) | placeholder | `assets/building/sporadia/gravegarden.png` | 192 x 192 | `assets/building/sporadia/gravegarden.team.png` |
+| building/sporadia/nurserylog (Nursery Log) | placeholder | `assets/building/sporadia/nurserylog.png` | 192 x 192 | `assets/building/sporadia/nurserylog.team.png` |
+| building/sporadia/box (Treasure Box) | placeholder | `assets/building/sporadia/box.png` | 192 x 192 | `assets/building/sporadia/box.team.png` |
+| building/sporadia/beacon (Strike Beacon) | placeholder | `assets/building/sporadia/beacon.png` | 192 x 192 | `assets/building/sporadia/beacon.team.png` |
+| building/sporadia/eldergrove (Elder Grove) | placeholder | `assets/building/sporadia/eldergrove.png` | 192 x 192 | `assets/building/sporadia/eldergrove.team.png` |
 | unit/proving/soldier (Soldier) | placeholder | `assets/unit/proving/soldier.png` | 512 x 128 | `assets/unit/proving/soldier.team.png` |
 | unit/proving/veteran (Veteran) | placeholder | `assets/unit/proving/veteran.png` | 512 x 128 | `assets/unit/proving/veteran.team.png` |
 | unit/proving/archer (Archer) | placeholder | `assets/unit/proving/archer.png` | 512 x 128 | `assets/unit/proving/archer.team.png` |
@@ -424,6 +451,114 @@ Match music loop, building tension, 2–3 min. MP3 or OGG, mono, 44.1 kHz; effec
 ### building/clockwork/enginehall — Engine Hall
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Grand locomotive hall with a glass roof and golden trim; legendary, should look special. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/sporadia/capling — Capling
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Sturdy walking mushroom with a broad cap like a helmet and two root fists. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/sporadia/bracket — Bracket Brute
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Bigger, wider Capling armoured with stacked shelves of bracket fungus, club arms. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/sporadia/slinger — Spore Slinger
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Slim mushroom creature whipping barbed spores from a long stalk arm. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/sporadia/barbcap — Barbcap
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Larger Spore Slinger with a cap full of long thorns and two stalk arms. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/sporadia/moldling — Mold Witch
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Hunched figure draped in hanging mold, glowing violet spores drifting from its hands. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/sporadia/rotwitch — Rot Witch
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Taller Mold Witch with a crooked staff of rotten wood and a cloud of glowing spores around it. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/sporadia/blight — Blight Mother
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Huge veiled mushroom queen with a trailing net-like skirt, spores pouring from under her cap. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/sporadia/drifter — Drifter
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Floating puffball like a small balloon with trailing barbed threads; reads clearly as airborne. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/sporadia/stormcap — Storm Drifter
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Large floating mushroom with a wide glowing cap and long whipping threads; reads clearly as airborne. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/sporadia/burstcap — Burstcap
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Squat four-legged fungus with a hard shell that lobs swollen spore sacs from a crater on its back. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/sporadia/caller — Grave Caller
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Gaunt figure with a long parasitic stalk growing from its head, one hand raised to call the dead. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/sporadia/elder — The Elder Cap
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Legendary ancient mushroom giant, moss and smaller mushrooms growing on its shoulders, golden gills; clearly the biggest unit. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/sporadia/capbed — Cap Bed
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Raised bed of dark soil with a ring of broad mushroom caps. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/sporadia/shelfgrove — Shelf Grove
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Upgraded cap bed: a thick dead trunk covered in shelves of bracket fungus. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/sporadia/sporepatch — Spore Patch
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Patch of tall thin stalks with barbed tips, spores in the air. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/sporadia/thorngrove — Thorn Grove
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Upgraded spore patch: a tangle of giant thorned mushrooms. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/sporadia/moldpool — Mold Pool
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Stone-ringed pool of glowing violet mold. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/sporadia/rotbasin — Rot Basin
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Upgraded mold pool: a wider basin with rotten logs and glowing vapour. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/sporadia/blightheart — Blight Heart
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Upgraded rot basin: a giant beating fungal heart with golden veins. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/sporadia/gillloft — Gill Loft
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Tall mushroom with open gills under its cap from which puffballs float. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/sporadia/stormloft — Storm Loft
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Upgraded gill loft: a tower of three caps, sparks between the gills. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/sporadia/burstpit — Burst Pit
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Shallow pit full of swollen spore sacs ready to burst. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/sporadia/gravegarden — Grave Garden
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Small overgrown graveyard, pale mushrooms growing out of leaning stones. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/sporadia/nurserylog — Nursery Log
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Fallen hollow log covered in rows of tiny paired mushrooms. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/sporadia/box — Treasure Box
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Treasure box: an ornate chest overflowing with gold coins, on a small plinth. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/sporadia/beacon — Strike Beacon
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Tall pale stalk with a glowing cap on top like a lamp, ready to call a strike from the sky. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/sporadia/eldergrove — Elder Grove
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Ring of ancient giant mushrooms with golden gills; legendary, should look special. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
 ### unit/proving/soldier — Soldier
 

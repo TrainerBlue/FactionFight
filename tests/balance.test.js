@@ -65,7 +65,7 @@ test('tiers: an upgraded unit is worth about as much per gold as the one it repl
 
 test('a legendary unit is clearly worth more than its price: only one can be alive at a time', () => {
   typeBlind(() => {
-    for (const [id, hero] of [['proving', 'champion'], ['clockwork', 'engine']]) {
+    for (const [id, hero] of [['proving', 'champion'], ['clockwork', 'engine'], ['sporadia', 'elder']]) {
       for (const k of ['soldier', 'archer', 'adept']) {
         const { score } = matchup(army(hero), army(k), { factionA: id, factionB: 'proving' });
         assert.ok(score > 0.3, `${hero} against ${k}: ${score.toFixed(2)}`);

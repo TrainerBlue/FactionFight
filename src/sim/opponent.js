@@ -113,7 +113,7 @@ function choices(s, team, L) {
       if (!locked(s, team, key) && L.payback && boxPayback(p, d) <= L.payback) out.push({ key, score: 3, wait: 60 });
     } else if (d.strike) {
       if (L.beacon && strikesLeft(s, team) === 0 && !locked(s, team, key) && mine.length >= 6) out.push({ key, score: 2 });
-    } else if (d.salvage && !has(key) && mine.length >= 8) out.push({ key, score: 2 });
+    } else if ((d.salvage || d.division) && !has(key) && mine.length >= 8) out.push({ key, score: 2 });
   }
   return out;
 }

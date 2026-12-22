@@ -178,6 +178,46 @@ async function run(engine, url) {
     }
   });
 
+  await check('Sporadia: its build buttons fit, and a match with copies and a raised enemy comes back, with cards that say what they are', async () => {
+    const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
+    let data;
+    for (const viewport of [{ width: 568, height: 320 }, { width: 844, height: 390 }]) {
+      const { ctx, p } = await open({ viewport }, hot, ['sporadia', 'clockwork']);
+      assert.match(await p.textContent('#factionNote'), /splits into two weaker copies/);
+      await p.click('#ovButtons button'); await wait(p, 200);
+      await p.mouse.click(...(await cellXY(p, 3, 1))); await wait(p, 150);
+      assert.equal((await dock(p)).length, 10);
+      const cut = await p.$$eval('#actions .act', (bs) => bs.filter((b) => { const r = b.getBoundingClientRect(); return b.scrollHeight > b.clientHeight || [...b.querySelectorAll('span,i')].some((x) => { const q = x.getBoundingClientRect(); return q.right > r.right || q.left < r.left; }); }).map((b) => b.textContent));
+      assert.deepEqual(cut, [], `text cut off at ${viewport.width}`);
+      data = await p.evaluate(() => window.__snapshot());
+      await ctx.close();
+    }
+    const base = { team: 0, cd: 9, target: 0, think: 9 };
+    const units = [{ ...base, id: 9001, key: 'capling', x: 2, y: 13, hp: 185 }, { ...base, id: 9002, key: 'capling', copy: 0.3, x: 4, y: 13, hp: 55 }, { ...base, id: 9003, key: 'guard', from: 'clockwork', raised: true, x: 6, y: 13, hp: 50 }];
+    const d = (list) => ({ ...data, s: { ...data.s, units: list } });
+    const back = (list) => open({}, { fn: (x) => { window.claude = { hot: { data: x } }; }, arg: d(list) });
+    const { ctx, p } = await back(units);
+    assert.match(await p.textContent('#ovText'), /^Paused/);
+    await p.click('#ovButtons button'); await wait(p, 100);
+    const said = [];
+    for (const u of units) {
+      const at = await p.evaluate(async (u) => {
+        const { createCamera } = await import('./src/render/view.js');
+        const r = document.getElementById('stage').getBoundingClientRect(), cam = createCamera(); cam.resize(r.width, r.height);
+        const [x, y] = cam.toScreen(u.x, u.y - 0.1); return [r.x + x, r.y + y];
+      }, u);
+      await p.mouse.click(...at); await wait(p, 100); said.push(await info(p));
+    }
+    assert.match(said[0], /^Your Capling 185 HP.*Splits into two copies/);
+    assert.match(said[1], /^Your Capling copy 5\d HP/); assert.doesNotMatch(said[1], /Splits/);
+    assert.match(said[2], /^Your Brass Guard.*Raised from the dead/);
+    assert.deepEqual(p.errs, []);
+    await ctx.close();
+    const bad = await back([{ ...units[2], from: 'nobody' }]); // a unit from a faction that does not exist
+    assert.doesNotMatch(await bad.p.textContent('#ovText'), /^Paused/);
+    await bad.ctx.close();
+  });
+
   await check('tapping a tower shows its card; minute 8 announces the burning and marks the clock', async () => {
     const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
     const { ctx, p } = await open({}, hot);

@@ -116,17 +116,28 @@ make each unit worth its price.
 ## The three v1 factions (themes and traits decided; names are working names)
 
 Five factions are planned; these three come first. The questions each trait still needs answered
-are in [`open-questions.md`](open-questions.md), section B. Clockwork is built; the other two are not.
+are in [`open-questions.md`](open-questions.md), section B. Clockwork and Sporadia are built; Animal Kingdom is not.
 
-### Sporadia (fungal colony)
+### Sporadia (fungal colony): built, `src/factions/sporadia.js`
 - **Trait, Division:** its units die twice. On its first death a unit splits into two much
   weaker copies; those die for good. Everything but the legendary splits, flyers included. Each
   copy has about 30% of the original's HP and damage and counts as half its pop; the bounty is
-  paid as the copies die. That is how it swarms: it does not train cheap units in numbers. Its
-  natural counter is splash.
+  paid as the copies die. That is how it swarms: it does not train cheap units in numbers.
+  Copies are smaller, stand 0.36 cells apart and cannot raise. A unit a Strike hits does not split.
+- **What beats it:** an enemy front line, because its own wears Medium armor (its one armor change).
+  Splash was meant to be the natural counter; measured, it is only partly that. Division is worth 1.2
+  to 1.45 times the gold against almost anything. Splash casters bring that from about 1.34 to 1.20
+  on average, chain lightning not at all. Splash is good against Caplings (they need 2.7 times as much
+  gold against a Magus as against one without splash), but because they are cheap, not because they split.
 - **Unique unit, a raiser:** a ranged unit that marks what it hits. A marked enemy that dies within
   about 3 s comes back on Sporadia's side at half HP and stays until killed; then the raiser waits
-  out a cooldown. Legendaries cannot be raised.
+  out a cooldown (8 s). Legendaries cannot be raised, nor carriers, nor what a Strike kills, nor what
+  does not fit under the army cap. A raised unit does not split; an enemy Sporadia unit splits first, and
+  its copies can be raised. This is the **Grave Caller**. In Hard matches each one raises about one
+  enemy in its life.
+- **Support:** the Nursery Log makes copies 40% of the original instead of 30%.
+- **Roster:** Capling > Bracket Brute; Spore Slinger > Barbcap; Mold Witch > Rot Witch > Blight Mother;
+  Drifter > Storm Drifter; Burstcap (siege); Grave Caller; The Elder Cap (legendary, does not split).
 
 ### Clockwork (tinkerers): built, `src/factions/clockwork.js`
 - **Theme:** the heavy faction: fewer, bigger, more expensive units (124 per match on Hard, against
@@ -166,14 +177,13 @@ no difference to who won. How strong it is now: README, Tuning notes (Clockwork)
   newly trained units take less damage from that type, up to about 15%. The answer is to switch
   damage types.
 
-### Measured for the two traits still to build
+### Measured for the trait still to build
 
-40 Hard-vs-Hard matches of Proving Grounds with neither trait switched on, taken before the balance
+40 Hard-vs-Hard matches of Proving Grounds with no trait switched on, taken before the balance
 of 22 December 2026. A guide to size only; measure again when the faction is built.
 
 | Question | Result |
 |---|---|
-| How often does one unit get the killing blow? (the raiser) | Kills per unit trained: Soldier 0.1, Veteran 0.4, Archer 0.6, Adept 0.8, Magus 1.5, Marksman 1.9, Champion 2.1. Ranged units get far more than melee |
 | What kills units? (Evolution) | Pierce 51%, Magic 18%, Normal 10%, Siege 7%, Chaos 7%, the Strike 8% |
 
 ## Mechanics: general, with settings (decided)
@@ -183,7 +193,7 @@ them its own name and look: one hiding mechanic can be a burrowing insect, a
 submerged diver or an assassin's cloak. Factions are mostly data, so they stay cheap to change.
 
 **Built** (listed on the unit card; tested with test units in `tests/backline.test.js` and
-`tests/clockwork.test.js`). Clockwork uses splash, chain, `minRange`, `hunt: 'buildings'`, `spill`,
+`tests/clockwork.test.js`; `tests/sporadia.test.js` for the last two). Sporadia uses splash, Division and raising. Clockwork uses splash, chain, `minRange`, `hunt: 'buildings'`, `spill`,
 `selfDestruct` and Salvage; no unit in the game uses the others yet:
 
 | Field | Mechanic and settings |
@@ -197,6 +207,8 @@ submerged diver or an assassin's cloak. Factions are mostly data, so they stay c
 | `minRange` | **Minimum range.** Cannot hit closer than this; it holds its ground instead of walking in |
 | `spill: { unit, count }` | **On death, units come out** where it fell, whoever or whatever killed it. Together they may count no more toward the army cap than it did |
 | `selfDestruct` | **Its attack is itself:** at its target it goes off with its own splash, if any, and dies. The enemy gets no bounty for that |
+| faction `trait.division: { share }`, building `division` | **Splitting.** On its first death a unit becomes two copies with `share` of its HP and damage, half its bounty and half its count toward the cap. Not legendaries or raised units; a finished support building with `division` adds to the share |
+| `raise: { within, share, cooldown }` | **Raising.** Its shot marks the unit it hits (dashed ring). If that one dies within `within` seconds it comes back on the raiser's side with `share` of its HP, then the raiser waits `cooldown` seconds |
 | faction `trait.salvage: { share, reach, lasts }`, building `salvage` | **Scrap** that repairs nearby allies (Clockwork, above); a finished support building with `salvage` adds to the share |
 
 Leaps and shoves move a unit at 8 cells per second (`DASH` in `src/rules.js`), and it does
@@ -206,9 +218,7 @@ line hits draw a plain coloured line; they have no image in the asset catalog ye
 
 **Planned, as general mechanics** (from the faction ideas; none built):
 
-- **On death, for Division:** `spill` is most of it; copies of the unit at reduced HP and damage are not.
 - **Restore HP:** medics and repair units (Salvage repairs only from scrap).
-- **Change sides:** a killed unit comes back for the other team. Sporadia's raiser.
 - **Team-wide stat changes during a match:** Evolution.
 - **Aura:** changes a number for own units or buildings within a radius, or next to it on the
   grid.
@@ -281,7 +291,8 @@ side has the trait; noise about ±5 points; a trial in a copy, not in the game, 
 At x1, unit bounties are about 16% of a side's gold. With x1.5 and no market the side wins 74%, so a
 market at 4 times the bounty is slightly worse than buying buildings and at 2 times slightly better.
 The trial's buyer is naive: a person who buys the right counter at the right moment gets more out of
-it. The market needs units that belong to another faction's list, as does Sporadia's raiser.
+it. The market needs units that belong to another faction's list; that works now (`from` on a unit, made for
+Sporadia's raiser).
 
 (Beastbound Wilds, tamed beasts that grow with age, was dropped: Animal Kingdom covers it.)
 

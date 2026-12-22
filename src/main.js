@@ -2,7 +2,7 @@
 
 import { TICK, ECON, UNIT_CAP, BURN } from './rules.js';
 import {
-  newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford, STATE_VERSION,
+  newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford, STATE_VERSION, divides,
   faction, bdef, udef, cellAt, buildingAt, unitRadius, armyPop, roomFor, sell, sellLock, sellValue, isHidden,
   isUnit, isFixed, legendaryAlive, locked, strikesLeft,
 } from './sim/game.js';
@@ -14,7 +14,7 @@ import { loadSprites, whenLoaded } from './render/sprites.js';
 import { FACTIONS } from './factions/index.js';
 import { createDock } from './ui/dock.js';
 import { attachFieldInput } from './ui/field-input.js';
-import { costHTML, unitLine, buildingLine, buildingChips, buildSummary, buildingCard, clock, armyLine, armyHTML, towerLine } from './ui/describe.js';
+import { costHTML, unitLine, buildingLine, buildingChips, buildSummary, buildingCard, clock, armyLine, armyHTML, towerLine, divisionText } from './ui/describe.js';
 import { armySummary, matchups } from './sim/intel.js';
 
 const $ = (id) => document.getElementById(id);
@@ -202,7 +202,8 @@ function refreshDock() {
     const e = s.buildings.find((x) => x.id === ui.selected) || s.units.find((x) => x.id === ui.selected);
     if (!e || isHidden(s, 0, e)) { clearSel(); return; } // gone, or an enemy that went out of sight
     if (isUnit(e)) {
-      setDock(`${e.team === 0 ? 'Your' : 'Enemy'} ${unitLine(udef(s, e), faction(s, e.team).units)} Current HP ${Math.ceil(e.hp)}.`, [{ label: 'Close', go: clearSel }]);
+      const note = e.raised ? ' Raised from the dead: gone for good when it dies.' : divides(s, e) ? ` ${divisionText(faction(s, e.team))}` : '';
+      setDock(`${e.team === 0 ? 'Your' : 'Enemy'} ${unitLine(udef(s, e), FACTIONS[e.from ?? s.players[e.team].faction].units)}${note} Current HP ${Math.ceil(e.hp)}.`, [{ label: 'Close', go: clearSel }]);
       return;
     }
     const d = bdef(s, e);
@@ -457,7 +458,7 @@ function restorable(saved) {
       if (!isFixed(b) && !has(b.team, b.key)) return false;
       if (b.upgrading && !has(b.team, b.upgrading.key)) return false;
     }
-    for (const u of saved.units) if (!own(faction(saved, u.team).units, u.key)) return false;
+    for (const u of saved.units) if (u.from ? !own(FACTIONS, u.from) || !own(FACTIONS[u.from].units, u.key) : !own(faction(saved, u.team).units, u.key)) return false;
     return true;
   } catch { return false; }
 }

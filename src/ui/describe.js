@@ -21,7 +21,7 @@ export function typeChips(d, units = {}) {
 }
 
 /** What a building is for, in the place of the type chips where it trains nothing. */
-const roleWord = (d) => (d.box ? 'Income' : d.strike ? 'Extra Strike' : d.salvage ? 'Better repairs' : '');
+const roleWord = (d) => (d.box ? 'Income' : d.strike ? 'Extra Strike' : d.salvage ? 'Better repairs' : d.division ? 'Stronger copies' : '');
 export function buildingChips(f, key) {
   const d = f.buildings[key];
   return d.unit ? typeChips(f.units[d.unit], f.units) : `<span class="ty">${roleWord(d)}</span>`;
@@ -70,6 +70,7 @@ export function abilityText(d, units = {}) {
     if (h.passUnder) say.push('Passes under other units while hidden.');
     if (h.areaSafe) say.push('Splash and line hits miss it while hidden.');
   }
+  if (d.raise) say.push(`Marks the enemy it hits: if that one dies within ${d.raise.within}s, it comes back on your side with ${Math.round(d.raise.share * 100)}% of its HP. Then it needs ${d.raise.cooldown}s. Not legendaries.`);
   if (d.detect) say.push(`Reveals hidden enemies within ${d.detect}.`);
   if (d.leap) say.push(`Once per life, leaps up to ${d.leap} onto a ranged unit, caster or siege.`);
   if (d.shove) say.push(`Its hits ${d.shove < 0 ? `pull the target ${-d.shove} toward it` : `knock the target back ${d.shove}`} (not Heavy armor; magic resist shortens it).`);
@@ -84,8 +85,9 @@ export function abilityText(d, units = {}) {
 export function unitLine(d, units) {
   const reach = d.fly ? 'flying, ' : '';
   const more = abilityText(d, units);
-  if (!d.dmg) return `<b>${d.name}</b> ${d.hp} HP · ${armorText(d)} · no attack of its own. ${more}`;
-  return `<b>${d.name}</b> ${d.hp} HP · ${armorText(d)} · ${LABEL[d.atk]} ${d.dmg}${d.spread?.shape === 'splash' ? ' splash' : ''} · range ${d.range} · ${reach}${hitsText(d)}. ${strongWeak(d)}${more ? ` ${more}` : ''}`;
+  const hp = Math.round(d.hp), dmg = Math.round(d.dmg * 10) / 10; // a copy's are fractions
+  if (!d.dmg) return `<b>${d.name}</b> ${hp} HP · ${armorText(d)} · no attack of its own. ${more}`;
+  return `<b>${d.name}</b> ${hp} HP · ${armorText(d)} · ${LABEL[d.atk]} ${dmg}${d.spread?.shape === 'splash' ? ' splash' : ''} · range ${d.range} · ${reach}${hitsText(d)}. ${strongWeak(d)}${more ? ` ${more}` : ''}`;
 }
 
 export const towerLine = () => `Shoots units in range ${TOWER.range}: ${LABEL[TOWER.atk]} ${TOWER.dmg} every ${TOWER.cd}s, ${hitsText(TOWER)}. Cannot be rebuilt.`;
@@ -95,6 +97,7 @@ function purpose(f, d) {
   if (d.box) return `Multiplies your income: +${Math.round(ECON.box.first * 100)}% for the first box, a little less for each one after. Needs ${ECON.box.needs} finished unit buildings first.`;
   if (d.strike) return 'Gives you one extra Strike, once per match. It burns out when that Strike is fired. If it is destroyed first, the Strike is lost, but you can build it again.';
   if (d.salvage) return `Your machines repair ${Math.round((f.trait.salvage.share + d.salvage) * 100)}% of a fallen ally's HP from its scrap instead of ${Math.round(f.trait.salvage.share * 100)}%. A second one adds nothing.`;
+  if (d.division) return `When your units split, each copy has ${Math.round((f.trait.division.share + d.division) * 100)}% of the original's HP and damage instead of ${Math.round(f.trait.division.share * 100)}%. A second one adds nothing.`;
   return '';
 }
 
@@ -112,6 +115,7 @@ export function buildSummary(s, team, key) {
   return `<b>${u.name}</b>: ${u.hp} HP, ${fight}, ${d.legendary ? `one at a time, ${spawnEvery(s, d)}s to train` : rhythm(s, d)}.`;
 }
 
+export const divisionText = (f) => (f.trait?.division ? `Splits into two copies on its first death, each with ${Math.round(f.trait.division.share * 100)}% of its HP and damage.` : '');
 const row = (name, value) => `<dt>${name}</dt><dd>${value}</dd>`;
 /** The details card of a building: what it trains, in full, and what it can become. */
 export function buildingCard(s, team, key) {
@@ -124,7 +128,7 @@ export function buildingCard(s, team, key) {
     u.dmg ? row('Attack', `${u.dmg} ${LABEL[u.atk]}${u.spread?.shape === 'splash' ? ' splash' : ''} every ${u.cd}s, range ${u.range}`) : '',
     u.dmg ? row('Reach', `${u.fly ? 'flying, ' : ''}${hitsText(u)}`) : '',
   ];
-  const more = [strongWeak(u), abilityText(u, f.units), d.legendary && `${ONE_LEGEND}.`].filter(Boolean);
+  const more = [strongWeak(u), abilityText(u, f.units), !d.legendary && divisionText(f), d.legendary && `${ONE_LEGEND}.`].filter(Boolean);
   const next = (d.upgrades || []).map((k) => {
     const b = f.buildings[k], v = f.units[b.unit];
     return `<p class="up"><b>Upgrade: ${b.name}</b> ${costHTML(b.cost)}<br>${v.name}, ${v.hp} HP, ${v.dmg} damage, range ${v.range}. ${typeChips(v, f.units)}<br>Needs ${UPGRADE.needs[tierOf(f, k)]} finished unit buildings first.</p>`;

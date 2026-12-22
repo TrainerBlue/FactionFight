@@ -7,7 +7,7 @@
 //                                               against the same gold in plain buildings
 //   node tools/openings.mjs hard|normal|easy    that level against the openings, all faction pairs
 // An opening is "first buildings/then this over and over": L front line, R ranged, C caster,
-// F flyer, S siege, H Trojan Horse, U upgrade the oldest building that can be. A small letter
+// F flyer, S siege, H the unique unit, U upgrade the oldest building that can be. A small letter
 // upgrades the oldest building of that line, once it is ready. What cannot be done is skipped. Every
 // pair is played with two seeds (four for tech) from both seats. Runs on all processor cores; about 20 seconds.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -19,16 +19,19 @@ import { GRID, FIELD, TICK } from '../src/rules.js';
 const SEEDS = (isMainThread ? process.argv[2] === 'tech' : workerData.tech) ? [1, 2, 3, 4] : [1, 2], CAP_MIN = 45;
 const OPENINGS = {
   proving: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'LRC/LRCSU', 'LLR/LRU'],
+  sporadia: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLRC/LRCU'],
   clockwork: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLRC/LRCU'],
 };
 // upgrades as fast as possible, then a normal army; and what they play against
-const TECH = { proving: ['LLLRCl/LRC', 'RRRLCr/LRC', 'CCCLRc/LRC'], clockwork: ['LLLRCl/LRC', 'RRRLCr/LRC', 'CCCLRc/LRC', 'LLLRCSLRll/LRC', 'LLRCSs/LRC'] };
+const TECH = { proving: ['LLLRCl/LRC', 'RRRLCr/LRC', 'CCCLRc/LRC'], clockwork: ['LLLRCl/LRC', 'RRRLCr/LRC', 'CCCLRc/LRC', 'LLLRCSLRll/LRC', 'LLRCSs/LRC'],
+  sporadia: ['LLLRCl/LRC', 'RRRLCr/LRC', 'CCCLRc/LRC', 'CCLRCSLRcc/LRC', 'LLRCFf/LRC'] };
 // the same plan with plain buildings for the gold: an upgrade costs what two of them do, the next four
 const plain = (spec) => spec.replace(/([a-z])([a-z]?)(?=\/)/, (_, a, b) => a.toUpperCase().repeat(b ? 6 : 2));
 const SOLID = ['LLR/LRC', 'LRC/LRC', 'RRL/LRC', 'RRC/LRC'];
 const AGAINST_LEVEL = ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'S/LRS', 'LSR/LRCS', 'LLRC/LRCU', 'RRL/RC', 'RRB/RUC', 'LLRB/LRCSU', 'LLR/LRU'];
 const KEYS = {
   proving: { L: 'barracks', R: 'range', C: 'sanctum', F: 'aerie', S: 'workshop', B: 'box' },
+  sporadia: { L: 'capbed', R: 'sporepatch', C: 'moldpool', F: 'gillloft', S: 'burstpit', B: 'box', H: 'gravegarden' },
   clockwork: { L: 'foundry', R: 'rivetshop', C: 'coillab', F: 'gyrohangar', S: 'mortarpit', B: 'box', H: 'horseyard' },
 };
 const byCentre = (n, from) => [...Array(n).keys()].sort((a, b) => Math.abs(a - from) - Math.abs(b - from));

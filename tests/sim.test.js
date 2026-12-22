@@ -152,7 +152,7 @@ test('an upgrade keeps the training under way, at the same share of the new time
 });
 
 test('a legendary trains one unit at a time: its timer starts again, in full, when that one dies', () => {
-  for (const [id, hall, hero] of [['proving', 'arena', 'champion'], ['clockwork', 'enginehall', 'engine']]) {
+  for (const [id, hall, hero] of [['proving', 'arena', 'champion'], ['clockwork', 'enginehall', 'engine'], ['sporadia', 'eldergrove', 'elder']]) {
     const s = noTowers(newGame({ seed: 5, factions: [id, id] })), every = FACTIONS[id].buildings[hall].every;
     s.players[0].gold = 1e4;
     build(s, 0, hall, 0, 3);
@@ -239,7 +239,7 @@ test('a destroyed legendary gives its food back; strike rejects bad input', () =
 });
 
 test('Strike Beacon: one extra Strike per match, fired after your own; it burns out, and an unused one lost can be rebuilt', () => {
-  for (const id of ['proving', 'clockwork']) {
+  for (const id of ['proving', 'clockwork', 'sporadia']) {
     const s = noTowers(newGame({ seed: 3, factions: [id, id] })), p = s.players[0];
     p.gold = 5000;
     const cost = FACTIONS[id].buildings.beacon.cost.gold;
@@ -658,7 +658,7 @@ test('no unit outranges the towers: siege has to come under fire', () => {
 
 test('the computer spends: every level fields a mixed army, and Hard does not sit on its gold', () => {
   for (const level of ['easy', 'normal', 'hard']) {
-    for (const id of ['proving', 'clockwork']) {
+    for (const id of ['proving', 'clockwork', 'sporadia']) {
       const trained = {};
       let gold = 0, n = 0;
       for (const seed of [1, 2]) {
