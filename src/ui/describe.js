@@ -1,8 +1,8 @@
 // Text shown in the dock: costs, unit and building cards. Returns HTML built only from game data
 // (faction files and rules), never from anything a person typed.
 
-import { LABEL, counters, ARMOR_TYPES, ATTACK_TYPES, ECON, TOWER, UPGRADE } from '../rules.js';
-import { faction, spawnEvery, tierOf } from '../sim/game.js';
+import { LABEL, counters, ARMOR_TYPES, ATTACK_TYPES, ECON, TOWER, UNIT_CAP } from '../rules.js';
+import { faction, spawnEvery } from '../sim/game.js';
 import { ATK } from '../render/palette.js';
 import { incomeGain } from '../sim/economy.js';
 
@@ -77,8 +77,6 @@ export function abilityText(d, units = {}) {
   const sp = d.spread;
   if (sp?.shape === 'chain') say.push(`Each hit jumps on to up to ${sp.jumps} more ${sp.jumps === 1 ? 'enemy' : 'enemies'}, weaker each jump.`);
   if (sp?.shape === 'line') say.push(`Its attacks hit every enemy on the line through the target and ${sp.length} beyond.`);
-  // army cap (pop, rules.js UNIT_CAP): say so when a unit counts as anything but one
-  if (d.pop !== undefined && d.pop !== 1) say.push(d.pop === 0.5 ? 'Counts as half a unit toward the army cap.' : `Counts as ${d.pop} units toward the army cap.`);
   return say.join(' ');
 }
 
@@ -127,11 +125,12 @@ export function buildingCard(s, team, key) {
     row('Health', `${u.hp}, ${armorText(u)}`),
     u.dmg ? row('Attack', `${u.dmg} ${LABEL[u.atk]}${u.spread?.shape === 'splash' ? ' splash' : ''} every ${u.cd}s, range ${u.range}`) : '',
     u.dmg ? row('Reach', `${u.fly ? 'flying, ' : ''}${hitsText(u)}`) : '',
+    row('Army cap', `takes ${u.pop ?? 1} of ${UNIT_CAP}`),
   ];
   const more = [strongWeak(u), abilityText(u, f.units), !d.legendary && divisionText(f), d.legendary && `${ONE_LEGEND}.`].filter(Boolean);
   const next = (d.upgrades || []).map((k) => {
     const b = f.buildings[k], v = f.units[b.unit];
-    return `<p class="up"><b>Upgrade: ${b.name}</b> ${costHTML(b.cost)}<br>${v.name}, ${v.hp} HP, ${v.dmg} damage, range ${v.range}. ${typeChips(v, f.units)}<br>Needs ${UPGRADE.needs[tierOf(f, k)]} finished unit buildings first.</p>`;
+    return `<p class="up"><b>Upgrade: ${b.name}</b> ${costHTML(b.cost)}<br>${v.name}, ${v.hp} HP, ${v.dmg} damage, range ${v.range}. ${typeChips(v, f.units)}</p>`;
   });
   return `<h2>${u.name}</h2><p class="from">${d.name}${d.legendary ? ', legendary (uses food)' : ''}</p>${typeChips(u, f.units)}<dl>${stats.join('')}${own.join('')}</dl>${more.map((t) => `<p>${t}</p>`).join('')}${next.join('')}`;
 }

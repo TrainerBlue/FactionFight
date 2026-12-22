@@ -776,24 +776,18 @@ const beacons = (s, team) => s.buildings.filter((b) => b.team === team && b.hp >
 export const strikesLeft = (s, team) => s.players[team].strikes + beacons(s, team).length;
 
 // Why a team may not build this type now, or null. A Treasure Box needs finished unit buildings
-// first, and so does an upgrade. A Strike Beacon gives one extra Strike per match (more made matches
-// endless, every push being wiped out): one at a time, and none after its Strike was fired. One lost
-// unused can be rebuilt.
+// first. A Strike Beacon gives one extra Strike per match (more made matches endless, every push being
+// wiped out): one at a time, and none after its Strike was fired. One lost unused can be rebuilt.
 export function locked(s, team, key) {
   const d = faction(s, team).buildings[key];
   if (d.strike) {
     if (s.players[team].beaconFired) return 'only one extra Strike per match';
     return s.buildings.some((b) => b.team === team && bdef(s, b).strike) ? 'you already have one' : null;
   }
-  const needs = d.box ? ECON.box.needs : UPGRADE.needs[tierOf(faction(s, team), key)] || 0;
+  if (!d.box) return null;
+  const { needs } = ECON.box;
   const n = s.buildings.filter((b) => b.team === team && b.progress >= 1 && bdef(s, b).unit).length;
   return n < needs ? `needs ${needs} finished unit buildings first` : null;
-}
-
-// 1 for a building you place, 2 for its upgrade, 3 for the upgrade of that.
-export function tierOf(f, key) {
-  const from = Object.keys(f.buildings).find((k) => f.buildings[k].upgrades?.includes(key));
-  return from ? 1 + tierOf(f, from) : 1;
 }
 
 export function build(s, team, key, cx, cy) {
@@ -820,8 +814,6 @@ export function upgrade(s, team, id, key) {
   if (s.over || !b || isFixed(b) || b.progress < 1 || b.upgrading) return 'not ready';
   const d = bdef(s, b), nd = faction(s, team).buildings[key];
   if (!d.upgrades?.includes(key) || !nd) return 'not an upgrade';
-  const lock = locked(s, team, key);
-  if (lock) return lock;
   if (!canAfford(p, nd.cost)) return 'not enough resources';
   pay(p, nd.cost);
   invest(b, nd.cost, +1);

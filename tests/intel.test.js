@@ -54,6 +54,15 @@ test('the dock text names the army and your best type matchups; an empty army sa
   assert.match(html, /Attack: Pierce 100%/);
   assert.match(html, /Armor: Medium 80%, Light 20%\. Flying: 20%/);
   assert.match(html, /hit them hardest: Veteran, Soldier\. That take the least from them: Champion, Veteran\./); // ties on attack go to the better armor
+  s.units = s.units.slice(0, 1);
+  const one = armySummary(s, 0);
+  assert.equal(armyLine(one), 'Enemy army: 1 unit, mostly Pierce attack and Medium armor.');
+  assert.match(armyHTML(one, []), /^<b>Enemy army<\/b>: 1 unit, 200 HP\./);
+  s.units.push({ ...s.units[0], id: 7, key: 'adept' });
+  s.units.push({ ...s.units[0], id: 8, key: 'adept', hp: 150 }, { ...s.units[0], id: 9, key: 'soldier', hp: 40 });
+  assert.equal(armyLine(armySummary(s, 0)), 'Enemy army: 4 units, mostly Magic attack and Light armor.'); // 350 HP of 590
+  s.units.length = 2;
+  assert.deepEqual(armySummary(s, 0).types.map((t) => t.name), ['Adept', 'Archer'], 'as many of each: by name');
   const empty = armySummary(newGame({ seed: 2 }), 0);
   assert.equal(armyLine(empty), '');
   assert.match(armyHTML(empty, []), /no units on the field/);

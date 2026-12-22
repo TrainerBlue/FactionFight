@@ -21,13 +21,10 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 
 ### B. Factions (details in docs/factions.md)
 
-1. **Army-cap count by price?** Each unit type sets its own count. If it follows price (half the
-   value per spawn, half the count), a full army is worth about the same gold for everyone.
-   *Lean: yes, rounded to halves, unless a faction is meant to win at the cap.*
-2. **"Killing" buildings** (the genre's kind that bombards the enemy base): in v1? *Lean: no.*
-3. **Tide hunters** (faction 4): do units they buy bring their faction's trait? You have no lean.
+1. **"Killing" buildings** (the genre's kind that bombards the enemy base): in v1? *Lean: no.*
+2. **Tide hunters** (faction 4): do units they buy bring their faction's trait? You have no lean.
    *Lean: no, simpler and easier to balance.* The final name is open too.
-4. **Faction 5:** theme. Two ideas are in docs/factions.md.
+3. **Faction 5:** theme. Two ideas are in docs/factions.md.
 
 ### C. Choices I made (review or override)
 
@@ -54,31 +51,25 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     The computer never sells.
 12. **The enemy army breakdown names your best units** against their mix, by attack and armor only.
     Helpful while learning, but it does some of the thinking. Keep it, only on Easy, or never?
-13. **Upgrades need finished unit buildings: 5 for tier 2, 8 for tier 3.** You asked for no tech buildings
-    and a high price. The price is there (2 and 4 times the building), but a high price alone did not
-    stop a rush: upgrading the first building at once still won most matches (README, Upgrades). This is
-    the rule the Treasure Box already has. Fine, other numbers, or drop it?
-14. **Flyers are the strongest single pick:** at equal gold they lose only to Ranged, and more
-    narrowly than other counters (1.2–1.3 times the gold to break even, against 1.4–2.3). Leave it
-    (scouting and keeping some Ranged is the skill), price them up, or let Ranged hit air harder?
+13. **Big leads stick more since upgrades need only gold.** Between two Hard computers, a side far ahead at
+    minute 9 now loses 9% of the time; before it was 24%. You complained about that once ("no coming
+    back"). A person can punish an early upgrade better than the computer does. *Lean: play it first;
+    if it feels final again, I would test slower upgrades (5 s now) before bringing a rule back.*
+14. **What counts as an ability for the army cap:** casters, flying, hiding, leaping, shoving, raising,
+    letting others out. They take a quarter more room than their price. Splash, chain hits and Division do
+    not count. Tier 3 units are big: Blight Mother 13 of 50, Siege Crawler and Storm Drifter 7.5.
 15. **Units that hunt only the back row still attack buildings.** Or should they ignore those too?
 16. **Hiding and moving details** (no unit uses them yet): docs/factions.md, "Mechanics".
-17. **The legendary waits for its predecessor to die.** I read "once killed, can start spawning again"
-    as: one alive at a time, and a full timer (42 to 50 s) after its death. Because that makes it rarer,
-    it got 2 to 2.5 times the health and damage, not 15%: at 15% building one lost matches.
-18. **Clockwork's numbers and names:** scrap is shared, worth 40%, and lasts 10 s; the horse holds 4
+17. **Clockwork's numbers and names:** scrap is shared, worth 40%, and lasts 10 s; the horse holds 4
     Bombers, ignores units and also opens when shot down; a second Scrapyard adds nothing.
-
+18. **The Trojan Horse is a little weak.** The same plan with a horse in it wins about 7 points less than
+    without, and a computer that builds several loses more. Make it cheaper or stronger, or leave it as a
+    trick for the right moment?
 19. **Sporadia's numbers and names:** all names are mine. Its front line wears Medium armor (its one
     change); a Nursery Log makes copies 40%; a raise costs the Grave Caller 8 s; what a Strike kills
     neither splits nor gets up; a raised unit does not split.
-20. **Splash is not really Division's counter.** You and I assumed it was. Measured, it takes the trait
-    from about 1.34 to 1.20 times the gold, and an enemy front line answers Sporadia better. Leave
-    it, or make it true (for example: a unit killed by splash does not split)? *Lean: leave it until
-    you have played against it.*
-21. **Sporadia against Sporadia on Normal lasts 12.5 minutes** (median), over the 8 to 12 you asked for.
-    So can Clockwork against Sporadia on Normal (12.6 and 10.9 by seat, only 8 matches
-    each). Fine?
+20. **Sporadia against Sporadia on Normal lasts 12.6 minutes** (median), over the 8 to 12 you asked for.
+    Fine?
 
 ### D. Phones and platforms
 
@@ -136,8 +127,15 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 **Units and balance**
 - Balanced does not mean a 50% win rate: each faction can win by playing to its strengths and the other's
   weaknesses, and none wins without playing strategically.
-- No tech buildings. Tier 2 is dear and tier 3 dearer still; rushing either is not viable.
-- Legendaries are stronger than their price. Once one is killed, the next can start training.
+- No tech buildings, and no number of buildings to have first. Tier 2 is dear and tier 3 dearer still; that
+  price is what makes a rush something the other player can punish.
+- Legendaries are stronger than their price, but you cannot have one up all the time: one alive at a
+  time, and a full timer (42 to 50 s) after it dies. That is why they got 2 to 2.5 times the health and
+  damage: at 15% more, building one lost matches.
+- Units that are hard to hit cost more for the same stats: a quarter more for flying now, and for hiding once a
+  faction has it.
+- Splash against Sporadia is left alone, though it only partly answers Division (1.34 to 1.20 times the
+  gold); an enemy front line answers it better.
 - Mass Ranged is left as it is: a Strike, splash and units that reach the back row answer it.
 - Attack against armor type decides more than anything else, before traits. Units are balanced by
   value per gold, army mix against army mix, with modest raw stats.
@@ -145,7 +143,7 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 - Armor amounts and magic resist come on top of the type, kept small.
 - A unit keeps its target until that dies (the genre switches to the nearest).
 - Ranged, Caster, Flyer and towers hit air; Line and Siege do not, unless a unit's card says otherwise.
-- 50 units per side; cheap, weak units can count for less.
+- An army cap of 50 per side. Units take room by their price, and more if they have an ability.
 - The back row is any unit with attack range 1.8 or more. Several ways to reach it, a different mix
   per faction, each with a counter.
 - Mechanics are general, with settings; factions give them their own name and look.

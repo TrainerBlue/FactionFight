@@ -117,17 +117,19 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && s &
 const whole = (n) => Math.floor(n + 1e-6);
 const fmt = (n) => Math.floor(n).toLocaleString();
 let hudCache = '';
+// one of your buildings has a unit ready that does not fit under the army cap
+const waitsForRoom = (b) => b.team === 0 && b.progress >= 1 && !b.upgrading && b.spawnT <= 0 && !!bdef(s, b).unit && roomFor(s, 0, faction(s, 0).units[bdef(s, b).unit]) === 0;
 function hud() {
   const p = s.players[0];
   const net = netIncome(p);
-  const army = armyPop(s, 0);
-  const key = [Math.floor(p.gold), p.cheese, army, whole(net), Math.floor(s.t)].join();
+  const army = armyPop(s, 0), full = army >= UNIT_CAP || s.buildings.some(waitsForRoom);
+  const key = [Math.floor(p.gold), p.cheese, army, full, whole(net), Math.floor(s.t)].join();
   if (key !== hudCache) {
     hudCache = key;
     $('gold').textContent = fmt(p.gold);
     $('cheese').textContent = p.cheese;
     $('army').textContent = `${army}/${UNIT_CAP}`;
-    $('army').parentElement.classList.toggle('full', army >= UNIT_CAP);
+    $('army').parentElement.classList.toggle('full', full);
     $('income').textContent = `+${whole(net)} / ${ECON.incomeInterval}s`;
     $('clock').textContent = clock(s.t);
     $('clock').classList.toggle('burn', s.t > BURN.start);
@@ -219,9 +221,8 @@ function refreshDock() {
     if (e.progress < 1) status = `Building ${Math.floor(e.progress * 100)}%.`;
     else if (e.upgrading) status = `Upgrading to ${faction(s, e.team).buildings[e.upgrading.key].name}.`;
     else if (d.unit && e.team === 0) { // enemy timers stay hidden
-      const atCap = e.spawnT <= 0 && roomFor(s, 0, faction(s, 0).units[d.unit]) === 0;
       if (legendaryAlive(s, e)) status = `Your ${faction(s, 0).units[d.unit].name} is alive. The next one starts when it dies.`;
-      else status = atCap ? `Waiting: your army is full (${UNIT_CAP}).` : `Next unit in ${Math.ceil(Math.max(0, e.spawnT))}s.`;
+      else status = waitsForRoom(e) ? `Waiting for room: takes ${faction(s, 0).units[d.unit].pop ?? 1}, your army has ${armyPop(s, 0)} of ${UNIT_CAP}.` : `Next unit in ${Math.ceil(Math.max(0, e.spawnT))}s.`;
     }
     else status = '';
     // live status first, so it is never the line cut off at the bottom
@@ -229,8 +230,8 @@ function refreshDock() {
     const acts = [];
     if (e.team === 0) {
       if (e.progress >= 1 && !e.upgrading) for (const k of d.upgrades || []) {
-        const nd = faction(s, 0).buildings[k], lock = locked(s, 0, k);
-        acts.push({ label: `Upgrade: ${nd.name}`, sub: buildingChips(faction(s, 0), k) + (lock ? '<span class="c">Locked</span>' : costHTML(nd.cost)), cls: `primary wide${!lock && canAfford(p, nd.cost) ? '' : ' short'}`, hold: () => openCard(k),
+        const nd = faction(s, 0).buildings[k];
+        acts.push({ label: `Upgrade: ${nd.name}`, sub: buildingChips(faction(s, 0), k) + costHTML(nd.cost), cls: `primary wide${canAfford(p, nd.cost) ? '' : ' short'}`, hold: () => openCard(k),
           go: () => { const err = upgrade(s, 0, e.id, k); if (err) toast(err); refreshDock(); } });
       }
       if (e.progress >= 1 && !e.upgrading) {

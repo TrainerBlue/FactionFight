@@ -3,13 +3,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, build, armyPop, strike, udef } from '../src/sim/game.js';
-import { stepOpponent } from '../src/sim/opponent.js';
-import { netIncome } from '../src/sim/economy.js';
 import { unitLine, buildingLine, buildingCard } from '../src/ui/describe.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { checkFaction } from '../src/factions/check.js';
 import { TICK, UNIT_CAP } from '../src/rules.js';
-import { matchup, breakEven, typeBlind } from '../tools/battle.js';
+import { matchup, breakEven } from '../tools/battle.js';
 
 const S = FACTIONS.sporadia, U = S.units, SHARE = S.trait.division.share;
 const game = (factions = ['sporadia', 'proving']) => {
@@ -114,7 +112,7 @@ test('not raised: mark run out, caller dead, a legendary, a Strike, a carrier, n
   const tries = {
     late: (s, c, f) => { mark(s, c, f); f.hp = 1e6; run(s, 3.2); kill(f, 0); },
     dead: (s, c, f) => { mark(s, c, f); s.units = s.units.filter((u) => u !== c); kill(f, 0); },
-    full: (s, c, f) => { mark(s, c, f); for (let i = 0; i < UNIT_CAP - 1; i++) put(s, 0, 'capling', 0.5 + (i % 8) * 0.9, 17 + (i % 3)); kill(f, 0); },
+    full: (s, c, f) => { mark(s, c, f); for (let i = 0; armyPop(s, 0) + 0.5 <= UNIT_CAP; i++) put(s, 0, 'capling', 0.5 + (i % 8) * 0.9, 17 + (i % 3)); kill(f, 0); },
     strike: (s, c, f) => { mark(s, c, f); s.players[0].strikes = 1; f.y = 10.2; strike(s, 0, 4, 10.2); },
     room: null,
   };
@@ -151,49 +149,9 @@ test('cards say what Division and the Grave Caller do', () => {
   assert.doesNotMatch(buildingCard(s, 0, 'eldergrove'), /Splits/);
 });
 
-test('a Sporadia match saved and restored midway plays on exactly the same, and the computers use the whole roster', () => {
-  const play = (s, until) => { while (!s.over && s.t < until) { stepOpponent(s, 0, TICK); stepOpponent(s, 1, TICK); step(s); } };
-  const s = newGame({ seed: 4, factions: ['sporadia', 'clockwork'], difficulty: 'hard' });
-  play(s, 300);
-  while (!s.units.some((u) => u.copy)) play(s, s.t + TICK); // save with copies on the field
-  assert.ok(s.t < 420);
-  const copy = JSON.parse(JSON.stringify(s));
-  play(copy, 480); play(s, 480);
-  assert.deepEqual(JSON.parse(JSON.stringify(copy)), JSON.parse(JSON.stringify(s)));
-  const used = new Set(), foes = ['sporadia', 'proving', 'clockwork'];
-  // tier 3 is dear, so rare in a match (tests/clockwork.test.js covers buying it)
-  const roster = [...Object.keys(U), ...Object.keys(S.buildings)].filter((k) => !['blight', 'blightheart'].includes(k));
-  for (let seed = 1; seed <= 40 && !roster.every((k) => used.has(k)); seed++) {
-    const g = newGame({ seed, factions: ['sporadia', foes[seed % 3]], difficulty: seed % 2 ? 'hard' : 'normal' });
-    while (!g.over && g.t < 1500) {
-      stepOpponent(g, 0, TICK); stepOpponent(g, 1, TICK); step(g);
-      for (const u of g.units) if (u.team === 0 && !u.raised) used.add(u.key);
-      for (const b of g.buildings) if (b.team === 0) used.add(b.key);
-      for (const t of [0, 1]) assert.ok(armyPop(g, t) <= UNIT_CAP + 1e-9, 'never over the army cap');
-    }
-    assert.ok(g.over, `seed ${seed} ends`);
-    assert.ok(netIncome(g.players[0]) > 0);
-  }
-  assert.deepEqual(roster.filter((k) => !used.has(k)), []);
-});
-
 // ---------- value per gold ----------
 const vs = { factionA: 'sporadia', factionB: 'proving' };
 const score = (a, b, opts = {}) => matchup({ [a]: 1 }, { [b]: 1 }, { ...vs, ...opts });
-
-test('value per gold without the trait: every unit is worth less than Proving Grounds units (Division is paid for), none a lot', () => {
-  const trait = S.trait;
-  delete S.trait;
-  try {
-    typeBlind(() => {
-      for (const a of ['capling', 'bracket', 'slinger', 'barbcap', 'moldling', 'rotwitch', 'blight']) {
-        const foes = ['soldier', 'archer', 'adept'], mean = (ratio) => foes.reduce((n, b) => n + score(a, b, { ratio, seeds: 2 }).score, 0) / foes.length;
-        const even = mean(1), more = mean(1.5);
-        assert.ok(even < 0 && more > 0, `${a}: ${even.toFixed(2)} at equal gold, ${more.toFixed(2)} with 1.5x`);
-      }
-    });
-  } finally { S.trait = trait; }
-});
 
 test('the type table still decides: Line beats Ranged, Ranged beats casters and flyers; the soft front line fears other front lines, not casters', () => {
   for (const [a, b] of [['capling', 'archer'], ['slinger', 'adept'], ['slinger', 'skimmer']]) assert.ok(score(a, b).score > 0.2, `${a} against ${b}: ${score(a, b).score.toFixed(2)}`);

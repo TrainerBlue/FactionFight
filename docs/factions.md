@@ -41,8 +41,9 @@ Linker). The other 4 have one.
 | Treasure Box, Strike Beacon | Universal | 1 type each | same for everyone |
 | Legendary | Costs 1 food | 1 | faction-unique; one unit alive at a time |
 
-Decided for the first playable version of each faction: 6 T1, 1 support, the box, the Strike Beacon
-and 1 legendary to place (10 buildings), plus 4 T2 and 1 T3 upgrades; 12 unit types. Later about 15–17 buildings.
+Decided for the first playable version of each faction: 6 T1, 1 support, the box, the Strike Beacon and
+1 legendary to place (10 buildings), plus 4 T2 and 1 T3 upgrades; 12 unit types. Later about 15–17
+buildings.
 
 **Universal roles** (every faction has its own themed version of each)
 
@@ -67,8 +68,8 @@ new.
 
 **What balanced means (decided).** Not a 50% win rate. Each faction can win when played to its
 strengths and against the other's weaknesses, and no faction or plan wins on its own without playing
-strategically. The check is therefore: does any fixed plan of one faction beat everything the other
-can do, and does each side have plans that win (`node tools/openings.mjs <faction> <enemy>`)? Win rates
+strategically. The check is therefore: can every fixed plan and every
+upgrade rush be beaten by every faction (`npm run test:balance`)? Win rates
 between computers are only a hint, because the computer does not play to a faction's strengths.
 
 Decided: units are balanced by **value per gold**, and the attack/armor matchup should decide
@@ -79,31 +80,39 @@ so the type table and armor amounts are not drowned out.
 **Price.** A unit's price is the gold in the building that trains it (an upgrade adds the
 building it upgrades from) times its spawn time, divided by the units per spawn. Two armies at
 "equal gold" come from the same gold in buildings running for the same time. Not in the price:
-grid squares, the army cap, and the income a building pays back (a share of its cost,
+grid squares, and the income a building pays back (a share of its cost,
 so the same per gold for every trainer).
 
+**Not being hit costs extra (decided).** A unit that flies or hides costs a quarter more for the same
+stats (`EVASION_PRICE` in `src/rules.js`).
+
+**Army cap (decided).** A unit takes room by its price: over 6000, to the nearest half, at least 0.5. Units
+with an ability take a quarter more: casters, and anything that flies, hides, leaps, shoves, raises or lets
+others out. `node tools/calibrate.mjs <faction>` prints the number (`pop`), and a test holds every unit to it.
+
 **Upgrades** cost twice what the building did, and four times for tier 3. An upgraded unit is worth
-the same per gold as the one it replaces; it adds strength in fewer units and squares. Tier 2 needs 5
-finished unit buildings and tier 3 needs 8, so nobody can rush them; no tech buildings (decided).
-Why the price is not enough: README, Tuning notes.
+the same per gold as the one it replaces; it adds strength in fewer units and squares. The
+price is the only brake on an early upgrade (decided): no tech buildings and no number of buildings to have
+first. Going for it at once leaves you open, and every such rush tried has an answer (README, Tuning notes).
 
 **Legendary** units are worth clearly more than their price, because only one can be alive: the next
 one starts training when it dies (decided).
 
-**How it is checked** (`tests/balance.test.js`, part of `npm test`; `node tools/matrix.mjs` prints
-the tables): armies fight in the real simulation, starting in their own build grids, over several
-layouts with sides swapped.
+**How it is checked** (`tests/balance.test.js` and `tests/factions.test.js`, part of `npm test`; `node
+tools/matrix.mjs` prints the tables): armies fight in the real simulation, starting in their own build
+grids, over several layouts with sides swapped.
 
-1. **Value per gold:** with the type table switched off, every pair of unit types breaks even
-   within 0.85–1.25 times each other's gold (legendaries aside: they must be worth clearly more). Front-line, ranged and siege units then get a factor on
-   top (`MATCH_SHIFT`; reasons in README, Tuning notes); the check divides that out. Exception by design: **splash against unit size.**
-   Splash is worth more against many cheap units and less against a few big ones (Soldiers need
-   about 1.5 times the gold against a Magus or Catapult army),
-   so pairs with splash only need to fall within 0.5–1.6. Melee against flyers is left out: not
-   being hittable is the flyer's edge, and Ranged is its counter.
-2. **The type table decides:** each counter (Line > Ranged > Caster > Line, at both tiers) wins
-   at equal gold and still wins against 1.25 times the gold, but not 3 times. Ranged against
-   flyers: 1.1 times. Measured now: 1.4–2.3 times, and 1.2–1.3 against flyers.
+1. **Value per gold:** with the type table switched off, every pair of unit types breaks even within
+   0.85–1.25 times each other's gold (legendaries aside: they must be worth clearly more; flyers need a
+   quarter more gold). Front-line, ranged and siege units then get a factor on top (`MATCH_SHIFT`;
+   reasons in README, Tuning notes); the check divides that out. Exception by design: **splash against
+   unit size.** Splash is worth more against many cheap units and less against a few big ones (Soldiers
+   need about 1.5 times the gold against a Magus or Catapult army), so pairs with splash only need to
+   fall within 0.5–1.6. Melee against flyers is left out: not being hittable is the flyer's edge, and
+   Ranged is its counter.
+2. **The type table decides:** each counter (Line > Ranged > Caster > Line, at both tiers) wins at equal
+   gold and still wins against 1.25 times the gold, but not 3 times. So does Ranged against flyers.
+   Measured now: 1.4–2.3 times.
 3. **Tiers:** an upgraded unit breaks even with the one it replaces within 0.85–1.2.
 4. **No unit type beats every other one,** and with mixes: an all-round army holds against every
    one-type army, and each two-role mix has another army that beats it.
@@ -115,8 +124,9 @@ make each unit worth its price.
 
 ## The three v1 factions (themes and traits decided; names are working names)
 
-Five factions are planned; these three come first. The questions each trait still needs answered
-are in [`open-questions.md`](open-questions.md), section B. Clockwork and Sporadia are built; Animal Kingdom is not.
+Five factions are planned; these three come first. The questions each trait still needs answered are in
+[`open-questions.md`](open-questions.md), section B. Clockwork and Sporadia are built; Animal Kingdom is
+not.
 
 ### Sporadia (fungal colony): built, `src/factions/sporadia.js`
 - **Trait, Division:** its units die twice. On its first death a unit splits into two much
@@ -149,8 +159,8 @@ are in [`open-questions.md`](open-questions.md), section B. Clockwork and Sporad
   a tight group. A unit that blew itself up leaves none.
 - **Unique unit, the Trojan Horse:** ignores units and heads for buildings and towers. At the first
   one it reaches, or when destroyed on the way, it lets out 4 Bombers. A Bomber runs at the nearest
-  enemy and blows up (Siege splash); shot first, it does nothing. The horse counts as 2 units toward
-  the army cap and each Bomber as half, so opening never goes over it.
+  enemy and blows up (Siege splash); shot first, it does nothing. The horse takes 2 of
+  the army cap and each Bomber half, so opening never goes over it.
 - **Scrapyard** (support): raises the scrap's worth from 40% to 60%. A second one adds nothing.
 
 | Role | Building → unit (upgrades after the arrow) |
@@ -193,8 +203,9 @@ them its own name and look: one hiding mechanic can be a burrowing insect, a
 submerged diver or an assassin's cloak. Factions are mostly data, so they stay cheap to change.
 
 **Built** (listed on the unit card; tested with test units in `tests/backline.test.js` and
-`tests/clockwork.test.js`; `tests/sporadia.test.js` for the last two). Sporadia uses splash, Division and raising. Clockwork uses splash, chain, `minRange`, `hunt: 'buildings'`, `spill`,
-`selfDestruct` and Salvage; no unit in the game uses the others yet:
+`tests/clockwork.test.js`; `tests/sporadia.test.js` for the last two). Sporadia uses splash, Division
+and raising. Clockwork uses splash, chain, `minRange`, `hunt: 'buildings'`, `spill`, `selfDestruct` and
+Salvage; no unit in the game uses the others yet:
 
 | Field | Mechanic and settings |
 |---|---|
@@ -211,10 +222,10 @@ submerged diver or an assassin's cloak. Factions are mostly data, so they stay c
 | `raise: { within, share, cooldown }` | **Raising.** Its shot marks the unit it hits (dashed ring). If that one dies within `within` seconds it comes back on the raiser's side with `share` of its HP, then the raiser waits `cooldown` seconds |
 | faction `trait.salvage: { share, reach, lasts }`, building `salvage` | **Scrap** that repairs nearby allies (Clockwork, above); a finished support building with `salvage` adds to the share |
 
-Leaps and shoves move a unit at 8 cells per second (`DASH` in `src/rules.js`), and it does
-nothing else until it arrives. The hiding timings are `HIDE` there too (one value for every unit
-for now). `src/factions/check.js` refuses unknown fields and settings, and missing required ones. Chain hits (Storm Coil) and
-line hits draw a plain coloured line; they have no image in the asset catalog yet.
+Leaps and shoves move a unit at 8 cells per second (`DASH` in `src/rules.js`), and it does nothing else
+until it arrives. The hiding timings are `HIDE` there too (one value for every unit for now).
+`src/factions/check.js` refuses unknown fields and settings, and missing required ones. Chain hits
+(Storm Coil) and line hits draw a plain coloured line; they have no image in the asset catalog yet.
 
 **Planned, as general mechanics** (from the faction ideas; none built):
 

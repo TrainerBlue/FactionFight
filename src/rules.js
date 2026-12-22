@@ -58,15 +58,17 @@ export const ECON = {
 };
 
 export const STRIKE = { radius: 2.4, charges: 1 };
-// time: every upgrade takes as long, as in the genre. needs: finished unit buildings you must have
-// standing before you can upgrade to that tier. Early fights are a few units at a time, where one
-// strong unit beats several weak ones, so a high price alone does not stop a rush (README, Tuning notes).
-export const UPGRADE = { time: 5, needs: { 2: 5, 3: 8 } };
+// Every upgrade takes as long, as in the genre. Its price is the only thing in the way of a rush.
+export const UPGRADE = { time: 5 };
+// Units the enemy cannot always hit (flying, or hidden: `hide`) cost this many times what others with
+// the same HP and damage cost.
+export const EVASION_PRICE = 1.25;
 // Selling a finished building (the genre's "self destruct"): back comes this share of the gold put
 // into it, upgrades included. Not within lockAfterHit seconds of enemy damage.
 export const SELL = { share: 0.5, lockAfterHit: 5 };
-// Army cap per team, counted in pop: each unit counts its type's `pop` (default 1; cheap, weak
-// units can count for less). A building whose next unit does not fit waits.
+// Army cap per team, counted in pop: each unit counts its type's `pop` (default 1). That follows the
+// unit's price, and more for one with an ability, so full armies are worth about the same for every
+// faction (popFor in tools/battle.js). A building whose next unit does not fit waits.
 // The genre has no cap; ours keeps fights readable on a phone.
 export const UNIT_CAP = 50;
 

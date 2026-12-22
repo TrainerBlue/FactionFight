@@ -8,6 +8,7 @@
     "assets": "node tools/assets.mjs",
     "placeholders": "node tools/make-placeholders.cjs",
     "test:browser": "node tests/browser/ui.cjs chromium webkit",
+    "test:balance": "node tools/openings.mjs check",
     "test:smoke": "node tests/browser/smoke.cjs chromium webkit"
   }
 }

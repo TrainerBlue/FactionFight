@@ -37,6 +37,8 @@ const UPGRADE_WAIT = 70; // seconds of income it saves for an upgrade or its leg
 // Siege does half damage to units, which the matchup sees, but hits harder and in a circle, which it
 // does not. At 1.6 the computer builds some siege; from 1 to 2 it wins about as often.
 const SIEGE = 1.6;
+// Without this it builds next to no flyers, and a player should meet some. From 1 to 1.2 it wins as often.
+const FLYER = 1.2;
 const BUYS_PER_THINK = 4;
 
 export function stepOpponent(s, team, dt) {
@@ -101,13 +103,15 @@ function choices(s, team, L) {
     out.push({ key, upgradeOf, score: skill(worth(f, u, foes)) * (inBackRow(u) ? skill(BACK_ROW) : 1) * (upgradeOf ? skill(UPGRADE) : 1) * chance(key), wait: upgradeOf && Math.max(L.wait, UPGRADE_WAIT) });
   };
   for (const b of mine) {
-    if (b.progress >= 1 && !b.upgrading) for (const key of bdef(s, b).upgrades || []) if (!locked(s, team, key)) trainer(key, b.id);
+    if (b.progress >= 1 && !b.upgrading) for (const key of bdef(s, b).upgrades || []) trainer(key, b.id);
   }
   if (!free) return out;
   for (const key of f.buildOrder) {
     const d = f.buildings[key];
     if (d.unit) {
-      if (!d.legendary) trainer(key);
+      // a carrier heads for buildings only, so its matchup says little: one, once there is an army to follow
+      if (f.units[d.unit].spill && mine.length >= 8 && !has(key)) out.push({ key, score: 2 });
+      else if (!d.legendary) trainer(key);
       else if (p.cheese >= (d.cost.cheese || 0) && mine.length >= 7) out.push({ key, score: 4, wait: UPGRADE_WAIT });
     } else if (d.box) {
       if (!locked(s, team, key) && L.payback && boxPayback(p, d) <= L.payback) out.push({ key, score: 3, wait: 60 });
@@ -141,7 +145,7 @@ function enemyArmy(s, team) {
 }
 
 // How well a unit type of faction f trades against that army, by attack and armor type and who can
-// hit whom: damage it deals over damage it takes. Prices are even, so this is what decides.
+// hit whom: damage it deals over damage it takes. Prices are even, so they do not come into it.
 function worth(f, d, foes) {
   const hits = d.spill ? { ...f.units[d.spill.unit], armor: d.armor } : d; // a carrier fights with what it lets out
   let deals = FRONT_TARGET * DAMAGE[hits.atk].fortified, takes = FRONT_TARGET;
@@ -149,7 +153,7 @@ function worth(f, d, foes) {
     if (canHitType(hits, !!e.fly)) deals += share * DAMAGE[hits.atk][e.armor] * mitigation(e, hits.atk);
     if (canHitType(e, !!d.fly)) takes += share * DAMAGE[e.atk][d.armor] * mitigation(d, e.atk);
   }
-  return Math.sqrt((deals * (hits.atk === 'siege' ? SIEGE : 1)) / takes);
+  return Math.sqrt((deals * (hits.atk === 'siege' ? SIEGE : 1)) / takes) * (d.fly ? FLYER : 1);
 }
 
 function freeCells(s, team) {

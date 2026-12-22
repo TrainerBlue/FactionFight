@@ -6,11 +6,12 @@
 // (an upgrade adds the building it upgrades from) times its spawn time, divided by how many units
 // a spawn gives. Two sides with the same budget have the same gold in buildings running for the
 // same time. Not in the price: build-grid space, the army cap, and the income that a
-// building pays back (a share of its cost, so the same per gold for every trainer).
+// building pays back (a share of its cost, so the same per gold for every trainer). Flyers and hidden
+// units cost EVASION_PRICE times more for the same stats (src/rules.js).
 
 import { newGame, step, udef } from '../src/sim/game.js';
 import { FACTIONS } from '../src/factions/index.js';
-import { FIELD, MIDDLE, TICK, DAMAGE } from '../src/rules.js';
+import { FIELD, MIDDLE, TICK, DAMAGE, EVASION_PRICE } from '../src/rules.js';
 
 // the building that trains `key`, with the gold of its whole upgrade chain
 export function trainerOf(f, key) {
@@ -28,12 +29,20 @@ export function unitPrice(f, key) {
   return (t.gold * t.def.every) / (t.def.count || 1);
 }
 
+// What a unit counts toward the army cap (`pop` in its faction file; a test holds them to this): its
+// price over CAP_GOLD, a quarter more if it has an ability, to the nearest half. A full army of
+// anything without an ability is then worth about UNIT_CAP x CAP_GOLD.
+export const CAP_GOLD = 6000;
+export const hasAbility = (d) => d.role === 'caster' || !!(d.fly || d.hide || d.leap || d.shove || d.raise || d.spill);
+export const popFor = (f, key) => Math.max(0.5, Math.round((2 * unitPrice(f, key) * (hasAbility(f.units[key]) ? 1.25 : 1)) / CAP_GOLD) / 2);
+
 // What an open battle does not show: in a match units arrive a few at a time and towers shoot, which
 // favours those that fight from behind. At even prices, opening with Ranged alone beat every other
 // opening (README, Tuning notes). So these factors go on top of a unit's even price. Siege gets
 // damage only: part of what the type table takes from it (half damage to units, 1 to buildings).
 export const MATCH_SHIFT = { melee: { hp: 1.15, dmg: 1.15 }, ranged: { hp: 0.9, dmg: 0.9 }, siege: { hp: 1, dmg: 1.45 } };
 export const shiftOf = (d) => MATCH_SHIFT[d.role] ?? { hp: 1, dmg: 1 };
+export const evasionOf = (d) => (d.fly || d.hide ? EVASION_PRICE : 1);
 
 // Runs fn with every damage-table multiplier at 1, no armor amounts or magic resist and the match
 // shift divided out, then puts them back: the "type-blind" check that units are worth their price

@@ -1,0 +1,77 @@
+// What the cards and buttons tell the player, held against the faction files and the rules.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { newGame, canHitType } from '../src/sim/game.js';
+import { buildingCard, buildSummary, buildingLine } from '../src/ui/describe.js';
+import { FACTIONS } from '../src/factions/index.js';
+import { UNIT_CAP, LABEL } from '../src/rules.js';
+
+const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const has = (text, what, name) => assert.ok(text.includes(what), `${name}: "${what}" is not in "${text}"`);
+
+test('every card gives the cost, health, damage, range, timer and cap room of what it trains, and the price of its upgrades', () => {
+  for (const f of Object.values(FACTIONS)) {
+    const s = newGame({ seed: 1, factions: [f.id, f.id] });
+    for (const [key, d] of Object.entries(f.buildings)) {
+      const card = plain(buildingCard(s, 0, key)), name = `${f.id} ${key}`, u = f.units[d.unit];
+      has(card, `Cost ${d.cost.gold}`, name);
+      has(card, `Building ${d.hp} HP`, name);
+      assert.equal(/One at a time: training starts again when it dies/.test(card), !!d.legendary, name);
+      if (!u) continue;
+      has(card, `Health ${u.hp}, `, name);
+      has(card, d.legendary ? `Trains in ${d.every}s` : `Trains every ${d.every}s${d.count > 1 ? ` ×${d.count}` : ' '}`, name);
+      has(card, `Army cap takes ${u.pop} of ${UNIT_CAP}`, name);
+      if (u.dmg) has(card, `Attack ${u.dmg} ${LABEL[u.atk]}${u.spread?.shape === 'splash' ? ' splash' : ''} every ${u.cd}s, range ${u.range}`, name);
+      for (const k of d.upgrades || []) has(card, `Upgrade: ${f.buildings[k].name} ${f.buildings[k].cost.gold}`, name);
+      const line = plain(buildSummary(s, 0, key));
+      has(line, `${u.name} : ${u.hp} HP`, name);
+      if (u.dmg) has(line, `${u.dmg} damage, range ${u.range}`, name);
+      assert.doesNotMatch(card + line, /undefined|NaN|null|×1\b|×undefined/, name);
+    }
+  }
+});
+
+test('a card says what the attack is strong against and what the armor is weak to', () => {
+  const s = newGame({ seed: 1 }), card = (k) => plain(buildingCard(s, 0, k));
+  assert.match(card('barracks'), /Strong vs Medium, weak to Magic\./);
+  assert.match(card('range'), /Strong vs Light, weak to Normal\./);
+  assert.match(card('sanctum'), /Strong vs Heavy, weak to Pierce\./);
+  assert.match(card('workshop'), /Full damage to buildings, half to units, weak to Magic\./);
+  assert.doesNotMatch(card('barracks'), /buildings, half/);
+});
+
+test('a card says who the unit can hit', () => {
+  for (const f of Object.values(FACTIONS)) {
+    const s = newGame({ seed: 1, factions: [f.id, f.id] });
+    for (const [key, d] of Object.entries(f.buildings)) {
+      const u = f.units[d.unit];
+      if (!u?.dmg) continue;
+      const card = plain(buildingCard(s, 0, key)), air = canHitType(u, true), ground = canHitType(u, false);
+      has(card, `${u.fly ? 'flying, ' : ''}${air ? (ground ? 'hits ground + air' : 'hits air only') : 'hits ground only'}`, `${f.id} ${key}`);
+    }
+  }
+});
+
+test('a building line gives the income it adds', () => {
+  const s = newGame({ seed: 1 });
+  assert.match(plain(buildingLine(s, 0, 'barracks')), /\+2\.0 income\.$/);
+  assert.match(plain(buildingLine(s, 0, 'workshop')), new RegExp(`\\+${(FACTIONS.proving.buildings.workshop.cost.gold * 0.018).toFixed(1)} income`));
+});
+
+test('the spawn timer on a card grows with the match, and a building that trains several says so', () => {
+  const s = newGame({ seed: 1 }), { barracks } = FACTIONS.proving.buildings;
+  assert.match(plain(buildSummary(s, 0, 'barracks')), /every 20s\.$/);
+  s.t = 500; barracks.count = 3;
+  try { assert.match(plain(buildSummary(s, 0, 'barracks')), /every 24s ×3\.$/); } finally { delete barracks.count; }
+});
+
+test('support buildings say what they do, in numbers that match the rules', () => {
+  const text = (id, key) => { const s = newGame({ seed: 1, factions: [id, id] }); return [buildingCard, buildSummary, buildingLine].map((fn) => plain(fn(s, 0, key))); };
+  const box = text('proving', 'box');
+  assert.match(box[0], /\+100% for the first box.*Needs 3 finished unit buildings first/);
+  assert.match(box[1], /\+100% income, less for each more\. Needs 3 finished unit buildings/);
+  assert.match(box[2], /income ×/);
+  for (const t of text('proving', 'beacon')) assert.match(t, /one extra Strike, once per match/);
+  assert.match(text('clockwork', 'scrapyard')[0], /repair 60% of a fallen ally's HP from its scrap instead of 40%/);
+  assert.match(text('sporadia', 'nurserylog')[0], /each copy has 40% of the original's HP and damage instead of 30%/);
+});

@@ -1,12 +1,13 @@
 // Finds, for each unit, the factor on its HP and damage (both, so its shape stays) at which it is
 // worth its price with the type table and faction traits switched off (tools/battle.js, typeBlind):
-// its mean score at equal gold is 0 against the units it is measured against. Prints suggested HP
-// and damage. Nothing is written to files.
+// its mean score at equal gold is 0 against the units it is measured against (flyers and hidden units,
+// which pay for not being hit, with EVASION_PRICE times the gold). Prints suggested HP and damage, and
+// the room each unit takes under the army cap. Nothing is written to files.
 //   node tools/calibrate.mjs [faction=proving] [rounds=3] [seeds=4] [unit,unit...]
 // Proving Grounds is measured against itself, over several rounds because each unit's value depends
 // on the others'. Every other faction is measured against Proving Grounds, which stays fixed, so
 // one round is enough and its units can be run in parallel (name them).
-import { matchup, typeBlind, shiftOf } from './battle.js';
+import { matchup, typeBlind, shiftOf, evasionOf, popFor } from './battle.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { canHitType } from '../src/sim/game.js';
 
@@ -22,7 +23,7 @@ const set = (k, x) => { const by = shiftOf(units[k]); units[k].hp = base[k].hp *
 // pairs where both sides can hurt each other (melee against flyers is the flyer's edge, not price)
 const legends = Object.entries(FACTIONS.proving.buildings).filter(([, b]) => b.legendary).map(([, b]) => b.unit); // worth more than their price on purpose
 const rivals = (k) => Object.keys(others).filter((o) => !legends.includes(o) && !(own && o === k) && canHitType(units[k], !!others[o].fly) && canHitType(others[o], !!units[k].fly));
-const meanScore = (k) => { const l = rivals(k); return l.reduce((s, o) => s + matchup({ [k]: 1 }, { [o]: 1 }, { seeds, factionA: faction, factionB: 'proving' }).score, 0) / l.length; };
+const meanScore = (k) => { const l = rivals(k); return l.reduce((s, o) => s + matchup({ [k]: 1 }, { [o]: 1 }, { seeds, ratio: evasionOf(units[k]) / evasionOf(others[o]), factionA: faction, factionB: 'proving' }).score, 0) / l.length; };
 
 const trait = FACTIONS[faction].trait;
 delete FACTIONS[faction].trait;
@@ -42,4 +43,4 @@ typeBlind(() => {
   }
 });
 FACTIONS[faction].trait = trait;
-for (const k of keys) console.log(`  ${k}: hp ${base[k].hp} -> ${Math.round(base[k].hp * m[k])}, dmg ${base[k].dmg} -> ${Math.round(base[k].dmg * m[k])}`);
+for (const k of keys) console.log(`  ${k}: hp ${base[k].hp} -> ${Math.round(base[k].hp * m[k])}, dmg ${base[k].dmg} -> ${Math.round(base[k].dmg * m[k])}, pop ${popFor(FACTIONS[faction], k)}`);

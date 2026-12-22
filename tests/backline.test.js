@@ -266,6 +266,15 @@ function until(s, cond, seconds = 5) {
   return cond();
 }
 
+test('a leap to the side lands beside its target too', () => {
+  const s = game(), post = put(s, 1, 'post', 5.5, 12.3), lp = put(s, 0, 'leaper', 4, 14);
+  step(s);
+  assert.ok(lp.dash?.air);
+  while (lp.dash) step(s);
+  const d = Math.hypot(lp.x - post.x, lp.y - post.y);
+  assert.ok(d > 0.3 && d < 1.1, `${d.toFixed(2)} cells from it`);
+});
+
 test('leap: once per life, over the front line onto a back-row unit in reach, landing beside it', () => {
   const s = game();
   const lp = put(s, 0, 'leaper', 4, 14);
@@ -512,9 +521,6 @@ test('unit cards say what each piece does', () => {
   const u = lab.units;
   assert.equal(abilityText(u.archer), '');
   assert.match(unitLine(u.catapult), new RegExp(`Siege ${P.units.catapult.dmg} splash`));
-  assert.equal(abilityText({ ...u.soldier, pop: 0.5 }), 'Counts as half a unit toward the army cap.');
-  assert.equal(abilityText({ ...u.soldier, pop: 2 }), 'Counts as 2 units toward the army cap.');
-  assert.equal(abilityText({ ...u.soldier, pop: 1 }), '');
   assert.doesNotMatch(unitLine(u.arcer), /splash/, 'a chain is not splash');
   assert.match(abilityText(u.sniper), /ranged units, casters and siege first/);
   assert.match(abilityText(u.lobber), /farthest enemy in range\. Cannot hit anything closer than 1\.2\./);

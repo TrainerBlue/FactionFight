@@ -3,31 +3,29 @@
 //   node tools/openings.mjs [faction=proving]   every opening against every other one
 //   node tools/openings.mjs <faction> <enemy>   each of one faction's openings against the other's: is
 //                                               any plan unbeatable, and does each side have one that wins?
-//   node tools/openings.mjs tech [faction]      upgrading at once against solid tier 1 openings, and
-//                                               against the same gold in plain buildings
+//   node tools/openings.mjs rush [faction]      upgrading at once, against plans that might answer it
+//   node tools/openings.mjs check               the balance definition (docs/factions.md), all pairs: fails if
+//                                               a plan or a rush goes unbeaten (about 4 minutes; -v: the answers)
 //   node tools/openings.mjs hard|normal|easy    that level against the openings, all faction pairs
 // An opening is "first buildings/then this over and over": L front line, R ranged, C caster,
 // F flyer, S siege, H the unique unit, U upgrade the oldest building that can be. A small letter
 // upgrades the oldest building of that line, once it is ready. What cannot be done is skipped. Every
-// pair is played with two seeds (four for tech) from both seats. Runs on all processor cores; about 20 seconds.
+// pair is played with two seeds from both seats. Runs on all processor cores; about 20 seconds.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { newGame, step, build, upgrade, strike, canAfford, faction, bdef, buildingAt, locked, isFixed } from '../src/sim/game.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 import { GRID, FIELD, TICK } from '../src/rules.js';
 
-const SEEDS = (isMainThread ? process.argv[2] === 'tech' : workerData.tech) ? [1, 2, 3, 4] : [1, 2], CAP_MIN = 45;
+const SEEDS = [1, 2], CAP_MIN = 45;
 const OPENINGS = {
   proving: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'LRC/LRCSU', 'LLR/LRU'],
   sporadia: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLRC/LRCU'],
   clockwork: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLRC/LRCU'],
 };
-// upgrades as fast as possible, then a normal army; and what they play against
-const TECH = { proving: ['LLLRCl/LRC', 'RRRLCr/LRC', 'CCCLRc/LRC'], clockwork: ['LLLRCl/LRC', 'RRRLCr/LRC', 'CCCLRc/LRC', 'LLLRCSLRll/LRC', 'LLRCSs/LRC'],
-  sporadia: ['LLLRCl/LRC', 'RRRLCr/LRC', 'CCCLRc/LRC', 'CCLRCSLRcc/LRC', 'LLRCFf/LRC'] };
-// the same plan with plain buildings for the gold: an upgrade costs what two of them do, the next four
-const plain = (spec) => spec.replace(/([a-z])([a-z]?)(?=\/)/, (_, a, b) => a.toUpperCase().repeat(b ? 6 : 2));
-const SOLID = ['LLR/LRC', 'LRC/LRC', 'RRL/LRC', 'RRC/LRC'];
+// upgrades as fast as the gold allows, then a normal army; and plans to punish that with
+const RUSH = { proving: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC'], clockwork: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Lll/LRC'], sporadia: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Ccc/LRC'] };
+const ANSWERS = ['RRR/RU', 'CR/CRC', 'CR/URC', 'SS/LRC', 'SLS/LRC', 'LS/LRS', 'RRC/RU', 'RCR/RCR', 'RC/RRC', 'Cc/LRC', 'Rr/RRL', 'RrRRR/RRR', 'CCL/LRC', 'LSC/SCL'];
 const AGAINST_LEVEL = ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'S/LRS', 'LSR/LRCS', 'LLRC/LRCU', 'RRL/RC', 'RRB/RUC', 'LLRB/LRCSU', 'LLR/LRU'];
 const KEYS = {
   proving: { L: 'barracks', R: 'range', C: 'sanctum', F: 'aerie', S: 'workshop', B: 'box' },
@@ -47,9 +45,7 @@ function opening(spec) {
     const b = mine.find((b) => b.progress >= 1 && !b.upgrading);
     if (!b && line && mine.length) return 'not enough resources'; // almost ready: wait
     if (!b) return 'none';
-    const err = upgrade(s, t, b.id, bdef(s, b).upgrades[0]);
-    // locked, but a building that counts is about to finish: wait for it
-    return err?.startsWith('needs') && s.buildings.some((x) => x.team === t && !isFixed(x) && x.progress < 1) ? 'not enough resources' : err;
+    return upgrade(s, t, b.id, bdef(s, b).upgrades[0]);
   };
   return (s, t) => {
     const f = faction(s, t);
@@ -74,10 +70,12 @@ function opening(spec) {
 const player = (spec) => (spec.includes('/') ? opening(spec) : (s, t) => { s.difficulty = spec; stepOpponent(s, t, TICK); });
 
 // a's share of wins against b (percent, a draw counts half) and the match lengths
-function versus({ a, b, fa, fb }) {
+// need: stop as soon as b has won that many, or no longer can
+function versus({ a, b, fa, fb, seeds = SEEDS, need = Infinity }) {
   let wins = 0;
   const minutes = [];
-  for (const seed of SEEDS) for (const seat of [0, 1]) {
+  for (const seed of seeds) for (const seat of [0, 1]) {
+    if (minutes.length - wins >= need || (need < Infinity && wins > 2 * seeds.length - need)) continue;
     const s = newGame({ seed, factions: seat ? [fb, fa] : [fa, fb] });
     const sides = seat ? [player(b), player(a)] : [player(a), player(b)];
     while (!s.over && s.t < CAP_MIN * 60) { sides[0](s, 0); sides[1](s, 1); step(s); }
@@ -87,22 +85,53 @@ function versus({ a, b, fa, fb }) {
   return { a, b, fa, fb, win: (100 * wins) / minutes.length, minutes };
 }
 
-if (!isMainThread) parentPort.postMessage(workerData.jobs.map(versus));
+// Looks for a plan of faction fb that beats plan a, and says so if there is none. With this many plans
+// tried, a few matches would find a "winner" by luck, so one that looks good has to win at least 12 of
+// 20 more matches, on other seeds.
+const CONFIRM = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+function judge({ a, fa, fb, foes }) {
+  const minutes = [];
+  let best = null;
+  for (const b of foes) {
+    const first = versus({ a, b, fa, fb });
+    minutes.push(...first.minutes);
+    if (first.win > 50) continue;
+    const r = versus({ a, b, fa, fb, seeds: CONFIRM, need: 12 });
+    minutes.push(...r.minutes);
+    if (r.minutes.length * (1 - r.win / 100) >= 12) return { minutes, a, fa, fb, by: b };
+    if (!best || r.win < best.win) best = r;
+  }
+  return { minutes, bad: `nothing ${fb} has clearly beats ${fa}'s ${a} (closest: ${best?.b ?? 'none'})` };
+}
+
+if (!isMainThread) parentPort.on('message', (job) => parentPort.postMessage((workerData.what === 'check' ? judge : versus)(job)));
 else {
   const [what = 'proving', other] = process.argv.slice(2), factions = Object.keys(OPENINGS), jobs = [];
-  const list = other ? null : OPENINGS[what], tech = what === 'tech';
-  if (tech) for (const f of other ? [other] : factions) for (const a of TECH[f]) for (const b of [...SOLID, plain(a)]) jobs.push({ a, b, fa: f, fb: f });
+  const list = other ? null : OPENINGS[what], rush = what === 'rush', check = what === 'check';
+  if (check) for (const fa of factions) for (const fb of factions) {
+    for (const a of [...RUSH[fa], ...OPENINGS[fa]]) jobs.push({ a, fa, fb, foes: [...ANSWERS, ...OPENINGS[fb]].filter((b) => fa !== fb || a !== b) });
+  } else if (rush) { for (const fa of other ? [other] : factions) for (const fb of factions) for (const a of RUSH[fa]) for (const b of ANSWERS) jobs.push({ a, b, fa, fb }); }
   else if (other) for (const a of OPENINGS[what]) for (const b of OPENINGS[other]) jobs.push({ a, b, fa: what, fb: other });
   else if (list) list.forEach((a, i) => { for (const b of list.slice(i + 1)) jobs.push({ a, b, fa: what, fb: what }); });
   else for (const fa of factions) for (const fb of factions) for (const b of AGAINST_LEVEL) jobs.push({ a: what, b, fa, fb });
-  const n = availableParallelism();
-  const parts = Array.from({ length: n }, (_, k) => jobs.filter((_, i) => i % n === k)).filter((p) => p.length);
-  const done = (await Promise.all(parts.map((p) => new Promise((ok, no) => new Worker(new URL(import.meta.url), { workerData: { jobs: p, tech } }).on('message', ok).on('error', no))))).flat();
+  // each core takes the next job when it is done with one
+  const done = [], queue = [...jobs];
+  await Promise.all(Array.from({ length: availableParallelism() }, () => new Promise((ok, no) => {
+    const w = new Worker(new URL(import.meta.url), { workerData: { what } });
+    const next = () => { if (queue.length) w.postMessage(queue.shift()); else { w.terminate(); ok(); } };
+    w.on('message', (r) => { done.push(r); next(); }).on('error', no);
+    next();
+  })));
   const mean = (l) => l.reduce((x, y) => x + y, 0) / l.length;
-  if (tech) {
-    for (const f of other ? [other] : factions) for (const a of TECH[f]) {
-      const l = done.filter((r) => r.fa === f && r.a === a);
-      console.log(`${f.padEnd(10)} ${a.padEnd(10)} average ${mean(l.map((r) => r.win)).toFixed(0).padStart(3)}  ${l.map((r) => `${r.b} ${r.win.toFixed(0)}`).join(', ')}`);
+  if (check) {
+    const bad = done.map((r) => r.bad).filter(Boolean);
+    if (process.argv.includes('-v')) for (const r of done) if (r.by) console.log(`${r.fa} ${r.a} against ${r.fb}: ${r.by}`);
+    console.log(bad.join('\n') || 'every plan and every rush can be beaten by every faction');
+    process.exitCode = bad.length ? 1 : 0;
+  } else if (rush) {
+    for (const fa of factions) for (const fb of factions) for (const a of RUSH[fa]) {
+      const l = done.filter((r) => r.fa === fa && r.fb === fb && r.a === a).sort((x, y) => x.win - y.win);
+      if (l.length) console.log(`${fa.padEnd(9)} ${a.padEnd(7)} against ${fb.padEnd(9)} average ${mean(l.map((r) => r.win)).toFixed(0).padStart(3)}; best answers ${l.slice(0, 3).map((r) => `${r.b} ${r.win.toFixed(0)}`).join(', ')}`);
     }
   } else if (other) {
     const win = (a, b) => done.find((r) => r.a === a && r.b === b).win;

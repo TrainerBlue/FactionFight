@@ -165,17 +165,31 @@ async function run(engine, url) {
     await p.click('#ovButtons button'); await wait(p, 300);
     assert.equal(await p.textContent('#army'), '0/50', 'empty army at the start');
     const data = await p.evaluate(() => window.__snapshot());
+    const at = await p.evaluate(async () => (await import('./src/sim/game.js')).cellCenter(0, 3, 1));
     await ctx.close();
     const soldiers = (n) => Array.from({ length: n }, (_, i) => ({ id: 9000 + i, team: 0, key: 'soldier', x: 1 + (i % 6), y: 18, hp: 50, cd: 9, target: 0, think: 9 }));
-    for (const [n, full] of [[3, false], [50, true]]) {
+    for (const [n, shown, full] of [[3, '1.5', false], [100, '50', true]]) { // a Soldier takes 0.5
       const d = { ...data, s: { ...data.s, units: [...data.s.units.filter((u) => u.team !== 0), ...soldiers(n)] } };
       const r = await open({}, { fn: (d) => { window.claude = { hot: { data: d } }; }, arg: d });
       await wait(r.p, 200); // restored paused; the HUD still draws
-      assert.equal(await r.p.textContent('#army'), `${n}/50`);
+      assert.equal(await r.p.textContent('#army'), `${shown}/50`);
       assert.equal(await r.p.evaluate(() => document.getElementById('army').parentElement.classList.contains('full')), full);
       assert.deepEqual(r.p.errs, []);
       await r.ctx.close();
     }
+    // a dear unit that does not fit waits before the count reaches 50, and its building says why
+    const hall = { id: 9500, team: 0, key: 'hall', cx: 3, cy: 1, ...at, hp: 1300, max: 1300, progress: 1, spawnT: -0.001, spawnLen: 20, invested: { gold: 300 } };
+    const s = { ...data.s, buildings: [...data.s.buildings, hall], units: soldiers(98), players: data.s.players.map((q) => ({ ...q, strikes: 0 })) };
+    const q = await open({}, { fn: (d) => { window.claude = { hot: { data: d } }; }, arg: { ...data, s } });
+    await q.p.click('#ovButtons button'); await wait(q.p, 200);
+    assert.equal(await q.p.textContent('#army'), '49/50');
+    assert.ok(await q.p.evaluate(() => document.getElementById('army').parentElement.classList.contains('full')), 'marked while a unit waits');
+    assert.ok(await q.p.locator('#actions .act', { hasText: 'Strike' }).isDisabled(), 'no Strike left');
+    assert.ok(await q.p.locator('#actions .act', { hasText: 'Enemy army' }).isEnabled());
+    await q.p.mouse.click(...(await cellXY(q.p, 3, 1))); await wait(q.p, 450);
+    assert.match(await info(q.p), /Waiting for room: takes 1\.5, your army has 49 of 50/);
+    assert.deepEqual(q.p.errs, []);
+    await q.ctx.close();
   });
 
   await check('Sporadia: its build buttons fit, and a match with copies and a raised enemy comes back, with cards that say what they are', async () => {
@@ -376,7 +390,7 @@ async function run(engine, url) {
     await ctx.close();
   });
 
-  await check('an upgrade button shows the types and details of the upgrade, also while it is locked or costs too much', async () => {
+  await check('an upgrade button shows the types and details of the upgrade, also while it costs too much', async () => {
     const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
     const { ctx, p } = await open({}, hot);
     await p.click('#ovButtons button'); await wait(p, 300);
@@ -391,24 +405,13 @@ async function run(engine, url) {
     assert.ok((await dock(r.p)).includes('Strike (2)'), 'a finished Strike Beacon counts');
     await r.p.mouse.click(...(await cellXY(r.p, 3, 1))); await wait(r.p, 450);
     const up = await btn(r.p, 'Upgrade');
-    assert.match(await r.p.locator('#actions .act', { hasText: 'Upgrade' }).textContent(), /NormalHeavy/);
+    assert.match(await r.p.locator('#actions .act', { hasText: 'Upgrade' }).textContent(), /NormalHeavy.*200/s);
     await r.p.mouse.click(...up); await wait(r.p, 150);
-    assert.match(await r.p.textContent('#toast'), /needs 5 finished unit buildings/i);
-    assert.match(await r.p.locator('#actions .act', { hasText: 'Upgrade' }).textContent(), /Locked/);
+    assert.match(await r.p.textContent('#toast'), /not enough/i);
     await r.p.mouse.move(...up); await r.p.mouse.down(); await wait(r.p, 600); await r.p.mouse.up(); await wait(r.p, 100);
     assert.match(await r.p.textContent('#card'), /Veteran/);
     assert.deepEqual(r.p.errs, []);
     await r.ctx.close();
-    // the same with the five unit buildings it needs, but not the gold
-    const more = [0, 1, 2, 3].map((i) => made(9300 + i, 'barracks', 4 + i, 3, { x: 4.5 + i, y: 99 }));
-    const q = await open({}, { fn: (d) => { window.claude = { hot: { data: d } }; }, arg: { ...data, s: { ...s, buildings: [...s.buildings, ...more] } } });
-    await q.p.click('#ovButtons button'); await wait(q.p, 200);
-    await q.p.mouse.click(...(await cellXY(q.p, 3, 1))); await wait(q.p, 450);
-    assert.match(await q.p.locator('#actions .act', { hasText: 'Upgrade' }).textContent(), /200/);
-    await q.p.mouse.click(...(await btn(q.p, 'Upgrade'))); await wait(q.p, 150);
-    assert.match(await q.p.textContent('#toast'), /not enough/i);
-    assert.deepEqual(q.p.errs, []);
-    await q.ctx.close();
   });
 
   await check('the dock summarises the enemy army and opens a full breakdown', async () => {
