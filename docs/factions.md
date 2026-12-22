@@ -37,9 +37,9 @@ Linker). The other 4 have one.
 | T1 | Build with gold | 6 unit buildings | 5 universal roles + 1 unique |
 | T2 | Upgrade a T1 building with gold | about 5 | stronger unit, longer timer |
 | T3 | Upgrade a T2 building with gold | 1–2 | elite or signature unit |
-| Support buildings | Build with gold | 1–2 | support buildings carry the faction's flavour (auras, healing, abilities) |
+| Support buildings | Build with gold | 1–2 | carry the faction's flavour; so far each one strengthens its trait |
 | Treasure Box, Strike Beacon | Universal | 1 type each | same for everyone |
-| Legendary | Costs 1 food | 1 | faction-unique; one unit alive at a time |
+| Legendary | Build with gold and 1 food | 1 | faction-unique; one unit alive at a time, a full timer after it dies |
 
 Decided for the first playable version of each faction: 6 T1, 1 support, the box, the Strike Beacon and
 1 legendary to place (10 buildings), plus 4 T2 and 1 T3 upgrades; 12 unit types. Later about 15–17
@@ -143,15 +143,15 @@ not.
   about 3 s comes back on Sporadia's side at half HP and stays until killed; then the raiser waits
   out a cooldown (8 s). Legendaries cannot be raised, nor carriers, nor what a Strike kills, nor what
   does not fit under the army cap. A raised unit does not split; an enemy Sporadia unit splits first, and
-  its copies can be raised. This is the **Grave Caller**. In Hard matches each one raises about one
-  enemy in its life.
+  its copies can be raised. This is the **Grave Caller**. In Hard matches each one trained raises
+  about 1.4 enemies, its copies included.
 - **Support:** the Nursery Log makes copies 40% of the original instead of 30%.
 - **Roster:** Capling > Bracket Brute; Spore Slinger > Barbcap; Mold Witch > Rot Witch > Blight Mother;
   Drifter > Storm Drifter; Burstcap (siege); Grave Caller; The Elder Cap (legendary, does not split).
 
 ### Clockwork (tinkerers): built, `src/factions/clockwork.js`
-- **Theme:** the heavy faction: fewer, bigger, more expensive units (124 per match on Hard, against
-  141 for Proving Grounds). Its Ranged units have Heavy armor (its one armor change), so Magic is
+- **Theme:** the heavy faction: fewer, bigger, more expensive units (against each other on Hard it
+  trains 69 per match and Proving Grounds 92). Its Ranged units have Heavy armor (its one armor change), so Magic is
   its weakness.
 - **Trait, Salvage:** a fallen ground unit leaves scrap for 10 s, worth 40% of its HP. Every half
   second the nearest wounded ground ally within 1 cell repairs what it is missing from it; what it
@@ -178,14 +178,16 @@ Why the scrap is shared and worth 40%: taken whole by the first scratched unit, 
 no difference to who won. How strong it is now: README, Tuning notes (Clockwork).
 
 ### Animal Kingdom
-- **Theme:** the balanced faction, with a bit of everything: insects (cheap, small, counted for
-  less pop), predators (middle), birds (flyers) and megafauna (heavy). More options than the
+- **Theme:** the balanced faction, with a bit of everything: insects (cheap and weak, so they take
+  little cap room), predators (middle), birds (flyers) and megafauna (heavy). More options than the
   other factions, each weaker than a specialist's.
 - **Roles:** porcupine (Ranged), poison frog (Caster), gorilla throwing boulders (Siege), hawk
   (Flyer), rhino (heavy front line), mammoth (legendary).
 - **Trait, Evolution:** once a minute it looks at which attack type has killed the most of its units;
   newly trained units take less damage from that type, up to about 15%. The answer is to switch
   damage types.
+- **Not decided yet:** the unique unit, the support building, which units upgrade to what, and whether any
+  role changes armor type (open-questions.md, B1).
 
 ### Measured for the trait still to build
 
@@ -238,7 +240,8 @@ until it arrives. The hiding timings are `HIDE` there too (one value for every u
 - Counters to back-row hunters still to place: bodyguard (takes hits aimed at nearby allies),
   thorns (attackers take damage back), a one-time escape (a caster that blinks away).
 
-Support buildings are a building kind now, with one effect so far (Clockwork's Scrapyard).
+Support buildings are a building kind now. Each one built so far adds to its faction's trait (Scrapyard:
+Salvage, Nursery Log: Division).
 
 ## Backline archetypes (decided; built from the mechanics above)
 
@@ -259,13 +262,13 @@ which settings.
 |---|---|---|---|---|
 | **Assassin** (the genre has one: invisible, hunts the softest target) | Invisible while moving; ignores front-liners; picks light-armored, low-HP, ranged or caster targets | **Detection** (a building or unit that reveals invisible units nearby); a bodyguard | `hide` (reveal on attack), `hunt`, `pick: 'weakest'`; countered by `detect` | Open |
 | **Sniper** | Very long range; prefers back-row targets over the nearest | Fast divers or flyers that reach it; Heavy armor (Pierce does little to it) | Long `range`, `hunt: 'backrow'` | Open |
-| **Burrower** | Travels underground, cannot be hit, surfaces behind the front line | **Detection** also reveals it; splash where it surfaces; it is fragile once up | `hide` (surface, passUnder, areaSafe); countered by `detect` | Sporadia, or Animal Kingdom (insects) |
+| **Burrower** | Travels underground, cannot be hit, surfaces behind the front line | **Detection** also reveals it; splash where it surfaces; it is fragile once up | `hide` (surface, passUnder, areaSafe); countered by `detect` | Animal Kingdom (insects) |
 | **Leaper** | Once per life, jumps over the front line onto a back-row unit | Stuns or slows; a sturdier back row; it lands alone among enemies | `leap`, `hunt: 'backrow'` | Open |
 | **Lobber** (artillery) | Arcing shot at the farthest enemy in range; cannot hit anything closer than 2 cells | Divers that get inside its minimum range | `minRange`, `pick: 'farthest'` | Clockwork's mortars have the minimum range (1 cell), not the farthest target |
 | **Hook** | Pulls a back-row unit into its own front line | Heavy units cannot be pulled; magic resist; kill it first | Negative `shove` | Open |
 | **Flyer harasser** | Flies over the fight; attacks only back-row units | Anything that hits air (ranged, towers) | `fly`, `hunt: 'backrow-only'` | Animal Kingdom (birds) |
-| **Chain attack** | Damage jumps from the first target to up to 2 units behind it, weaker each jump | Magic resist (if it is Magic damage) | `spread` chain | Any caster |
-| **Piercing shot** | Projectile hits every unit on a line through the target | Armor; few units in a line | `spread` line | Ember Caravan (later) |
+| **Chain attack** | Damage jumps from the first target to up to 2 units behind it, weaker each jump | Magic resist (if it is Magic damage) | `spread` chain | Clockwork's Storm Coil has it (2 jumps, to whoever is near, not only behind) |
+| **Piercing shot** | Projectile hits every unit on a line through the target | Armor; few units in a line | `spread` line | Open |
 
 Counters that work against the whole category, so no single answer covers everything:
 **detection** (assassin, burrower), **bodyguard** (a unit that takes hits aimed at nearby allies
@@ -283,7 +286,8 @@ hunter should be tested against both.
   good only when played well, and otherwise they should lose. **Trait:** more bounty per kill, paid
   for with a little less building income. **Unique building,** in place of a unique unit: a market
   that sells the enemy's unit types (those it has a finished building for, no legendaries) for more
-  than the enemy pays, limited by a cooldown and the army cap. Measured below.
+  than the enemy pays, limited by a cooldown and the army cap. A bought unit does not bring its
+  faction's trait: a bought Capling does not split. Measured below.
 
 Ideas for faction 5, not decided:
 

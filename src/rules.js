@@ -74,7 +74,7 @@ export const UNIT_CAP = 50;
 
 // Genre rule: each spawn's next timer is its base plus 1 s for every SPAWN_SLOWDOWN seconds of
 // match time (+4 s at 10 minutes). It slows armies late in a match, so a big economy goes into
-// tech and upgrades rather than raw numbers. 0 turns it off.
+// upgrades rather than raw numbers. 0 turns it off.
 export const SPAWN_SLOWDOWN = 125;
 
 // Splash damage by distance from the impact, as a share of the splash radius (genre: 45 / 100 / 175

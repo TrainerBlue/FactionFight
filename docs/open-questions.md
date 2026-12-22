@@ -9,7 +9,7 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 ### A. Game design
 
 1. **Castle shop.** The genre has a team shop of 9 items: damage and speed auras, a repair aura, a
-   lightning orb, extra food for 1500 gold, and others. Now: no shop. Add one in v1, later, or never?
+   lightning orb, extra food for 1500 gold, and others. Now: no shop. Add one in v1, later, or never? *Lean: later.*
 2. **Regeneration and damage ranges.** The genre gives units 0.5–3 HP/s regeneration and rolls each
    hit's damage in a range; we have neither. *Lean: neither in v1. Damage ranges add noise without
    adding a decision; regeneration can be a faction trait.*
@@ -21,10 +21,12 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 
 ### B. Factions (details in docs/factions.md)
 
-1. **"Killing" buildings** (the genre's kind that bombards the enemy base): in v1? *Lean: no.*
-2. **Tide hunters** (faction 4): do units they buy bring their faction's trait? You have no lean.
-   *Lean: no, simpler and easier to balance.* The final name is open too.
-3. **Faction 5:** theme. Two ideas are in docs/factions.md.
+1. **Animal Kingdom** (next): start building it now, or play Sporadia and the new prices first? *Lean: play
+   first, because of C13.* Before it is built it also needs a unique unit, a support building, its
+   upgrades, and which role (if any) changes armor type. I will propose these.
+2. **"Killing" buildings** (the genre's kind that bombards the enemy base): in v1? *Lean: no.*
+3. **Tide hunters** (faction 4): the final name.
+4. **Faction 5:** theme. Two ideas are in docs/factions.md.
 
 ### C. Choices I made (review or override)
 
@@ -64,7 +66,7 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     Bombers, ignores units and also opens when shot down; a second Scrapyard adds nothing.
 18. **The Trojan Horse is a little weak.** The same plan with a horse in it wins about 7 points less than
     without, and a computer that builds several loses more. Make it cheaper or stronger, or leave it as a
-    trick for the right moment?
+    trick for the right moment? *Lean: cheaper.*
 19. **Sporadia's numbers and names:** all names are mine. Its front line wears Medium armor (its one
     change); a Nursery Log makes copies 40%; a raise costs the Grave Caller 8 s; what a Strike kills
     neither splits nor gets up; a raised unit does not split.
@@ -78,8 +80,9 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
    Options: a dock that collapses to icons, or a thinner HUD. *Lean: wait for your next phone play.*
 2. **Oldest browsers.** Proposal: iOS 15.4+ and Chrome 100+.
 3. **Fonts** come from Google Fonts. For the app: bundle them, or use system fonts?
-4. **Low-end phones.** With the CPU slowed 4× and 180 units on screen the game ran at 30 fps. Needs a
-   real mid-range Android to judge; options are a resolution cap or a "low graphics" setting.
+4. **Low-end phones.** With the CPU slowed 4× and 180 units on screen the game ran at 30 fps. That was under
+   the old cap; now computers field at most about 45 units together, so it should do better. Needs a real
+   mid-range Android to judge; options are a resolution cap or a "low graphics" setting.
 5. **Saving a match in progress.** Now a match survives updates of the Claude artifact, but not
    closing it. Save it on the device?
 
@@ -121,6 +124,7 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 - From minute 8 buildings burn down to 10% health, never to zero.
 - Selling pays half the gold, not within 5 s of damage, no bounty for the enemy.
 - Strike Beacon: a building that gives an additional Strike.
+- A full-screen button, where the browser allows it.
 - An enemy army summary for now; later, scouting should be a skill, so it already depends on what you
   can see.
 
@@ -159,7 +163,8 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 - **Animal Kingdom:** Evolution (up to about 15% less damage from the attack type that has killed the
   most, rechecked every minute, new units only). Porcupine, poison frog, gorilla, hawk, rhino, mammoth.
 - **Tide hunters** (faction 4): more bounty per kill, a little less building income, and a market that
-  sells the enemy's unit types at a higher price. High risk, high reward.
+  sells the enemy's unit types at a higher price; bought units do not bring their faction's trait. High
+  risk, high reward: good only when played well.
 
 ### Genre rules adopted from its source code
 

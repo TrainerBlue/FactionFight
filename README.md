@@ -121,7 +121,8 @@ generator or an artist. Sounds are catalogued but not played yet.
   every enemy except hidden ones (`hide`, and not detected); the computer opponent goes through it too.
   Fog of war can later limit it to what you have scouted.
 - **Buttons:** Speed cycles 1×, 2× and 0.5×. Menu pauses (switching tabs pauses too). The opponent's
-  difficulty is chosen on the start and pause screens and remembered.
+  difficulty is chosen on the start and pause screens and remembered. Full screen is in the top bar, the menu
+  and the "turn your device" screen, where the browser allows it (iPhones do not allow it for pages).
 
 ## Open questions
 
