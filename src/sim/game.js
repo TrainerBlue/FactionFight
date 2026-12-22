@@ -12,7 +12,7 @@ import { rng } from './rng.js';
 
 export const BUILDING_R = 0.42;
 // Bump when saved matches can no longer be restored (renamed keys, new state shape).
-export const STATE_VERSION = 8; // 8: copies (Division), marks and raised units
+export const STATE_VERSION = 9; // 9: longer field, outer towers by the first row (a match saved on the old field is dropped)
 const CASTLE_R = 0.95;
 
 export function newGame({ seed = Date.now() % 2147483647, factions = ['proving', 'proving'], difficulty = 'normal' } = {}) {

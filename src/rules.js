@@ -12,7 +12,7 @@ export const GRID = { cols: 8, rows: 4 }; // build grid per side; row 0 is neare
 const BACK = 1.5;    // castle zone behind each grid
 // Open lane between the grids, in cells. A longer middle gives a side that is behind more time to
 // recover (tools/comeback.mjs).
-export const MIDDLE = 9;
+export const MIDDLE = 12;
 export const FIELD = { w: GRID.cols, h: 2 * (BACK + GRID.rows) + MIDDLE };
 const FRONT = [FIELD.h - BACK - GRID.rows, BACK + GRID.rows]; // where each grid meets the middle
 export const GRID_Y = [
@@ -23,15 +23,16 @@ export const CASTLE_POS = [{ x: FIELD.w / 2, y: FIELD.h - 0.85 }, { x: FIELD.w /
 export const CASTLE = { hp: 8000, regen: 3, armor: 'fortified', w: 2.2, h: 1.2 };
 
 // Two fixed towers per side, on the lane's centre line: nobody builds them, and a destroyed one is
-// gone for good. The outer one stands 2 cells back from the middle line. The inner one is the last
+// gone for good. The outer one stands half a cell in front of the first row of buildings, so the open
+// middle is free of towers and armies have room to fight there. The inner one is the last
 // resort, one row in front of the castle: it stands in the build grid and takes up the two middle
 // squares of the third row until it falls. The same for every faction; they pay no bounty.
 export const TOWER = {
   name: 'Tower', kind: 'tower', armor: 'fortified', hp: 2200, atk: 'pierce', dmg: 45, cd: 1, range: 2.6, air: true,
 };
 export const TOWER_POS = [
-  [FIELD.h / 2 + 2, GRID_Y[0](2) + 0.5],
-  [FIELD.h / 2 - 2, GRID_Y[1](2) - 0.5],
+  [FRONT[0] - 0.5, GRID_Y[0](2) + 0.5],
+  [FRONT[1] + 0.5, GRID_Y[1](2) - 0.5],
 ].map((ys) => ys.map((y) => ({ x: FIELD.w / 2, y })));
 
 // From `start` seconds on, every finished building, tower and castle burns: it loses health

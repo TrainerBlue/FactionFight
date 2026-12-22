@@ -52,7 +52,7 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | building | 192 x 192 | idle 1 | upright |
 | castle | 320 x 520 | 1 | as seen on screen, covers 1.6 x 2.6 cells, facing right (mirrored for the enemy) |
 | ruins | 320 x 520 | 1 | as seen on screen, covers 1.6 x 2.6 cells, facing right (mirrored for the enemy) |
-| terrain | 1280 x 512 | 1 | as seen on screen |
+| terrain | 1472 x 512 | 1 | as seen on screen |
 | projectile | 32 x 32 | 1 | pointing right, turned toward its target |
 | decal | 64 x 64 | 1 | upright |
 | effect | 128 x 128 | play 4 | upright |
@@ -68,7 +68,7 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | castle | placeholder | `assets/castle.png` | 320 x 520 | `assets/castle.team.png` |
 | tower | placeholder | `assets/tower.png` | 192 x 192 | `assets/tower.team.png` |
 | ruins | placeholder | `assets/ruins.png` | 320 x 520 | — |
-| terrain/field | placeholder | `assets/terrain/field.png` | 1280 x 512 | — |
+| terrain/field | placeholder | `assets/terrain/field.png` | 1472 x 512 | — |
 | projectile/normal | placeholder | `assets/projectile/normal.png` | 32 x 32 | — |
 | projectile/pierce | placeholder | `assets/projectile/pierce.png` | 32 x 32 | — |
 | projectile/magic | placeholder | `assets/projectile/magic.png` | 32 x 32 | — |
@@ -225,7 +225,7 @@ Each image brief below is complete on its own and can be given to an image gener
 
 ### terrain/field
 
-> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: The whole battlefield, landscape, seen from above: a castle clearing at each end (left and right), grass beside the build areas, and an open dirt lane through the middle. Calm, low contrast so units stand out. Build squares are drawn by the game, not in the image. Opaque, fills the whole image edge to edge; seen from above, as it appears on a landscape screen (your castle at the left end, the enemy's at the right). Size: 1280x512 px.
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: The whole battlefield, landscape, seen from above: a castle clearing at each end (left and right), grass beside the build areas, and an open dirt lane through the middle. Calm, low contrast so units stand out. Build squares are drawn by the game, not in the image. Opaque, fills the whole image edge to edge; seen from above, as it appears on a landscape screen (your castle at the left end, the enemy's at the right). Size: 1472x512 px.
 
 ### projectile/normal
 

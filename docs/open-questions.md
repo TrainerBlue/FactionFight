@@ -75,7 +75,8 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     the whole match; the full 15% at once, not growing; only units trained afterwards, for life; a minute
     without deaths changes nothing; a Strike's kills are not counted; the enemy is told what the animals
     evolved against. Every unit's HP and damage is 5% lower to pay for it.
-22. **The Skunk hits as well as leaving its cloud** (my addition to what you decided). Because clouds do
+22. **The Skunk hits as well as leaving its cloud** (my addition; you agreed: it soaks damage and makes
+    the ground hostile, it is not there to deal a lot of damage). Because clouds do
     not add up, Skunks with a cloud alone did almost nothing to one big unit, and Animal Kingdom has no
     other Magic: no plan of its beat Clockwork's front-line rushes. Now: 700 HP for 200 gold (an Adept has
     276 for 190), a Magic hit of 11 every 1.5 s, and each hit leaves a cloud that deals 16.5 more over 3 s
@@ -86,6 +87,17 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 23. **Animal Kingdom's other numbers and names:** building names, the Watering Hole (150 gold), the Teratorn
     (1040 gold on top of 780, takes 17 of the 50 army cap), the Panther (240 gold, 405 HP, leaps 3 cells).
     The computer builds Skunks and Panthers only because I told it a cloud and a leap are worth extra.
+24. **Clockwork has no answer to a caster rush on the new field.** With the outer tower moved back to the
+    first row, nothing Clockwork builds beats Sporadia's or Proving Grounds' early casters (the balance
+    check fails on four cases). Heavy armor losing to Magic is intended; the gap is that Clockwork has
+    nothing else to switch to: every fighter but the Spark Coil and Gyrocopter is Heavy, and it has no
+    back-row attacker. Measured, same plans, Sporadia's win rate with two casters then upgrade: a
+    Gyrocopter that hunts the back row, no change (96%; casters shoot it down); Gyrocopter in Medium
+    armor, one plan wins; **Rivet Gunner and Steam Rifle in Medium armor, four gunner plans win every
+    match** (and against the other three failing cases). Also tried: 20% magic resist on the Heavy
+    units (one plan wins), Magic against Heavy 1.5 instead of 1.75 (no plan wins). Gunners in Medium
+    would take 1.75 from Normal attacks instead of 1.0, so they would need their front line more.
+    Not changed yet: it alters Clockwork against everyone and needs new numbers.
 
 ### D. Phones and platforms
 
@@ -133,7 +145,7 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 - Gold only, no lumber.
 - Treasure Box: 600 gold, needs 3 finished unit buildings; the first adds 100%, each later one 15%
   less. Several are allowed. Kept as it is, as an option for the player.
-- Two fixed towers per side, never built: one 2 cells back from the middle line, one in front of the
+- Two fixed towers per side, never built: one just in front of the first row of buildings (the open middle, 12 cells, has none), one in front of the
   castle as a last resort.
 - From minute 8 buildings burn down to 10% health, never to zero.
 - Selling pays half the gold, not within 5 s of damage, no bounty for the enemy.
@@ -143,8 +155,8 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
   of the match, 30-second double and quadruple damage, building repair, and food for a second legendary).
   Later or never: buildings that bombard the enemy base (the genre has them: Artillery does 300-400 siege
   damage every 12 s inside the enemy base).
-- An enemy army summary for now; later, scouting should be a skill, so it already depends on what you
-  can see.
+- An enemy army summary for now, read off the enemy's unit buildings, not its units on the field; later,
+  scouting should be a skill, so it already depends on what you can see.
 
 **Units and balance**
 - Balanced does not mean a 50% win rate: each faction can win by playing to its strengths and the other's

@@ -162,25 +162,23 @@ const shares = (m) => Object.entries(m).sort((a, b) => b[1] - a[1]).map(([k, v])
 const counts = (list) => list.map(({ name, n }) => `${name} ${n}`).join(', ');
 const top = (m) => LABEL[Object.entries(m).sort((a, b) => b[1] - a[1])[0][0]];
 
-/** One line for the dock when nothing is selected; empty while the enemy has no units out. */
+/** One line for the dock when nothing is selected; empty while the enemy has no unit buildings. */
 export function armyLine(sum) {
-  if (!sum.units) return '';
-  return `Enemy army: ${sum.units} unit${sum.units === 1 ? '' : 's'}, mostly ${top(sum.attack)} attack and ${top(sum.armor)} armor.${sum.evolved ? ` Their new animals ${evolvedText(sum.evolved).replace('takes', 'take')}.` : ''}`;
+  if (!sum.buildings) return '';
+  return `Enemy trains mostly ${top(sum.attack)} attack and ${top(sum.armor)} armor (${sum.buildings} unit building${sum.buildings === 1 ? '' : 's'}).${sum.evolved ? ` Their new animals ${evolvedText(sum.evolved).replace('takes', 'take')}.` : ''}`;
 }
 
 /** The full breakdown, and which of your unit types the type table favours against it. */
 export function armyHTML(sum, picks) {
-  const training = sum.trainers.length ? `Training from: ${counts(sum.trainers)}.` : '';
-  if (!sum.units) return [`<b>Enemy army</b>: no units on the field.`, training].filter(Boolean).join('<br>');
+  if (!sum.buildings) return '<b>Enemy army</b>: no unit buildings yet.';
   const best = picks.filter((m) => m.offence > 0).slice(0, 2).map((m) => m.name).join(', ');
   const tough = [...picks].sort((a, b) => a.defence - b.defence || b.offence - a.offence).slice(0, 2).map((m) => m.name).join(', ');
   return [
-    `<b>Enemy army</b>: ${sum.units} unit${sum.units === 1 ? '' : 's'}, ${Math.round(sum.hp)} HP. Shares are of their HP.`,
+    `<b>Enemy army</b>, from its ${sum.buildings} unit building${sum.buildings === 1 ? '' : 's'}. Shares are of the gold in them.`,
     `Attack: ${shares(sum.attack)}.`,
     `Armor: ${shares(sum.armor)}${sum.flying ? `. Flying: ${pct(sum.flying)}` : ''}.`,
-    `Units: ${counts(sum.types)}.`,
+    `Trains (buildings): ${counts(sum.trains)}.`,
     sum.evolved ? `Evolved: their new animals ${evolvedText(sum.evolved).replace('takes', 'take')}. Another attack type gets past that.` : '',
-    training,
     best ? `By attack and armor alone (not HP, damage or cost), your units that hit them hardest: ${best}. That take the least from them: ${tough}.`
       : `None of your unit types can hit this army (by attack and air/ground alone). That take the least from them: ${tough}.`,
   ].filter(Boolean).join('<br>');

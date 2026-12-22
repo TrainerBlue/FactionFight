@@ -495,9 +495,10 @@ test('spawn progress runs 0 to 1 over the current timer, also once timers have s
 test('fixed towers: two per side, mirrored, not anybody\'s to build, sell or upgrade, and no bounty', () => {
   const s = newGame({ seed: 50 });
   const at = (team) => s.buildings.filter((b) => b.tower && b.team === team).map((b) => [b.x, b.y]);
-  // field 8 x 20: middle line at 10, the castle's front is at 18.55; the inner tower is in the third row
-  assert.deepEqual(at(0), [[4, 12], [4, 17]]);
-  assert.deepEqual(at(1), [[4, 8], [4, 3]]);
+  // field 8 x 23: the grids' fronts are at 17.5 and 5.5. The outer tower is half a cell in front of the
+  // first row, the inner one in the third row
+  assert.deepEqual(at(0), [[4, 17], [4, 20]]);
+  assert.deepEqual(at(1), [[4, 6], [4, 3]]);
   const t = s.buildings.find((b) => b.tower && b.team === 0);
   assert.equal(build(s, 0, 'tower', 0, 0), 'unknown building');
   assert.equal(sell(s, 0, t.id), 'nothing to sell');

@@ -175,7 +175,7 @@ test('texts: the cards explain the cloud, the Watering Hole and what an evolved 
   assert.match(buildingCard(s, 1, 'burrow'), /Each hit leaves a cloud/);
   assert.match(buildingLine(s, 1, 'hole'), /20% less damage from the attack type they evolved against instead of 15%/);
   assert.equal(evolvedText({ atk: 'pierce', share: 0.15 }), 'takes 15% less Pierce damage');
-  put(s, 1, 'tapir', 4, 10);
+  s.players[1].gold = 1000; build(s, 1, 'wallow', 0, 0);
   assert.doesNotMatch(armyLine(armySummary(s, 0)), /animals/);
   s.players[1].evo = { next: 60, deaths: {}, atk: 'magic' };
   assert.match(armyLine(armySummary(s, 0)), /Their new animals take 15% less Magic damage\./);

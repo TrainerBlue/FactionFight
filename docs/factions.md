@@ -187,8 +187,8 @@ no difference to who won. How strong it is now: README, Tuning notes (Clockwork)
   which nothing died changes nothing; what a Strike killed is not counted; a tie goes to the type
   listed first (Normal, Pierce, Magic, Siege, Chaos). The enemy is told what the animals evolved
   against (a message, and a line in the army summary), because the answer is to switch damage types.
-- **The Skunk** (decided: a melee caster, bulkier than other casters, damage over time in an area; the
-  cloud lasts 3 s and clouds do not add up). Each of its hits also leaves a cloud on its target's
+- **The Skunk** (decided: a melee caster that soaks damage and makes the ground around it hostile, not
+  one that deals a lot of damage; the cloud lasts 3 s and clouds do not add up). Each of its hits also leaves a cloud on its target's
   spot, which over 3 s deals one and a half times the hit to every enemy within 0.5 cells, in the air
   too. A unit in several clouds takes the strongest only. It has two and a half times a caster's HP
   for its price and about half the damage, and it has to walk up to the enemy to do anything.

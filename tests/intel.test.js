@@ -1,38 +1,42 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, build, step } from '../src/sim/game.js';
+import { newGame, build, step, upgrade } from '../src/sim/game.js';
 import { armySummary, matchups } from '../src/sim/intel.js';
 import { armyLine, armyHTML, armorText, unitLine } from '../src/ui/describe.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { TICK } from '../src/rules.js';
 
-// enemy (team 1): two Archers at 200 HP (Pierce attack, Medium armor) and a Skimmer at 100 HP
-// (flying, Light armor, Pierce attack); 500 HP in all
+// enemy (team 1): two Archeries with 200 gold in each (Archers: Pierce attack, Medium armor) and an
+// Aerie with 100 (Skimmers: flying, Light armor, Pierce attack); 500 gold in all
 function sample() {
   const s = newGame({ seed: 1 });
-  const u = (id, key, hp) => ({ id, team: 1, key, x: 4, y: 5, hp, cd: 9, target: 0, think: 9 });
-  s.units.push(u(1, 'archer', 200), u(2, 'archer', 200), u(3, 'skimmer', 100));
-  s.units.push({ ...u(4, 'soldier', 300), team: 0 }); // your own units are not in the summary
+  s.players[1].gold = 5000; s.players[0].gold = 5000;
+  const b = (key, cx, gold) => { assert.equal(build(s, 1, key, cx, 0), null); s.buildings.at(-1).invested.gold = gold; return s.buildings.at(-1); };
+  b('range', 0, 200); b('range', 1, 200); b('aerie', 2, 100);
+  build(s, 0, 'barracks', 0, 0); // your own buildings are not in the summary
   return s;
 }
 
-test('the enemy army summary: shares of HP by attack, armor and flying; types; finished trainers only', () => {
+test('the enemy army summary is read off its unit buildings: shares of their gold by attack, armor and flying; what they train', () => {
   const s = sample();
-  s.players[1].gold = 1000;
-  build(s, 1, 'barracks', 0, 0); build(s, 1, 'range', 1, 0);
-  for (let i = 0; i < 4 / TICK; i++) step(s); // both finished (3 s); units may have moved, HP unchanged
-  build(s, 1, 'barracks', 2, 0); // still being built: not listed
+  build(s, 1, 'box', 5, 0); // trains nothing: not counted (it cannot be built yet anyway)
   const sum = armySummary(s, 0);
-  assert.equal(sum.units, 3);
-  assert.equal(sum.hp, 500);
+  assert.equal(sum.buildings, 3);
   assert.deepEqual(sum.attack, { pierce: 1 });
   assert.ok(Math.abs(sum.armor.medium - 0.8) < 1e-9 && Math.abs(sum.armor.light - 0.2) < 1e-9);
   assert.ok(Math.abs(sum.flying - 0.2) < 1e-9);
-  assert.deepEqual(sum.types, [{ name: 'Archer', n: 2 }, { name: 'Skimmer', n: 1 }]);
-  assert.deepEqual(sum.trainers.map((t) => t.n).reduce((a, b) => a + b), 2);
+  assert.deepEqual(sum.trains, [{ name: 'Archer', n: 2 }, { name: 'Skimmer', n: 1 }]);
+  // units on the field change nothing
+  s.units.push({ id: 900, team: 1, key: 'adept', x: 4, y: 5, hp: 5000, cd: 9, target: 0, think: 9 });
+  assert.deepEqual(armySummary(s, 0).armor, sum.armor);
+  // an upgrade under way counts as what it becomes
+  const first = s.buildings.find((x) => x.team === 1 && x.key === 'range');
+  for (let i = 0; i < 4 / TICK; i++) step(s);
+  assert.equal(upgrade(s, 1, first.id, 'lodge'), null);
+  assert.deepEqual(armySummary(s, 0).trains.map((t) => t.name), ['Archer', 'Marksman', 'Skimmer']);
 });
 
-test('armor matchups: weighted by HP, 0 against flyers a unit cannot hit, with armor amounts and resist', () => {
+test('armor matchups: weighted by the gold in the buildings, 0 against flyers a unit cannot hit, with armor amounts and resist', () => {
   const s = sample();
   const m = Object.fromEntries(matchups(s, 0, armySummary(s, 0)).map((x) => [x.key, x]));
   const near = (a, b) => Math.abs(a - b) < 1e-9;
@@ -46,26 +50,21 @@ test('armor matchups: weighted by HP, 0 against flyers a unit cannot hit, with a
   assert.ok(near(m.catapult.offence, 0.5 / 1.06 * 0.8), JSON.stringify(m.catapult));
 });
 
-test('the dock text names the army and your best type matchups; an empty army says so', () => {
+test('the dock text names what the enemy trains and your best type matchups; no unit buildings says so', () => {
   const s = sample();
   const sum = armySummary(s, 0);
-  assert.equal(armyLine(sum), 'Enemy army: 3 units, mostly Pierce attack and Medium armor.');
+  assert.equal(armyLine(sum), 'Enemy trains mostly Pierce attack and Medium armor (3 unit buildings).');
   const html = armyHTML(sum, matchups(s, 0, sum));
+  assert.match(html, /^<b>Enemy army<\/b>, from its 3 unit buildings\. Shares are of the gold in them\./);
   assert.match(html, /Attack: Pierce 100%/);
   assert.match(html, /Armor: Medium 80%, Light 20%\. Flying: 20%/);
+  assert.match(html, /Trains \(buildings\): Archer 2, Skimmer 1\./);
   assert.match(html, /hit them hardest: Veteran, Soldier\. That take the least from them: Champion, Veteran\./); // ties on attack go to the better armor
-  s.units = s.units.slice(0, 1);
-  const one = armySummary(s, 0);
-  assert.equal(armyLine(one), 'Enemy army: 1 unit, mostly Pierce attack and Medium armor.');
-  assert.match(armyHTML(one, []), /^<b>Enemy army<\/b>: 1 unit, 200 HP\./);
-  s.units.push({ ...s.units[0], id: 7, key: 'adept' });
-  s.units.push({ ...s.units[0], id: 8, key: 'adept', hp: 150 }, { ...s.units[0], id: 9, key: 'soldier', hp: 40 });
-  assert.equal(armyLine(armySummary(s, 0)), 'Enemy army: 4 units, mostly Magic attack and Light armor.'); // 350 HP of 590
-  s.units.length = 2;
-  assert.deepEqual(armySummary(s, 0).types.map((t) => t.name), ['Adept', 'Archer'], 'as many of each: by name');
+  s.buildings = s.buildings.filter((b) => b.team !== 1 || b.castle || b.tower || b.key === 'aerie');
+  assert.equal(armyLine(armySummary(s, 0)), 'Enemy trains mostly Pierce attack and Light armor (1 unit building).');
   const empty = armySummary(newGame({ seed: 2 }), 0);
   assert.equal(armyLine(empty), '');
-  assert.match(armyHTML(empty, []), /no units on the field/);
+  assert.equal(armyHTML(empty, []), '<b>Enemy army</b>: no unit buildings yet.');
 });
 
 test('unit cards show armor amounts and magic resist only where a unit has them', () => {

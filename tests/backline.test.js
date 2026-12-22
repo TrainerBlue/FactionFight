@@ -3,7 +3,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, build, inBackRow, isHidden, seenUnits, isCloaked } from '../src/sim/game.js';
-import { armySummary } from '../src/sim/intel.js';
 import { abilityText, unitLine, armyHTML } from '../src/ui/describe.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 import { FACTIONS } from '../src/factions/index.js';
@@ -171,7 +170,6 @@ test('invisible units: unseen and untargetable until they attack or are detected
   assert.equal(isHidden(s, 0, sin), true);
   assert.equal(isHidden(s, 1, sin), false, 'its own side sees it');
   assert.equal(archer.target === sin.id, false, 'the archer cannot target it');
-  assert.equal(armySummary(s, 0).units, 0, 'not in the enemy army summary');
   assert.deepEqual(seenUnits(s, 0).map((u) => u.id), [archer.id]);
   assert.equal(isCloaked(s, sin), true);
 
@@ -494,7 +492,7 @@ test('the computer opponent does not see or strike hidden units', () => {
 });
 
 test('the army breakdown says so when none of your units can hit the enemy', () => {
-  const sum = { units: 3, hp: 900, attack: { pierce: 1 }, armor: { light: 1 }, flying: 1, types: [{ name: 'Skimmer', n: 3 }], trainers: [] };
+  const sum = { buildings: 3, attack: { pierce: 1 }, armor: { light: 1 }, flying: 1, trains: [{ name: 'Skimmer', n: 3 }] };
   const html = armyHTML(sum, [{ name: 'Soldier', offence: 0, defence: 1 }]);
   assert.match(html, /None of your unit types can hit this army/);
   assert.doesNotMatch(html, /hardest: \./);

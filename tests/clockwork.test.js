@@ -213,7 +213,7 @@ test('cards: the horse, bomber and Scrapyard say what they do; the counter list 
   assert.match(unitLine(U.horse, U), /no attack of its own.*Ignores units.*Stops 2 cells short.*lets out a Bomber every 6 s \(1 HP each, Siege \d+ splash.*Destroyed, it lets out none/);
   assert.match(unitLine(U.bomber, U), /blows up/);
   assert.match(buildingLine(s, 0, 'scrapyard'), /60% of a fallen ally's HP from its scrap instead of 40%/);
-  put(s, 1, 'guard', 4, 4);
+  s.players[1].gold = 1000; build(s, 1, Object.keys(FACTIONS[s.players[1].faction].buildings)[0], 0, 0);
   const names = matchups(s, 0, armySummary(s, 0)).map((m) => m.key);
   assert.ok(names.includes('guard') && !names.includes('horse') && !names.includes('bomber'));
 });

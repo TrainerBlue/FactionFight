@@ -12,6 +12,7 @@ import {
   canHitType, mitigation, inBackRow,
 } from './game.js';
 import { afterTax, boxMultiplier, netIncome } from './economy.js';
+import { production } from './intel.js';
 import { rng } from './rng.js';
 
 // counter: how much the matchup against the enemy's army decides (1: fully, 0: not at all)
@@ -95,7 +96,7 @@ function choices(s, team, L) {
   const mine = s.buildings.filter((b) => b.team === team && !isFixed(b));
   const has = (k) => mine.some((b) => b.key === k);
   const free = freeCells(s, team).length > 0;
-  const foes = enemyArmy(s, team);
+  const foes = production(s, team); // what the enemy's buildings train (intel.js)
   // rolled once per type and kept until something is bought, so it saves for what it likes instead
   // of changing its mind until something cheap comes up
   const { luck } = s.ai[team];
@@ -130,22 +131,6 @@ function choices(s, team, L) {
 function boxPayback(p, d) {
   const more = afterTax(p.baseIncome * (1 + boxMultiplier(p.boxes + 1))) - netIncome(p);
   return more > 0 ? (d.cost.gold / more) * ECON.incomeInterval : Infinity;
-}
-
-// What the enemy fields, as [unit type, share]: what its buildings train, weighted by the gold in
-// them. Before it has any, nothing.
-function enemyArmy(s, team) {
-  const list = [], f = faction(s, 1 - team);
-  let total = 0;
-  for (const b of s.buildings) {
-    if (b.team === team || isFixed(b) || isHidden(s, team, b)) continue;
-    const d = b.upgrading ? f.buildings[b.upgrading.key] : bdef(s, b);
-    if (!d.unit) continue;
-    const gold = b.invested.gold || 0;
-    list.push([f.units[d.unit], gold]);
-    total += gold;
-  }
-  return list.map(([d, g]) => [d, g / total]);
 }
 
 // How well a unit type of faction f trades against that army, by attack and armor type and who can

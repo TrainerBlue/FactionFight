@@ -207,7 +207,7 @@ async function run(engine, url) {
       await ctx.close();
     }
     const base = { team: 0, cd: 9, target: 0, think: 9 };
-    const units = [{ ...base, id: 9001, key: 'capling', x: 2, y: 13, hp: 185 }, { ...base, id: 9002, key: 'capling', copy: 0.3, x: 4, y: 13, hp: 55 }, { ...base, id: 9003, key: 'guard', from: 'clockwork', raised: true, x: 6, y: 13, hp: 50 }];
+    const units = [{ ...base, id: 9001, key: 'capling', x: 1.5, y: 15, hp: 185 }, { ...base, id: 9002, key: 'capling', copy: 0.3, x: 3.5, y: 15, hp: 55 }, { ...base, id: 9003, key: 'guard', from: 'clockwork', raised: true, x: 5.3, y: 15, hp: 50 }]; // clear of the minimap
     const d = (list) => ({ ...data, s: { ...data.s, units: list } });
     const back = (list) => open({}, { fn: (x) => { window.claude = { hot: { data: x } }; }, arg: d(list) });
     const { ctx, p } = await back(units);
@@ -452,17 +452,19 @@ async function run(engine, url) {
     const { ctx, p } = await open({}, hot);
     await p.click('#ovButtons button'); await wait(p, 300);
     const data = await p.evaluate(() => window.__snapshot());
+    const spots = await p.evaluate(async () => { const { cellCenter } = await import('./src/sim/game.js'); return [0, 1].map((cx) => cellCenter(1, cx, 0)); });
     await ctx.close();
-    const enemy = (id, key) => ({ id, team: 1, key, x: 4, y: 3, hp: 200, cd: 9, target: 0, think: 9 });
-    const d = { ...data, s: { ...data.s, units: [enemy(9100, 'archer'), enemy(9101, 'archer')] } };
+    // the summary is read off the enemy's unit buildings; a unit on the field changes nothing
+    const range = (id, cx) => ({ id, team: 1, key: 'range', cx, cy: 0, ...spots[cx], hp: 1200, max: 1200, progress: 1, spawnT: 1e6, spawnLen: 22, invested: { gold: 150 } });
+    const d = { ...data, s: { ...data.s, buildings: [...data.s.buildings, range(9100, 0), range(9101, 1)], units: [{ id: 9102, team: 1, key: 'adept', x: 4, y: 3, hp: 200, cd: 9, target: 0, think: 9 }] } };
     const r = await open({}, { fn: (d) => { window.claude = { hot: { data: d } }; }, arg: d });
     await r.p.click('#ovButtons button'); await wait(r.p, 200); // resume
-    assert.equal(await info(r.p), 'Enemy army: 2 units, mostly Pierce attack and Medium armor.');
-    await r.p.click('#actions .act >> text=Enemy army'); await wait(r.p, 150);
+    assert.equal(await info(r.p), 'Enemy trains mostly Pierce attack and Medium armor (2 unit buildings).');
+    await r.p.click('#actions .act >> text=Enemy army'); await wait(r.p, 450); // past the settle time of the slot Close appears in
     assert.match(await info(r.p), /Attack: Pierce 100%/);
     assert.match(await info(r.p), /hit them hardest: Veteran, Soldier\. That take the least from them: Champion, Veteran\./);
     await r.p.click('#actions .act >> text=Close'); await wait(r.p, 150);
-    assert.match(await info(r.p), /^Enemy army: 2 units/);
+    assert.match(await info(r.p), /^Enemy trains mostly Pierce/);
     assert.deepEqual(r.p.errs, []);
     await r.ctx.close();
   });

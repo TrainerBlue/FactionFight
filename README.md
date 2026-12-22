@@ -17,7 +17,7 @@ No build step. Serve the folder and open it:
 npm run serve        # python3 -m http.server 8080
 # open http://localhost:8080
 npm test             # rules, commands, mechanics, every faction's data, the computer, balance of units, dock tap safety, assets
-npm run test:balance # can every plan and every upgrade rush of every faction be beaten? (about 15 minutes)
+npm run test:balance # can every plan and every upgrade rush of every faction be beaten? (about 17 minutes)
 npm run test:browser # the real page in Chromium and WebKit (needs Playwright and its browsers)
 npm run test:smoke   # AI-vs-AI matches drawn in Chromium and WebKit; must end exactly as in Node
 node tools/batch.mjs # AI-vs-AI match lengths for seeds 1-40 (the tuning notes below; any two factions)
@@ -46,8 +46,8 @@ generator or an artist. Sounds are catalogued but not played yet.
 
 ## How it plays
 
-- **Field:** 8 × 20 cells, played in landscape only. Your castle is on the left with your 8 × 4 build
-  grid in front of it, then 9 cells of open lane, then the enemy's grid and castle on the right. A
+- **Field:** 8 × 23 cells, played in landscape only. Your castle is on the left with your 8 × 4 build
+  grid in front of it, then 12 cells of open lane, then the enemy's grid and castle on the right. A
   screen taller than wide shows "turn your device sideways" and pauses.
 - **Camera:** the match opens showing the whole field if its squares are at least 44 px, otherwise
   zoomed to fit the field's height (squares up to 44 px) and scrolled to your side. Drag to scroll,
@@ -86,7 +86,7 @@ generator or an artist. Sounds are catalogued but not played yet.
   within 5 s of enemy damage, and not while upgrading (cancel the upgrade first, which refunds it in
   full). The enemy gets no bounty; the building's income goes with it, and a sold legendary gives its
   food back. The computer opponent does not sell.
-- **Towers:** two per side stand there from the start, one 2 cells back from the middle line, one as the
+- **Towers:** two per side stand there from the start, one just in front of your first row of buildings, one as the
   last resort one row in front of the castle, on the two middle squares of the build grid's third row
   (yours to build on once it falls). Nobody builds, sells or rebuilds them, and they pay no bounty. 2200
   HP, Pierce 45 a second at range 2.6, ground and air.
@@ -114,12 +114,13 @@ generator or an artist. Sounds are catalogued but not played yet.
   detection, extra targets (splash, chain, line), shoves (pull, knockback), leaps, target preferences
   and minimum range (docs/factions.md, "Mechanics"), units that let others out (as they walk, or when they fall) and units that
   blow themselves up.
-- **Enemy army:** with nothing selected, the dock sums up the enemy army in one line; the Enemy army
-  button breaks it down: shares of their HP by attack and armor type and flying, unit types, the
-  buildings they train from, and which of your unit types the attack/armor table favours against that
-  mix (type matchup only, not stats or cost). Everything goes through one visibility check, which shows
-  every enemy except hidden ones (`hide`, and not detected); the computer opponent goes through it too.
-  Fog of war can later limit it to what you have scouted.
+- **Enemy army:** with nothing selected, the dock says in one line what the enemy trains; the Enemy army
+  button breaks it down. It is read off the enemy's unit buildings, not the units on the field, so it
+  changes only when they build: shares of the gold in those buildings by attack and armor type and
+  flying, what they train, and which of your unit types the attack/armor table favours against that
+  mix (type matchup only, not stats or cost). A building under construction counts already, and one
+  being upgraded as what it becomes. The computer opponent reads the same list. Everything goes through
+  one visibility check; fog of war can later limit it to what you have scouted.
 - **Buttons:** Speed cycles 1×, 2× and 0.5×. Menu pauses (switching tabs pauses too). The opponent's
   difficulty is chosen on the start and pause screens and remembered. Full screen is in the top bar, the menu
   and the "turn your device" screen, where the browser allows it (iPhones do not allow it for pages).
@@ -210,6 +211,13 @@ seldom matters: a side is within 4 of the cap 0–1.2% of the time.
 
 **What balanced means.** Not a 50% win rate. A faction is balanced if it can win by playing to its
 strengths and to the other's weaknesses, and if nothing it does beats everything the other can do.
+> **Open, 22 Dec:** on the current field (12-cell middle, outer tower by the first row) this check
+> **fails** in four cases, all the same thing: nothing Clockwork has beats a caster rush (Sporadia's
+> `Cc/LRC`, `Ccc/LRC` and `LLRC/LRC`, Proving Grounds' `Cc/LRC`). The old outer tower used to kill those
+> casters for Clockwork. See question 24 in `docs/open-questions.md`. The plan tables, win rates and
+> match lengths below were measured on the old field (9-cell middle) and have not been measured again;
+> the check's median match length is unchanged at 10.4 minutes, and it now takes about 17 minutes.
+
 `npm run test:balance` checks that for every pair of factions, with ten fixed build orders, a few
 upgrade rushes each, Clockwork's horses-only plans and Animal Kingdom's Panthers-only plans: every one of them loses to some plan of every faction. "Loses" means in at least 12
 of 20 matches on seeds that were not used to find the answer. It passes. One rush is close: Sporadia
