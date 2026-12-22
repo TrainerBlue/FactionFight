@@ -1,5 +1,7 @@
-// The whole lane in a small strip at the bottom of the field, shown while the camera is zoomed in:
+// The whole lane in a small strip at the bottom right of the field, shown while the camera is zoomed in:
 // units and buildings as dots, and a frame for what is on screen. Tap or drag it to move there.
+// Bottom right and no wider, because taps on it do not reach the field: in the starting view it must
+// not cover any of your build squares (tests/view.test.js).
 
 import { FIELD, GRID, GRID_Y } from '../rules.js';
 import { TEAM } from './palette.js';
@@ -10,8 +12,8 @@ const MAX_W = 240, MARGIN = 8;
 /** Where the minimap sits on the stage, or null when the whole field is already on screen. */
 export function minimapRect(cam) {
   if (cam.seesAll()) return null;
-  const w = Math.min(MAX_W, cam.w * 0.45), h = (w * FIELD.w) / FIELD.h;
-  return { x: (cam.w - w) / 2, y: cam.h - h - MARGIN, w, h };
+  const w = Math.min(MAX_W, cam.w * 0.38), h = (w * FIELD.w) / FIELD.h;
+  return { x: cam.w - w - MARGIN, y: cam.h - h - MARGIN, w, h };
 }
 
 /** The world point under a stage position on the minimap, or null if it is not on the minimap. */

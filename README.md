@@ -49,7 +49,7 @@ generator or an artist. Sounds are catalogued but not played yet.
 - **Camera:** the match opens showing the whole field if its squares are at least 44 px,
   otherwise zoomed to fit the field's height (squares up to 44 px) and scrolled to your side.
   Drag to scroll, pinch or mouse wheel to zoom (Shift + wheel or a sideways swipe scrolls).
-  While part of the field is off screen, a minimap at the bottom shows both armies; tap or
+  While part of the field is off screen, a minimap at the bottom right shows both armies; tap or
   drag on it to jump there. Keys: arrows scroll, + and − zoom, 0 resets the view. A drag
   never counts as a tap.
 - **Taps:** tap an empty square, then tap a building once for details and again to

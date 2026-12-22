@@ -218,12 +218,16 @@ share of an army. If most armies are mostly front-liners, it has little to hunt.
 test already has mixes with a large back row (Ranged + Caster) and with none (Line alone); a
 hunter should be tested against both.
 
-## Ideas for factions 4 and 5 (not decided)
+## Factions 4 and 5
 
-- **Tide hunters** (the user's idea, working name): walking sea creatures. **Trait:** more bounty
-  per kill, and no other bonus. **Unique building:** a market that sells the enemy's units for gold,
-  at more than the enemy pays. Measured below. Replaces Tidewatch, an older coastal idea of mine
-  (tap a building to switch how its units fight).
+- **Tide hunters** (faction 4, decided; working name): walking sea creatures. High risk, high reward:
+  good only when played well, and otherwise they should lose. **Trait:** more bounty per kill, paid
+  for with a little less building income. **Unique building,** in place of a unique unit: a market
+  that sells the enemy's unit types (those it has a finished building for, no legendaries) for more
+  than the enemy pays, limited by a cooldown and the army cap. Measured below.
+
+Ideas for faction 5, not decided:
+
 - **Ember Caravan:** desert nomads on fire beasts; burn damage over time; fast and fragile.
 - **Starwatch:** astronomer-mages; economy and tech; few elite units; strongest towers.
 

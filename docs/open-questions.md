@@ -43,11 +43,9 @@ history, not here.
    meant to win at the cap.
 4. **Building kinds beyond trainers:** Support (auras and effects, 1.2% income in the genre) and
    the genre's "Killing" kind (attacks the enemy base, 0.9% income). Both, one, or neither in v1?
-5. **Factions 4 and 5:** themes. The tide hunters are the first candidate (docs/factions.md), with
-   these open: which enemy units the market sells (*lean: only types the enemy has a finished
-   building for, no legendaries*); whether bought units bring their faction's trait (*lean: no*);
-   what limits buying (*lean: a cooldown, plus the army cap*); and whether the market replaces the
-   unique unit (*lean: yes*). Two older ideas are there too.
+5. **Tide hunters** (faction 4, see Decided): do units they buy bring their faction's trait? You have
+   no lean; mine is no, it is simpler and easier to balance. The final name is open too.
+6. **Faction 5:** theme. Two older ideas are in docs/factions.md.
 
 ### C. Choices I made (review or override)
 
@@ -204,6 +202,10 @@ history, not here.
   throwing boulders (Siege), hawk (Flyer), rhino (heavy front line), mammoth (legendary).
 - **Who hits air:** Ranged, Caster, Flyer and towers can; Line and Siege cannot, unless a unit's
   card says otherwise.
+- **Tide hunters** (faction 4): walking sea creatures that earn more bounty per kill, meant as high
+  risk, high reward: played badly they should lose. In return their buildings pay a little less
+  income. A market replaces the unique unit: it sells types the enemy has a finished building for, no
+  legendaries, for more than the enemy pays, limited by a cooldown and the army cap.
 - **Armor types:** a faction may change the armor type of at most 2 roles, paid for in stats.
 - **Balance:** the attack/armor matchup should decide matches more than anything else (before
   faction traits and unique units). Units are balanced by value per gold, measured army mix
