@@ -81,6 +81,10 @@ function choosePlan(s, team, L, enemyUnits) {
   const boxKey = keys.find((k) => f.buildings[k].box);
   if (boxKey && count('econ') === 0 && mine.length >= L.boxAt && !locked(s, team, boxKey)) return { key: boxKey };
 
+  // one support building once there is an army for it to help
+  const supKey = keys.find((k) => f.buildings[k].kind === 'support');
+  if (supKey && count('support') === 0 && mine.length >= 8) return { key: supKey };
+
   // legendary once the base is established
   const legKey = keys.find((k) => f.buildings[k].legendary);
   if (legKey && p.cheese > 0 && mine.length >= 8) return { key: legKey };

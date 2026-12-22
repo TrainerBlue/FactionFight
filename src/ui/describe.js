@@ -31,9 +31,13 @@ export function armorText(d) {
 }
 
 /** What a unit does beyond attacking the nearest enemy, one short sentence each (empty if nothing). */
-export function abilityText(d) {
+const unitStats = (d) => `${d.hp} HP each, ${LABEL[d.atk]} ${d.dmg} splash when they blow up`;
+export function abilityText(d, units = {}) {
   const say = [];
   if (d.hunt === 'backrow') say.push('Goes for ranged units, casters and siege first.');
+  if (d.hunt === 'buildings') say.push('Ignores units and heads for buildings and towers.');
+  if (d.spill) say.push(`Opens at the first building it reaches, or when destroyed, and lets out ${d.spill.count} ${units[d.spill.unit].name}s (${unitStats(units[d.spill.unit])}).`);
+  else if (d.selfDestruct) say.push('Runs at the nearest enemy and blows up; shoot it first and it does nothing.');
   if (d.hunt === 'backrow-only') say.push('Attacks only ranged units, casters, siege and buildings.');
   if (d.pick === 'farthest') say.push('Shoots the farthest enemy in range.');
   if (d.pick === 'weakest') say.push('Picks the target with the least HP.');
@@ -56,9 +60,10 @@ export function abilityText(d) {
   return say.join(' ');
 }
 
-export function unitLine(d) {
+export function unitLine(d, units) {
   const reach = d.fly ? 'flying, ' : '';
-  const more = abilityText(d);
+  const more = abilityText(d, units);
+  if (!d.dmg) return `<b>${d.name}</b> ${d.hp} HP · ${armorText(d)} · no attack of its own. ${more}`;
   return `<b>${d.name}</b> ${d.hp} HP · ${armorText(d)} · ${LABEL[d.atk]} ${d.dmg}${d.spread?.shape === 'splash' ? ' splash' : ''} · range ${d.range} · ${reach}${hitsText(d)}. ${strongWeak(d)}${more ? ` ${more}` : ''}`;
 }
 
@@ -71,8 +76,9 @@ export function buildingLine(s, team, key) {
   if (inc) gains.push(`+${inc.toFixed(1)} income`);
   if (d.box) gains.push('income ×');
   let what = '';
-  if (d.unit) what = `every ${spawnEvery(s, d)}s${d.count > 1 ? ` ×${d.count}` : ''} → ${unitLine(f.units[d.unit])}`;
+  if (d.unit) what = `every ${spawnEvery(s, d)}s${d.count > 1 ? ` ×${d.count}` : ''} → ${unitLine(f.units[d.unit], f.units)}`;
   else if (d.box) what = `Multiplies your income: +${Math.round(ECON.box.first * 100)}% for the first box, a little less for each one after. Needs ${ECON.box.needs} finished unit buildings first.`;
+  else if (d.salvage) what = `Your machines repair ${Math.round((f.trait.salvage.share + d.salvage) * 100)}% of a fallen ally's HP from its scrap instead of ${Math.round(f.trait.salvage.share * 100)}%. A second one adds nothing.`;
   return `<b>${d.name}</b>${d.legendary ? ' (legendary, uses food)' : ''}: ${what} ${gains.length ? `<span style="color:var(--gold)">${gains.join(', ')}.</span>` : ''}`;
 }
 

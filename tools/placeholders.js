@@ -4,7 +4,7 @@
 
 import { catalog, strip } from '../src/assets/catalog.js';
 import { FACTIONS } from '../src/factions/index.js';
-import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape } from '../src/render/procedural.js';
+import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape, scrapShape } from '../src/render/procedural.js';
 import { ATK, GOLD } from '../src/render/palette.js';
 import { UNIT_ART_SCALE } from '../src/render/draw.js';
 import { CASTLE, FIELD, TOWER } from '../src/rules.js';
@@ -35,6 +35,7 @@ function drawFrame(g, a, name, j, n, mask) {
       fieldShape((x, y, rw, rh, fill) => { g.fillStyle = fill; g.fillRect((FIELD.h - y - rh) * sc - w / 2, x * sc - h / 2, rh * sc, rw * sc); });
       break;
     }
+    case 'decal': scrapShape(g, w * 0.42); break;
     case 'projectile': {
       const atk = a.id.split('/')[1];
       g.fillStyle = ATK[atk]; g.strokeStyle = ATK[atk];

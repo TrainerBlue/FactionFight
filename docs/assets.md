@@ -9,17 +9,18 @@ Every image and sound the game uses. Images marked *placeholder* are generated s
 | Kind | final | placeholder | needed | total |
 |---|---:|---:|---:|---:|
 | castle | 0 | 1 | 0 | 1 |
-| building | 0 | 11 | 0 | 11 |
+| building | 0 | 25 | 0 | 25 |
 | ruins | 0 | 1 | 0 | 1 |
 | terrain | 0 | 1 | 0 | 1 |
 | projectile | 0 | 5 | 0 | 5 |
+| decal | 0 | 1 | 0 | 1 |
 | effect | 0 | 4 | 0 | 4 |
 | icon | 0 | 3 | 0 | 3 |
 | logo | 0 | 1 | 0 | 1 |
 | appIcon | 0 | 1 | 0 | 1 |
 | sound | 0 | 0 | 20 | 20 |
-| unit | 0 | 9 | 0 | 9 |
-| **all** | **0** | **37** | **20** | **57** |
+| unit | 0 | 22 | 0 | 22 |
+| **all** | **0** | **65** | **20** | **85** |
 
 Sounds are listed so they can be made, but the game does not play sound yet.
 
@@ -53,6 +54,7 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | ruins | 320 x 520 | 1 | as seen on screen, covers 1.6 x 2.6 cells, facing right (mirrored for the enemy) |
 | terrain | 1280 x 512 | 1 | as seen on screen |
 | projectile | 32 x 32 | 1 | pointing right, turned toward its target |
+| decal | 64 x 64 | 1 | upright |
 | effect | 128 x 128 | play 4 | upright |
 | icon | 64 x 64 | 1 | in the interface |
 | logo | 1024 x 256 | 1 | in the interface |
@@ -72,6 +74,7 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | projectile/magic | placeholder | `assets/projectile/magic.png` | 32 x 32 | — |
 | projectile/siege | placeholder | `assets/projectile/siege.png` | 32 x 32 | — |
 | projectile/chaos | placeholder | `assets/projectile/chaos.png` | 32 x 32 | — |
+| decal/scrap | placeholder | `assets/decal/scrap.png` | 64 x 64 | — |
 | effect/death-unit | placeholder | `assets/effect/death-unit.png` | 512 x 128 | `assets/effect/death-unit.team.png` |
 | effect/death-building | placeholder | `assets/effect/death-building.png` | 512 x 128 | `assets/effect/death-building.team.png` |
 | effect/splash | placeholder | `assets/effect/splash.png` | 512 x 128 | — |
@@ -101,6 +104,33 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | sfx/defeat | needed | — | — | — |
 | sfx/music-menu | needed | — | — | — |
 | sfx/music-match | needed | — | — | — |
+| unit/clockwork/guard (Brass Guard) | placeholder | `assets/unit/clockwork/guard.png` | 512 x 128 | `assets/unit/clockwork/guard.team.png` |
+| unit/clockwork/sentinel (Iron Sentinel) | placeholder | `assets/unit/clockwork/sentinel.png` | 512 x 128 | `assets/unit/clockwork/sentinel.team.png` |
+| unit/clockwork/colossus (Colossus) | placeholder | `assets/unit/clockwork/colossus.png` | 512 x 128 | `assets/unit/clockwork/colossus.team.png` |
+| unit/clockwork/gunner (Rivet Gunner) | placeholder | `assets/unit/clockwork/gunner.png` | 512 x 128 | `assets/unit/clockwork/gunner.team.png` |
+| unit/clockwork/rifle (Steam Rifle) | placeholder | `assets/unit/clockwork/rifle.png` | 512 x 128 | `assets/unit/clockwork/rifle.team.png` |
+| unit/clockwork/spark (Spark Coil) | placeholder | `assets/unit/clockwork/spark.png` | 512 x 128 | `assets/unit/clockwork/spark.team.png` |
+| unit/clockwork/storm (Storm Coil) | placeholder | `assets/unit/clockwork/storm.png` | 512 x 128 | `assets/unit/clockwork/storm.team.png` |
+| unit/clockwork/mortar (Mortar Walker) | placeholder | `assets/unit/clockwork/mortar.png` | 512 x 128 | `assets/unit/clockwork/mortar.team.png` |
+| unit/clockwork/crawler (Siege Crawler) | placeholder | `assets/unit/clockwork/crawler.png` | 512 x 128 | `assets/unit/clockwork/crawler.team.png` |
+| unit/clockwork/gyro (Gyrocopter) | placeholder | `assets/unit/clockwork/gyro.png` | 512 x 128 | `assets/unit/clockwork/gyro.team.png` |
+| unit/clockwork/horse (Trojan Horse) | placeholder | `assets/unit/clockwork/horse.png` | 512 x 128 | `assets/unit/clockwork/horse.team.png` |
+| unit/clockwork/bomber (Bomber) | placeholder | `assets/unit/clockwork/bomber.png` | 512 x 128 | `assets/unit/clockwork/bomber.team.png` |
+| unit/clockwork/engine (The Great Engine) | placeholder | `assets/unit/clockwork/engine.png` | 512 x 128 | `assets/unit/clockwork/engine.team.png` |
+| building/clockwork/foundry (Foundry) | placeholder | `assets/building/clockwork/foundry.png` | 192 x 192 | `assets/building/clockwork/foundry.team.png` |
+| building/clockwork/sentinelworks (Sentinel Works) | placeholder | `assets/building/clockwork/sentinelworks.png` | 192 x 192 | `assets/building/clockwork/sentinelworks.team.png` |
+| building/clockwork/colossusforge (Colossus Forge) | placeholder | `assets/building/clockwork/colossusforge.png` | 192 x 192 | `assets/building/clockwork/colossusforge.team.png` |
+| building/clockwork/rivetshop (Rivet Shop) | placeholder | `assets/building/clockwork/rivetshop.png` | 192 x 192 | `assets/building/clockwork/rivetshop.team.png` |
+| building/clockwork/rifleworks (Rifle Works) | placeholder | `assets/building/clockwork/rifleworks.png` | 192 x 192 | `assets/building/clockwork/rifleworks.team.png` |
+| building/clockwork/coillab (Coil Lab) | placeholder | `assets/building/clockwork/coillab.png` | 192 x 192 | `assets/building/clockwork/coillab.team.png` |
+| building/clockwork/stormlab (Storm Lab) | placeholder | `assets/building/clockwork/stormlab.png` | 192 x 192 | `assets/building/clockwork/stormlab.team.png` |
+| building/clockwork/gyrohangar (Gyro Hangar) | placeholder | `assets/building/clockwork/gyrohangar.png` | 192 x 192 | `assets/building/clockwork/gyrohangar.team.png` |
+| building/clockwork/mortarpit (Mortar Pit) | placeholder | `assets/building/clockwork/mortarpit.png` | 192 x 192 | `assets/building/clockwork/mortarpit.team.png` |
+| building/clockwork/crawlerbay (Crawler Bay) | placeholder | `assets/building/clockwork/crawlerbay.png` | 192 x 192 | `assets/building/clockwork/crawlerbay.team.png` |
+| building/clockwork/horseyard (Horse Yard) | placeholder | `assets/building/clockwork/horseyard.png` | 192 x 192 | `assets/building/clockwork/horseyard.team.png` |
+| building/clockwork/scrapyard (Scrapyard) | placeholder | `assets/building/clockwork/scrapyard.png` | 192 x 192 | `assets/building/clockwork/scrapyard.team.png` |
+| building/clockwork/box (Treasure Box) | placeholder | `assets/building/clockwork/box.png` | 192 x 192 | `assets/building/clockwork/box.team.png` |
+| building/clockwork/enginehall (Engine Hall) | placeholder | `assets/building/clockwork/enginehall.png` | 192 x 192 | `assets/building/clockwork/enginehall.team.png` |
 | unit/proving/soldier (Soldier) | placeholder | `assets/unit/proving/soldier.png` | 512 x 128 | `assets/unit/proving/soldier.team.png` |
 | unit/proving/veteran (Veteran) | placeholder | `assets/unit/proving/veteran.png` | 512 x 128 | `assets/unit/proving/veteran.team.png` |
 | unit/proving/archer (Archer) | placeholder | `assets/unit/proving/archer.png` | 512 x 128 | `assets/unit/proving/archer.team.png` |
@@ -160,6 +190,10 @@ Each image brief below is complete on its own and can be given to an image gener
 ### projectile/chaos
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Crackling crimson bolt. Seen from directly above. Transparent background, subject centred with a little padding. Pointing right; the game turns it toward its target. Size: 32x32 px.
+
+### decal/scrap
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Small heap of scrap left by a fallen clockwork machine: a broken cog and bent plates, brass and iron. No team colour. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 64x64 px.
 
 ### effect/death-unit
 
@@ -276,6 +310,114 @@ Menu music loop, calm, 60–90 s. MP3 or OGG, mono, 44.1 kHz; effects under 1 s,
 ### sfx/music-match
 
 Match music loop, building tension, 2–3 min. MP3 or OGG, mono, 44.1 kHz; effects under 1 s, music loops seamless.
+
+### unit/clockwork/guard — Brass Guard
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Stocky brass automaton soldier with a round shield and a short mace, gears showing at the joints. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/clockwork/sentinel — Iron Sentinel
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Bigger version of the Brass Guard: riveted iron plates, tower shield, steam vent on the back. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/clockwork/colossus — Colossus
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Towering iron golem with two huge piston fists and a glowing furnace chest. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/clockwork/gunner — Rivet Gunner
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Squat plated automaton with a rivet gun for an arm and a hopper of rivets on its back. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/clockwork/rifle — Steam Rifle
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Bigger Rivet Gunner with a long steam-driven rifle, a scope lens and a pressure tank. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/clockwork/spark — Spark Coil
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Thin walking coil on three legs with electricity crackling at its tip. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/clockwork/storm — Storm Coil
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Larger walking coil with three prongs and arcs of lightning jumping between them. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/clockwork/mortar — Mortar Walker
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Four-legged brass walker carrying a short fat mortar. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/clockwork/crawler — Siege Crawler
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Tracked iron crawler with a huge siege mortar and smokestacks. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/clockwork/gyro — Gyrocopter
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: One-seat brass gyrocopter with a spinning rotor and twin guns; reads clearly as airborne. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/clockwork/horse — Trojan Horse
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Giant wooden and brass clockwork horse on wheels with a hatch in its belly. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/clockwork/bomber — Bomber
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Tiny wind-up automaton hugging a round bomb with a lit fuse, running. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/clockwork/engine — The Great Engine
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Legendary war machine: a walking locomotive with piston legs, a furnace mouth and golden trim; clearly the biggest unit. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/clockwork/foundry — Foundry
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Small brass foundry with a chimney and a glowing mould. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/clockwork/sentinelworks — Sentinel Works
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Upgraded foundry: iron walls, two chimneys, a crane arm. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/clockwork/colossusforge — Colossus Forge
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Great forge: a blast furnace with golden trim and a giant hammer. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/clockwork/rivetshop — Rivet Shop
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Workshop with a rivet press and racks of guns. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/clockwork/rifleworks — Rifle Works
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Upgraded rivet shop: steam boiler and a long test barrel on the roof. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/clockwork/coillab — Coil Lab
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Round laboratory with a copper coil sparking on the roof. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/clockwork/stormlab — Storm Lab
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Upgraded coil lab: three tall coils with lightning between them. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/clockwork/gyrohangar — Gyro Hangar
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Open hangar with a landing pad and a windsock. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/clockwork/mortarpit — Mortar Pit
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Sandbagged pit with a stack of shells and a small crane. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/clockwork/crawlerbay — Crawler Bay
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Upgraded mortar pit: a garage door, tracks and a tall smokestack. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/clockwork/horseyard — Horse Yard
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Carpenter yard with a half-built giant horse on wheels. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/clockwork/scrapyard — Scrapyard
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Fenced yard with heaps of gears and a magnet crane. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/clockwork/box — Treasure Box
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Treasure box: an ornate chest overflowing with gold coins, on a small plinth. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/clockwork/enginehall — Engine Hall
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Grand locomotive hall with a glass roof and golden trim; legendary, should look special. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
 ### unit/proving/soldier — Soldier
 

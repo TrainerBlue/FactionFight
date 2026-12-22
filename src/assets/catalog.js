@@ -37,6 +37,7 @@ export const SPEC = {
   // the whole field at 64 px per cell, as seen on screen (its size follows the field's)
   terrain: { px: [FIELD.h * 64, FIELD.w * 64], align: 'field' },
   projectile: { px: [32, 32], align: 'upright', facing: 'right', aimed: true }, // turned to point at its target
+  decal: { px: [64, 64], align: 'upright' }, // lies on the ground under the units
   effect: { px: [128, 128], frames: { play: 4 }, align: 'upright' },
   icon: { px: [64, 64], align: 'ui' },
   logo: { px: [1024, 256], align: 'ui' },
@@ -53,6 +54,7 @@ const SHARED = [
     id: `projectile/${atk}`, kind: 'projectile',
     brief: { normal: 'Small thrown blade or sling stone.', pierce: 'Arrow, pointing right.', magic: 'Small glowing violet orb.', siege: 'Heavy round stone with a dust trail.', chaos: 'Crackling crimson bolt.' }[atk],
   })),
+  { id: 'decal/scrap', kind: 'decal', brief: 'Small heap of scrap left by a fallen clockwork machine: a broken cog and bent plates, brass and iron. No team colour.' },
   { id: 'effect/death-unit', kind: 'effect', team: true, brief: 'Small puff of dust and sparks as a unit falls, 4 frames growing and fading.' },
   { id: 'effect/death-building', kind: 'effect', team: true, brief: 'Building collapse: burst of debris and smoke, 4 frames.' },
   { id: 'effect/splash', kind: 'effect', brief: 'Ground impact ring for splash damage, 4 frames expanding.' },

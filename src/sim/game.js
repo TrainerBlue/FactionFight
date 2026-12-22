@@ -12,7 +12,7 @@ import { rng } from './rng.js';
 
 export const BUILDING_R = 0.42;
 // Bump when saved matches can no longer be restored (renamed keys, new state shape).
-export const STATE_VERSION = 5; // 5: inner tower inside the build grid
+export const STATE_VERSION = 6; // 6: scrap on the field (s.scrap)
 const CASTLE_R = 0.95;
 
 export function newGame({ seed = Date.now() % 2147483647, factions = ['proving', 'proving'], difficulty = 'normal' } = {}) {
@@ -24,7 +24,7 @@ export function newGame({ seed = Date.now() % 2147483647, factions = ['proving',
       baseIncome: ECON.startIncome, boxes: 0, strikes: STRIKE.charges,
       incomeT: ECON.incomeInterval, built: 0, kills: 0, spawned: 0, lastIncome: 0,
     })),
-    buildings: [], units: [], shots: [], fx: [], ai: {},
+    buildings: [], units: [], shots: [], scrap: [], fx: [], ai: {},
   };
   for (const team of [0, 1]) {
     const p = CASTLE_POS[team];
@@ -157,6 +157,7 @@ export function step(s, dt = TICK) {
   if (dead.length) s.over = { winner: dead.length === 2 ? -1 : 1 - dead[0], t: s.t };
   s.units = s.units.filter((u) => u.hp > 0);
   s.buildings = s.buildings.filter((b) => b.hp > 0);
+  salvage(s, dt);
 
   for (const f of s.fx) f.t += dt;
   s.fx = s.fx.filter((f) => f.t < f.life);
@@ -297,10 +298,11 @@ function priority(e) {
 const reachTo = (s, u, d, e) => edgeDist(s, u, e) - unitRadius(d);
 
 // Whether unit u (type d) may attack e at all: an enemy it can hit and see, outside its minimum
-// range, and a back-row unit if it hunts only those.
+// range, and a back-row unit if it hunts only those (or a building, likewise).
 function canTarget(s, u, d, e) {
   if (e.team === u.team || e.hp <= 0 || !canHit(s, d, e) || isHidden(s, u.team, e)) return false;
   if (d.minRange && reachTo(s, u, d, e) < d.minRange) return false;
+  if (d.hunt === 'buildings' && isUnit(e)) return false;
   if (d.hunt === 'backrow-only' && isUnit(e) && !inBackRow(udef(s, e))) return false;
   return true;
 }
@@ -319,7 +321,7 @@ function pickTarget(s, u, d, idx) {
     const dd = edgeDist(s, u, e);
     if (dd > radius) return;
     let pri = priority(e);
-    if (d.hunt && isUnit(e) && inBackRow(udef(s, e))) pri = 4;
+    if (d.hunt?.startsWith('backrow') && isUnit(e) && inBackRow(udef(s, e))) pri = 4;
     let near = -dd;
     // stick with the current target only among buildings (genre: units always take the nearest unit)
     if (e.id === u.target && pri < 3) near += AI_RANGES.stickiness;
@@ -365,6 +367,7 @@ function stepUnit(s, u, dt, idx, after) {
     if (reachTo(s, u, d, t) <= d.range) {
       if (waitingToSurface(s, u)) { after.push(() => { u.concealed = false; }); u.cd = Math.max(u.cd, HIDE.surfaceTime); return; }
       if (u.cd <= 0) {
+        if (d.selfDestruct) { selfDestruct(s, u, d); return; }
         attack(s, u, d, t);
         u.cd = d.cd;
         if (u.concealed) after.push(() => { u.revealT = HIDE.revealAfterAttack; });
@@ -464,6 +467,14 @@ function attack(s, src, d, t) {
     if (!sh.splash && d.spread) sh.spread = d.spread;
   }
   s.shots.push(sh);
+}
+
+// Self-destruct (`selfDestruct`): its one attack is itself. It goes off where it stands, with its
+// splash if it has any, and dies. Nobody is paid a bounty for that, only for shooting it first.
+function selfDestruct(s, u, d) {
+  if (splashOf(d) && d.dmg) splash(s, { tx: u.x, ty: u.y, team: u.team, atk: d.atk, dmg: d.dmg, splash: splashOf(d), ground: d.ground ?? true, air: d.air ?? false });
+  u.hp = 0;
+  u.gone = true; // used itself up: leaves no scrap
 }
 
 function towerAttack(s, b, d, dt, idx) {
@@ -594,7 +605,11 @@ function onDeath(s, e) {
     // genre sets each by hand; 20% is what most of its base buildings pay). Paid even mid-construction.
     bounty = bdef(s, e).bounty ?? (e.invested?.gold || 0) * 0.2;
     loseBuilding(s, e);
-  } else bounty = udef(s, e).bounty || 0;
+  } else {
+    bounty = udef(s, e).bounty || 0;
+    spill(s, e);
+    leaveScrap(s, e);
+  }
   if (killer !== null && killer !== e.team) {
     // bounty is taxed at the killer's current income tax rate (not rounded, like income)
     const kp = s.players[killer], gross = grossIncome(kp);
@@ -604,6 +619,62 @@ function onDeath(s, e) {
     if (bounty >= 1 && killer === 0) s.fx.push({ kind: 'text', x: e.x, y: e.y, text: `+${Math.floor(bounty)}`, color: 'gold', t: 0, life: 0.9 });
   }
   s.fx.push({ kind: 'death', x: e.x, y: e.y, team: e.team, t: 0, life: 0.5, big: !isUnit(e) });
+}
+
+// On death (`spill`: { unit, count }): other units of its faction come out where it fell. They count
+// no more against the army cap together than it did (src/factions/check.js), so there is always room.
+function spill(s, e) {
+  const { spill: sp } = udef(s, e);
+  if (!sp) return;
+  const d = faction(s, e.team).units[sp.unit];
+  for (let i = 0; i < sp.count; i++) {
+    s.units.push({
+      id: s.nextId++, team: e.team, key: sp.unit, hp: d.hp, cd: 0, target: 0, think: 0,
+      x: Math.max(0.15, Math.min(FIELD.w - 0.15, e.x + (rng(s) - 0.5) * 0.7)), y: e.y + (rng(s) - 0.5) * 0.7,
+    });
+  }
+}
+
+// ---------- Salvage (faction trait: { share, reach, lasts }) ----------
+// A ground unit of a faction with this trait leaves scrap where it is killed, for `lasts` seconds.
+// It is worth `share` of the dead unit's full HP. Every REPAIR_EVERY seconds the nearest wounded
+// ground ally whose centre is within `reach` cells repairs what it is missing from it, until the
+// scrap is used up.
+const REPAIR_EVERY = 0.5;
+const fullHp = (s, u) => u.max ?? udef(s, u).hp;
+const salvageOf = (s, team) => faction(s, team).trait?.salvage;
+function leaveScrap(s, e) {
+  const t = salvageOf(s, e.team);
+  if (t && !e.gone && !udef(s, e).fly) s.scrap.push({ team: e.team, x: e.x, y: e.y, hp: fullHp(s, e), t: t.lasts, next: 0 });
+}
+// a finished support building with `salvage` adds to the share; more than one does not add more
+export function salvageShare(s, team) {
+  let extra = 0;
+  for (const b of s.buildings) if (b.team === team && !isFixed(b) && b.progress >= 1) extra = Math.max(extra, bdef(s, b).salvage || 0);
+  return salvageOf(s, team).share + extra;
+}
+function salvage(s, dt) {
+  if (!s.scrap.length) return;
+  for (const c of s.scrap) {
+    c.t -= dt;
+    c.next -= dt;
+    if (c.next > 0) continue;
+    const { reach } = salvageOf(s, c.team);
+    let best = null, bd = reach;
+    for (const u of s.units) {
+      if (u.team !== c.team || udef(s, u).fly || u.hp >= fullHp(s, u)) continue;
+      const dd = dist(u, c);
+      if (dd <= reach && (!best || dd < bd)) { bd = dd; best = u; }
+    }
+    if (!best) continue;
+    // c.hp: what is left of the dead unit's HP; the repair uses up its worth of it
+    const share = salvageShare(s, c.team), fix = Math.min(fullHp(s, best) - best.hp, c.hp * share);
+    best.hp += fix;
+    c.hp -= fix / share;
+    c.next = REPAIR_EVERY;
+    s.fx.push({ kind: 'salvage', x: c.x, y: c.y, x2: best.x, y2: best.y, t: 0, life: 0.45 });
+  }
+  s.scrap = s.scrap.filter((c) => c.t > 0 && c.hp > 1e-6);
 }
 
 // What a building takes with it when it is destroyed or sold: its income, its Treasure Box bonus,

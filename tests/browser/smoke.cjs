@@ -11,15 +11,15 @@ const playwright = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../..');
 const engines = process.argv.slice(2).length ? process.argv.slice(2) : ['chromium', 'webkit'];
-const SEEDS = [5, 6]; // must match tests/render-smoke.html
+const MATCHES = [[5, 'proving', 'clockwork'], [6, 'clockwork', 'clockwork']]; // must match tests/render-smoke.html
 
 const freePort = () => new Promise((ok) => { const s = net.createServer(); s.listen(0, () => { const p = s.address().port; s.close(() => ok(p)); }); });
 
 async function nodeResults() {
   const { newGame, step, armyPop } = await import(path.join(ROOT, 'src/sim/game.js'));
   const { stepOpponent } = await import(path.join(ROOT, 'src/sim/opponent.js'));
-  return SEEDS.map((seed) => {
-    const s = newGame({ seed });
+  return MATCHES.map(([seed, ...factions]) => {
+    const s = newGame({ seed, factions });
     let maxPop = 0;
     while (!s.over && s.t < 1500) {
       stepOpponent(s, 0, 0.05); stepOpponent(s, 1, 0.05); step(s);

@@ -11,7 +11,8 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h);
 }
 
-// Role glyph: circle (line/melee), triangle (ranged), diamond (caster), square (siege), wings (flyer).
+// Role glyph: circle (line/melee), triangle (ranged), diamond (caster), square (siege), wings (flyer),
+// hexagon (special).
 export function glyph(ctx, role, r, fill, starColor) {
   ctx.fillStyle = fill;
   ctx.beginPath();
@@ -19,6 +20,7 @@ export function glyph(ctx, role, r, fill, starColor) {
   else if (role === 'caster') { ctx.moveTo(0, -r * 1.15); ctx.lineTo(r, 0); ctx.lineTo(0, r * 1.15); ctx.lineTo(-r, 0); ctx.closePath(); }
   else if (role === 'siege') ctx.rect(-r * 0.9, -r * 0.9, r * 1.8, r * 1.8);
   else if (role === 'flyer') { ctx.moveTo(-r * 1.3, -r * 0.2); ctx.lineTo(0, r * 0.5); ctx.lineTo(r * 1.3, -r * 0.2); ctx.lineTo(0, -r * 0.7); ctx.closePath(); }
+  else if (role === 'special') { for (const [x, y] of [[1, 0], [0.5, 0.87], [-0.5, 0.87], [-1, 0], [-0.5, -0.87], [0.5, -0.87]]) ctx.lineTo(x * r, y * r); ctx.closePath(); }
   else ctx.arc(0, 0, r, 0, Math.PI * 2);
   ctx.fill();
   if (starColor) { ctx.strokeStyle = starColor; ctx.lineWidth = Math.max(1.5, r * 0.09); ctx.stroke(); }
@@ -45,6 +47,8 @@ export function buildingShape(ctx, d, unitRole, k, pal, done = true) {
   if (d.kind === 'tower') {
     ctx.fillStyle = pal.main; ctx.beginPath(); ctx.arc(0, 0, e, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = pal.atk; ctx.beginPath(); ctx.arc(0, 0, e * 0.45, 0, Math.PI * 2); ctx.fill();
+  } else if (d.salvage) {
+    scrapShape(ctx, e * 1.2, pal.main, pal.gold);
   } else if (d.box) {
     ctx.fillStyle = pal.gold; ctx.fillRect(-e, -e * 0.7, e * 2, e * 1.4);
     ctx.fillStyle = pal.goldDark; ctx.fillRect(-e, -e * 0.1, e * 2, e * 0.2);
@@ -55,6 +59,16 @@ export function buildingShape(ctx, d, unitRole, k, pal, done = true) {
     }
     glyph(ctx, unitRole, e, pal.main, d.upgradeOnly ? pal.gold : null);
   }
+}
+
+// Scrap of a fallen machine: a broken cog, r = its radius.
+export function scrapShape(ctx, r, plate = '#6b6357', core = '#c9a25a') {
+  ctx.fillStyle = plate;
+  for (let i = 0; i < 5; i++) { // five of eight teeth left
+    ctx.save(); ctx.rotate((i * Math.PI) / 4); ctx.fillRect(-r * 0.18, -r, r * 0.36, r * 0.5); ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.65, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = core; ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill();
 }
 
 // The castle, w x h pixels.

@@ -66,6 +66,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #ovButtons{display:grid;gap:8px}
 #ovButtons button{min-height:48px;border-radius:10px;border:0;background:var(--blue);font-weight:700;font-size:16px}
 #ovButtons button.alt{background:var(--panel2)}
+#factionRows{display:grid;gap:8px}
+#factionRows span{min-width:42px}
 .diff{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .diff span{color:var(--mute);font-size:13px;margin-right:4px}
 .diff button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #ffffff22;background:var(--panel2)}

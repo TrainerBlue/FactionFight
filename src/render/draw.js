@@ -6,7 +6,7 @@
 import { FIELD, GRID, CASTLE, CASTLE_POS, TOWER, STRIKE, UPGRADE_TIME } from '../rules.js';
 import { bdef, udef, faction, cellCenter, buildingAt, unitRadius, seenUnits, isCloaked, spawnProgress } from '../sim/game.js';
 import { TEAM, TEAM_DARK, ATK, TEXT, GOLD } from './palette.js';
-import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape } from './procedural.js';
+import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape, scrapShape } from './procedural.js';
 import { drawSprite, drawField } from './sprites.js';
 import { drawMinimap } from './minimap.js';
 import { SPEC } from '../assets/catalog.js';
@@ -84,6 +84,14 @@ export function draw(ctx, v, s, ui) {
       ctx.stroke();
     }
     if (b.hp < b.max * 0.999) hpBar(ctx, x, y + k * 0.42, k * 0.8, b.hp / b.max, b.team);
+  }
+
+  // scrap on the ground (Salvage), fading over its last seconds
+  for (const c of s.scrap) {
+    const [x, y] = v.toScreen(c.x, c.y);
+    ctx.globalAlpha = Math.min(1, c.t / 3);
+    if (!drawSprite(ctx, 'decal/scrap', x, y, k * 0.36, k * 0.36)) { ctx.save(); ctx.translate(x, y); scrapShape(ctx, k * 0.15); ctx.restore(); }
+    ctx.globalAlpha = 1;
   }
 
   // units: ground first, then flyers. Targets are looked up so a unit can face the one it fights.
@@ -227,6 +235,14 @@ function drawFx(ctx, v, f) {
     ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 3;
     const yy = y - f.t * 18;
     ctx.strokeText(f.text, x, yy); ctx.fillText(f.text, x, yy);
+    ctx.globalAlpha = 1;
+    return;
+  }
+  if (f.kind === 'salvage') { // the scrap flies into the unit it repairs
+    const [x2, y2] = v.toScreen(f.x2, f.y2);
+    ctx.globalAlpha = Math.max(0, a);
+    ctx.fillStyle = '#7dffa8'; ctx.beginPath(); ctx.arc(x + (x2 - x) * p, y + (y2 - y) * p, k * 0.08, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#7dffa8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x2, y2, k * 0.26, 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = 1;
     return;
   }

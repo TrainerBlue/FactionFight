@@ -40,7 +40,10 @@ export function armySummary(s, viewer) {
 // their attacks on it (lower is better). Sorted by offence, best first.
 export function matchups(s, team, sum) {
   if (!sum.hp) return [];
-  return Object.entries(faction(s, team).units).map(([key, d]) => {
+  const f = faction(s, team);
+  // the types you can train and that fight (not a unit whose use is what it lets out, or the bombs)
+  const own = new Set(Object.values(f.buildings).map((b) => b.unit));
+  return Object.entries(f.units).filter(([key, d]) => own.has(key) && d.dmg > 0).map(([key, d]) => {
     let offence = 0, defence = 0;
     for (const u of sum.list) {
       const e = udef(s, u), w = u.hp / sum.hp;

@@ -29,9 +29,11 @@ async function run(engine, url) {
   const check = async (name, fn) => {
     try { await fn(); results.push(`  ok   ${name}`); } catch (e) { results.push(`  FAIL ${name}: ${e.message.split("\n").slice(0, 6).join(" ")}`); process.exitCode = 1; }
   };
-  const open = async (opts = {}, init) => {
+  // both sides Proving Grounds unless `factions` says otherwise (null: nothing saved, the defaults)
+  const open = async (opts = {}, init, factions = ['proving', 'proving']) => {
     const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, ...opts });
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' })); // no network needed
+    if (factions) await ctx.addInitScript(([a, b]) => { localStorage.setItem('ff.faction', localStorage.getItem('ff.faction') ?? a); localStorage.setItem('ff.enemy', localStorage.getItem('ff.enemy') ?? b); }, factions);
     if (init) await ctx.addInitScript(init.fn, init.arg);
     const p = await ctx.newPage();
     p.errs = [];
@@ -225,6 +227,29 @@ async function run(engine, url) {
     const fr = p.frameLocator('iframe');
     await fr.locator('#ovButtons button').waitFor();
     for (const id of ['#fsMenu', '#fsBtn']) assert.equal(await fr.locator(id).isVisible(), false, `${id} hidden`);
+    await ctx.close();
+  });
+
+  await check('faction picker: defaults to Clockwork against Proving Grounds, remembers a choice, and a match uses it', async () => {
+    const { ctx, p } = await open({ hasTouch: true, isMobile: true }, null, null);
+    const chosen = () => p.$$eval('#factionRows [aria-pressed=true]', (bs) => bs.map((b) => b.textContent));
+    assert.deepEqual(await chosen(), ['Clockwork', 'Proving Grounds']);
+    assert.match(await p.textContent('#factionNote'), /scrap/);
+    await p.tap('#ovButtons button'); await wait(p, 200);
+    await p.touchscreen.tap(...(await cellXY(p, 3, 1))); await wait(p, 150);
+    assert.equal((await dock(p)).length, 9, 'nine buildings to place');
+    assert.ok((await dock(p)).includes('Horse Yard'));
+    const sheet = await p.$$eval('#actions .act', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return [r.width, r.height]; }));
+    assert.ok(sheet.every(([w, h]) => w >= 44 && h >= 44), 'buttons big enough to tap');
+    await p.tap('#menuBtn'); await wait(p, 150);
+    await p.tap('[data-team="0"][data-faction=proving]'); await p.tap('[data-team="1"][data-faction=clockwork]');
+    assert.match(await p.textContent('#factionNote'), /^Used from the next match\./);
+    await p.tap('#ovButtons button.alt'); await wait(p, 200); // restart
+    await p.touchscreen.tap(...(await cellXY(p, 3, 1))); await wait(p, 150);
+    assert.ok((await dock(p)).includes('Barracks'), 'the next match uses the new choice');
+    await p.reload(); await p.waitForSelector('#ovButtons button');
+    assert.deepEqual(await chosen(), ['Proving Grounds', 'Clockwork'], 'remembered');
+    assert.deepEqual(p.errs, []);
     await ctx.close();
   });
 

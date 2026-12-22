@@ -16,8 +16,8 @@ cams[2].resize(568, 320); cams[2].pan(-5000, 0);            // small phone, pann
 const views = cams;
 if (!cams[0].seesAll() || cams[1].seesAll() || cams[2].seesAll()) throw new Error('camera setup is not what this test means to draw');
 const results = [];
-for (const seed of [5, 6]) {
-  const s = newGame({ seed });
+for (const [seed, ...factions] of [[5, 'proving', 'clockwork'], [6, 'clockwork', 'clockwork']]) {
+  const s = newGame({ seed, factions });
   let i = 0, maxPop = 0;
   while (!s.over && s.t < 1500) {
     stepOpponent(s, 0, 0.05); stepOpponent(s, 1, 0.05); step(s);

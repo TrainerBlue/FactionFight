@@ -102,7 +102,7 @@ make each unit worth its price.
 ## The three v1 factions (themes and traits decided; names are working names)
 
 Five factions are planned; these three come first. The questions each trait still needs answered
-are in [`open-questions.md`](open-questions.md), section B. Nothing below is built.
+are in [`open-questions.md`](open-questions.md), section B. Clockwork is built; the other two are not.
 
 ### Sporadia (fungal colony)
 - **Trait, Division:** its units die twice. On its first death a unit splits into two much
@@ -114,11 +114,34 @@ are in [`open-questions.md`](open-questions.md), section B. Nothing below is bui
   about 3 s comes back on Sporadia's side at half HP and stays until killed; then the raiser waits
   out a cooldown. Legendaries cannot be raised.
 
-### Clockwork (tinkerers)
-- **Theme:** the heavy faction: fewer, bigger, more expensive units.
-- **Trait, Salvage:** its units build parts of fallen allies into themselves: the nearest
-  wounded ally within 1 cell of a corpse takes it and heals by a share of the dead unit's HP. The
-  short reach is on purpose: it makes Clockwork want to fight in a tight group.
+### Clockwork (tinkerers): built, `src/factions/clockwork.js`
+- **Theme:** the heavy faction: fewer, bigger, more expensive units (about half as many per match
+  as Proving Grounds). Its Ranged units have Heavy armor (its one armor change), so Magic is
+  its weakness.
+- **Trait, Salvage:** a fallen ground unit leaves scrap for 10 s, worth 40% of its HP. Every half
+  second the nearest wounded ground ally within 1 cell repairs what it is missing from it; what it
+  does not need stays for others. The short reach is on purpose: it makes Clockwork want to fight in
+  a tight group. A unit that blew itself up leaves none.
+- **Unique unit, the Trojan Horse:** ignores units and heads for buildings and towers. At the first
+  one it reaches, or when destroyed on the way, it lets out 4 Bombers. A Bomber runs at the nearest
+  enemy and blows up (Siege splash); shot first, it does nothing. The horse counts as 2 units toward
+  the army cap and each Bomber as half, so opening never goes over it.
+- **Scrapyard** (support): raises the scrap's worth from 40% to 60%. A second one adds nothing.
+
+| Role | Building → unit (upgrades after the arrow) |
+|---|---|
+| Front line | Foundry: Brass Guard → Sentinel Works: Iron Sentinel → Colossus Forge: Colossus |
+| Ranged | Rivet Shop: Rivet Gunner → Rifle Works: Steam Rifle |
+| Caster | Coil Lab: Spark Coil → Storm Lab: Storm Coil (hits jump to 2 more enemies) |
+| Siege | Mortar Pit: Mortar Walker → Crawler Bay: Siege Crawler (neither hits closer than 1 cell) |
+| Flyer | Gyro Hangar: Gyrocopter |
+| Unique | Horse Yard: Trojan Horse |
+| Legendary | Engine Hall: The Great Engine |
+| Other | Scrapyard, Treasure Box |
+
+Two changes from the first plan, both because measuring showed the trait did nothing (it won no
+more matches than Clockwork without it): scrap was taken whole by the first scratched unit, which
+wasted most of it, and 25% was too little. How strong it is now: README, Tuning notes (Clockwork).
 
 ### Animal Kingdom
 - **Theme:** the balanced faction, with a bit of everything: insects (cheap, small, counted for
@@ -148,8 +171,9 @@ The engine has a few general mechanics, each with settings. A faction picks sett
 them its own name and look: one hiding mechanic can be a burrowing insect, a
 submerged diver or an assassin's cloak. Factions are mostly data, so they stay cheap to change.
 
-**Built** (engine only: tested with test units in `tests/backline.test.js`, listed on the unit
-card; no unit in the game uses any of them yet except splash):
+**Built** (listed on the unit card; tested with test units in `tests/backline.test.js` and
+`tests/clockwork.test.js`). Clockwork uses splash, chain, `minRange`, `hunt: 'buildings'`, `spill`,
+`selfDestruct` and Salvage; no unit in the game uses the others yet:
 
 | Field | Mechanic and settings |
 |---|---|
@@ -158,8 +182,11 @@ card; no unit in the game uses any of them yet except splash):
 | `spread: { shape, ... }` | **Extra targets for one hit.** `{ shape: 'splash', radius }`: everything around the impact, in rings (100/65/25%). `{ shape: 'chain', jumps, range, falloff }`: hops from the unit hit to the nearest enemy unit it can see and hit within `range` (centre to edge) that this chain has not hit, `jumps` times, times `falloff` each hop. `{ shape: 'line', length }`: every enemy unit touching the line from the attacker through the target and `length` beyond takes the full damage once |
 | `shove` | **Forced movement on hit.** Positive: knockback, this many cells away from the attacker. Negative: pull, toward it, stopping when they touch. Not Heavy armor or buildings; magic resist shortens it. Splash and line hits shove every unit they damage; chain hops do not |
 | `leap` | **Self movement.** Once per life, jumps onto the nearest back-row enemy it may attack that is out of attack range but within this many cells (edge to edge), landing beside it; ground units do not block it. Not while waiting to surface |
-| `hunt`, `pick` | **Target preference.** `hunt: 'backrow'` prefers back-row units over anything closer; `'backrow-only'` attacks no front-line units (buildings still). `pick: 'farthest'` (within range) or `'weakest'` (least HP) instead of the nearest |
+| `hunt`, `pick` | **Target preference.** `hunt: 'backrow'` prefers back-row units over anything closer; `'backrow-only'` attacks no front-line units (buildings still); `'buildings'` attacks no units at all. `pick: 'farthest'` (within range) or `'weakest'` (least HP) instead of the nearest |
 | `minRange` | **Minimum range.** Cannot hit closer than this; it holds its ground instead of walking in |
+| `spill: { unit, count }` | **On death, units come out** where it fell, whoever or whatever killed it. Together they may count no more toward the army cap than it did |
+| `selfDestruct` | **Its attack is itself:** at its target it goes off with its own splash, if any, and dies. The enemy gets no bounty for that |
+| faction `trait.salvage: { share, reach, lasts }`, building `salvage` | **Scrap** that repairs nearby allies (Clockwork, above); a finished support building with `salvage` adds to the share |
 
 Leaps and shoves move a unit at 8 cells per second (`DASH` in `src/rules.js`), and it does
 nothing else until it arrives. The hiding timings are `HIDE` there too (one value for every unit
@@ -168,8 +195,8 @@ plain coloured line for now; their effect art goes into the asset catalog when a
 
 **Planned, as general mechanics** (from the faction ideas; none built):
 
-- **On death:** when it dies, spawn units, explode, or leave a corpse. Division, Salvage.
-- **Restore HP:** heals units or repairs buildings. Salvage; medics and repair units.
+- **On death, for Division:** `spill` is most of it; copies of the unit at reduced HP and damage are not.
+- **Restore HP:** medics and repair units (Salvage repairs only from scrap).
 - **Change sides:** a killed unit comes back for the other team. Sporadia's raiser.
 - **Team-wide stat changes during a match:** Evolution.
 - **Aura:** changes a number for own units or buildings within a radius, or next to it on the
@@ -179,7 +206,7 @@ plain coloured line for now; their effect art goes into the asset catalog when a
 - Counters to back-row hunters still to place: bodyguard (takes hits aimed at nearby allies),
   thorns (attackers take damage back), a one-time escape (a caster that blinks away).
 
-Also not built: a Support building kind.
+Support buildings are a building kind now, with one effect so far (Clockwork's Scrapyard).
 
 ## Backline archetypes (decided; built from the mechanics above)
 
@@ -188,7 +215,7 @@ faction, each with a counter you can build. Units have no formation in this game
 row needs a rule:
 
 - **The back row** (decided): any enemy unit whose attack range is 1.8 cells or more
-  (`BACK_ROW_RANGE` in `src/rules.js`). With today's units that is the Archer, Marksman, Adept,
+  (`BACK_ROW_RANGE` in `src/rules.js`). In Proving Grounds that is the Archer, Marksman, Adept,
   Magus and Catapult; the Soldier, Veteran, Skimmer and Champion are front-liners. (First set at
   3 cells, which only the Catapult reached. The rejected alternative was "at least 2 cells behind
   the enemy's front-most unit".)
@@ -201,8 +228,8 @@ which settings.
 | **Assassin** (the genre has one: invisible, hunts the softest target) | Invisible while moving; ignores front-liners; picks light-armored, low-HP, ranged or caster targets | **Detection** (a building or unit that reveals invisible units nearby); a bodyguard | `hide` (reveal on attack), `hunt`, `pick: 'weakest'`; countered by `detect` | Open |
 | **Sniper** | Very long range; prefers back-row targets over the nearest | Fast divers or flyers that reach it; Heavy armor (Pierce does little to it) | Long `range`, `hunt: 'backrow'` | Open |
 | **Burrower** | Travels underground, cannot be hit, surfaces behind the front line | **Detection** also reveals it; splash where it surfaces; it is fragile once up | `hide` (surface, passUnder, areaSafe); countered by `detect` | Sporadia, or Animal Kingdom (insects) |
-| **Leaper** | Once per life, jumps over the front line onto a back-row unit | Stuns or slows; a sturdier back row; it lands alone among enemies | `leap`, `hunt: 'backrow'` | Clockwork (rocket pack) |
-| **Lobber** (artillery) | Arcing shot at the farthest enemy in range; cannot hit anything closer than 2 cells | Divers that get inside its minimum range | `minRange`, `pick: 'farthest'` | Clockwork (mortar) |
+| **Leaper** | Once per life, jumps over the front line onto a back-row unit | Stuns or slows; a sturdier back row; it lands alone among enemies | `leap`, `hunt: 'backrow'` | Open |
+| **Lobber** (artillery) | Arcing shot at the farthest enemy in range; cannot hit anything closer than 2 cells | Divers that get inside its minimum range | `minRange`, `pick: 'farthest'` | Clockwork's mortars have the minimum range (1 cell), not the farthest target |
 | **Hook** | Pulls a back-row unit into its own front line | Heavy units cannot be pulled; magic resist; kill it first | Negative `shove` | Open |
 | **Flyer harasser** | Flies over the fight; attacks only back-row units | Anything that hits air (ranged, towers) | `fly`, `hunt: 'backrow-only'` | Animal Kingdom (birds) |
 | **Chain attack** | Damage jumps from the first target to up to 2 units behind it, weaker each jump | Magic resist (if it is Magic damage) | `spread` chain | Any caster |
@@ -251,7 +278,8 @@ it. The market needs units that belong to another faction's list, as does Sporad
 - Factions get a trait and unique units on top of the shared roles. Mirror matches are allowed.
 - 50 units per side, counted in pop. Each unit type sets its own pop, so cheap, weak units (such
   as Animal Kingdom's insects) can count for less, for example half. Built: a unit type's `pop`
-  sets what it counts (default 1), and its card says so when it is not 1.
+  sets what it counts (default 1), and its card says so when it is not 1. Clockwork's Trojan
+  Horse (2) and Bombers (0.5) use it.
 - Balance by value per gold, measured army against army (above).
 - Backline archetypes and the back-row rule (above).
 - General mechanics with settings; a faction picks and names them (above).

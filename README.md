@@ -4,9 +4,9 @@ A mobile-first lane strategy game in the "castle fight" genre. You never control
 You tap squares in your grid to place buildings, the buildings train units on timers, and
 the units march and fight on their own. Destroy the enemy castle to win.
 
-Status: **v1 prototype**. You play against a computer opponent. Both sides use a placeholder
-faction (`src/factions/proving-grounds.js`) while the real factions are designed (see
-[docs/factions.md](docs/factions.md)).
+Status: **v1 prototype**. You play against a computer opponent. Pick both sides'
+factions in the menu: **Clockwork**, the first real one, or **Proving Grounds**, a plain stand-in
+until the others are built (see [docs/factions.md](docs/factions.md)).
 
 ## Run it
 
@@ -18,11 +18,11 @@ npm run serve        # python3 -m http.server 8080
 npm test             # rules, commands, mechanics, dock tap safety, determinism, balance, assets, AI-vs-AI matches
 npm run test:browser # the real page in Chromium and WebKit (needs Playwright and its browsers)
 npm run test:smoke   # AI-vs-AI matches drawn in Chromium and WebKit; must end exactly as in Node
-node tools/batch.mjs # AI-vs-AI match lengths for seeds 1-40 (the tuning notes below)
+node tools/batch.mjs # AI-vs-AI match lengths for seeds 1-40 (the tuning notes below; any two factions)
 node tools/comeback.mjs 1 200 # how often the side far ahead at minute 9 / 12 still loses (AI vs AI)
 node tools/ladder.mjs hard normal # how often one AI level beats another (both seats)
 node tools/matrix.mjs # unit-vs-unit armies at equal gold (--blind: with the type table off)
-node tools/calibrate.mjs # suggested HP and damage so every unit is worth its price
+node tools/calibrate.mjs # suggested HP and damage so every unit is worth its price (add a faction id)
 npm run assets       # check image files against the catalog, rewrite docs/assets.md
 npm run placeholders # redraw placeholder images (needs Playwright + Chromium)
 ```
@@ -93,7 +93,7 @@ generator or an artist. Sounds are catalogued but not played yet.
   unit's card shows both. Buildings have no amounts for now. Normal beats Medium, Pierce beats
   Light, Magic beats Heavy, and Siege beats Fortified (buildings). Splash deals 100% within
   about a quarter of its radius, 65% within about half, and 25% out to the edge. Only some
-  attackers can hit flyers (in the placeholder faction: ranged units, casters, flyers and
+  attackers can hit flyers (ranged units, casters, flyers and
   towers); each unit's card says what it can hit.
 - **Unit AI:** units walk to the enemy castle. They target enemy units and towers before
   other buildings, and always the nearest enemy unit; between buildings, the current target
@@ -101,8 +101,8 @@ generator or an artist. Sounds are catalogued but not played yet.
   the start of a simulation step acts in it, so list order never decides an even fight. The
   engine also has general mechanics that factions will dress up in their own way: hiding
   (invisibility, burrowing) and detection, extra targets (splash, chain, line), shoves (pull,
-  knockback), leaps, target preferences and minimum range (docs/factions.md, "Mechanics"). Only
-  splash is used by a unit in the game so far.
+  knockback), leaps, target preferences and minimum range (docs/factions.md, "Mechanics"), and
+  units that let others out when they fall or blow themselves up.
 - **Enemy army:** with nothing selected, the dock sums up the enemy army in one line; the Enemy
   army button breaks it down: shares of their HP by attack and armor type and flying, unit types,
   the buildings they train from, and which of your unit types the attack/armor table favours
@@ -161,8 +161,25 @@ flyer went up). The countered army needs 1.6–2.1 times the gold to break even 
 flyers: 1.35 times). Limit: these battles are whole armies meeting at once; in a match units also
 arrive a few at a time.
 
+**Clockwork.** Each unit was first priced like the others, against Proving Grounds with the type
+table and Salvage off (`node tools/calibrate.mjs clockwork`), then all of them were cut (HP by about
+14%, damage by 8%) until matches came out about even: before the cut it won
+64% on Hard and 82% on Normal, and 55% and 60% with Salvage off (80 matches each). Computer against computer,
+Clockwork against Proving Grounds, 240 matches per level from both seats (noise about ±3 points):
+it wins 43% on Hard, 52% on Normal, 49% on Easy. Without Salvage it wins 13 points less on Hard
+(120 matches). Salvage heals about 8% of the HP Clockwork trains. An all-magic army is its counter,
+but a mix of Rivet Gunners, Spark Coils and Gyrocopters beats one at equal gold.
+
+| Clockwork on both sides | Median | 10th pct | 90th pct | Inside 8–12 min | Under 8 | Under 6 |
+|---|---|---|---|---|---|---|
+| Normal | 12.2 min | 10.2 | 14.0 | 53 of 120 | 0 | 0 |
+| Hard | 11.2 min | 6.0 | 13.2 | 61 of 120 | 23 | 12 |
+
+So it lands in 8–12 minutes more often than Proving Grounds (below), but on Hard also ends very
+early more often.
+
 **Match length,** aimed at 8–12 minutes. `node tools/batch.mjs 1 120 <level>` plays the computer
-against itself on the 8 × 20 field (castle 8000 HP, buildings at the genre's HP, 350 starting
+against itself with Proving Grounds on the 8 × 20 field (castle 8000 HP, buildings at the genre's HP, 350 starting
 gold, +10 base income):
 
 | Level (both sides) | Median | 10th pct | 90th pct | Inside 8–12 min | Unfinished at 45 min |
@@ -180,7 +197,7 @@ Over seeds 1–40 the medians are Normal 13.3 and Hard 13.0. Without the burning
 8000, the same.
 Normal keeps 100 gold in reserve before building, so a Normal mirror is slow; a person playing
 against Normal is the case that matters, and AI-vs-AI length is only a proxy for it. Neither the
-50 cap (a side spends about 0.5% of its time there: `atCap` in the batch summary) nor selling
+50 cap (a side spends about 0.4% of its time there: `atCap` in the batch summary) nor selling
 (the computer never sells) changes these.
 
 **Difficulty,** `node tools/ladder.mjs <a> <b>` (80 games each: seeds 1–40, each level in both

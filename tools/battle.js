@@ -16,11 +16,8 @@ import { FIELD, MIDDLE, TICK, DAMAGE } from '../src/rules.js';
 export function trainerOf(f, key) {
   for (const [bk, b] of Object.entries(f.buildings)) {
     if (b.unit !== key) continue;
-    let gold = b.cost.gold || 0;
-    if (b.upgradeOnly) {
-      const from = Object.values(f.buildings).find((x) => x.upgrades?.includes(bk));
-      gold += from.cost.gold || 0;
-    }
+    let gold = 0;
+    for (let k = bk; k; k = Object.keys(f.buildings).find((x) => f.buildings[x].upgrades?.includes(k))) gold += f.buildings[k].cost.gold || 0;
     return { key: bk, def: b, gold };
   }
   throw new Error(`nothing trains ${key}`);
@@ -110,16 +107,17 @@ export function battle(armies, { seed = 1, budget, maxT = 180, factions = ['prov
 }
 
 // Mix A against mix B at budgets budgetA and budgetB, over `seeds` start layouts, each played
-// with A on both sides. score: mean over battles of (A's share left - B's share left), from -1
+// with A on both sides. factionA and factionB name each mix's faction (default: `faction` for
+// both). score: mean over battles of (A's share left - B's share left), from -1
 // (B wins untouched) to 1. wins: A's share of battles won.
-export function matchup(mixA, mixB, { seeds = 4, budget = 72000, ratio = 1, faction = 'proving' } = {}) {
-  const f = FACTIONS[faction];
-  const a = buyArmy(f, mixA, budget * ratio), b = buyArmy(f, mixB, budget);
+export function matchup(mixA, mixB, { seeds = 4, budget = 72000, ratio = 1, faction = 'proving', factionA = faction, factionB = faction } = {}) {
+  const a = buyArmy(FACTIONS[factionA], mixA, budget * ratio), b = buyArmy(FACTIONS[factionB], mixB, budget);
   let score = 0, wins = 0, n = 0, t = 0;
   for (let seed = 1; seed <= seeds; seed++) {
     for (const sideA of [0, 1]) {
       const armies = sideA === 0 ? [a, b] : [b, a];
-      const res = battle(armies, { seed, budget });
+      const factions = sideA === 0 ? [factionA, factionB] : [factionB, factionA];
+      const res = battle(armies, { seed, budget, factions });
       score += res.left[sideA] - res.left[1 - sideA];
       if (res.winner === sideA) wins++;
       t += res.t;
@@ -134,7 +132,7 @@ export function breakEven(mixA, mixB, opts = {}) {
   let lo = 1 / 4, hi = 4;
   for (let i = 0; i < 9; i++) {
     const mid = Math.sqrt(lo * hi);
-    if (matchup(mixB, mixA, { ...opts, ratio: mid }).score > 0) hi = mid; else lo = mid;
+    if (matchup(mixB, mixA, { ...opts, factionA: opts.factionB ?? opts.faction, factionB: opts.factionA ?? opts.faction, ratio: mid }).score > 0) hi = mid; else lo = mid;
   }
   return Math.sqrt(lo * hi);
 }

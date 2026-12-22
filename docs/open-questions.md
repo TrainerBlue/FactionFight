@@ -29,16 +29,17 @@ history, not here.
 
 1. Should T3 upgrades need a "tech" building first? Clearer tech progression; the genre did not do
    it.
-2. **Costs not set:** the T3 upgrades and support buildings; whether a legendary is a trainer, a
+2. **Costs:** Clockwork's are set (T3 upgrade 260, support 150, legendary 600 gold and 1 food); open is
+   whether a legendary is a trainer, a
    building with an effect, or an upgrade (in the genre it can be an upgrade that costs food).
 3. **Pop by worth?** Each unit type sets its own pop. If pop follows a unit's price (half the
    value per spawn, half the pop), the cap limits every army to about the same gold's worth,
    cheap units or not. If cheap units count for less than their price, a capped army of them holds
    more value than a capped heavy army: an edge only late in long matches (computer sides spend about
-   0.5% of their time at the cap). Proposal: pop follows price, rounded to halves, unless a faction is
+   0.4% of their time at the cap). Proposal: pop follows price, rounded to halves, unless a faction is
    meant to win at the cap.
-4. **Building kinds beyond trainers:** Support (auras and effects, 1.2% income in the genre) and
-   the genre's "Killing" kind (attacks the enemy base, 0.9% income). Both, one, or neither in v1?
+4. **Building kinds beyond trainers:** Support is in (Clockwork's Scrapyard, 1.2% income as in the
+   genre). The genre's "Killing" kind (attacks the enemy base, 0.9% income): in v1 or not?
 5. **Tide hunters** (faction 4, see Decided): do units they buy bring their faction's trait? You have
    no lean; mine is no, it is simpler and easier to balance. The final name is open too.
 6. **Faction 5:** theme. Two older ideas are in docs/factions.md.
@@ -84,7 +85,7 @@ history, not here.
    Easy, or show the shares without naming units?
 10. **Upgraded units are priced at par** with the unit they replace: an upgrade gives the same
     value per gold, in fewer units (which matters at the army cap and saves grid squares). The
-    cap is rarely reached in AI matches (about 0.5% of the time), so that edge is small. Keep par, or
+    cap is rarely reached in AI matches (about 0.4% of the time), so that edge is small. Keep par, or
     give upgrades a premium (for example 10% more value per gold)?
 11. **Flyers are the strongest single pick.** At equal gold a Skimmer army beats every melee,
     caster and siege army, and loses only to Ranged, and Ranged beats it by less (it needs 1.35
@@ -104,6 +105,11 @@ history, not here.
     cannot see, while splash and line hits reach them unless the unit is `areaSafe`; the Strike
     kills every enemy unit in its circle, hidden ones included (`areaSafe` too); a line hit lands
     when the shot arrives, not as it passes; hiding timings are one value for every unit.
+
+15. **Clockwork details** (docs/factions.md): you decided the trait, the horse with its bombers and the
+    armor change; the roster had no objection from you, so it is built as proposed. My choices: scrap
+    is worth 40%, is shared between units and lasts 10 s; the horse also opens when it is shot down;
+    4 Bombers; the horse ignores units on its way; the Scrapyard adds 20% once; all names.
 
 ### D. Phones and platforms
 
@@ -180,8 +186,10 @@ history, not here.
   copies die.
 - **The raiser (Sporadia):** a ranged unit that marks what it hits; a marked enemy that dies within
   about 3 s comes back on its side at half HP and stays until killed. Legendaries cannot be raised.
-- **Salvage (Clockwork):** the nearest wounded ally within 1 cell takes a corpse and heals. Short on
-  purpose, so Clockwork wants to fight in a tight group.
+- **Salvage (Clockwork):** the nearest wounded ally within 1 cell repairs itself from a fallen one.
+  Short on purpose, so Clockwork wants to fight in a tight group. *Built.*
+- **Trojan Horse (Clockwork's unique unit):** a horse that spills small clockwork suicide bombers.
+  *Built.*
 - **Evolution (Animal Kingdom):** protection against the exact attack type that has killed the most,
   up to about 15%, rechecked every minute, given only to newly trained units.
 - **Gold only:** no lumber. *Built:* the Treasure Box costs 600 gold (was 350 and 400 lumber), and
@@ -192,8 +200,8 @@ history, not here.
   stands one row from the castle and takes 2 of the 32 build squares until it falls.
 - **Burning from minute 8:** buildings lose health down to 10%, never to zero. *Built:* full to 10%
   in 2 minutes; towers and castles burn too (mine; `BURN.castle` turns the castle off).
-- **Clockwork first,** then the others. About 9 buildings to place plus 5 upgrades, 12 unit types;
-  not more to start with.
+- **Clockwork first,** then the others. 9 buildings to place plus 5 upgrades, 12 unit types you train;
+  not more to start with. *Built.*
 - **Animal Kingdom's roles:** porcupine (Ranged), poison frog (Caster, venom is Magic), gorilla
   throwing boulders (Siege), hawk (Flyer), rhino (heavy front line), mammoth (legendary).
 - **Who hits air:** Ranged, Caster, Flyer and towers can; Line and Siege cannot, unless a unit's
@@ -203,6 +211,7 @@ history, not here.
   income. A market replaces the unique unit: it sells types the enemy has a finished building for, no
   legendaries, for more than the enemy pays, limited by a cooldown and the army cap.
 - **Armor types:** a faction may change the armor type of at most 2 roles, paid for in stats.
+  Clockwork changes one: its Ranged units have Heavy armor. *Built.*
 - **Balance:** the attack/armor matchup should decide matches more than anything else (before
   faction traits and unique units). Units are balanced by value per gold, measured army mix
   against army mix at equal gold, with raw stats kept modest so modifiers matter. *Built:* the
@@ -214,7 +223,7 @@ history, not here.
   Magic included, and magic resist only cuts spells. It made AI-vs-AI comebacks rarer; see
   README, Tuning notes.
 - **Unit cap:** 50 per side, counted in pop set per unit type, so cheap, weak units can count
-  for less. *Built* (no unit uses it yet).
+  for less. *Built* (used by Clockwork's horse and Bombers).
 - **Selling buildings:** yes (genre rule: 50% of the gold put in, locked for 5 s after
   taking damage, no bounty to the enemy). *Built.*
 - **Information:** an enemy army summary for now; later, scouting should be a skill, so the
@@ -223,11 +232,11 @@ history, not here.
 - **Backline:** several archetypes to reach the back row, a different mix per faction, each with
   its own counter (assassins: detection). The back row is any unit with attack range 1.8 cells
   or more (changed from 3, which only the Catapult reached). *Built*, tried only with test units
-  until the factions use them. Details in docs/factions.md.
+  until a faction uses them. Details in docs/factions.md.
 - **Mechanics are general, with settings;** a faction picks settings and gives them its own name
   and look (invisibility and burrowing are one hiding mechanic; pull and knockback one shove;
-  splash, chain and line one "extra targets" mechanic). *Built* for those; auras, restoring HP
-  and on-death effects are planned the same way.
+  splash, chain and line one "extra targets" mechanic). *Built* for those; auras and
+  changing sides are planned the same way.
 - **Screen:** landscape only, with scroll, zoom and a minimap; a longer middle of the lane (now 9
   cells, field 8 × 20). Art is drawn in one three-quarter view as seen on screen; the castle gate
   faces right and is mirrored for the enemy.

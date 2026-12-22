@@ -43,6 +43,9 @@ let speed = 1;
 let paused = true;
 const DIFFICULTIES = ['easy', 'normal', 'hard'];
 let difficulty = DIFFICULTIES.includes(load('ff.difficulty')) ? load('ff.difficulty') : 'normal';
+// the factions of the next match: [yours, the enemy's]. The same one twice is allowed.
+const FACTION_KEYS = ['ff.faction', 'ff.enemy'];
+const picked = FACTION_KEYS.map((k, i) => (Object.hasOwn(FACTIONS, load(k) ?? '') ? load(k) : ['clockwork', 'proving'][i]));
 const ui = { mode: 'idle', cell: null, ghost: null, selected: 0, aim: null, card: null, sellArm: null };
 const SELL_ARM_MS = 4000; // a first tap on Sell arms it for this long; the second tap sells
 
@@ -188,7 +191,7 @@ function refreshDock() {
     const e = s.buildings.find((x) => x.id === ui.selected) || s.units.find((x) => x.id === ui.selected);
     if (!e || isHidden(s, 0, e)) { clearSel(); return; } // gone, or an enemy that went out of sight
     if (isUnit(e)) {
-      setDock(`${e.team === 0 ? 'Your' : 'Enemy'} ${unitLine(udef(s, e))} Current HP ${Math.ceil(e.hp)}.`, [{ label: 'Close', go: clearSel }]);
+      setDock(`${e.team === 0 ? 'Your' : 'Enemy'} ${unitLine(udef(s, e), faction(s, e.team).units)} Current HP ${Math.ceil(e.hp)}.`, [{ label: 'Close', go: clearSel }]);
       return;
     }
     const d = bdef(s, e);
@@ -329,6 +332,7 @@ function overlay(text, buttons, escape = null) {
   $('ovButtons').innerHTML = buttons.map((b, i) => `<button data-i="${i}" class="${b.alt ? 'alt' : ''}">${b.label}</button>`).join('');
   $('ovButtons').onclick = (e) => { const b = e.target.closest('button'); if (b) buttons[+b.dataset.i].go(); };
   for (const b of document.querySelectorAll('[data-diff]')) b.setAttribute('aria-pressed', String(b.dataset.diff === difficulty));
+  showPicked();
   $('overlay').hidden = false;
   $('app').inert = true;
   // Inside an embedded frame (the Claude artifact viewer) browsers refuse focus before the first tap,
@@ -353,6 +357,22 @@ document.querySelector('#diffRow').addEventListener('click', (e) => {
   if (s) s.difficulty = difficulty;
   for (const x of document.querySelectorAll('[data-diff]')) x.setAttribute('aria-pressed', String(x.dataset.diff === difficulty));
 });
+
+// ---------- faction picker ----------
+$('factionRows').innerHTML = ['You', 'Enemy'].map((who, team) => `<div class="diff" role="group" aria-label="${who === 'You' ? 'Your' : 'Enemy'} faction"><span>${who}</span>${
+  Object.values(FACTIONS).map((f) => `<button data-team="${team}" data-faction="${f.id}">${f.name}</button>`).join('')}</div>`).join('');
+$('factionRows').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-faction]');
+  if (!b) return;
+  picked[+b.dataset.team] = b.dataset.faction;
+  save(FACTION_KEYS[+b.dataset.team], b.dataset.faction);
+  showPicked();
+});
+function showPicked() {
+  for (const b of $('factionRows').querySelectorAll('button')) b.setAttribute('aria-pressed', String(picked[+b.dataset.team] === b.dataset.faction));
+  const later = s && !s.over && s.players.some((p, i) => p.faction !== picked[i]);
+  $('factionNote').textContent = (later ? 'Used from the next match. ' : '') + FACTIONS[picked[0]].blurb;
+}
 
 // ---------- full screen ----------
 // A page may refuse it (iPhones have no full screen for pages, and an embedding page can forbid it),
@@ -381,7 +401,7 @@ showFull();
 function startMatch() {
   crashed = false;
   dock.exempt();
-  s = newGame({ difficulty });
+  s = newGame({ difficulty, factions: [...picked] });
   view.home();
   speed = 1; paused = false; acc = 0;
   clearSel();
@@ -417,7 +437,7 @@ function restorable(saved) {
     if (!Array.isArray(saved.players) || saved.players.length !== 2) return false;
     if (!saved.players.every((p) => own(FACTIONS, p.faction))) return false;
     if (!DIFFICULTIES.includes(saved.difficulty)) return false;
-    if (!['units', 'buildings', 'shots', 'fx'].every((k) => Array.isArray(saved[k]))) return false;
+    if (!['units', 'buildings', 'shots', 'scrap', 'fx'].every((k) => Array.isArray(saved[k]))) return false;
     const has = (team, key) => own(faction(saved, team).buildings, key);
     for (const b of saved.buildings) {
       if (!isFixed(b) && !has(b.team, b.key)) return false;

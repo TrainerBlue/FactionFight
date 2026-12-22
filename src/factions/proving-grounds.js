@@ -6,6 +6,7 @@ export const provingGrounds = {
   id: 'proving',
   name: 'Proving Grounds',
   placeholder: true,
+  blurb: 'A plain stand-in to practise against: one of each kind of unit, no faction trait.',
 
   units: {
     soldier: { name: 'Soldier', role: 'melee', hp: 155, armor: 'heavy', armorAmt: 2, atk: 'normal', dmg: 10, cd: 1.2, range: 0.45, speed: 0.95, bounty: 4, art: 'Foot soldier with sword and square shield, plain helmet; sturdy, armoured.' },

@@ -19,8 +19,9 @@ const UNIT = {
   // general mechanics (src/sim/game.js; docs/factions.md, "Mechanics")
   spread: (v) => !!SPREAD_SHAPES[v?.shape] && shaped(v, SPREAD_SHAPES[v.shape]), shove: (v) => typeof v === 'number' && Number.isFinite(v) && v !== 0,
   hide: (v) => shaped(v, { reveal: oneOf('attack', 'surface'), passUnder: bool, areaSafe: bool }, ['reveal']),
-  hunt: oneOf('backrow', 'backrow-only'), pick: oneOf('nearest', 'farthest', 'weakest'),
+  hunt: oneOf('backrow', 'backrow-only', 'buildings'), pick: oneOf('nearest', 'farthest', 'weakest'),
   minRange: pos, detect: pos, leap: pos,
+  selfDestruct: bool, spill: (v) => shaped(v, { unit: str, count: (n) => Number.isInteger(n) && n >= 1 }),
 };
 // an object with exactly these keys (`need` of them required), each valid
 function shaped(v, spec, need = Object.keys(spec)) {
@@ -38,7 +39,11 @@ const BUILDING = {
   cost: (v) => !!v && typeof v === 'object' && Object.entries(v).every(([k, x]) => ['gold', 'cheese'].includes(k) && num(0)(x)),
   hp: pos, build: pos, unit: str, every: pos, count: (v) => Number.isInteger(v) && v >= 1,
   upgrades: (v) => Array.isArray(v), upgradeOnly: bool, legendary: bool, box: bool, bounty: num(0),
-  detect: pos,
+  detect: pos, salvage: num(0, 1),
+};
+const FACTION = {
+  id: str, name: str, blurb: str, placeholder: bool, units: (v) => !!v, buildings: (v) => !!v, buildOrder: Array.isArray,
+  trait: (v) => shaped(v, { name: str, salvage: (x) => shaped(x, { share: num(0, 1), reach: pos, lasts: pos }) }, ['name']),
 };
 const REQUIRED_UNIT = ['name', 'hp', 'atk', 'armor', 'dmg', 'cd', 'range', 'speed'];
 // what a building needs, by what it is (a missing one breaks it in play, e.g. NaN HP)
@@ -56,14 +61,22 @@ export function checkFaction(f) {
       else if (!spec[k](v)) problems.push(`${where}: bad value for "${k}": ${JSON.stringify(v)}`);
     }
   };
+  fields(f.id, f, FACTION);
   for (const [key, d] of Object.entries(f.units)) {
     fields(`${f.id}.units.${key}`, d, UNIT);
     for (const k of REQUIRED_UNIT) if (!Object.hasOwn(d, k)) problems.push(`${f.id}.units.${key}: missing "${k}"`);
     if (d.minRange && d.minRange >= d.range) problems.push(`${f.id}.units.${key}: minRange must be below range`);
+    if (d.spill) { // what comes out must exist and fit in the army cap room the unit frees
+      const o = Object.hasOwn(f.units, d.spill.unit) ? f.units[d.spill.unit] : null;
+      if (!o) problems.push(`${f.id}.units.${key}: spills unknown unit "${d.spill.unit}"`);
+      else if ((o.pop ?? 1) * d.spill.count > (d.pop ?? 1)) problems.push(`${f.id}.units.${key}: spills more pop than its own`);
+      else if (o.spill) problems.push(`${f.id}.units.${key}: spills a unit that spills`);
+    }
   }
   for (const [key, d] of Object.entries(f.buildings)) {
     fields(`${f.id}.buildings.${key}`, d, BUILDING);
     if (d.unit && !Object.hasOwn(f.units, d.unit)) problems.push(`${f.id}.buildings.${key}: trains unknown unit "${d.unit}"`);
+    if (d.salvage && !f.trait?.salvage) problems.push(`${f.id}.buildings.${key}: "salvage" without the trait`);
     for (const k of requiredBuilding(d)) if (!Object.hasOwn(d, k)) problems.push(`${f.id}.buildings.${key}: missing "${k}"`);
     for (const u of d.upgrades || []) if (!Object.hasOwn(f.buildings, u)) problems.push(`${f.id}.buildings.${key}: upgrades to unknown "${u}"`);
   }
