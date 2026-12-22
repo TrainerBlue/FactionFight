@@ -1,11 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, build, upgrade, cancel, strike, cellCenter, armyPop, faction, sell, sellLock, strikesLeft, locked, spawnEvery, spawnProgress } from '../src/sim/game.js';
-import { ECON, BURN, CASTLE, TOWER, FIELD, GRID, UNIT_CAP, ATTACK_TYPES, ARMOR_TYPES } from '../src/rules.js';
+import { ECON, BURN, CASTLE, TOWER, FIELD, GRID, UNIT_CAP, ATTACK_TYPES, ARMOR_TYPES, DAMAGE, counters, TICK } from '../src/rules.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { checkFaction } from '../src/factions/check.js';
 import { stepOpponent } from '../src/sim/opponent.js';
-import { TICK } from '../src/rules.js';
 
 // an empty lane, for tests of units on their own
 function noTowers(s) { s.buildings = s.buildings.filter((b) => !b.tower); return s; }
@@ -575,6 +574,15 @@ test('a Treasure Box needs 3 finished unit buildings standing', () => {
   three[0].progress = 1;
   assert.equal(build(s, 0, 'box', 0, 0), null);
   assert.equal(build(s, 1, 'box', 0, 0), no, 'the other side does not benefit');
+});
+
+test('siege does half damage to every unit type and full damage to buildings, towers and castles', () => {
+  for (const a of ['unarmored', 'light', 'medium', 'heavy']) assert.equal(DAMAGE.siege[a], 0.5, a);
+  assert.equal(DAMAGE.siege.fortified, 1);
+  for (const a of ['normal', 'pierce', 'magic']) assert.ok(DAMAGE[a].fortified <= 0.5, `${a} against buildings`);
+  // what the buttons and cards call a counter
+  const pairs = ATTACK_TYPES.flatMap((a) => ARMOR_TYPES.filter((r) => counters(a, r)).map((r) => `${a} ${r}`));
+  assert.deepEqual(pairs, ['normal medium', 'pierce light', 'magic heavy', 'siege fortified']);
 });
 
 test('no unit outranges the towers: siege has to come under fire', () => {

@@ -2,8 +2,7 @@
 // The economy follows the Castle Fight genre's rules (income %, tax bands, boxes),
 // except that gold is the only building resource (the genre also has lumber).
 // Starting gold (genre: 250), base income (genre: 5) and castle HP (genre: 5000) are higher
-// here. Castle HP barely changes match length (most matches are decided before the castle);
-// building HP (TUNE below) does.
+// here. Neither castle nor building HP changes match length much: from minute 8 everything burns (BURN).
 
 // Field layout along the lane (y), from team 1's castle to team 0's:
 //   castle zone (BACK cells) | team 1's grid | open middle (MIDDLE cells) | team 0's grid | castle zone
@@ -11,8 +10,8 @@
 // castle (team 0) on the left; the simulation does not know about the screen.
 export const GRID = { cols: 8, rows: 4 }; // build grid per side; row 0 is nearest the middle
 const BACK = 1.5;    // castle zone behind each grid
-// open lane between the grids, in cells. 9 (was 5): in Hard-vs-Hard tests (200 matches each) a side
-// far behind at minute 9 came back to win 35% of the time, against 20% with 5 (tools/comeback.mjs).
+// Open lane between the grids, in cells. A longer middle gives a side that is behind more time to
+// recover (tools/comeback.mjs).
 export const MIDDLE = 9;
 export const FIELD = { w: GRID.cols, h: 2 * (BACK + GRID.rows) + MIDDLE };
 const FRONT = [FIELD.h - BACK - GRID.rows, BACK + GRID.rows]; // where each grid meets the middle
@@ -77,9 +76,7 @@ export const SPAWN_SLOWDOWN = 125;
 // units at 100% / 65% / 25%). Measured to the edge of what is hit.
 export const SPLASH = [[0.26, 1], [0.57, 0.65], [1, 0.25]];
 
-// Global multipliers for balancing passes. Set from AI-vs-AI runs aiming at 8-12 minute matches.
-// buildingHp is how fast armies break bases, the main lever on match length (README, Tuning notes);
-// 1 is the genre's. Castle HP barely changes match length: most matches are decided before it.
+// Global multipliers for balancing passes. buildingHp 1 is the genre's.
 export const TUNE = { speed: 0.75, buildingHp: 1 };
 
 // Reaching the back row (docs/factions.md, "Backline archetypes"). A unit is in the back row if
@@ -102,13 +99,19 @@ export const ATTACK_TYPES = ['normal', 'pierce', 'magic', 'siege', 'chaos'];
 export const ARMOR_TYPES = ['unarmored', 'light', 'medium', 'heavy', 'fortified'];
 
 // attack -> armor multiplier. The triangle: normal > medium, pierce > light, magic > heavy.
+// Siege does half damage to units and full damage to buildings (Fortified), where the others do
+// about half.
 export const DAMAGE = {
   normal: { unarmored: 1.05, light: 0.7, medium: 1.75, heavy: 1.0, fortified: 0.5 },
   pierce: { unarmored: 1.05, light: 1.75, medium: 1.0, heavy: 0.7, fortified: 0.45 },
   magic: { unarmored: 1.05, light: 1.0, medium: 0.7, heavy: 1.75, fortified: 0.4 },
-  siege: { unarmored: 1.0, light: 0.7, medium: 0.7, heavy: 0.7, fortified: 1.6 },
+  siege: { unarmored: 0.5, light: 0.5, medium: 0.5, heavy: 0.5, fortified: 1 },
   chaos: { unarmored: 1, light: 1, medium: 1, heavy: 1, fortified: 1 },
 };
+// Whether an attack type is the counter to an armor type: at least 1.5 times as good against it as
+// any other type but Chaos.
+export const counters = (atk, armor) => atk !== 'chaos'
+  && ATTACK_TYPES.every((a) => a === atk || a === 'chaos' || DAMAGE[atk][armor] >= 1.5 * DAMAGE[a][armor]);
 
 // Armor amounts, on top of the type table above. A unit's armor amount (`armorAmt` in its faction
 // file, default 0) cuts every attack type except Magic to 1 / (1 + ARMOR_PER_POINT x amount): the

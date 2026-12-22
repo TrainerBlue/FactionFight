@@ -1,6 +1,5 @@
-// PLACEHOLDER faction for testing controls and mechanics.
-// It covers every attack and armor type so the counter triangle can be tried out.
-// The real factions replace it once they are designed.
+// Placeholder faction: one plain unit per role and no trait. The yardstick the real factions are
+// balanced against (tools/battle.js), to be dropped from the menu once enough of them are built.
 
 export const provingGrounds = {
   id: 'proving',
@@ -16,7 +15,7 @@ export const provingGrounds = {
     adept: { name: 'Adept', role: 'caster', hp: 276, armor: 'light', resist: 0.15, atk: 'magic', dmg: 23, cd: 1.6, range: 1.8, speed: 0.9, air: true, bounty: 6, art: 'Young mage in a simple robe holding a glowing orb.' },
     magus: { name: 'Magus', role: 'caster', hp: 495, armor: 'light', resist: 0.25, atk: 'magic', dmg: 33, cd: 1.7, range: 2.0, speed: 0.9, air: true, spread: { shape: 'splash', radius: 0.7 }, bounty: 11, art: 'Senior mage in a tall-collared robe with a staff crackling with arcane energy.' },
     skimmer: { name: 'Skimmer', role: 'flyer', hp: 421, armor: 'light', armorAmt: 1, atk: 'pierce', dmg: 22, cd: 1.3, range: 1.5, speed: 1.15, fly: true, air: true, bounty: 7, art: 'Small flying glider creature or winged scout, light and fast; reads clearly as airborne.' },
-    catapult: { name: 'Catapult', role: 'siege', hp: 320, armor: 'heavy', armorAmt: 2, atk: 'siege', dmg: 50, cd: 3.4, range: 2, speed: 0.75, spread: { shape: 'splash', radius: 0.8 }, ground: true, air: false, bounty: 10, art: 'Wooden siege catapult on wheels with a loaded stone.' },
+    catapult: { name: 'Catapult', role: 'siege', hp: 320, armor: 'heavy', armorAmt: 2, atk: 'siege', dmg: 72, cd: 3.4, range: 2, speed: 0.75, spread: { shape: 'splash', radius: 0.8 }, ground: true, air: false, bounty: 10, art: 'Wooden siege catapult on wheels with a loaded stone.' },
     champion: { name: 'Champion', role: 'melee', hp: 1920, armor: 'heavy', armorAmt: 4, resist: 0.25, atk: 'chaos', dmg: 71, cd: 1.4, range: 0.6, speed: 0.9, bounty: 30, size: 1.6, art: 'Legendary hero: large armoured champion with a great weapon and a cape; clearly the biggest unit.' },
   },
 

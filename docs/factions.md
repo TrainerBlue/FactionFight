@@ -1,4 +1,4 @@
-# Faction design framework (draft)
+# Faction design
 
 Goal: keep what made the genre good, **lots of different units and a real tech
 progression**, while keeping factions balanced against each other. Every faction is built
@@ -6,7 +6,7 @@ from the same skeleton: **universal roles** (same job, different theme and look)
 **faction tweaks** to those roles inside a fixed power budget, plus a **faction trait** and
 **unique units** that only that faction has.
 
-## Reference: how big a Castle Fight race was
+## Reference: how big a race was in the genre
 
 (The genre has a second resource, lumber; ours uses gold only.)
 
@@ -52,7 +52,7 @@ and 1 legendary to place (10 buildings), plus 4 T2 and 1 T3 upgrades; 12 unit ty
 | Ranged | Pierce | Medium | shoots ground and air | Caster, Flyer, swarms (Light) |
 | Caster | Magic | Light | ranged damage, sometimes an ability | Line, Siege (Heavy) |
 | Flyer | Pierce or Magic | Light, flying | melee can't hit it | depends on attack |
-| Siege | Siege, splash, ground only; has to come within tower range | Heavy | breaks buildings and towers | Fortified |
+| Siege | Siege, splash, ground only; full damage to buildings, half to units; has to come within tower range | Heavy | breaks buildings and towers | Fortified |
 
 Towers are not a faction role: each side has two fixed ones in the lane, the same for everyone
 (`TOWER` in `src/rules.js`). Ranged, Caster, Flyer and the towers hit air; Line and Siege do not,
@@ -82,9 +82,8 @@ the tables): armies fight in the real simulation, starting in their own build gr
 layouts with sides swapped.
 
 1. **Value per gold:** with the type table switched off, every pair of unit types breaks even
-   within 0.85–1.25 times each other's gold (the average of each type is within 3%). Front-line
-   units then get 15% more HP and damage and ranged units 10% less, because in a match units arrive
-   a few at a time (README, Tuning notes); the check divides that out. Exception by design: **splash against unit size.**
+   within 0.85–1.25 times each other's gold. Front-line, ranged and siege units then get a factor on
+   top (`MATCH_SHIFT`; reasons in README, Tuning notes); the check divides that out. Exception by design: **splash against unit size.**
    Splash is worth more against many cheap units and less against a few big ones (Soldiers need
    about 1.3–1.4 times the gold against a Magus or Catapult army; a Champion needs about 0.7 times),
    so pairs with splash only need to fall within 0.5–1.6. Melee against flyers is left out: not
@@ -117,8 +116,8 @@ are in [`open-questions.md`](open-questions.md), section B. Clockwork is built; 
   out a cooldown. Legendaries cannot be raised.
 
 ### Clockwork (tinkerers): built, `src/factions/clockwork.js`
-- **Theme:** the heavy faction: fewer, bigger, more expensive units (about half as many per match
-  as Proving Grounds). Its Ranged units have Heavy armor (its one armor change), so Magic is
+- **Theme:** the heavy faction: fewer, bigger, more expensive units (124 per match on Hard, against
+  141 for Proving Grounds). Its Ranged units have Heavy armor (its one armor change), so Magic is
   its weakness.
 - **Trait, Salvage:** a fallen ground unit leaves scrap for 10 s, worth 40% of its HP. Every half
   second the nearest wounded ground ally within 1 cell repairs what it is missing from it; what it
@@ -141,9 +140,8 @@ are in [`open-questions.md`](open-questions.md), section B. Clockwork is built; 
 | Legendary | Engine Hall: The Great Engine |
 | Other | Scrapyard, Treasure Box, Strike Beacon |
 
-Two changes from the first plan, both because measuring showed the trait did nothing (it won no
-more matches than Clockwork without it): scrap was taken whole by the first scratched unit, which
-wasted most of it, and 25% was too little. How strong it is now: README, Tuning notes (Clockwork).
+Why the scrap is shared and worth 40%: taken whole by the first scratched unit, or worth 25%, it made
+no difference to who won. How strong it is now: README, Tuning notes (Clockwork).
 
 ### Animal Kingdom
 - **Theme:** the balanced faction, with a bit of everything: insects (cheap, small, counted for
@@ -155,17 +153,15 @@ wasted most of it, and 25% was too little. How strong it is now: README, Tuning 
   newly trained units take less damage from that type, up to about 15%. The answer is to switch
   damage types.
 
-### Measured for these traits
+### Measured for the two traits still to build
 
-40 Hard-vs-Hard computer matches with the placeholder faction (seeds 1-40), watching deaths
-without any trait switched on, so these are estimates:
+40 Hard-vs-Hard matches of Proving Grounds with neither trait switched on, taken before the balance
+of 22 December 2026. A guide to size only; measure again when the faction is built.
 
 | Question | Result |
 |---|---|
-| How much healing would Salvage deliver? (25% of the dead unit's HP, ground units, corpse lasts 10 s, used once) | Whoever steps on it (0.5 cells) uses it: 22% of it heals, the rest is lost on units at full HP or corpses nobody reaches. Nearest wounded ally within 1 cell: 46%; within 2 cells: 60% |
-| Which side does it favour? | Stepping on it: the side with the bigger army makes 50% of the pick-ups, the smaller 36%. Within 2 cells: 38% and 50% |
-| How often does one unit get the killing blow? | Kills per unit trained: Soldier 0.1, Veteran 0.4, Archer 0.6, Adept 0.8, Magus 1.5, Marksman 1.9, Champion 2.1. Ranged units get far more than melee |
-| What kills units? | Pierce 51%, Magic 18%, Normal 10%, Siege 7%, Chaos 7%, the Strike 8%. At the end of a match the top killer was a type that armor cuts for 69 of 80 sides, and Magic for 11 |
+| How often does one unit get the killing blow? (the raiser) | Kills per unit trained: Soldier 0.1, Veteran 0.4, Archer 0.6, Adept 0.8, Magus 1.5, Marksman 1.9, Champion 2.1. Ranged units get far more than melee |
+| What kills units? (Evolution) | Pierce 51%, Magic 18%, Normal 10%, Siege 7%, Chaos 7%, the Strike 8% |
 
 ## Mechanics: general, with settings (decided)
 
@@ -192,8 +188,8 @@ submerged diver or an assassin's cloak. Factions are mostly data, so they stay c
 
 Leaps and shoves move a unit at 8 cells per second (`DASH` in `src/rules.js`), and it does
 nothing else until it arrives. The hiding timings are `HIDE` there too (one value for every unit
-for now). `src/factions/check.js` refuses unknown fields and settings, and missing required ones. Chain and line hits draw a
-plain coloured line for now; their effect art goes into the asset catalog when a unit uses them.
+for now). `src/factions/check.js` refuses unknown fields and settings, and missing required ones. Chain hits (Storm Coil) and
+line hits draw a plain coloured line; they have no image in the asset catalog yet.
 
 **Planned, as general mechanics** (from the faction ideas; none built):
 
@@ -261,7 +257,8 @@ Ideas for faction 5, not decided:
 - **Starwatch:** astronomer-mages; economy and tech; few elite units; strongest towers.
 
 Measured for the tide hunters (placeholder faction, Hard vs Hard, seeds 1-60 from both seats, one
-side has the trait; noise about ±5 points; a trial in a copy, not in the game):
+side has the trait; noise about ±5 points; a trial in a copy, not in the game, before the balance of
+22 December 2026, so measure again when building it):
 
 | Setting | Wins |
 |---|---|
@@ -275,16 +272,4 @@ it. The market needs units that belong to another faction's list, as does Sporad
 
 (Beastbound Wilds, tamed beasts that grow with age, was dropped: Animal Kingdom covers it.)
 
-## Decided
-
-- Factions get a trait and unique units on top of the shared roles. Mirror matches are allowed.
-- 50 units per side, counted in pop. Each unit type sets its own pop, so cheap, weak units (such
-  as Animal Kingdom's insects) can count for less, for example half. Built: a unit type's `pop`
-  sets what it counts (default 1), and its card says so when it is not 1. Clockwork's Trojan
-  Horse (2) and Bombers (0.5) use it.
-- Balance by value per gold, measured army against army (above).
-- Backline archetypes and the back-row rule (above).
-- General mechanics with settings; a faction picks and names them (above).
-
-Questions still open for these factions are in [`open-questions.md`](open-questions.md),
-section B, so they can be answered in one place.
+Open questions about factions are in [`open-questions.md`](open-questions.md), section B.

@@ -253,6 +253,18 @@ async function run(engine, url) {
     await ctx.close();
   });
 
+  await check('menu: Start, both factions and the computer level are on screen without scrolling, also on small phones', async () => {
+    for (const [width, height] of [[568, 320], [667, 331], [844, 390], [1280, 720]]) {
+      const { ctx, p } = await open({ viewport: { width, height } }, null, null);
+      const out = await p.$$eval('#ovButtons button, #menuSetup button', (bs) => bs.filter((b) => {
+        const r = b.getBoundingClientRect(), box = document.querySelector('.panel').getBoundingClientRect();
+        return r.height < 44 || r.top < box.top || r.bottom > box.bottom || r.right > box.right;
+      }).map((b) => b.textContent));
+      assert.deepEqual(out, [], `${width}x${height}`);
+      await ctx.close();
+    }
+  });
+
   await check('a Treasure Box is locked in the dock until 3 unit buildings are finished', async () => {
     const { ctx, p } = await open();
     await p.click('#ovButtons button'); await wait(p, 200);

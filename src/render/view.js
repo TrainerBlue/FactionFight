@@ -5,7 +5,7 @@
 import { FIELD } from '../rules.js';
 
 /** Squares this size or bigger (CSS px) are comfortable to tap; the default zoom aims for it. */
-export const TAP_CELL = 44;
+const TAP_CELL = 44;
 const MAX_CELL = 110;
 
 export function createCamera() {

@@ -1,7 +1,7 @@
 // Text shown in the dock: costs, unit and building cards. Returns HTML built only from game data
 // (faction files and rules), never from anything a person typed.
 
-import { LABEL, DAMAGE, ARMOR_TYPES, ATTACK_TYPES, ECON, TOWER } from '../rules.js';
+import { LABEL, counters, ARMOR_TYPES, ATTACK_TYPES, ECON, TOWER } from '../rules.js';
 import { faction, spawnEvery } from '../sim/game.js';
 import { ATK } from '../render/palette.js';
 import { incomeGain } from '../sim/economy.js';
@@ -11,7 +11,7 @@ export const costHTML = (c) =>
 
 // An armor type wears the colour of the attack that beats it, so an attack is strong against
 // shields of its own colour.
-const armorColor = (armor) => ATK[ATTACK_TYPES.find((a) => (DAMAGE[a][armor] ?? 1) >= 1.5)] ?? '#9aa4b2';
+const armorColor = (armor) => ATK[ATTACK_TYPES.find((a) => counters(a, armor))] ?? '#9aa4b2';
 
 /** A unit's attack and armor type at a glance: a coloured dot and a coloured shield, each with its
  *  name. A carrier shows the attack of what it lets out. */
@@ -27,18 +27,20 @@ export function buildingChips(f, key) {
   return d.unit ? typeChips(f.units[d.unit], f.units) : `<span class="ty">${roleWord(d)}</span>`;
 }
 
-/** "Strong vs Medium, weak to Magic." from the damage table (a multiplier of 1.5 or more counts). */
-export function strongWeak(d) {
-  const strong = ARMOR_TYPES.filter((a) => (DAMAGE[d.atk][a] ?? 1) >= 1.5).map((a) => LABEL[a]);
-  const weak = ATTACK_TYPES.filter((a) => (DAMAGE[a][d.armor] ?? 1) >= 1.5).map((a) => LABEL[a]);
+/** "Strong vs Medium, weak to Magic." from the damage table (rules.js, counters). Siege says what it
+ *  does to units and buildings instead, because its damage number alone would mislead. */
+function strongWeak(d) {
+  const strong = ARMOR_TYPES.filter((a) => counters(d.atk, a)).map((a) => LABEL[a]);
+  const weak = ATTACK_TYPES.filter((a) => counters(a, d.armor)).map((a) => LABEL[a]);
   const parts = [];
-  if (strong.length) parts.push(`strong vs ${strong.join(', ')}`);
+  if (d.atk === 'siege') parts.push('full damage to buildings, half to units');
+  else if (strong.length) parts.push(`strong vs ${strong.join(', ')}`);
   if (weak.length) parts.push(`weak to ${weak.join(', ')}`);
   return parts.length ? parts.join(', ').replace(/^./, (c) => c.toUpperCase()) + '.' : '';
 }
 
 /** Who a unit or tower can hit, as the card says it. Defaults match the simulation's canHit(). */
-export function hitsText(d) {
+function hitsText(d) {
   const air = d.air ?? false, ground = d.ground ?? true;
   return air ? (ground ? 'hits ground + air' : 'hits air only') : 'hits ground only';
 }
@@ -49,8 +51,8 @@ export function armorText(d) {
   return `${LABEL[d.armor]} armor${amt}${d.resist ? `, magic resist ${Math.round(d.resist * 100)}%` : ''}`;
 }
 
-/** What a unit does beyond attacking the nearest enemy, one short sentence each (empty if nothing). */
 const unitStats = (d) => `${d.hp} HP each, ${LABEL[d.atk]} ${d.dmg} splash when they blow up`;
+/** What a unit does beyond attacking the nearest enemy, one short sentence each (empty if nothing). */
 export function abilityText(d, units = {}) {
   const say = [];
   if (d.hunt === 'backrow') say.push('Goes for ranged units, casters and siege first.');

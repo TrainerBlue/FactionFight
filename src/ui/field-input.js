@@ -4,7 +4,7 @@
 
 import { minimapHit } from '../render/minimap.js';
 
-export const TAP_SLOP = 12; // px a finger may drift and still tap (more starts a drag)
+const TAP_SLOP = 12; // px a finger may drift and still tap (more starts a drag)
 
 export function attachFieldInput(canvas, cam, onTap) {
   const pts = new Map(); // pointerId -> { x, y, x0, y0 }

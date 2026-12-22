@@ -8,7 +8,7 @@
 
 import { GRID, DAMAGE, FIELD, ECON } from '../rules.js';
 import {
-  faction, build, upgrade, strike, canAfford, buildingAt, bdef, udef, len, isHidden, isFixed, locked, strikesLeft,
+  faction, build, upgrade, strike, canAfford, buildingAt, bdef, len, isHidden, isFixed, locked, strikesLeft,
   canHitType, mitigation, inBackRow,
 } from './game.js';
 import { afterTax, boxMultiplier, netIncome } from './economy.js';
@@ -22,8 +22,8 @@ import { rng } from './rng.js';
 //   hardly ever: gold in units wins more often)
 // strikeHp: enemy HP a Strike must catch
 // beacon: builds a Strike Beacon once its own Strike is used
-// How often each level beats the others, and simple fixed build orders: README, Tuning notes.
-export const LEVELS = {
+// How often each level beats the others, and fixed build orders: README, Tuning notes.
+const LEVELS = {
   easy: { think: 6, counter: 0.2, noise: 1, reserve: 200, wait: 60, payback: 0, strikeHp: 5000, beacon: false },
   normal: { think: 3, counter: 0.5, noise: 0.5, reserve: 75, wait: 40, payback: 200, strikeHp: 3500, beacon: false },
   hard: { think: 1, counter: 1, noise: 0.25, reserve: 0, wait: 20, payback: 120, strikeHp: 2500, beacon: true },
@@ -33,6 +33,9 @@ const FRONT_TARGET = 0.25; // share of a unit's worth judged against towers and 
 // behind the front live longer, and an upgrade gives more army for the same square.
 const BACK_ROW = 1.3;
 const UPGRADE = 1.15;
+// Siege does half damage to units, which the matchup sees, but hits harder and in a circle, which it
+// does not. At 1.6 the computer builds some siege; from 1 to 2 it wins about as often.
+const SIEGE = 1.6;
 const BUYS_PER_THINK = 4;
 
 export function stepOpponent(s, team, dt) {
@@ -145,7 +148,7 @@ function worth(f, d, foes) {
     if (canHitType(hits, !!e.fly)) deals += share * DAMAGE[hits.atk][e.armor] * mitigation(e, hits.atk);
     if (canHitType(e, !!d.fly)) takes += share * DAMAGE[e.atk][d.armor] * mitigation(d, e.atk);
   }
-  return Math.sqrt(deals / takes);
+  return Math.sqrt((deals * (hits.atk === 'siege' ? SIEGE : 1)) / takes);
 }
 
 function freeCells(s, team) {

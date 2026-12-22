@@ -246,7 +246,7 @@ function drawFx(ctx, v, f) {
     ctx.globalAlpha = 1;
     return;
   }
-  if (f.kind === 'line' || f.kind === 'chain') { // drawn plainly until a unit uses them (docs/factions.md)
+  if (f.kind === 'line' || f.kind === 'chain') { // no images for these yet (docs/factions.md)
     const [x2, y2] = v.toScreen(f.x2, f.y2);
     ctx.globalAlpha = Math.max(0, a);
     ctx.strokeStyle = ATK[f.atk] || '#fff'; ctx.lineWidth = f.kind === 'line' ? 3 : 2;

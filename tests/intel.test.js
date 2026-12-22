@@ -42,8 +42,8 @@ test('armor matchups: weighted by HP, 0 against flyers a unit cannot hit, with a
   // Adept: Magic ignores armor: vs Medium 0.7 x 0.8 + vs Light 1.0 x 0.2 (it can hit air); takes
   // Pierce vs Light 1.75 (its magic resist does not help against Pierce)
   assert.ok(near(m.adept.offence, 0.76) && near(m.adept.defence, 1.75), JSON.stringify(m.adept));
-  // Catapult: Siege 0.7 / 1.06 vs the Archers, cannot hit air
-  assert.ok(near(m.catapult.offence, 0.7 / 1.06 * 0.8), JSON.stringify(m.catapult));
+  // Catapult: Siege 0.5 / 1.06 vs the Archers, cannot hit air
+  assert.ok(near(m.catapult.offence, 0.5 / 1.06 * 0.8), JSON.stringify(m.catapult));
 });
 
 test('the dock text names the army and your best type matchups; an empty army says so', () => {

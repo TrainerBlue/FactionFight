@@ -73,7 +73,6 @@ ro.observe($('stage'));
 // A change of pixel density alone (window moved to another screen, browser zoom) does not resize
 // the stage, so the frame loop also checks the density (see frame()).
 
-
 // ---------- loop ----------
 let last = performance.now(), acc = 0;
 let crashed = false;
@@ -95,7 +94,7 @@ function frame(now) {
         if (s.over) { gameOver(); break; }
       }
     }
-    if (s && view) {
+    if (s) {
       draw(ctx, view, s, ui);
       hud();
       refreshDock();
@@ -373,7 +372,7 @@ document.querySelector('#diffRow').addEventListener('click', (e) => {
 });
 
 // ---------- faction picker ----------
-$('factionRows').innerHTML = ['You', 'Enemy'].map((who, team) => `<div class="diff" role="group" aria-label="${who === 'You' ? 'Your' : 'Enemy'} faction"><span>${who}</span>${
+$('factionRows').innerHTML = ['Your faction', 'Enemy faction'].map((who, team) => `<div class="pick" role="group" aria-label="${who}"><span>${who}</span>${
   Object.values(FACTIONS).map((f) => `<button data-team="${team}" data-faction="${f.id}">${f.name}</button>`).join('')}</div>`).join('');
 $('factionRows').addEventListener('click', (e) => {
   const b = e.target.closest('[data-faction]');

@@ -4,9 +4,10 @@ A mobile-first lane strategy game in the "castle fight" genre. You never control
 You tap squares in your grid to place buildings, the buildings train units on timers, and
 the units march and fight on their own. Destroy the enemy castle to win.
 
-Status: **v1 prototype**. You play against a computer opponent. Pick both sides'
-factions in the menu: **Clockwork**, the first real one, or **Proving Grounds**, a plain stand-in
-until the others are built (see [docs/factions.md](docs/factions.md)).
+Status: **v1 prototype**. You play against a computer opponent. The menu lets you choose your
+faction, the enemy's and the computer's level: **Clockwork**, the first real faction, or
+**Proving Grounds**, a plain stand-in until the others are built (see
+[docs/factions.md](docs/factions.md)). Both sides may take the same one.
 
 ## Run it
 
@@ -55,14 +56,14 @@ generator or an artist. Sounds are catalogued but not played yet.
   never counts as a tap.
 - **Taps:** tap an empty square, then tap a building twice to build it. Each button shows the attack
   type (dot) and armor type (shield) of what it trains; an attack is strong against shields of its
-  own colour. Holding a build or upgrade button (or a right click) opens its full details. Tap your own building to upgrade it, sell it (two taps), or cancel construction or an
-  upgrade. Tap
+  own colour. Holding a build or upgrade button (or a right click) opens its full details. Tap your
+  own building to upgrade it, sell it (two taps), or cancel construction or an upgrade. Tap
   anything else to see its stats. For the Strike, tap the button, tap your half to aim
   (the circle can reach past the middle), then tap Fire. One Strike per match, and one more from a
   Strike Beacon.
 - **Economy:** you start with 350 gold and 1 food, on +10 gold every 10 s.
   Each finished building adds a share of its cost to your income for as long as it stands
-  (unit buildings 2%, siege 1.8%, Treasure Box none); a destroyed building takes
+  (unit buildings 2%, siege 1.8%, support 1.2%, Treasure Box none); a destroyed building takes
   its income with it. Gold is the only building resource (the genre also has lumber). Treasure
   Boxes multiply income (+100% for the first, each later one 15% less), cost 600 gold, and need 3
   finished unit buildings standing. Income is taxed progressively in 25-gold bands (0%, 10% … up to 80%). The first
@@ -92,12 +93,14 @@ generator or an artist. Sounds are catalogued but not played yet.
 - **Units:** the first unit comes one full timer after a building is finished. Each later timer
   is the building's base timer plus 1 s for every 125 s of match time (+4 s at 10 minutes), as
   in the genre. Army cap: 50 per side (our own limit; the genre has none). A unit counts its
-  type's pop, 1 unless the type says otherwise (cheap, weak units can count for less); a building whose next unit does not fit waits. The HUD shows your army against the cap.
+  type's pop, 1 unless the type says otherwise (cheap, weak units can count for less); a building
+  whose next unit does not fit waits. The HUD shows your army against the cap.
 - **Combat:** damage is attack × a multiplier from the attack-vs-armor table in
   `src/rules.js`, then cut by the target's armor amount: 1 / (1 + 0.06 × amount), so 6% less
   at 1 and 23% at 5. Magic ignores the armor amount; a magic resist share cuts it instead. Each
   unit's card shows both. Buildings have no amounts for now. Normal beats Medium, Pierce beats
-  Light, Magic beats Heavy, and Siege beats Fortified (buildings). Splash deals 100% within
+  Light, Magic beats Heavy. Siege does full damage to buildings,
+  towers and castles (Fortified), where the others do 40–50%, and half damage to every unit. Splash deals 100% within
   about a quarter of its radius, 65% within about half, and 25% out to the edge. Only some
   attackers can hit flyers (ranged units, casters, flyers and
   towers); each unit's card says what it can hit.
@@ -157,66 +160,68 @@ later (they will also need the player's commands recorded with their step).
 
 ## Tuning notes
 
+Every figure here is from the rules and stats as they are now, and says which tool prints it. Each
+match-based percentage carries noise: about ±10 points or more for the openings table, ±3 to 6
+elsewhere.
+
 **Balance.** Units are balanced by value per gold (docs/factions.md, "Keeping it balanced").
 `tests/balance.test.js` fights armies at equal gold in the real simulation (`tools/battle.js`)
 and checks that, with the type table switched off, every unit is worth its price; that each
 counter wins at equal gold and against 1.25 times the gold, but not 3 times; that an upgraded unit
 is worth about as much per gold as the one it replaces; and that no unit type beats all the
 others. `node tools/matrix.mjs` prints the full table, and `--blind` prints it with the type
-table off. `node tools/calibrate.mjs` suggests HP and damage for each unit; the placeholder
-faction's stats come from it. The countered army needs 1.4–2.3 times the gold to break even (Ranged
-against flyers: 1.2–1.3 times).
+table off. `node tools/calibrate.mjs` suggests HP and damage for each unit. The countered army needs
+1.4–2.3 times the gold to break even (Ranged against flyers: 1.2–1.3 times).
 
-These battles are whole armies meeting at once. In a match units arrive a few at a time and towers
-shoot, which favours those that fight from behind: at even prices, opening with Ranged alone beat
-every other opening, the front line that counters it included. So on top of its even price a
-front-line unit gets 15% more HP and damage and a ranged unit 10% less (`MATCH_SHIFT` in
-`tools/battle.js`).
+Those battles are whole armies meeting at once. In a match units arrive a few at a time and towers
+shoot, so three groups get a factor on top of their even price (`MATCH_SHIFT` in `tools/battle.js`):
 
-**Openings.** `node tools/openings.mjs` plays fixed build orders against each other. Siege used to
-outrange the towers (3.0 cells against 2.6), so whoever had a Workshop first took both of them for
-free: "Workshop first" won about 90% against the other openings. Siege now has to come within tower
-range (2.0; Clockwork 2.1 and 2.3). Average win rate against the other openings (4 matches per
-pair, so ±10 points or more):
+- Front line: 15% more HP and damage. Ranged: 10% less. At even prices, opening with Ranged alone
+  beat every other opening, the front line that counters it included.
+- Siege: 45% more damage (its bombers too), because it does only half to units. Without that, not
+  building siege at all was the better play, and Hard matches ran past 12 minutes.
+
+**Openings.** `node tools/openings.mjs [faction]` plays fixed build orders, which do not react to the
+enemy, against each other. Average win rate against the other nine:
 
 | Opening | Proving Grounds | Clockwork |
 |---|---|---|
-| Ranged only | 86% | 81% |
-| Casters only | 44% | 86% |
-| Ranged, then casters | 67% | 72% |
+| Ranged only | 86% | 83% |
+| Casters only | 47% | 83% |
+| Ranged, then casters | 69% | 72% |
 | Front line, Ranged and casters | 61% | 56% |
-| Second building is siege, then everything | 58% | 61% |
-| Flyers with a front line | 50% | 33% |
-| Front line only | 25% | 14% |
-| Front line and siege only | 17% | 25% |
+| Second building is siege, then everything | 53% | 53% |
+| Flyers with a front line | 44% | 31% |
+| Siege and front line only | 22% | 31% |
+| Front line only | 19% | 19% |
 
-So siege is worth having but no longer decides the match, and most of the best openings have none.
-Mass Ranged is now the strongest blind opening. For Proving Grounds, mass front line beats it every
-time, though it loses to nearly everything else.
+An early Workshop is a fair choice, not a deciding one: siege has to come within tower range (2.0 to
+2.3 cells against the tower's 2.6). Mass Ranged is the strongest blind opening. For Proving Grounds,
+mass front line beats it every time, though that loses to nearly everything else.
+
+**Siege is not required.** A Hard computer that never builds siege wins 47% of 160 matches against
+one that may.
 
 **Clockwork.** Each unit was first priced like the others, against Proving Grounds with the type
-table and Salvage off (`node tools/calibrate.mjs clockwork`), then cut to pay for Salvage: HP and damage by
-7–10%, casters 15–18%, siege hardly at all.
-Computer against computer, Clockwork against Proving Grounds, 240 matches per level from both seats
-(noise about ±3 points): it wins 55% on Hard, 74% on Normal, 43% on Easy. Hard is the reference,
-because there both sides choose their army well. The Normal figure is out of line: no single unit
-explains it, and cutting everything by 4% did not change it. Without Salvage it wins 18% on Hard
-(120 matches), so the faction leans on its trait. An all-magic army is its counter; a mix of Rivet
-Gunners, Spark Coils and Gyrocopters about holds against one at equal gold.
+table and Salvage off (`node tools/calibrate.mjs clockwork`), then cut to pay for Salvage: HP and
+damage by 7–10%, casters 15–18%, siege hardly at all. Computer against computer, against Proving
+Grounds, 240 matches per level from both seats, it wins 51% on Hard, 73% on Normal and 52% on Easy.
+Hard is the reference, because there both sides choose their army well. Normal is out of line and
+not explained. Without Salvage it wins 32% on Hard (120 matches), so the faction leans on its trait.
+An all-magic army is its counter.
 
 **Match length,** aimed at 8–12 minutes. `node tools/batch.mjs 1 120 <level> <faction>` plays the
 computer against itself:
 
 | Both sides | Median | 10th pct | 90th pct | Inside 8–12 min | Under 8 min |
 |---|---|---|---|---|---|
-| Proving Grounds, Easy | 11.1 min | 10.1 | 12.8 | 94 of 120 | 0 |
-| Proving Grounds, Normal | 11.0 min | 10.0 | 12.2 | 103 of 120 | 0 |
-| Proving Grounds, Hard | 11.3 min | 10.0 | 13.9 | 82 of 120 | 0 |
-| Clockwork, Normal | 10.6 min | 9.8 | 12.6 | 98 of 120 | 0 |
-| Clockwork, Hard | 11.0 min | 9.3 | 14.4 | 76 of 120 | 0 |
+| Proving Grounds, Easy | 11.1 min | 10.3 | 12.6 | 99 of 120 | 0 |
+| Proving Grounds, Normal | 11.1 min | 10.2 | 12.3 | 102 of 120 | 0 |
+| Proving Grounds, Hard | 11.5 min | 10.1 | 14.1 | 76 of 120 | 0 |
+| Clockwork, Normal | 10.9 min | 10.0 | 12.6 | 99 of 120 | 0 |
+| Clockwork, Hard | 12.2 min | 9.9 | 15.2 | 57 of 120 | 0 |
 
-Before siege had to come within tower range and the computer learned to spend, 17 to 23 of 120
-Proving Grounds matches landed in 8–12 minutes on Normal and Hard, and 18 on Hard ended under 8.
+Two Hard computers with Clockwork run long: about half of those matches pass 12 minutes.
 
 **Difficulty.** Every level buys the best-scoring thing it can and saves for it at most a set time;
 the levels differ in how often they think, how much the enemy's army counts, how much chance is in
@@ -226,31 +231,24 @@ matches), and `node tools/ladder.mjs <a> <b>` against another level (80 matches)
 
 | Level | Beats the fixed openings | Beats the level below |
 |---|---|---|
-| Hard | 92% | 99% |
-| Normal | 68% | 94% |
-| Easy | 19% | |
+| Hard | 88% | 99% |
+| Normal | 68% | 93% |
+| Easy | 23% | |
 
-The Hard before this version beat the fixed openings 23% of the time and lost all of 64 matches to
-the new one; it held about 200 gold on average in minutes 1–8, the new one about 100. Hard has most
-trouble with Ranged and an early Treasure Box (63%) and with siege as the second building (75%).
+Hard has most trouble with Ranged and an early Treasure Box (it wins 63%) and with openings that mix
+siege or casters into a front line and Ranged (75%). It beats Ranged alone 88% of the time.
+It rarely upgrades the front line: a Clockwork Colossus shows up in about 1 match in 25.
 
-**Siege is not required.** A Hard computer that never builds siege wins 39% of 80 matches against
-one that may.
+**Treasure Box and Strike Beacon.** A Hard computer with the building against one without, 160
+matches: one box as soon as it unlocks wins 43%, up to three 41%. The gold is missing on the field at
+the wrong moment, and tax takes a share. So Hard only buys a box that earns its 600 gold back within
+2 minutes, which hardly ever happens; Normal buys them. A Strike Beacon comes out even (51%).
+Several beacons at once made matches endless (every push was wiped out), hence one extra Strike per
+match.
 
-**Treasure Box and Strike Beacon.** A Hard computer with the building against one without, 80–96
-matches (noise about ±6 points): one box as soon as it unlocks 45%, two or three 40%; never
-buying one is the stronger play for it, so Hard only buys one that earns its 600 gold back within 2
-minutes, which hardly ever happens; Normal buys them. A bigger bonus (+125%, +150%)
-does not change that: the gold is missing on the field at the wrong moment, and tax takes a share.
-A Strike Beacon comes out even (49%) at 400 gold, and at 300 and 500 too. Several beacons at once
-made matches endless (every push was wiped out), hence one extra Strike per match.
-
-**Comebacks.** `node tools/comeback.mjs 1 200` (Hard vs Hard) counts matches where one side had
-at least 1.5 times the other's total unit HP at a checkpoint and then lost; the noise is about ±4
-points. From minute 9: 20%, from minute 12: 0% of 44; from minute 7: 28%. It was 26% at minute 9
-before units kept their targets and the computer spent its gold. The field, armor amounts and the
-balance pass all moved this figure before (20% with a middle of 5 cells, 35% with 9).
-From minute 12 it is low because the burning is over and the match is ending. The computer only
-partly adapts its army to the enemy's, so this measures how far the rules let a lead run, not
-whether a person who answers with the right counter can turn a match: the counter matrix above is
-the measure of that.
+**Comebacks.** `node tools/comeback.mjs 1 200` (Hard vs Hard, Proving Grounds) counts matches where
+one side had at least 1.5 times the other's total unit HP at a checkpoint and then lost: from minute
+7 27%, from minute 9 29%, from minute 12 12% (6 of 49; by then the burning is over and the match is
+ending). The computer only answers the army it sees, so this measures how far the rules let a lead
+run, not whether a person with the right counter can turn a match: the counter matrix above is the
+measure of that.

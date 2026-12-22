@@ -59,7 +59,7 @@ export const spawnEvery = (s, d) => d.every + (SPAWN_SLOWDOWN ? Math.floor(s.t /
 export const spawnProgress = (b, d) => Math.min(1, Math.max(0, 1 - Math.max(0, b.spawnT) / (b.spawnLen || d.every)));
 export const unitRadius = (d) => 0.2 * (d.size || 1);
 // how much of the army cap a unit type uses (UNIT_CAP in rules.js)
-export const popOf = (d) => d.pop ?? 1;
+const popOf = (d) => d.pop ?? 1;
 export function armyPop(s, team) {
   let n = 0;
   for (const u of s.units) if (u.team === team) n += popOf(udef(s, u));
@@ -455,7 +455,6 @@ function separate(s) {
 const splashOf = (d) => (d.spread?.shape === 'splash' ? d.spread.radius : 0);
 const isMelee = (d) => d.range <= 0.8 && !splashOf(d);
 
-
 function attack(s, src, d, t) {
   // where the attack came from: a shove pushes along it, a line hit runs along it
   const o = { x: src.x, y: src.y, r: radiusOf(s, src) };
@@ -704,7 +703,7 @@ function pay(p, cost, sign = -1) {
   p.cheese += sign * (cost.cheese || 0);
 }
 
-// what has been put into a building, upgrades included (bounty, food refund, a future sell)
+// what has been put into a building, upgrades included (for its bounty, food refund and sale value)
 function invest(b, cost, sign) {
   for (const k of ['gold', 'cheese']) if (cost[k]) b.invested[k] = (b.invested[k] || 0) + sign * cost[k];
 }

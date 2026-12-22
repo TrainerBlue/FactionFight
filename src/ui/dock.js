@@ -1,4 +1,4 @@
-// The dock under (or beside) the field: an info line and its action buttons.
+// The dock beside the field: an info line and its action buttons.
 // show() may be called every frame; buttons are only touched when what they show changes,
 // because replacing a button under a finger swallows the tap. Whether a click runs is decided
 // by the tap-safety rules in dock-guard.js.
@@ -6,7 +6,7 @@
 import { createDockGuard } from './dock-guard.js';
 
 const RELEASE_AFTER_UP_MS = 500; // a press that ends without a click is forgotten this long after pointerup
-export const HOLD_FOR_DETAILS_MS = 450;
+const HOLD_FOR_DETAILS_MS = 450;
 const HOLD_SLOP = 10; // px a finger may drift during a long press; more is a scroll
 const CHANGED = 'That button changed. Tap again.';
 

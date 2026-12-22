@@ -187,7 +187,8 @@ test('a Clockwork match saved and restored midway plays on exactly the same, and
   assert.deepEqual(JSON.parse(JSON.stringify(copy)), JSON.parse(JSON.stringify(s)));
   const roster = [...Object.keys(U), ...Object.keys(C.buildings)];
   for (let seed = 1; seed <= 40 && !roster.every((k) => used.has(k)); seed++) {
-    const g = newGame({ seed, factions: ['clockwork', 'clockwork'], difficulty: seed % 2 ? 'hard' : 'normal' });
+    // mirror matches on Hard; on Normal against Proving Grounds, whose Medium armor gives the front line a target
+    const g = newGame({ seed, factions: ['clockwork', seed % 2 ? 'clockwork' : 'proving'], difficulty: seed % 2 ? 'hard' : 'normal' });
     while (!g.over && g.t < 1500) {
       stepOpponent(g, 0, TICK); stepOpponent(g, 1, TICK); step(g);
       for (const u of g.units) used.add(u.key);

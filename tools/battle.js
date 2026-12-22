@@ -30,10 +30,10 @@ export function unitPrice(f, key) {
 
 // What an open battle does not show: in a match units arrive a few at a time and towers shoot, which
 // favours those that fight from behind. At even prices, opening with Ranged alone beat every other
-// opening (README, Tuning notes). So front-line units get this factor on HP and damage on top of
-// their even price, and ranged units this one.
-export const MATCH_SHIFT = { melee: 1.15, ranged: 0.9 };
-export const shiftOf = (d) => MATCH_SHIFT[d.role] ?? 1;
+// opening (README, Tuning notes). So these factors go on top of a unit's even price. Siege gets
+// damage only: part of what the type table takes from it (half damage to units, 1 to buildings).
+export const MATCH_SHIFT = { melee: { hp: 1.15, dmg: 1.15 }, ranged: { hp: 0.9, dmg: 0.9 }, siege: { hp: 1, dmg: 1.45 } };
+export const shiftOf = (d) => MATCH_SHIFT[d.role] ?? { hp: 1, dmg: 1 };
 
 // Runs fn with every damage-table multiplier at 1, no armor amounts or magic resist and the match
 // shift divided out, then puts them back: the "type-blind" check that units are worth their price
@@ -44,7 +44,7 @@ export function typeBlind(fn) {
   for (const f of Object.values(FACTIONS)) {
     for (const d of Object.values(f.units)) {
       saved.push([d, d.armorAmt, d.resist, d.hp, d.dmg]);
-      d.hp /= shiftOf(d); d.dmg /= shiftOf(d);
+      d.hp /= shiftOf(d).hp; d.dmg /= shiftOf(d).dmg;
       delete d.armorAmt; delete d.resist;
     }
   }
@@ -74,7 +74,7 @@ function prng(seed) {
 // The units a budget buys for a mix ({ unitKey: share of the budget }). Counts are rounded, and
 // every unit of that type gets its HP scaled by (exact count / rounded count), so rounding does
 // not hand one side free value.
-export function buyArmy(f, mix, budget) {
+function buyArmy(f, mix, budget) {
   const total = Object.values(mix).reduce((a, b) => a + b, 0);
   const out = [];
   for (const [key, share] of Object.entries(mix)) {
