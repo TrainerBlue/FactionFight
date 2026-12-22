@@ -5,3 +5,4 @@ export const ATK = { normal: '#f1f1f1', pierce: '#9be36b', magic: '#c39bff', sie
 export const TEXT = { gold: '#ffd257', white: '#ffffff' };
 export const GOLD = '#ffd257';
 export const RAISE = '#7ff0d0'; // marks, and units brought back to life
+export const CLOUD = '#8fd46a'; // a skunk's cloud

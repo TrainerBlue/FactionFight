@@ -4,7 +4,7 @@ import { TICK, ECON, UNIT_CAP, BURN } from './rules.js';
 import {
   newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford, STATE_VERSION, divides,
   faction, bdef, udef, cellAt, buildingAt, unitRadius, armyPop, roomFor, sell, sellLock, sellValue, isHidden,
-  isUnit, isFixed, legendaryAlive, locked, strikesLeft,
+  isUnit, isFixed, legendaryAlive, locked, strikesLeft, evolved,
 } from './sim/game.js';
 import { stepOpponent } from './sim/opponent.js';
 import { netIncome } from './sim/economy.js';
@@ -14,7 +14,7 @@ import { loadSprites, whenLoaded } from './render/sprites.js';
 import { FACTIONS } from './factions/index.js';
 import { createDock } from './ui/dock.js';
 import { attachFieldInput } from './ui/field-input.js';
-import { costHTML, unitLine, buildingLine, buildingChips, buildSummary, buildingCard, clock, armyLine, armyHTML, towerLine, divisionText } from './ui/describe.js';
+import { costHTML, unitLine, buildingLine, buildingChips, buildSummary, buildingCard, clock, armyLine, armyHTML, towerLine, divisionText, evolvedText } from './ui/describe.js';
 import { armySummary, matchups } from './sim/intel.js';
 
 const $ = (id) => document.getElementById(id);
@@ -87,10 +87,11 @@ function frame(now) {
       acc += dt * speed;
       while (acc >= TICK) {
         stepOpponent(s, 1, TICK);
-        const t0 = s.t;
+        const t0 = s.t, evo0 = s.players.map((p) => evolved(s, p.team)?.atk);
         step(s, TICK);
         acc -= TICK;
         if (t0 <= BURN.start && s.t > BURN.start) toast('Everything burns: buildings and castles now lose health');
+        for (const p of s.players) if (evolved(s, p.team) && evolved(s, p.team).atk !== evo0[p.team]) toast(`${p.team === 0 ? 'Your' : 'Enemy'} animals evolved: new ones ${evolvedText(evolved(s, p.team)).replace('takes', 'take')}`);
         if (s.over) { gameOver(); break; }
       }
     }
@@ -204,7 +205,7 @@ function refreshDock() {
     const e = s.buildings.find((x) => x.id === ui.selected) || s.units.find((x) => x.id === ui.selected);
     if (!e || isHidden(s, 0, e)) { clearSel(); return; } // gone, or an enemy that went out of sight
     if (isUnit(e)) {
-      const note = e.raised ? ' Raised from the dead: gone for good when it dies.' : divides(s, e) ? ` ${divisionText(faction(s, e.team))}` : '';
+      const note = e.raised ? ' Raised from the dead: gone for good when it dies.' : divides(s, e) ? ` ${divisionText(faction(s, e.team))}` : e.evo ? ` Evolved: ${evolvedText(e.evo)}.` : '';
       setDock(`${e.team === 0 ? 'Your' : 'Enemy'} ${unitLine(udef(s, e), FACTIONS[e.from ?? s.players[e.team].faction].units)}${note} Current HP ${Math.ceil(e.hp)}.`, [{ label: 'Close', go: clearSel }]);
       return;
     }

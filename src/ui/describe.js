@@ -2,7 +2,7 @@
 // (faction files and rules), never from anything a person typed.
 
 import { LABEL, counters, ARMOR_TYPES, ATTACK_TYPES, ECON, TOWER, UNIT_CAP } from '../rules.js';
-import { faction, spawnEvery } from '../sim/game.js';
+import { faction, spawnEvery, cloudDamage } from '../sim/game.js';
 import { ATK } from '../render/palette.js';
 import { incomeGain } from '../sim/economy.js';
 
@@ -21,12 +21,13 @@ export function typeChips(d, units = {}) {
 }
 
 /** What a building is for, in the place of the type chips where it trains nothing. */
-const roleWord = (d) => (d.box ? 'Income' : d.strike ? 'Extra Strike' : d.salvage ? 'Better repairs' : d.division ? 'Stronger copies' : '');
+const roleWord = (d) => (d.box ? 'Income' : d.strike ? 'Extra Strike' : d.salvage ? 'Better repairs' : d.division ? 'Stronger copies' : d.evolution ? 'Stronger evolution' : '');
 export function buildingChips(f, key) {
   const d = f.buildings[key];
   return d.unit ? typeChips(f.units[d.unit], f.units) : `<span class="ty">${roleWord(d)}</span>`;
 }
 
+const cloudText = (d) => Math.round(cloudDamage(d) * 10) / 10;
 /** "Strong vs Medium, weak to Magic." from the damage table (rules.js, counters). Siege says what it
  *  does to units and buildings instead, because its damage number alone would mislead. */
 function strongWeak(d) {
@@ -72,6 +73,7 @@ export function abilityText(d, units = {}) {
     if (h.passUnder) say.push('Passes under other units while hidden.');
     if (h.areaSafe) say.push('Splash and line hits miss it while hidden.');
   }
+  if (d.cloud) say.push(`Each hit leaves a cloud on its target for ${d.cloud.lasts}s: ${cloudText(d)} more damage over that time to every enemy within ${d.cloud.radius}. Clouds do not add up.`);
   if (d.raise) say.push(`Marks the enemy it hits: if that one dies within ${d.raise.within}s, it comes back on your side with ${Math.round(d.raise.share * 100)}% of its HP. Then it needs ${d.raise.cooldown}s. Not legendaries.`);
   if (d.detect) say.push(`Reveals hidden enemies within ${d.detect}.`);
   if (d.leap) say.push(`Once per life, leaps up to ${d.leap} onto a ranged unit, caster or siege.`);
@@ -97,6 +99,7 @@ function purpose(f, d) {
   if (d.box) return `Multiplies your income: +${Math.round(ECON.box.first * 100)}% for the first box, a little less for each one after. Needs ${ECON.box.needs} finished unit buildings first.`;
   if (d.strike) return 'Gives you one extra Strike, once per match. It burns out when that Strike is fired. If it is destroyed first, the Strike is lost, but you can build it again.';
   if (d.salvage) return `Your machines repair ${Math.round((f.trait.salvage.share + d.salvage) * 100)}% of a fallen ally's HP from its scrap instead of ${Math.round(f.trait.salvage.share * 100)}%. A second one adds nothing.`;
+  if (d.evolution) return `Your new animals take ${Math.round((f.trait.evolution.share + d.evolution) * 100)}% less damage from the attack type they evolved against instead of ${Math.round(f.trait.evolution.share * 100)}%. A second one adds nothing.`;
   if (d.division) return `When your units split, each copy has ${Math.round((f.trait.division.share + d.division) * 100)}% of the original's HP and damage instead of ${Math.round(f.trait.division.share * 100)}%. A second one adds nothing.`;
   return '';
 }
@@ -111,10 +114,12 @@ export function buildSummary(s, team, key) {
   if (d.box) return `<b>${d.name}</b>: +${Math.round(ECON.box.first * 100)}% income, less for each more. Needs ${ECON.box.needs} finished unit buildings.`;
   if (d.strike) return `<b>${d.name}</b>: one extra Strike, once per match.`;
   if (!u) return `<b>${d.name}</b>: ${purpose(f, d).split('. ')[0]}.`;
-  const fight = u.dmg ? `${u.dmg} damage, range ${u.range}` : u.brood ? `lets out a ${f.units[u.brood.unit].name} every ${u.brood.every} s near enemies` : `lets out ${u.spill.count} ${f.units[u.spill.unit].name}s`;
+  const fight = u.dmg ? `${u.dmg} damage, range ${u.range}${u.cloud ? ', leaves a cloud' : ''}` : u.brood ? `lets out a ${f.units[u.brood.unit].name} every ${u.brood.every} s near enemies` : `lets out ${u.spill.count} ${f.units[u.spill.unit].name}s`;
   return `<b>${u.name}</b>: ${u.hp} HP, ${fight}, ${d.legendary ? `one at a time, ${spawnEvery(s, d)}s to train` : rhythm(s, d)}.`;
 }
 
+/** What a unit born after its side evolved carries (`evo` on the unit). */
+export const evolvedText = (evo) => `takes ${Math.round(evo.share * 100)}% less ${LABEL[evo.atk]} damage`;
 export const divisionText = (f) => (f.trait?.division ? `Splits into two copies on its first death, each with ${Math.round(f.trait.division.share * 100)}% of its HP and damage.` : '');
 const row = (name, value) => `<dt>${name}</dt><dd>${value}</dd>`;
 /** The details card of a building: what it trains, in full, and what it can become. */
@@ -160,7 +165,7 @@ const top = (m) => LABEL[Object.entries(m).sort((a, b) => b[1] - a[1])[0][0]];
 /** One line for the dock when nothing is selected; empty while the enemy has no units out. */
 export function armyLine(sum) {
   if (!sum.units) return '';
-  return `Enemy army: ${sum.units} unit${sum.units === 1 ? '' : 's'}, mostly ${top(sum.attack)} attack and ${top(sum.armor)} armor.`;
+  return `Enemy army: ${sum.units} unit${sum.units === 1 ? '' : 's'}, mostly ${top(sum.attack)} attack and ${top(sum.armor)} armor.${sum.evolved ? ` Their new animals ${evolvedText(sum.evolved).replace('takes', 'take')}.` : ''}`;
 }
 
 /** The full breakdown, and which of your unit types the type table favours against it. */
@@ -174,6 +179,7 @@ export function armyHTML(sum, picks) {
     `Attack: ${shares(sum.attack)}.`,
     `Armor: ${shares(sum.armor)}${sum.flying ? `. Flying: ${pct(sum.flying)}` : ''}.`,
     `Units: ${counts(sum.types)}.`,
+    sum.evolved ? `Evolved: their new animals ${evolvedText(sum.evolved).replace('takes', 'take')}. Another attack type gets past that.` : '',
     training,
     best ? `By attack and armor alone (not HP, damage or cost), your units that hit them hardest: ${best}. That take the least from them: ${tough}.`
       : `None of your unit types can hit this army (by attack and air/ground alone). That take the least from them: ${tough}.`,

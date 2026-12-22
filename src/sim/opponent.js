@@ -39,6 +39,10 @@ const UPGRADE_WAIT = 70; // seconds of income it saves for an upgrade or its leg
 const SIEGE = 1.6;
 // Without this it builds next to no flyers, and a player should meet some. From 1 to 1.2 it wins as often.
 const FLYER = 1.2;
+// What else the matchup does not show: a cloud hurts everything in it, and a leaper is worth more the
+// more of the enemy stands in the back row. Without these it never builds either.
+const CLOUD = 1.3;
+const LEAP = 0.8; // times the share of the enemy army in the back row
 const BUYS_PER_THINK = 4;
 
 export function stepOpponent(s, team, dt) {
@@ -117,7 +121,7 @@ function choices(s, team, L) {
       if (!locked(s, team, key) && L.payback && boxPayback(p, d) <= L.payback) out.push({ key, score: 3, wait: 60 });
     } else if (d.strike) {
       if (L.beacon && strikesLeft(s, team) === 0 && !locked(s, team, key) && mine.length >= 6) out.push({ key, score: 2 });
-    } else if ((d.salvage || d.division) && !has(key) && mine.length >= 8) out.push({ key, score: 2 });
+    } else if ((d.salvage || d.division || d.evolution) && !has(key) && mine.length >= 8) out.push({ key, score: 2 });
   }
   return out;
 }
@@ -153,7 +157,8 @@ function worth(f, d, foes) {
     if (canHitType(hits, !!e.fly)) deals += share * DAMAGE[hits.atk][e.armor] * mitigation(e, hits.atk);
     if (canHitType(e, !!d.fly)) takes += share * DAMAGE[e.atk][d.armor] * mitigation(d, e.atk);
   }
-  return Math.sqrt((deals * (hits.atk === 'siege' ? SIEGE : 1)) / takes) * (d.fly ? FLYER : 1);
+  const backRow = d.leap ? foes.reduce((n, [e, share]) => n + (inBackRow(e) ? share : 0), 0) : 0;
+  return Math.sqrt((deals * (hits.atk === 'siege' ? SIEGE : 1)) / takes) * (d.fly ? FLYER : 1) * (d.cloud ? CLOUD : 1) * (1 + LEAP * backRow);
 }
 
 function freeCells(s, team) {

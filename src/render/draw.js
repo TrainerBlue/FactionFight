@@ -5,7 +5,7 @@
 
 import { FIELD, GRID, CASTLE, CASTLE_POS, TOWER, STRIKE, UPGRADE } from '../rules.js';
 import { bdef, udef, faction, cellCenter, buildingAt, unitRadius, seenUnits, isCloaked, spawnProgress } from '../sim/game.js';
-import { TEAM, TEAM_DARK, ATK, TEXT, GOLD, RAISE } from './palette.js';
+import { TEAM, TEAM_DARK, ATK, TEXT, GOLD, RAISE, CLOUD } from './palette.js';
 import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape, scrapShape } from './procedural.js';
 import { drawSprite, drawField } from './sprites.js';
 import { drawMinimap } from './minimap.js';
@@ -84,6 +84,15 @@ export function draw(ctx, v, s, ui) {
       ctx.stroke();
     }
     if (b.hp < b.max * 0.999) hpBar(ctx, x, y + k * 0.42, k * 0.8, b.hp / b.max, b.team);
+  }
+
+  // clouds (a skunk's attack), fading in and out
+  for (const c of s.clouds || []) {
+    const [x, y] = v.toScreen(c.x, c.y);
+    ctx.globalAlpha = 0.3 * Math.min(1, c.t / 0.5, (c.life - c.t) / 0.2 + 0.3);
+    ctx.fillStyle = CLOUD;
+    ctx.beginPath(); ctx.arc(x, y, c.r * k, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
   }
 
   // scrap on the ground (Salvage), fading over its last seconds

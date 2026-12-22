@@ -64,7 +64,7 @@ test('every building can be built, every upgrade bought, and what each trains ma
       }
       if (!d.unit) break;
       // sent straight at an enemy building in the lane: it must reach and damage it (or open there)
-      s.units = []; s.shots = []; b.spawnT = 0;
+      s.units = []; s.shots = []; s.clouds = []; b.spawnT = 0;
       const wall = { id: s.nextId++, team: 1, key: f.buildOrder[0], cx: 0, cy: 0, x: 4, y: 11, hp: 1e6, max: 1e6, progress: 1, spawnT: 1e6, invested: { gold: 1 } };
       s.buildings = s.buildings.filter((x) => x.castle || x === b || x.team === 0); s.buildings.push(wall);
       step(s);
@@ -139,17 +139,21 @@ test('whole matches, every faction against every other: they end, and nothing im
 // The gold each unit needs, as a multiple of the average of Proving Grounds' tier 1, with the type
 // table and the trait off. Proving Grounds itself: tests/balance.test.js. [lowest, highest]: above 1
 // is what the trait costs. Flyers and hidden units pay for not being hit on top (decided).
-const CUT = { clockwork: [1, 1.35], sporadia: [1.15, 1.6] };
+const CUT = { clockwork: [1, 1.35], sporadia: [1.15, 1.6], animal: [1, 1.35] };
+// Worth more than their price in an open fight, on purpose: at that price no Animal Kingdom plan beat
+// Clockwork's front-line rushes, because its only Magic has to stand in the front row (README, Tuning notes).
+const OWN = { animal: { skunk: [0.6, 1], badger: [0.6, 1] } };
 test('value per gold: with type table and trait off, each faction pays for its trait on every unit, and flyers pay for flying', () => {
   for (const f of REAL) {
-    const [lo, hi] = CUT[f.id] ?? assert.fail(`${f.id}: say here what its trait costs`), { trait } = f;
+    const all = CUT[f.id] ?? assert.fail(`${f.id}: say here what its trait costs`), { trait } = f;
     delete f.trait;
     try {
       typeBlind(() => {
         for (const k of trained(f)) {
-          const u = f.units[k];
+          const u = f.units[k], [lo, hi] = OWN[f.id]?.[k] ?? all;
           if (u.spill || u.brood || ['siege'].includes(u.role) || Object.values(f.buildings).find((b) => b.unit === k).legendary) continue; // not worth its price in an open fight, on purpose
-          const foes = u.fly ? ['archer', 'adept'] : ['soldier', 'archer', 'adept'], by = evasionOf(u);
+          // a cloud is worth more against many small units and less against a few big ones: measured against both
+          const foes = u.fly ? ['archer', 'adept'] : u.cloud ? ['soldier', 'archer', 'adept', 'veteran', 'marksman', 'magus'] : ['soldier', 'archer', 'adept'], by = evasionOf(u);
           const mean = (ratio) => foes.reduce((n, b) => n + matchup({ [k]: 1 }, { [b]: 1 }, { factionA: f.id, factionB: 'proving', ratio, seeds: 2 }).score, 0) / foes.length;
           const low = mean(lo * by * 0.93), high = mean(hi * by);
           assert.ok(low < 0 && high > 0, `${f.id} ${k}: worth its price outside ${lo}x-${hi}x (${low.toFixed(2)}, ${high.toFixed(2)})`);

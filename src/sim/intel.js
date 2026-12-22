@@ -5,7 +5,7 @@
 // in src/ui/describe.js.
 
 import { DAMAGE } from '../rules.js';
-import { faction, udef, bdef, canHitType, mitigation, isHidden, isFixed } from './game.js';
+import { faction, udef, bdef, canHitType, mitigation, isHidden, isFixed, evolved } from './game.js';
 
 export const visible = (s, viewer, e) => !isHidden(s, viewer, e);
 
@@ -31,7 +31,7 @@ export function armySummary(s, viewer) {
     const d = bdef(s, b);
     if (d.unit) trainers.set(d.name, (trainers.get(d.name) || 0) + 1);
   }
-  return { units: units.length, hp, attack, armor, flying, types: byCount(types), trainers: byCount(trainers), list: units };
+  return { units: units.length, hp, attack, armor, flying, types: byCount(types), trainers: byCount(trainers), list: units, evolved: evolved(s, enemy) };
 }
 
 // Armor matchup of each of `team`'s unit types against the enemy army in `sum`: the damage table

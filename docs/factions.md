@@ -122,11 +122,10 @@ for +40% stats) as long as it still passes. Traits that break this on purpose ar
 somewhere else, and we write down where. `node tools/calibrate.mjs` suggests HP and damage that
 make each unit worth its price.
 
-## The three v1 factions (themes and traits decided; names are working names)
+## The three v1 factions (names are working names)
 
-Five factions are planned; these three come first. The questions each trait still needs answered are in
-[`open-questions.md`](open-questions.md), section B. Clockwork and Sporadia are built; Animal Kingdom is
-not.
+Five factions are planned; these three come first, and all three are built. What is still open is in
+[`open-questions.md`](open-questions.md), section B.
 
 ### Sporadia (fungal colony): built, `src/factions/sporadia.js`
 - **Trait, Division:** its units die twice. On its first death a unit splits into two much
@@ -178,34 +177,45 @@ not.
 Why the scrap is shared and worth 40%: taken whole by the first scratched unit, or worth 25%, it made
 no difference to who won. How strong it is now: README, Tuning notes (Clockwork).
 
-### Animal Kingdom
-- **Theme (decided):** the balanced faction: mammals and birds, with predators in the middle, birds as
-  flyers and megafauna as the heavy units. More options than the other factions, each weaker than a
-  specialist's. No insects, reptiles or amphibians: those are ideas for factions of their own.
-- **Roles (decided):** rhino (heavy front line), porcupine (Ranged), skunk (Caster), hawk (Flyer), gorilla
-  throwing boulders (Siege), mammoth (legendary).
-- **The skunk** is a melee caster: bulkier than other casters, and it deals damage over time in an area.
-  It gives up a caster's safe distance for that. Needs a new mechanic (a lingering cloud).
-- **Roster (decided; upgrade names are working names):** Tapir > Rhino; Porcupine > Crested Porcupine;
-  Skunk > Stink Badger; Hawk > Eagle > Teratorn (tier 3, an extinct giant bird); Gorilla (no upgrade for
-  now); Panther (unique); Mammoth (legendary). Upgrades follow real lines of descent.
-- **Unique unit, the Panther (decided):** leaps onto the back row once (`leap`, `hunt: 'backrow'`). Its
-  Normal attack is strong against the Medium armor of Ranged units, so it is an answer to mass Ranged,
-  next to a Heavy front line, which Pierce does little to.
-- **The skunk's cloud (decided):** lasts 3 s; several clouds on one unit do not add up.
-- **Trait, Evolution:** once a minute it looks at which attack type has killed the most of its units;
-  newly trained units take less damage from that type, up to about 15%. The answer is to switch
-  damage types.
-- **Support building (decided):** raises Evolution's limit from 15% to 20%. No armor type changed.
+### Animal Kingdom: built, `src/factions/animal-kingdom.js`
+- **Theme (decided):** the balanced faction: mammals and birds. More options than the other factions,
+  each weaker than a specialist's. No insects, reptiles or amphibians: those are ideas for factions of
+  their own. No armor type changed. Upgrades follow real lines of descent; the names are working names.
+- **Trait, Evolution** (the idea is decided, the details are mine): every 60 s the faction looks at
+  which attack type killed the most of its units since the last look. Animals trained from then on
+  take 15% less damage from that type, for life; those already out stay as they were. A minute in
+  which nothing died changes nothing; what a Strike killed is not counted; a tie goes to the type
+  listed first (Normal, Pierce, Magic, Siege, Chaos). The enemy is told what the animals evolved
+  against (a message, and a line in the army summary), because the answer is to switch damage types.
+- **The Skunk** (decided: a melee caster, bulkier than other casters, damage over time in an area; the
+  cloud lasts 3 s and clouds do not add up). Each of its hits also leaves a cloud on its target's
+  spot, which over 3 s deals one and a half times the hit to every enemy within 0.5 cells, in the air
+  too. A unit in several clouds takes the strongest only. It has two and a half times a caster's HP
+  for its price and about half the damage, and it has to walk up to the enemy to do anything.
+  **The hit is my addition:** with a cloud alone, five Skunks did the damage of one to a single big
+  unit (clouds do not add up), and Animal Kingdom has no other Magic against Heavy armor. It is also
+  **priced above an open fight** (README, Tuning notes): at a fair price there, no Animal plan beat
+  Clockwork's front-line rushes.
+- **Unique unit, the Panther** (decided): leaps onto the back row once (`leap`, `hunt: 'backrow'`).
+  Its Normal attack is strong against the Medium armor of Ranged units, so it is an answer to mass
+  Ranged, next to a Heavy front line, which Pierce does little to.
+- **Watering Hole** (support, decided): raises Evolution from 15% to 20% for animals trained while it
+  stands. A second one adds nothing.
 
-### Measured for the trait still to build
-
-40 Hard-vs-Hard matches of Proving Grounds with no trait switched on, taken before the balance
-of 22 December 2026. A guide to size only; measure again when the faction is built.
-
-| Question | Result |
+| Role | Building → unit (upgrades after the arrow) |
 |---|---|
-| What kills units? (Evolution) | Pierce 51%, Magic 18%, Normal 10%, Siege 7%, Chaos 7%, the Strike 8% |
+| Front line | Tapir Wallow: Tapir → Rhino Plain: Rhino |
+| Ranged | Quill Den: Porcupine → Crest Den: Crested Porcupine |
+| Caster | Skunk Burrow: Skunk → Badger Sett: Stink Badger (a wider cloud) |
+| Flyer | Hawk Roost: Hawk → Eagle Eyrie: Eagle → Teratorn Crag: Teratorn (an extinct giant bird; its tier 3) |
+| Siege | Gorilla Grove: Gorilla, throwing boulders (no upgrade for now) |
+| Unique | Panther Lair: Panther |
+| Legendary | Tusk Steppe: The Mammoth |
+| Other | Watering Hole, Treasure Box, Strike Beacon |
+
+What kills units, for a sense of what Evolution will pick (40 Hard-vs-Hard matches of Proving Grounds,
+taken before the balance of 22 December 2026): Pierce 51%, Magic 18%, Normal 10%, Siege 7%, Chaos 7%,
+the Strike 8%. How strong the trait is: README, Tuning notes (Animal Kingdom).
 
 ## Mechanics: general, with settings (decided)
 
@@ -231,6 +241,8 @@ Salvage; no unit in the game uses the others yet:
 | `spill: { unit, count }` | **On death, units come out** where it fell, whoever or whatever killed it. Together they may count no more toward the army cap than it did |
 | `selfDestruct` | **Its attack is itself:** at its target it goes off with its own splash, if any, and dies. The enemy gets no bounty for that |
 | faction `trait.division: { share }`, building `division` | **Splitting.** On its first death a unit becomes two copies with `share` of its HP and damage, half its bounty and half its count toward the cap. Not legendaries or raised units; a finished support building with `division` adds to the share |
+| `cloud: { radius, lasts, share }` | **A lingering cloud.** Each attack also leaves a cloud on its target's spot for `lasts` seconds, which over that time deals `share` times the unit's damage to every enemy within `radius` that the unit may hit. In several clouds a unit takes the strongest only. The cloud outlives the unit |
+| faction `trait.evolution: { share, every }`, building `evolution` | **Evolution** (Animal Kingdom, above): units trained after each look take `share` less damage from one attack type; a finished support building with `evolution` adds to the share |
 | `raise: { within, share, cooldown }` | **Raising.** Its shot marks the unit it hits (dashed ring). If that one dies within `within` seconds it comes back on the raiser's side with `share` of its HP, then the raiser waits `cooldown` seconds |
 | faction `trait.salvage: { share, reach, lasts }`, building `salvage` | **Scrap** that repairs nearby allies (Clockwork, above); a finished support building with `salvage` adds to the share |
 

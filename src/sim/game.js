@@ -4,7 +4,7 @@
 
 import {
   FIELD, GRID, GRID_Y, CASTLE_POS, TOWER, TOWER_POS, BURN, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE, SELL, ARMOR_PER_POINT, BACK_ROW_RANGE, HIDE, DASH,
-  SPAWN_SLOWDOWN, SPLASH,
+  SPAWN_SLOWDOWN, SPLASH, ATTACK_TYPES,
 } from '../rules.js';
 import { FACTIONS } from '../factions/index.js';
 import { netIncome, grossIncome, incomeGain } from './economy.js';
@@ -24,7 +24,7 @@ export function newGame({ seed = Date.now() % 2147483647, factions = ['proving',
       baseIncome: ECON.startIncome, boxes: 0, strikes: STRIKE.charges,
       incomeT: ECON.incomeInterval, built: 0, kills: 0, spawned: 0, lastIncome: 0,
     })),
-    buildings: [], units: [], shots: [], scrap: [], fx: [], ai: {},
+    buildings: [], units: [], shots: [], scrap: [], clouds: [], fx: [], ai: {},
   };
   for (const team of [0, 1]) {
     const p = CASTLE_POS[team];
@@ -154,6 +154,7 @@ export function step(s, dt = TICK) {
   for (const f of after) f();
   separate(s);
   stepShots(s, dt, idx);
+  stepClouds(s, dt);
 
   // deaths
   for (const u of s.units) if (u.hp <= 0) onDeath(s, u);
@@ -163,6 +164,7 @@ export function step(s, dt = TICK) {
   s.units = s.units.filter((u) => u.hp > 0);
   s.buildings = s.buildings.filter((b) => b.hp > 0);
   salvage(s, dt);
+  evolve(s, dt);
 
   for (const f of s.fx) f.t += dt;
   s.fx = s.fx.filter((f) => f.t < f.life);
@@ -249,6 +251,8 @@ function spawnUnit(s, b, key, idx) {
     hp: d.hp, cd: rng(s) * 0.5, target: 0, think: rng(s) * AI_RANGES.think,
   };
   if (d.hide) u.concealed = true;
+  const evo = evolved(s, b.team);
+  if (evo) u.evo = evo; // born with it, keeps it for life
   s.units.push(u);
   idx.set(u.id, u); // so a unit that picks it as a target this step finds it
   s.players[b.team].spawned++;
@@ -488,6 +492,7 @@ const isMelee = (d) => d.range <= 0.8 && !splashOf(d);
 function attack(s, src, d, t) {
   // where the attack came from: a shove pushes along it, a line hit runs along it
   const o = { x: src.x, y: src.y, r: radiusOf(s, src) };
+  if (d.cloud) (s.clouds ??= []).push({ x: t.x, y: t.y, r: d.cloud.radius, team: src.team, atk: d.atk, dps: cloudDamage(d) / d.cloud.lasts, t: d.cloud.lasts, life: d.cloud.lasts, ground: d.ground ?? true, air: d.air ?? false });
   if (isMelee(d)) {
     strikeTarget(s, src.team, d, t, d.dmg, o);
     return;
@@ -625,8 +630,9 @@ function chainHit(s, team, d, t, dmg) {
 }
 
 function hit(s, team, d, t, dmg) {
-  const mult = DAMAGE[d.atk]?.[armorOf(s, t)] ?? 1;
-  t.hp -= dmg * mult * mitigation(defOf(s, t), d.atk);
+  const mult = DAMAGE[d.atk]?.[armorOf(s, t)] ?? 1, evo = t.evo?.atk === d.atk ? 1 - t.evo.share : 1;
+  t.hp -= dmg * mult * mitigation(defOf(s, t), d.atk) * evo;
+  t.lastAtk = d.atk;
   if (t.cx !== undefined) t.hitAt = s.t; // a building under attack cannot be sold for a while
   if (t.hp <= 0 && !t.killedBy) { t.killedBy = team + 1; t.diedAt = s.t; }
 }
@@ -643,6 +649,7 @@ function onDeath(s, e) {
     loseBuilding(s, e);
   } else {
     bounty = udef(s, e).bounty || 0;
+    countDeath(s, e);
     if (divides(s, e)) { divide(s, e); bounty = 0; } // paid as the copies die
     else { spill(s, e); leaveScrap(s, e); raise(s, e); }
   }
@@ -716,6 +723,59 @@ function raise(s, e) {
   s.fx.push({ kind: 'raise', x: e.x, y: e.y, t: 0, life: 0.7 });
 }
 
+// ---------- clouds (`cloud`: { radius, lasts, share }) ----------
+// Each attack of a unit with `cloud` also leaves a cloud on its target's spot for `lasts` seconds. Over
+// that time it deals `share` times the unit's damage to every enemy within `radius` that the unit may hit.
+// Clouds do not add up: whatever stands in several takes the strongest one only. So many such units on
+// one big enemy add their hits, but not their clouds.
+export const cloudDamage = (d) => d.dmg * d.cloud.share;
+function stepClouds(s, dt) {
+  if (!s.clouds?.length) return;
+  for (const team of [0, 1]) {
+    const mine = s.clouds.filter((c) => c.team === team);
+    if (!mine.length) continue;
+    for (const e of [...s.units, ...s.buildings]) {
+      if (e.team === team || e.hp <= 0 || areaSafe(s, team, e)) continue;
+      const fly = isFlying(s, e);
+      let best = null;
+      for (const c of mine) {
+        if (fly ? !c.air : !c.ground) continue;
+        if (edgeDist(s, c, e) <= c.r && (!best || c.dps > best.dps)) best = c;
+      }
+      if (best) hit(s, team, best, e, best.dps * dt);
+    }
+  }
+  for (const c of s.clouds) c.t -= dt;
+  s.clouds = s.clouds.filter((c) => c.t > 1e-9);
+}
+
+// ---------- Evolution (faction trait: { share, every }) ----------
+// Every `every` seconds a faction with this trait looks at which attack type killed the most of its
+// units since the last look. Units trained from then on take `share` less damage from that type, for
+// life. Nothing died: it stays as it is. Not counted: what a Strike killed, and units from elsewhere.
+const evoOf = (s, team) => faction(s, team).trait?.evolution;
+const evoState = (s, team) => (s.players[team].evo ??= { next: evoOf(s, team).every, deaths: {}, atk: null });
+// what a team's newly trained units resist now: { atk, share }, or null
+export const evolved = (s, team) => (evoOf(s, team) && s.players[team].evo?.atk ? { atk: s.players[team].evo.atk, share: traitShare(s, team, 'evolution') } : null);
+function countDeath(s, e) {
+  if (!evoOf(s, e.team) || e.from || e.struck || !e.lastAtk) return;
+  const { deaths } = evoState(s, e.team);
+  deaths[e.lastAtk] = (deaths[e.lastAtk] || 0) + 1;
+}
+function evolve(s, dt) {
+  for (const p of s.players) {
+    if (!evoOf(s, p.team)) continue;
+    const e = evoState(s, p.team);
+    e.next -= dt;
+    if (e.next > 1e-9) continue;
+    e.next += evoOf(s, p.team).every;
+    let top = null;
+    for (const a of ATTACK_TYPES) if ((e.deaths[a] || 0) > (e.deaths[top] || 0)) top = a;
+    e.deaths = {};
+    if (top) e.atk = top;
+  }
+}
+
 // ---------- Salvage (faction trait: { share, reach, lasts }) ----------
 // A ground unit of a faction with this trait leaves scrap where it is killed, for `lasts` seconds.
 // It is worth `share` of the dead unit's full HP. Every REPAIR_EVERY seconds the nearest wounded
@@ -728,7 +788,7 @@ function leaveScrap(s, e) {
   const t = salvageOf(s, e.team);
   if (t && !e.gone && !udef(s, e).fly) s.scrap.push({ team: e.team, x: e.x, y: e.y, hp: fullHp(s, e), t: t.lasts, next: 0 });
 }
-// the share of a trait (`salvage` or `division`). A finished support building with a field of that
+// the share of a trait (`salvage`, `division` or `evolution`). A finished support building with a field of that
 // name adds to it; more than one does not add more
 export function traitShare(s, team, trait) {
   let extra = 0;

@@ -9,7 +9,7 @@ Every image and sound the game uses. Images marked *placeholder* are generated s
 | Kind | final | placeholder | needed | total |
 |---|---:|---:|---:|---:|
 | castle | 0 | 1 | 0 | 1 |
-| building | 0 | 42 | 0 | 42 |
+| building | 0 | 57 | 0 | 57 |
 | ruins | 0 | 1 | 0 | 1 |
 | terrain | 0 | 1 | 0 | 1 |
 | projectile | 0 | 5 | 0 | 5 |
@@ -19,8 +19,8 @@ Every image and sound the game uses. Images marked *placeholder* are generated s
 | logo | 0 | 1 | 0 | 1 |
 | appIcon | 0 | 1 | 0 | 1 |
 | sound | 0 | 0 | 20 | 20 |
-| unit | 0 | 34 | 0 | 34 |
-| **all** | **0** | **94** | **20** | **114** |
+| unit | 0 | 46 | 0 | 46 |
+| **all** | **0** | **121** | **20** | **141** |
 
 Sounds are listed so they can be made, but the game does not play sound yet.
 
@@ -159,6 +159,33 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | building/sporadia/box (Treasure Box) | placeholder | `assets/building/sporadia/box.png` | 192 x 192 | `assets/building/sporadia/box.team.png` |
 | building/sporadia/beacon (Strike Beacon) | placeholder | `assets/building/sporadia/beacon.png` | 192 x 192 | `assets/building/sporadia/beacon.team.png` |
 | building/sporadia/eldergrove (Elder Grove) | placeholder | `assets/building/sporadia/eldergrove.png` | 192 x 192 | `assets/building/sporadia/eldergrove.team.png` |
+| unit/animal/tapir (Tapir) | placeholder | `assets/unit/animal/tapir.png` | 512 x 128 | `assets/unit/animal/tapir.team.png` |
+| unit/animal/rhino (Rhino) | placeholder | `assets/unit/animal/rhino.png` | 512 x 128 | `assets/unit/animal/rhino.team.png` |
+| unit/animal/porcupine (Porcupine) | placeholder | `assets/unit/animal/porcupine.png` | 512 x 128 | `assets/unit/animal/porcupine.team.png` |
+| unit/animal/crested (Crested Porcupine) | placeholder | `assets/unit/animal/crested.png` | 512 x 128 | `assets/unit/animal/crested.team.png` |
+| unit/animal/skunk (Skunk) | placeholder | `assets/unit/animal/skunk.png` | 512 x 128 | `assets/unit/animal/skunk.team.png` |
+| unit/animal/badger (Stink Badger) | placeholder | `assets/unit/animal/badger.png` | 512 x 128 | `assets/unit/animal/badger.team.png` |
+| unit/animal/hawk (Hawk) | placeholder | `assets/unit/animal/hawk.png` | 512 x 128 | `assets/unit/animal/hawk.team.png` |
+| unit/animal/eagle (Eagle) | placeholder | `assets/unit/animal/eagle.png` | 512 x 128 | `assets/unit/animal/eagle.team.png` |
+| unit/animal/teratorn (Teratorn) | placeholder | `assets/unit/animal/teratorn.png` | 512 x 128 | `assets/unit/animal/teratorn.team.png` |
+| unit/animal/gorilla (Gorilla) | placeholder | `assets/unit/animal/gorilla.png` | 512 x 128 | `assets/unit/animal/gorilla.team.png` |
+| unit/animal/panther (Panther) | placeholder | `assets/unit/animal/panther.png` | 512 x 128 | `assets/unit/animal/panther.team.png` |
+| unit/animal/mammoth (The Mammoth) | placeholder | `assets/unit/animal/mammoth.png` | 512 x 128 | `assets/unit/animal/mammoth.team.png` |
+| building/animal/wallow (Tapir Wallow) | placeholder | `assets/building/animal/wallow.png` | 192 x 192 | `assets/building/animal/wallow.team.png` |
+| building/animal/rhinoplain (Rhino Plain) | placeholder | `assets/building/animal/rhinoplain.png` | 192 x 192 | `assets/building/animal/rhinoplain.team.png` |
+| building/animal/quillden (Quill Den) | placeholder | `assets/building/animal/quillden.png` | 192 x 192 | `assets/building/animal/quillden.team.png` |
+| building/animal/crestden (Crest Den) | placeholder | `assets/building/animal/crestden.png` | 192 x 192 | `assets/building/animal/crestden.team.png` |
+| building/animal/burrow (Skunk Burrow) | placeholder | `assets/building/animal/burrow.png` | 192 x 192 | `assets/building/animal/burrow.team.png` |
+| building/animal/sett (Badger Sett) | placeholder | `assets/building/animal/sett.png` | 192 x 192 | `assets/building/animal/sett.team.png` |
+| building/animal/roost (Hawk Roost) | placeholder | `assets/building/animal/roost.png` | 192 x 192 | `assets/building/animal/roost.team.png` |
+| building/animal/eyrie (Eagle Eyrie) | placeholder | `assets/building/animal/eyrie.png` | 192 x 192 | `assets/building/animal/eyrie.team.png` |
+| building/animal/crag (Teratorn Crag) | placeholder | `assets/building/animal/crag.png` | 192 x 192 | `assets/building/animal/crag.team.png` |
+| building/animal/grove (Gorilla Grove) | placeholder | `assets/building/animal/grove.png` | 192 x 192 | `assets/building/animal/grove.team.png` |
+| building/animal/lair (Panther Lair) | placeholder | `assets/building/animal/lair.png` | 192 x 192 | `assets/building/animal/lair.team.png` |
+| building/animal/hole (Watering Hole) | placeholder | `assets/building/animal/hole.png` | 192 x 192 | `assets/building/animal/hole.team.png` |
+| building/animal/box (Treasure Box) | placeholder | `assets/building/animal/box.png` | 192 x 192 | `assets/building/animal/box.team.png` |
+| building/animal/beacon (Strike Beacon) | placeholder | `assets/building/animal/beacon.png` | 192 x 192 | `assets/building/animal/beacon.team.png` |
+| building/animal/steppe (Tusk Steppe) | placeholder | `assets/building/animal/steppe.png` | 192 x 192 | `assets/building/animal/steppe.team.png` |
 | unit/proving/soldier (Soldier) | placeholder | `assets/unit/proving/soldier.png` | 512 x 128 | `assets/unit/proving/soldier.team.png` |
 | unit/proving/veteran (Veteran) | placeholder | `assets/unit/proving/veteran.png` | 512 x 128 | `assets/unit/proving/veteran.team.png` |
 | unit/proving/archer (Archer) | placeholder | `assets/unit/proving/archer.png` | 512 x 128 | `assets/unit/proving/archer.team.png` |
@@ -559,6 +586,114 @@ Match music loop, building tension, 2–3 min. MP3 or OGG, mono, 44.1 kHz; effec
 ### building/sporadia/eldergrove — Elder Grove
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Ring of ancient giant mushrooms with golden gills; legendary, should look special. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/animal/tapir — Tapir
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Stocky tapir with a short trunk-like snout, head lowered to charge. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/animal/rhino — Rhino
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Massive rhinoceros with a thick plated hide and a long horn, charging. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/animal/porcupine — Porcupine
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Small porcupine flinging quills from its raised back. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/animal/crested — Crested Porcupine
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Large porcupine with a tall crest of long black-and-white quills fanned out. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/animal/skunk — Skunk
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Striped skunk with its tail raised, a green cloud drifting from it. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/animal/badger — Stink Badger
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Heavy-set stink badger with a white stripe and a thick green cloud around it. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/animal/hawk — Hawk
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Hawk in a dive with spread wings and talons out; reads clearly as airborne. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/animal/eagle — Eagle
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Large eagle with a white head and broad wings, talons forward; reads clearly as airborne. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/animal/teratorn — Teratorn
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Enormous prehistoric condor-like bird with a huge wingspan and a hooked beak; reads clearly as airborne. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/animal/gorilla — Gorilla
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Gorilla standing upright, hurling a boulder overhead. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/animal/panther — Panther
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Sleek black panther in mid-leap, claws out. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/animal/mammoth — The Mammoth
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Legendary woolly mammoth with long curved tusks and shaggy fur; clearly the biggest unit. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/animal/wallow — Tapir Wallow
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Muddy forest wallow with ferns and a trampled path. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/animal/rhinoplain — Rhino Plain
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Upgraded wallow: a fenced patch of dry grass with a scratching post and horn marks. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/animal/quillden — Quill Den
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Burrow under tree roots with loose quills stuck in the bark. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/animal/crestden — Crest Den
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Upgraded quill den: a rocky den ringed with tall black-and-white quills. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/animal/burrow — Skunk Burrow
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Earth burrow under a log with a faint green haze at the entrance. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/animal/sett — Badger Sett
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Upgraded burrow: a mound with several tunnel mouths, green haze hanging over it. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/animal/roost — Hawk Roost
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Dead tree with perches and a nest of sticks. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/animal/eyrie — Eagle Eyrie
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Upgraded roost: a rock pillar with a huge nest on top. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/animal/crag — Teratorn Crag
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Upgraded eyrie: a towering crag with giant bones in the nest and golden light on its peak. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/animal/grove — Gorilla Grove
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Jungle clearing with a pile of boulders and broken branches. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/animal/lair — Panther Lair
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Dark cave mouth under a rock ledge with claw marks. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/animal/hole — Watering Hole
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Small pond with reeds, footprints of many animals around it. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/animal/box — Treasure Box
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Treasure box: an ornate chest overflowing with gold coins, on a small plinth. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/animal/beacon — Strike Beacon
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Tall totem of carved animal heads with a glowing stone on top, ready to call a strike from the sky. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/animal/steppe — Tusk Steppe
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Subject: Snowy patch of steppe ringed with giant tusks; legendary, should look special. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
 ### unit/proving/soldier — Soldier
 

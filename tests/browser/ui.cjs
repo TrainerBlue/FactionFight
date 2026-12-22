@@ -232,6 +232,39 @@ async function run(engine, url) {
     await bad.ctx.close();
   });
 
+  await check('Animal Kingdom: its build buttons fit; a match with a cloud and an evolved animal comes back, the card says what it resists, and the minute announces it', async () => {
+    const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
+    let data;
+    for (const viewport of [{ width: 568, height: 320 }, { width: 844, height: 390 }]) {
+      const { ctx, p } = await open({ viewport }, hot, ['animal', 'clockwork']);
+      assert.match(await p.textContent('#factionNote'), /Once a minute they evolve/);
+      await p.click('#ovButtons button'); await wait(p, 200);
+      await p.mouse.click(...(await cellXY(p, 3, 1))); await wait(p, 150);
+      assert.equal((await dock(p)).length, 10);
+      const cut = await p.$$eval('#actions .act', (bs) => bs.filter((b) => { const r = b.getBoundingClientRect(); return b.scrollHeight > b.clientHeight || [...b.querySelectorAll('span,i')].some((x) => { const q = x.getBoundingClientRect(); return q.right > r.right || q.left < r.left; }); }).map((b) => b.textContent));
+      assert.deepEqual(cut, [], `text cut off at ${viewport.width}`);
+      data = await p.evaluate(() => window.__snapshot());
+      await ctx.close();
+    }
+    const unit = { team: 0, cd: 9, target: 0, think: 9, id: 9001, key: 'tapir', x: 4, y: 13, hp: 150, evo: { atk: 'pierce', share: 0.15 } };
+    const cloud = { x: 4, y: 11, r: 0.7, team: 0, atk: 'magic', dps: 10, t: 2.5, life: 3, ground: true, air: true };
+    const players = data.s.players.map((q, i) => (i ? q : { ...q, evo: { next: 0.6, deaths: { magic: 2, pierce: 1 }, atk: 'pierce' } }));
+    const d = { ...data, s: { ...data.s, units: [unit], clouds: [cloud], players } };
+    const { ctx, p } = await open({}, { fn: (x) => { window.claude = { hot: { data: x } }; }, arg: d });
+    assert.match(await p.textContent('#ovText'), /^Paused/);
+    await p.click('#ovButtons button'); await wait(p, 100);
+    const at = await p.evaluate(async (u) => {
+      const { createCamera } = await import('./src/render/view.js');
+      const r = document.getElementById('stage').getBoundingClientRect(), cam = createCamera(); cam.resize(r.width, r.height);
+      const [x, y] = cam.toScreen(u.x, u.y - 0.1); return [r.x + x, r.y + y];
+    }, unit);
+    await p.mouse.click(...at); await wait(p, 100);
+    assert.match(await info(p), /^Your Tapir .*Evolved: takes 15% less Pierce damage\./);
+    await p.waitForFunction(() => /Your animals evolved: new ones take 15% less Magic damage/.test(document.body.textContent), null, { timeout: 5000 });
+    assert.deepEqual(p.errs, []);
+    await ctx.close();
+  });
+
   await check('tapping a tower shows its card; minute 8 announces the burning and marks the clock', async () => {
     const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
     const { ctx, p } = await open({}, hot);

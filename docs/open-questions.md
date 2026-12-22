@@ -19,8 +19,8 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 
 ### B. Factions (details in docs/factions.md)
 
-1. **Animal Kingdom** (next): everything asked is decided (docs/factions.md); stats, prices and the
-   upgrade names are still mine to propose when it is built.
+1. **Animal Kingdom** is built. Mine to review: the details of Evolution (C21), the Skunk's numbers
+   (C22), and every name, price and stat in `src/factions/animal-kingdom.js`.
 2. **Tide hunters** (faction 4): the final name.
 3. **Faction 5:** on hold. Your ideas: insects; reptiles up to dinosaurs. Two older ideas are in
    docs/factions.md.
@@ -71,6 +71,21 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     neither splits nor gets up; a raised unit does not split.
 20. **Sporadia against Sporadia on Normal lasts 12.6 minutes** (median), over the 8 to 12 you asked for.
     Fine?
+21. **Evolution's details** (you decided the idea; these are mine): it counts the last minute only, not
+    the whole match; the full 15% at once, not growing; only units trained afterwards, for life; a minute
+    without deaths changes nothing; a Strike's kills are not counted; the enemy is told what the animals
+    evolved against. Every unit's HP and damage is 5% lower to pay for it.
+22. **The Skunk hits as well as leaving its cloud** (my addition to what you decided). Because clouds do
+    not add up, Skunks with a cloud alone did almost nothing to one big unit, and Animal Kingdom has no
+    other Magic: no plan of its beat Clockwork's front-line rushes. Now: 700 HP for 200 gold (an Adept has
+    276 for 190), a Magic hit of 11 every 1.5 s, and each hit leaves a cloud that deals 16.5 more over 3 s
+    to every enemy within 0.5 cells, flyers and buildings too. **It is worth more than its price in an
+    open fight** (the one unit that is, on purpose): priced fairly there, Animal Kingdom still lost those
+    rushes every time. Alternatives I measured: Heavy or Medium armor for it, or a reach of 1 cell, did
+    not help; a reach of 1.4 half helped; a plain ranged caster fixes it but is not what you asked for.
+23. **Animal Kingdom's other numbers and names:** building names, the Watering Hole (150 gold), the Teratorn
+    (1040 gold on top of 780, takes 17 of the 50 army cap), the Panther (240 gold, 405 HP, leaps 3 cells).
+    The computer builds Skunks and Panthers only because I told it a cloud and a leap are worth extra.
 
 ### D. Phones and platforms
 
@@ -156,7 +171,7 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 - Mechanics are general, with settings; factions give them their own name and look.
 
 **Factions** (details in docs/factions.md)
-- 5 planned, 3 first: Clockwork (built), Sporadia (built) and Animal Kingdom (next). Shared roles, tweaked per
+- 5 planned, 3 first: Clockwork, Sporadia and Animal Kingdom (all built). Shared roles, tweaked per
   faction, plus a trait and a unique unit. A faction may change the armor type of at most 2 roles.
 - To start with, 10 buildings to place, 5 upgrades and 12 unit types each.
 - **Clockwork:** Salvage (repair from fallen allies within 1 cell, so it fights in a tight group) and

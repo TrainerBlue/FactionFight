@@ -5,7 +5,7 @@
 //                                               any plan unbeatable, and does each side have one that wins?
 //   node tools/openings.mjs rush [faction]      upgrading at once, against plans that might answer it
 //   node tools/openings.mjs check               the balance definition (docs/factions.md), all pairs: fails if
-//                                               a plan or a rush goes unbeaten (about 9 minutes; -v: the answers)
+//                                               a plan or a rush goes unbeaten (about 15 minutes; -v: the answers)
 //   node tools/openings.mjs hard|normal|easy    that level against the openings, all faction pairs
 // An opening is "first buildings/then this over and over": L front line, R ranged, C caster,
 // F flyer, S siege, H the unique unit, U upgrade the oldest building that can be. A small letter
@@ -22,17 +22,19 @@ const OPENINGS = {
   proving: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'LRC/LRCSU', 'LLR/LRU'],
   sporadia: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLRC/LRCU'],
   clockwork: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLRC/LRCU'],
+  animal: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLRC/LRCU'],
 };
 // upgrades as fast as the gold allows, then a normal army; and plans to punish that with
-const RUSH = { proving: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC'], clockwork: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Lll/LRC'], sporadia: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Ccc/LRC'] };
+const RUSH = { proving: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC'], clockwork: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Lll/LRC'], sporadia: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Ccc/LRC'], animal: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Fff/LRC'] };
 // one unit building and nothing else, where that could be a plan of its own
-const MASS = { clockwork: ['HHH/H', 'HHR/HR'] };
+const MASS = { clockwork: ['HHH/H', 'HHR/HR'], animal: ['HHH/H', 'HHL/HL'] };
 const ANSWERS = ['RRR/RU', 'CR/CRC', 'CR/URC', 'SS/LRC', 'SLS/LRC', 'LS/LRS', 'RRC/RU', 'RCR/RCR', 'RC/RRC', 'Cc/LRC', 'Rr/RRL', 'RrRRR/RRR', 'CCL/LRC', 'LSC/SCL'];
 const AGAINST_LEVEL = ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'S/LRS', 'LSR/LRCS', 'LLRC/LRCU', 'RRL/RC', 'RRB/RUC', 'LLRB/LRCSU', 'LLR/LRU'];
 const KEYS = {
   proving: { L: 'barracks', R: 'range', C: 'sanctum', F: 'aerie', S: 'workshop', B: 'box' },
   sporadia: { L: 'capbed', R: 'sporepatch', C: 'moldpool', F: 'gillloft', S: 'burstpit', B: 'box', H: 'gravegarden' },
   clockwork: { L: 'foundry', R: 'rivetshop', C: 'coillab', F: 'gyrohangar', S: 'mortarpit', B: 'box', H: 'horseyard' },
+  animal: { L: 'wallow', R: 'quillden', C: 'burrow', F: 'roost', S: 'grove', B: 'box', H: 'lair' },
 };
 const byCentre = (n, from) => [...Array(n).keys()].sort((a, b) => Math.abs(a - from) - Math.abs(b - from));
 

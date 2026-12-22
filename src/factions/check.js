@@ -21,6 +21,7 @@ const UNIT = {
   hide: (v) => shaped(v, { reveal: oneOf('attack', 'surface'), passUnder: bool, areaSafe: bool }, ['reveal']),
   hunt: oneOf('backrow', 'backrow-only', 'buildings'), pick: oneOf('nearest', 'farthest', 'weakest'),
   minRange: pos, detect: pos, leap: pos,
+  cloud: (v) => shaped(v, { radius: pos, lasts: pos, share: pos }),
   brood: (v) => shaped(v, { unit: str, every: pos, within: pos }), standoff: pos,
   selfDestruct: bool, spill: (v) => shaped(v, { unit: str, count: (n) => Number.isInteger(n) && n >= 1 }),
   raise: (v) => shaped(v, { within: pos, share: num(0.01, 1), cooldown: num(0) }),
@@ -41,11 +42,11 @@ const BUILDING = {
   cost: (v) => !!v && typeof v === 'object' && Object.entries(v).every(([k, x]) => ['gold', 'cheese'].includes(k) && num(0)(x)),
   hp: pos, build: pos, unit: str, every: pos, count: (v) => Number.isInteger(v) && v >= 1,
   upgrades: (v) => Array.isArray(v), upgradeOnly: bool, legendary: bool, box: bool, bounty: num(0),
-  detect: pos, salvage: num(0, 1), division: num(0, 1), strike: bool,
+  detect: pos, salvage: num(0, 1), division: num(0, 1), evolution: num(0, 1), strike: bool,
 };
 const FACTION = {
   id: str, name: str, blurb: str, placeholder: bool, units: (v) => !!v, buildings: (v) => !!v, buildOrder: Array.isArray,
-  trait: (v) => shaped(v, { name: str, salvage: (x) => shaped(x, { share: num(0, 1), reach: pos, lasts: pos }), division: (x) => shaped(x, { share: num(0.01, 1) }) }, ['name']),
+  trait: (v) => shaped(v, { name: str, salvage: (x) => shaped(x, { share: num(0, 1), reach: pos, lasts: pos }), division: (x) => shaped(x, { share: num(0.01, 1) }), evolution: (x) => shaped(x, { share: num(0.01, 1), every: pos }) }, ['name']),
 };
 const REQUIRED_UNIT = ['name', 'hp', 'atk', 'armor', 'dmg', 'cd', 'range', 'speed'];
 // what a building needs, by what it is (a missing one breaks it in play, e.g. NaN HP)
@@ -79,7 +80,7 @@ export function checkFaction(f) {
   for (const [key, d] of Object.entries(f.buildings)) {
     fields(`${f.id}.buildings.${key}`, d, BUILDING);
     if (d.unit && !Object.hasOwn(f.units, d.unit)) problems.push(`${f.id}.buildings.${key}: trains unknown unit "${d.unit}"`);
-    for (const t of ['salvage', 'division']) if (d[t] && !f.trait?.[t]) problems.push(`${f.id}.buildings.${key}: "${t}" without the trait`);
+    for (const t of ['salvage', 'division', 'evolution']) if (d[t] && !f.trait?.[t]) problems.push(`${f.id}.buildings.${key}: "${t}" without the trait`);
     for (const k of requiredBuilding(d)) if (!Object.hasOwn(d, k)) problems.push(`${f.id}.buildings.${key}: missing "${k}"`);
     for (const u of d.upgrades || []) if (!Object.hasOwn(f.buildings, u)) problems.push(`${f.id}.buildings.${key}: upgrades to unknown "${u}"`);
   }

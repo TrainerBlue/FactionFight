@@ -5,8 +5,8 @@ You tap squares in your grid to place buildings, the buildings train units on ti
 the units march and fight on their own. Destroy the enemy castle to win.
 
 Status: **v1 prototype**. You play against a computer opponent. The menu lets you choose your
-faction, the enemy's and the computer's level: **Clockwork** and **Sporadia**, the first two
-real factions, or **Proving Grounds**, a plain stand-in until the others are built (see
+faction, the enemy's and the computer's level: **Clockwork**, **Sporadia** and **Animal Kingdom**, the first
+three real factions, or **Proving Grounds**, a plain stand-in until the others are built (see
 [docs/factions.md](docs/factions.md)). Both sides may take the same one.
 
 ## Run it
@@ -17,7 +17,7 @@ No build step. Serve the folder and open it:
 npm run serve        # python3 -m http.server 8080
 # open http://localhost:8080
 npm test             # rules, commands, mechanics, every faction's data, the computer, balance of units, dock tap safety, assets
-npm run test:balance # can every plan and every upgrade rush of every faction be beaten? (about 9 minutes)
+npm run test:balance # can every plan and every upgrade rush of every faction be beaten? (about 15 minutes)
 npm run test:browser # the real page in Chromium and WebKit (needs Playwright and its browsers)
 npm run test:smoke   # AI-vs-AI matches drawn in Chromium and WebKit; must end exactly as in Node
 node tools/batch.mjs # AI-vs-AI match lengths for seeds 1-40 (the tuning notes below; any two factions)
@@ -160,7 +160,7 @@ tests/                      unit tests (node --test); tests/browser/ drives the 
 | File | Holds the game to |
 |---|---|
 | `sim.test.js` | the rules: building, gold, upgrades, cap, selling, Strike, towers, burning, combat; the same seed plays the same match |
-| `backline.test.js`, `clockwork.test.js`, `sporadia.test.js` | unit mechanics and each faction's own trait and units |
+| `backline.test.js`, `clockwork.test.js`, `sporadia.test.js`, `animal.test.js` | unit mechanics and each faction's own trait and units |
 | `factions.test.js` | what must hold for every faction: roster, prices, cap room, value per gold, every building and unit works, whole matches of every pair. A new faction is covered without adding tests, except for its trait's price (`CUT`) |
 | `balance.test.js` | which unit beats which, at which price |
 | `opponent.test.js` | the computer: sensible purchases, answers, harder levels win |
@@ -211,7 +211,7 @@ seldom matters: a side is within 4 of the cap 0–1.2% of the time.
 **What balanced means.** Not a 50% win rate. A faction is balanced if it can win by playing to its
 strengths and to the other's weaknesses, and if nothing it does beats everything the other can do.
 `npm run test:balance` checks that for every pair of factions, with ten fixed build orders, a few
-upgrade rushes each and Clockwork's horses-only plans: every one of them loses to some plan of every faction. "Loses" means in at least 12
+upgrade rushes each, Clockwork's horses-only plans and Animal Kingdom's Panthers-only plans: every one of them loses to some plan of every faction. "Loses" means in at least 12
 of 20 matches on seeds that were not used to find the answer. It passes. One rush is close: Sporadia
 upgrading its first Mold Pool at once beats almost everything of Clockwork's; the best answer found
 (`RrRRR/RRR`, one early upgrade and then Rivet Shops only) wins 72% of 40.
@@ -223,6 +223,9 @@ Which plan does best on average against the other faction's ten (`node tools/ope
 | Clockwork, Proving Grounds | Ranged only, 88% | Casters only, 70% |
 | Sporadia, Proving Grounds | front line, Ranged, casters, then upgrades, 85% | Ranged only, 78% |
 | Sporadia, Clockwork | Ranged, then casters, 80% | Ranged only, 85% |
+| Animal Kingdom, Proving Grounds | second building is siege, then everything, 78% | Ranged, then casters, 75% |
+| Animal Kingdom, Clockwork | second building is siege, then everything, 65% | the same, 83% |
+| Animal Kingdom, Sporadia | second building is siege, then everything, 78% | front line, Ranged, casters, then upgrades, 89% |
 
 Computer against computer (80 matches each): Clockwork beats Proving Grounds in 66% on Normal and 48% on
 Hard; Sporadia beats Clockwork in 54% and 48%, and Proving Grounds in 51% and 38%. The computer does not
@@ -231,16 +234,16 @@ play to a faction's strengths, so read that as a fact about the computer.
 **Openings.** `node tools/openings.mjs [faction]` plays fixed build orders, which do not react to the
 enemy, against each other. Average win rate against the other nine:
 
-| Opening | Proving Grounds | Clockwork | Sporadia |
-|---|---|---|---|
-| Ranged only | 67% | 67% | 75% |
-| Casters only | 67% | 97% | 19% |
-| Ranged, then casters | 67% | 72% | 64% |
-| Front line, Ranged and casters | 58% | 58% | 42% |
-| Second building is siege, then everything | 61% | 61% | 78% |
-| Flyers with a front line | 25% | 6% | 39% |
-| Siege and front line only | 36% | 33% | 56% |
-| Front line only | 17% | 42% | 25% |
+| Opening | Proving Grounds | Clockwork | Sporadia | Animal Kingdom |
+|---|---|---|---|---|
+| Ranged only | 67% | 67% | 75% | 78% |
+| Casters only | 67% | 97% | 19% | 22% |
+| Ranged, then casters | 67% | 72% | 64% | 75% |
+| Front line, Ranged and casters | 58% | 58% | 42% | 69% |
+| Second building is siege, then everything | 61% | 61% | 78% | 81% |
+| Flyers with a front line | 25% | 6% | 39% | 31% |
+| Siege and front line only | 36% | 33% | 56% | 22% |
+| Front line only | 17% | 42% | 25% | 22% |
 
 Casters only is that good in a Clockwork mirror because both its front line and its Ranged units wear
 Heavy armor; casters mixed with Ranged (`CR/CRC`) beat it. An early Workshop is a fair choice, not a
@@ -272,6 +275,21 @@ plans of each faction, the same as with a Foundry in its place (54%); plans of n
 **Sporadia.** Priced the same way with Division off, then HP and damage cut by 18% on every unit to pay
 for Division, which is worth 1.2 to 1.45 times the gold.
 
+**Animal Kingdom.** Priced the same way with Evolution off, then HP and damage cut by 5% on every unit
+to pay for it: against Proving Grounds' ten plans its own ten win 54% without the trait, 64% with it and
+49% with it and the cut (measured with an earlier Skunk; fixed plans never change their damage type, so
+this is Evolution at its best).
+The Skunk is the exception. Because clouds do not add up, a cloud alone did next to nothing to one big
+unit, so the Skunk also hits; and it is worth more than its price in an open fight (about 40% more),
+because at a fair price there no Animal Kingdom plan beat Clockwork's front-line rushes: its only Magic
+stands in the front row. A plain ranged caster in its place beat them; Heavy or Medium armor, or a reach
+of 1 cell, did not. With the Skunk as it is, every Clockwork plan and rush is beaten by some Animal
+Kingdom plan (`npm run test:balance`), but Clockwork is the harder opponent: Animal Kingdom's ten plans
+win 37% against Clockwork's ten, 42% against Sporadia's and 50% against Proving Grounds'. Its plan with
+Panthers is among its weakest (13–25%): the plans it meets have a front line as well as a back row. The
+Teratorn was set by hand so that it kills an Archer in one hit; a little less damage and it is worth
+far less.
+
 **Match length,** aimed at 8–12 minutes. `node tools/batch.mjs 1 40 <level> <faction>` plays the
 computer against itself:
 
@@ -286,6 +304,9 @@ computer against itself:
 | Sporadia, Easy | 11.1 min | 10.3 | 13.1 | 28 of 40 |
 | Sporadia, Normal | 12.6 min | 10.2 | 14.7 | 11 of 40 |
 | Sporadia, Hard | 10.3 min | 9.6 | 13.2 | 32 of 40 |
+| Animal Kingdom, Easy | 11.5 min | 10.5 | 14.8 | 23 of 40 |
+| Animal Kingdom, Normal | 11.2 min | 10.2 | 12.8 | 30 of 40 |
+| Animal Kingdom, Hard | 10.1 min | 9.4 | 12.4 | 34 of 40 |
 
 None ended before minute 8. Sporadia against itself on Normal runs over the target; against the other two
 factions it is about 11 minutes.
