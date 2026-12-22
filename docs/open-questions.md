@@ -19,18 +19,11 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 
 ### B. Factions (details in docs/factions.md)
 
-1. **Animal Kingdom** (next): what is still missing. Proposal, with upgrades along real lines of descent
-   and ice-age forms on top (all names but your animals are mine; nothing is tested):
-   - Front line: Tapir > Rhino (they are relatives). Ranged: Porcupine > Crested Porcupine. Caster: Skunk >
-     Stink Badger. Flyer: Hawk > Eagle > Teratorn (tier 3; the other factions have theirs on the front
-     line and the caster). Siege: Gorilla, no upgrade (later: Gigantopithecus). Legendary: Mammoth.
-   - Unique unit: a Panther that leaps onto the back row once (Normal attack, strong against Ranged's
-     Medium armor). No faction has an answer of that kind to mass Ranged yet.
-   - The skunk's cloud: how long it lasts and whether clouds add up.
+1. **Animal Kingdom** (next): everything asked is decided (docs/factions.md); stats, prices and the
+   upgrade names are still mine to propose when it is built.
 2. **Tide hunters** (faction 4): the final name.
-3. **Faction 5:** theme. You have ideas for an insect faction and for a reptile and amphibian faction
-   (tell me when you want them written down); two older ideas are in docs/factions.md. With the tide
-   hunters that would be six factions, and walking sea creatures overlap with amphibians.
+3. **Faction 5:** on hold. Your ideas: insects; reptiles up to dinosaurs. Two older ideas are in
+   docs/factions.md.
 
 ### C. Choices I made (review or override)
 
@@ -174,7 +167,8 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 - **Animal Kingdom:** mammals and birds only. Evolution (up to about 15% less damage from the attack type
   that has killed the most, rechecked every minute, new units only; a support building raises it to 20%).
   Rhino, porcupine, hawk, gorilla, mammoth, and a skunk as a bulky melee caster with damage over time in an
-  area. Upgrades make evolutionary sense, and it has a tier 3. No armor type changed.
+  area (a cloud of 3 s that does not add up). Tapir > Rhino, Hawk > Eagle > Teratorn as its tier 3, and a
+  Panther that leaps onto the back row as its unique unit. No armor type changed.
 - **Tide hunters** (faction 4): more bounty per kill, a little less building income, and a market that
   sells the enemy's unit types at a higher price; bought units keep their faction's trait. High
   risk, high reward: good only when played well.

@@ -186,13 +186,17 @@ no difference to who won. How strong it is now: README, Tuning notes (Clockwork)
   throwing boulders (Siege), mammoth (legendary).
 - **The skunk** is a melee caster: bulkier than other casters, and it deals damage over time in an area.
   It gives up a caster's safe distance for that. Needs a new mechanic (a lingering cloud).
-- **Upgrades** follow real lines of descent, and it has a tier 3 like the others (decided).
+- **Roster (decided; upgrade names are working names):** Tapir > Rhino; Porcupine > Crested Porcupine;
+  Skunk > Stink Badger; Hawk > Eagle > Teratorn (tier 3, an extinct giant bird); Gorilla (no upgrade for
+  now); Panther (unique); Mammoth (legendary). Upgrades follow real lines of descent.
+- **Unique unit, the Panther (decided):** leaps onto the back row once (`leap`, `hunt: 'backrow'`). Its
+  Normal attack is strong against the Medium armor of Ranged units, so it is an answer to mass Ranged,
+  next to a Heavy front line, which Pierce does little to.
+- **The skunk's cloud (decided):** lasts 3 s; several clouds on one unit do not add up.
 - **Trait, Evolution:** once a minute it looks at which attack type has killed the most of its units;
   newly trained units take less damage from that type, up to about 15%. The answer is to switch
   damage types.
 - **Support building (decided):** raises Evolution's limit from 15% to 20%. No armor type changed.
-- **Not decided yet:** the unique unit, which line gets the tier 3, and the upgrades' names. A proposal is
-  in open-questions.md, B1.
 
 ### Measured for the trait still to build
 
@@ -298,8 +302,8 @@ hunter should be tested against both.
 
 Ideas for faction 5, not decided:
 
-- **An insect faction** and **a reptile and amphibian faction:** you have an idea for each; not written
-  down yet. With the tide hunters that makes more candidates than the five planned.
+- **An insect faction** and **a reptile faction** (reptiles up to dinosaurs): your ideas, on hold; other
+  factions may come first.
 
 - **Ember Caravan:** desert nomads on fire beasts; burn damage over time; fast and fragile.
 - **Starwatch:** astronomer-mages; economy and tech; few elite units; strongest towers.
