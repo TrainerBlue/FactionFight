@@ -5,6 +5,7 @@
 export const animalKingdom = {
   id: 'animal',
   name: 'Animal Kingdom',
+  look: 'Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers.',
   blurb: 'Mammals and birds with a bit of everything. Once a minute they evolve: new animals take less damage from the attack type that killed the most of them, so their enemy has to keep changing its army. Their Panthers leap onto the back row.',
 
   // every `every` s: units trained from then on take `share` less damage from the attack type that

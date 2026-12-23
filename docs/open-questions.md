@@ -214,6 +214,10 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
   hits air, and its shot goes through to units up to 2 cells behind the first.
 - **Sporadia's Drifters burst once:** flyers only take damage; over a ground army they go to the back row;
   either way they drop two Cap Bed copies (post-split units, stronger with the Nursery Log).
+- **Looks:** Clockwork steampunk; Sporadia very, very cute; Animal Kingdom cyborg animals; Tide hunters
+  humanoid sea creatures as pirates.
+- **The build sheet says what each unit is and does** in a few words (role, flying, area damage,
+  abilities) before its numbers; the same line is on the details card.
 - **Clockwork:** Salvage (repair from fallen allies within 1 cell, so it fights in a tight group) and
   the Trojan Horse, a walking spawn building: it stops 2 cells short of enemy units and lets out a suicide
   bomber with 1 HP every 6 s; destroyed, it lets out none.

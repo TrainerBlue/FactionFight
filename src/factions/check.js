@@ -45,7 +45,7 @@ const BUILDING = {
   detect: pos, salvage: num(0, 1), division: num(0, 1), evolution: num(0, 1), strike: bool,
 };
 const FACTION = {
-  id: str, name: str, blurb: str, placeholder: bool, units: (v) => !!v, buildings: (v) => !!v, buildOrder: Array.isArray,
+  id: str, name: str, blurb: str, look: str, placeholder: bool, units: (v) => !!v, buildings: (v) => !!v, buildOrder: Array.isArray,
   trait: (v) => shaped(v, { name: str, salvage: (x) => shaped(x, { share: num(0, 1), reach: pos, lasts: pos }), division: (x) => shaped(x, { share: num(0.01, 1) }), evolution: (x) => shaped(x, { share: num(0.01, 1), every: pos }) }, ['name']),
 };
 const REQUIRED_UNIT = ['name', 'hp', 'atk', 'armor', 'dmg', 'cd', 'range', 'speed'];

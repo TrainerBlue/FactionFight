@@ -5,6 +5,7 @@
 export const sporadia = {
   id: 'sporadia',
   name: 'Sporadia',
+  look: 'Very, very cute: small round mushroom creatures with big eyes, soft pastel caps and chubby shapes, with a gentle glow. Even the biggest ones look cuddly.',
   blurb: 'A fungal colony whose units die twice: the first time, each splits into two weaker copies. Its Grave Callers bring fallen enemies back on your side. Their softer front line gives way to an enemy one.',
 
   // on its first death a unit leaves two copies with `share` of its HP and damage

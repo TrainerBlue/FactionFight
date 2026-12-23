@@ -85,6 +85,39 @@ export function abilityText(d, units = {}) {
   return say.join(' ');
 }
 
+const ROLE = { melee: 'Front line', ranged: 'Ranged', caster: 'Caster', flyer: 'Flyer', siege: 'Siege', special: 'Special' };
+/** What a unit is and what sets it apart, in a few words: its role, then flying, area damage and its
+ *  abilities. For the build sheet; the sentences of abilityText() are on the details card. */
+export function traitsText(d, units = {}) {
+  const t = [], sp = d.spread?.shape, name = (k) => units[k]?.name ?? k;
+  if (d.fly) t.push('flies');
+  if (d.burst) t.push('bursts once', 'hurts flyers only', `drops two ${name(d.leaves)} copies on the back row`);
+  else if (d.brood) t.push(`walks up to the enemy and lets out ${name(d.brood.unit)}s`);
+  else if (d.spill) t.push(`carries ${d.spill.count} ${name(d.spill.unit)}s to the enemy's buildings`);
+  else if (d.selfDestruct) t.push('blows itself up');
+  else {
+    if (d.role === 'caster' && d.range <= 0.8) t.push('fights up close');
+    if (sp === 'splash') t.push('area damage');
+    if (sp === 'chain') t.push(`hits jump to ${d.spread.jumps} more`);
+    if (sp === 'line') t.push('shoots through a line of enemies');
+    if (d.cloud) t.push('leaves a damaging cloud');
+    if (d.atk === 'siege') t.push('breaks buildings, half damage to units');
+    if (d.hunt === 'backrow') t.push('goes for the back row');
+    if (d.hunt === 'backrow-only') t.push('attacks only the back row');
+    if (d.leap) t.push('leaps onto the back row');
+    if (d.raise) t.push('brings enemies it marked back on your side');
+    if (d.shove) t.push(d.shove < 0 ? 'pulls its target in' : 'knocks its target back');
+    if (d.pick === 'farthest') t.push('shoots the farthest enemy');
+    if (d.pick === 'weakest') t.push('picks the weakest enemy');
+    if (d.minRange) t.push(`cannot hit closer than ${d.minRange}`);
+    t.push((d.air ?? false) ? ((d.ground ?? true) ? 'hits air and ground' : 'hits air only') : 'cannot hit flyers');
+  }
+  if (d.hunt === 'buildings') t.push('ignores units');
+  if (d.hide) t.push('hidden until it attacks');
+  if (d.detect) t.push('reveals hidden enemies');
+  return `${ROLE[d.role] ?? 'Unit'}: ${t.join(', ')}.`;
+}
+
 export function unitLine(d, units) {
   const reach = d.fly ? 'flying, ' : '';
   const more = abilityText(d, units);
@@ -109,14 +142,15 @@ function purpose(f, d) {
 const ONE_LEGEND = 'One at a time: training starts again when it dies';
 const rhythm = (s, d) => `every ${spawnEvery(s, d)}s${d.count > 1 ? ` ×${d.count}` : ''}`;
 
-/** Two short lines for the build sheet. The rest is in the details card (hold the button). */
+/** For the build sheet: what the unit is and does in a few words, then its numbers. The rest is in the
+ *  details card (hold the button). */
 export function buildSummary(s, team, key) {
   const f = faction(s, team), d = f.buildings[key], u = f.units[d.unit];
   if (d.box) return `<b>${d.name}</b>: +${Math.round(ECON.box.first * 100)}% income, less for each more. Needs ${ECON.box.needs} finished unit buildings.`;
   if (d.strike) return `<b>${d.name}</b>: one extra Strike, once per match.`;
   if (!u) return `<b>${d.name}</b>: ${purpose(f, d).split('. ')[0]}.`;
   const fight = u.burst ? `bursts for ${u.dmg} against flyers only, drops two ${f.units[u.leaves].name} copies` : u.dmg ? `${u.dmg} damage, range ${u.range}${u.cloud ? ', leaves a cloud' : ''}` : u.brood ? `lets out a ${f.units[u.brood.unit].name} every ${u.brood.every} s near enemies` : `lets out ${u.spill.count} ${f.units[u.spill.unit].name}s`;
-  return `<b>${u.name}</b>: ${u.hp} HP, ${fight}, ${d.legendary ? `one at a time, ${spawnEvery(s, d)}s to train` : rhythm(s, d)}.`;
+  return `<b>${u.name}</b>. ${d.legendary ? 'Legendary. ' : ''}${traitsText(u, f.units)}<br>${u.hp} HP, ${fight}, ${d.legendary ? `one at a time, ${spawnEvery(s, d)}s to train` : rhythm(s, d)}.`;
 }
 
 /** What a unit born after its side evolved carries (`evo` on the unit). */
@@ -141,7 +175,7 @@ export function buildingCard(s, team, key) {
     const b = f.buildings[k], v = f.units[b.unit];
     return `<p class="up"><b>Upgrade: ${b.name}</b> ${costHTML(b.cost)}<br>${v.name}, ${v.hp} HP, ${v.dmg} damage, range ${v.range}. ${typeChips(v, f.units)}</p>`;
   });
-  return `<h2>${u.name}</h2><p class="from">${d.name}${d.legendary ? ', legendary (uses food)' : ''}</p>${typeChips(u, f.units)}<dl>${stats.join('')}${own.join('')}</dl>${more.map((t) => `<p>${t}</p>`).join('')}${next.join('')}`;
+  return `<h2>${u.name}</h2><p class="from">${d.name}${d.legendary ? ', legendary (uses food)' : ''}</p>${typeChips(u, f.units)}<p class="what">${traitsText(u, f.units)}</p><dl>${stats.join('')}${own.join('')}</dl>${more.map((t) => `<p>${t}</p>`).join('')}${next.join('')}`;
 }
 
 export function buildingLine(s, team, key) {

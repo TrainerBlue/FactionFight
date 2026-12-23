@@ -131,6 +131,8 @@ Five factions are planned; these three come first, and all three are built. What
 [`open-questions.md`](open-questions.md), section B.
 
 ### Sporadia (fungal colony): built, `src/factions/sporadia.js`
+- **Look (decided):** very, very cute. Small round mushroom creatures with big eyes and soft pastel
+  caps; even the big ones look cuddly.
 - **Trait, Division:** its units die twice. On its first death a unit splits into two much
   weaker copies; those die for good. Everything but the legendary splits, flyers included. Each
   copy has about 30% of the original's HP and damage and counts as half its pop; the bounty is
@@ -161,6 +163,7 @@ Five factions are planned; these three come first, and all three are built. What
   open fight, since it does not fight one.
 
 ### Clockwork (tinkerers): built, `src/factions/clockwork.js`
+- **Look (decided):** steampunk. Brass, copper, riveted iron, gears, pipes and steam.
 - **Theme:** the heavy faction: fewer, bigger, more expensive units (against each other on Hard it
   trains 69 per match and Proving Grounds 92). Its Ranged units have Heavy armor (its one armor change), so Magic is
   its weakness.
@@ -191,6 +194,9 @@ Why the scrap is shared and worth 40%: taken whole by the first scratched unit, 
 no difference to who won. How strong it is now: README, Tuning notes (Clockwork).
 
 ### Animal Kingdom: built, `src/factions/animal-kingdom.js`
+- **Look (decided):** cyborg animals. Real mammals and birds with machine parts grafted on. The looks
+  are in each faction file (`look`) and go into every image brief (docs/assets.md); the single unit and
+  building briefs were written before the looks and have not been reworded to them yet.
 - **Theme (decided):** the balanced faction: mammals and birds. More options than the other factions,
   each weaker than a specialist's. No insects, reptiles or amphibians: those are ideas for factions of
   their own. No armor type changed. Upgrades follow real lines of descent; the names are working names.
@@ -318,7 +324,7 @@ hunter should be tested against both.
 
 ## Factions 4 and 5
 
-- **Tide hunters** (faction 4, decided; working name): walking sea creatures. High risk, high reward:
+- **Tide hunters** (faction 4, decided; working name): humanoid sea creatures, pirate themed (decided). High risk, high reward:
   good only when played well, and otherwise they should lose. **Trait:** more bounty per kill, paid
   for with a little less building income. **Unique building,** in place of a unique unit: a market
   that sells the enemy's unit types (those it has a finished building for, no legendaries) for more

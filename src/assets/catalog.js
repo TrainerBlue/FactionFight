@@ -82,8 +82,8 @@ export const STATUS = {};
 export function catalog() {
   const list = [...SHARED];
   for (const f of Object.values(FACTIONS)) {
-    for (const [key, u] of Object.entries(f.units)) list.push({ id: `unit/${f.id}/${key}`, kind: 'unit', brief: u.art, faction: f.id, key, name: u.name });
-    for (const [key, b] of Object.entries(f.buildings)) list.push({ id: `building/${f.id}/${key}`, kind: 'building', brief: b.art, faction: f.id, key, name: b.name });
+    for (const [key, u] of Object.entries(f.units)) list.push({ id: `unit/${f.id}/${key}`, kind: 'unit', brief: u.art, look: f.look, faction: f.id, key, name: u.name });
+    for (const [key, b] of Object.entries(f.buildings)) list.push({ id: `building/${f.id}/${key}`, kind: 'building', brief: b.art, look: f.look, faction: f.id, key, name: b.name });
   }
   return list.map((a) => {
     const spec = SPEC[a.kind];
@@ -113,7 +113,7 @@ export function prompt(a) {
   const { spec } = a;
   const [w, h] = spec.px;
   const { total, frames } = strip(spec);
-  const parts = [ART_STYLE, `Subject: ${a.brief}`];
+  const parts = [ART_STYLE, ...(a.look ? [`Faction look: ${a.look}`] : []), `Subject: ${a.brief}`]; // `look`: the faction's visual theme
   if (a.kind === 'terrain') parts.push('Opaque, fills the whole image edge to edge; seen from above, as it appears on a landscape screen (your castle at the left end, the enemy\'s at the right).');
   else if (spec.align === 'field') parts.push('Three-quarter top-down view (camera above and in front), as the units are drawn. Transparent background; it fills the image, which is its footprint plus a little room for towers and rubble.');
   else if (spec.aimed) parts.push('Seen from directly above. Transparent background, subject centred with a little padding.');

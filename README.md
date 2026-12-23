@@ -56,7 +56,8 @@ generator or an artist. Sounds are catalogued but not played yet.
   arrows scroll, + and − zoom, 0 resets the view. A drag never counts as a tap.
 - **Taps:** tap an empty square, then tap a building twice to build it. Each button shows the attack
   type (dot) and armor type (shield) of what it trains; an attack is strong against shields of its own
-  colour. Holding a build or upgrade button (or a right click) opens its full details. Tap your own
+  colour. The first tap says what the unit is and does in a few words (its role, flying, area damage,
+  abilities), then its numbers. Holding a build or upgrade button (or a right click) opens its full details. Tap your own
   building to upgrade it, sell it (two taps), or cancel construction or an upgrade. Tap anything else to
   see its stats. For the Strike, tap the button, tap your half to aim (the circle can reach past the
   middle), then tap Fire. Your Strike comes back 5 minutes after you fire it (the button counts down);

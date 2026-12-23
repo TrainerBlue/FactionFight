@@ -58,7 +58,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .ty .ar{margin-left:3px;width:9px;height:10px;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
 .act.wide{grid-column:span 2}
 /* the build sheet: a short text of fixed height, so buttons stay put between the two taps */
-#dock.sheet #info{min-height:0;height:2.8em;font-size:12px;overflow:hidden}
+#dock.sheet #info{min-height:0;height:5.6em;font-size:12px;overflow-y:auto}
 #dock.sheet .act{padding:3px 2px;gap:1px}
 #dock.sheet .act .n{font-size:12px}
 #dock.sheet #actions{grid-auto-rows:52px;gap:5px}

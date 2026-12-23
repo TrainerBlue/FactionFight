@@ -25,7 +25,7 @@ test('every card gives the cost, health, damage, range, timer and cap room of wh
       else if (u.dmg) has(card, `Attack ${u.dmg} ${LABEL[u.atk]}${u.spread?.shape === 'splash' ? ' splash' : ''} every ${u.cd}s, range ${u.range}`, name);
       for (const k of d.upgrades || []) has(card, `Upgrade: ${f.buildings[k].name} ${f.buildings[k].cost.gold}`, name);
       const line = plain(buildSummary(s, 0, key));
-      has(line, `${u.name} : ${u.hp} HP`, name);
+      has(line, `${u.name} . `, name); has(line, `${u.hp} HP, `, name);
       if (u.burst) has(line, `bursts for ${u.dmg} against flyers only, drops two ${f.units[u.leaves].name} copies`, name);
       else if (u.dmg) has(line, `${u.dmg} damage, range ${u.range}`, name);
       assert.doesNotMatch(card + line, /undefined|NaN|null|×1\b|×undefined/, name);
@@ -62,7 +62,7 @@ test('a building line gives the income it adds', () => {
 
 test('the spawn timer on a card grows with the match, and a building that trains several says so', () => {
   const s = newGame({ seed: 1 }), { barracks } = FACTIONS.proving.buildings;
-  assert.match(plain(buildSummary(s, 0, 'barracks')), /every 20s\.$/);
+  assert.match(plain(buildSummary(s, 0, 'barracks')), /Front line: cannot hit flyers\. 186 HP, 11 damage, range 0\.45, every 20s\.$/);
   s.t = 500; barracks.count = 3;
   try { assert.match(plain(buildSummary(s, 0, 'barracks')), /every 24s ×3\.$/); } finally { delete barracks.count; }
 });
@@ -76,4 +76,25 @@ test('support buildings say what they do, in numbers that match the rules', () =
   for (const t of text('proving', 'beacon')) assert.match(t, /one extra Strike, once per match/);
   assert.match(text('clockwork', 'scrapyard')[0], /repair 60% of a fallen ally's HP from its scrap instead of 40%/);
   assert.match(text('sporadia', 'nurserylog')[0], /each copy has 40% of the original's HP and damage instead of 30%/);
+});
+
+test('the build sheet says in a few words what each unit is: role, flying, area damage, abilities', async () => {
+  const { traitsText } = await import('../src/ui/describe.js');
+  const t = (f, k) => traitsText(FACTIONS[f].units[k], FACTIONS[f].units);
+  assert.equal(t('clockwork', 'guard'), 'Front line: cannot hit flyers.');
+  assert.equal(t('clockwork', 'gyro'), 'Flyer: flies, hits air and ground.');
+  assert.equal(t('clockwork', 'storm'), 'Caster: hits jump to 2 more, hits air and ground.');
+  assert.equal(t('clockwork', 'sniper'), 'Ranged: goes for the back row, cannot hit closer than 1.5, cannot hit flyers.');
+  assert.match(t('clockwork', 'mortar'), /^Siege: area damage, breaks buildings, half damage to units/);
+  assert.equal(t('clockwork', 'horse'), 'Special: walks up to the enemy and lets out Bombers, ignores units.');
+  assert.equal(t('sporadia', 'drifter'), 'Flyer: flies, bursts once, hurts flyers only, drops two Capling copies on the back row.');
+  assert.equal(t('animal', 'skunk'), 'Caster: fights up close, leaves a damaging cloud, hits air and ground.');
+  assert.match(t('animal', 'panther'), /leaps onto the back row/);
+  for (const f of Object.values(FACTIONS)) {
+    const s = newGame({ seed: 1, factions: [f.id, f.id] });
+    for (const [key, d] of Object.entries(f.buildings)) if (d.unit) {
+      assert.ok(plain(buildSummary(s, 0, key)).includes(traitsText(f.units[d.unit], f.units)), `${f.id} ${key}: on the build sheet`);
+      assert.ok(plain(buildingCard(s, 0, key)).includes(traitsText(f.units[d.unit], f.units)), `${f.id} ${key}: on the card`);
+    }
+  }
 });
