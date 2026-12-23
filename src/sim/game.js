@@ -3,7 +3,7 @@
 // they call the command functions at the bottom.
 
 import {
-  FIELD, GRID, GRID_Y, CASTLE_POS, TOWER, TOWER_POS, BURN, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE, SELL, ARMOR_PER_POINT, BACK_ROW_RANGE, HIDE, DASH,
+  FIELD, GRID, GRID_Y, CASTLE_POS, TOWER, TOWER_POS, BURN, COLLAPSE, CASTLE, TICK, ECON, STRIKE, UNIT_CAP, AI_RANGES, DAMAGE, TUNE, UPGRADE, SELL, ARMOR_PER_POINT, BACK_ROW_RANGE, HIDE, DASH,
   SPAWN_SLOWDOWN, SPLASH, ATTACK_TYPES,
 } from '../rules.js';
 import { FACTIONS } from '../factions/index.js';
@@ -129,8 +129,9 @@ export function step(s, dt = TICK) {
   s.t += dt;
   const idx = index(s);
 
-  // income
+  // income, and the own Strike coming back
   for (const p of s.players) {
+    if (p.strikes < STRIKE.charges && s.t >= (p.strikeAt ??= s.t + STRIKE.recharge)) { p.strikes++; delete p.strikeAt; }
     p.incomeT -= dt;
     if (p.incomeT <= 0) {
       const inc = netIncome(p);
@@ -634,7 +635,8 @@ function chainHit(s, team, d, t, dmg) {
 
 function hit(s, team, d, t, dmg) {
   const mult = DAMAGE[d.atk]?.[armorOf(s, t)] ?? 1, evo = t.evo?.atk === d.atk ? 1 - t.evo.share : 1;
-  t.hp -= dmg * mult * mitigation(defOf(s, t), d.atk) * evo;
+  const late = !isUnit(t) && s.t >= COLLAPSE.start ? COLLAPSE.damage : 1;
+  t.hp -= dmg * mult * mitigation(defOf(s, t), d.atk) * evo * late;
   t.lastAtk = d.atk;
   if (t.cx !== undefined) t.hitAt = s.t; // a building under attack cannot be sold for a while
   if (t.hp <= 0 && !t.killedBy) { t.killedBy = team + 1; t.diedAt = s.t; }
@@ -856,6 +858,8 @@ function invest(b, cost, sign) {
 // Strikes a team can fire now: its own, then one from each finished Strike Beacon (`strike`).
 const beacons = (s, team) => s.buildings.filter((b) => b.team === team && b.hp > 0 && b.progress >= 1 && bdef(s, b).strike);
 export const strikesLeft = (s, team) => s.players[team].strikes + beacons(s, team).length;
+// seconds until the team's own Strike is back (0: it has it)
+export const strikeBackIn = (s, team) => (s.players[team].strikes >= STRIKE.charges ? 0 : Math.max(0, (s.players[team].strikeAt ?? s.t + STRIKE.recharge) - s.t));
 
 // Why a team may not build this type now, or null. A Treasure Box needs finished unit buildings
 // first. A Strike Beacon gives one extra Strike per match (more made matches endless, every push being
@@ -961,7 +965,7 @@ export function strike(s, team, x, y) {
   const p = s.players[team];
   if (s.over || strikesLeft(s, team) <= 0) return 'no strike left';
   if (!strikeAllowed(team, y, x)) return 'strike must land on your half';
-  if (p.strikes > 0) p.strikes--;
+  if (p.strikes > 0) { p.strikes--; p.strikeAt = s.t + STRIKE.recharge; }
   else { // a beacon burns out with its strike: its square is free again, its income ends
     const b = beacons(s, team)[0];
     p.beaconFired = true;

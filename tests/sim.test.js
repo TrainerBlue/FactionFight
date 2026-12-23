@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, step, build, upgrade, cancel, strike, cellCenter, armyPop, faction, sell, sellLock, strikesLeft, locked, spawnEvery, spawnProgress, unitRadius } from '../src/sim/game.js';
-import { ECON, BURN, CASTLE, TOWER, FIELD, GRID, UNIT_CAP, ATTACK_TYPES, ARMOR_TYPES, DAMAGE, counters, TICK } from '../src/rules.js';
+import { newGame, step, build, upgrade, cancel, strike, cellCenter, armyPop, faction, sell, sellLock, strikesLeft, strikeBackIn, locked, spawnEvery, spawnProgress, unitRadius } from '../src/sim/game.js';
+import { ECON, BURN, CASTLE, TOWER, FIELD, GRID, UNIT_CAP, ATTACK_TYPES, ARMOR_TYPES, DAMAGE, counters, TICK, STRIKE, COLLAPSE } from '../src/rules.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 
@@ -602,3 +602,37 @@ test('siege does half damage to every unit type and full damage to buildings, to
   assert.deepEqual(pairs, ['normal medium', 'pierce light', 'magic heavy', 'siege fortified']);
 });
 
+
+test('the own Strike comes back 5 minutes after it is fired; a beacon Strike does not; from minute 15 buildings take double damage', () => {
+  assert.equal(STRIKE.recharge, 300);
+  assert.deepEqual(COLLAPSE, { start: 15 * 60, damage: 2 }); // decided
+  const s = newGame({ seed: 61 });
+  s.buildings = s.buildings.filter((b) => !b.tower);
+  assert.equal(strikeBackIn(s, 0), 0);
+  assert.equal(strike(s, 0, 4, 15), null);
+  assert.equal(strikesLeft(s, 0), 0);
+  assert.equal(strikeBackIn(s, 0), 300);
+  assert.equal(strike(s, 0, 4, 15), 'no strike left');
+  for (let i = 0; i < 299 / TICK; i++) step(s);
+  assert.equal(strikesLeft(s, 0), 0, 'not yet');
+  for (let i = 0; i < 2 / TICK; i++) step(s);
+  assert.equal(strikesLeft(s, 0), 1, 'back');
+  assert.equal(strikeBackIn(s, 0), 0);
+  assert.equal(strikesLeft(s, 1), 1, 'the other side never had more than one');
+  // double damage to buildings and the castle from minute 15, not to units
+  const hitFor = (t) => {
+    const g = newGame({ seed: 62 });
+    g.buildings = g.buildings.filter((b) => !b.tower);
+    g.t = t;
+    const castle = g.buildings.find((b) => b.castle && b.team === 1), before = castle.hp;
+    g.units.push({ id: g.nextId++, team: 0, key: 'soldier', x: castle.x, y: castle.y + 0.9, hp: 186, cd: 0, target: 0, think: 0 });
+    const foe = { id: g.nextId++, team: 1, key: 'soldier', x: 1, y: 12, hp: 186, cd: 99, target: 0, think: 0 };
+    g.units.push(foe, { id: g.nextId++, team: 0, key: 'soldier', x: 1, y: 12.5, hp: 186, cd: 0, target: 0, think: 0 });
+    for (let i = 0; i < 1 / TICK; i++) step(g);
+    return [before - castle.hp, 186 - foe.hp];
+  };
+  const [early, unitEarly] = hitFor(60), [late, unitLate] = hitFor(COLLAPSE.start + 1);
+  assert.ok(early > 0 && unitEarly > 0);
+  assert.ok(Math.abs(late - 2 * early) <= CASTLE.regen * 1.01, `castle: ${early} then ${late} (it regenerates ${CASTLE.regen} a second meanwhile)`);
+  assert.equal(unitLate, unitEarly, 'units take the same');
+});

@@ -95,24 +95,23 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     rush. **Still open: nothing Clockwork has clearly beats three Mold Pools upgraded in turn** (the one
     failing case of the balance check). With a minimum range of 1 cell that Sniper plan beat it too; with
     1.5 it does not. Leave it (heavy armor loses to Magic), go back to 1, or make the Sniper a little
-    stronger?
+    stronger? *You: 1.5 is good; the case stays open.*
 25. **Rail Gun:** units behind the target take half the damage (my choice). At full damage, nothing
     Proving Grounds or Animal Kingdom had beat three Rivet Shops upgraded in turn.
 26. **Mortar Walker hits for 125 instead of 96** (my choice). Without the Siege Crawler, 1 in 24 Hard
     matches of Clockwork against Animal Kingdom never ended (both sides at the army cap, 70 minutes and
-    counting); with 125, none in 24. That is a small sample, and the real gap is that nothing ends a
-    match when both sides are full. Do you want a late rule for that (for example buildings taking more
-    damage from minute 20)?
+    counting); with 125, none in 24. That is a small sample; the double damage from minute 15 (decided since) is
+    the real answer to full sides, so the Mortar Walker could go back to 96 if you prefer.
 27. **Drifter numbers** (mine, not measurable in an open fight): Gill Loft 180 gold, a Drifter every
     24 s, 300 HP, burst 170 Pierce to flyers within 0.8; Storm Loft 360, 900 HP, burst 480 within 1.0.
     With no back-row unit in sight it flies on to a building and drops its copies there. A plan of
     Drifters only beats nothing, as intended; whether a few Drifters are worth adding to an army is
     not measured.
-28. **Reacting to the enemy's army is too slow** (your note after playing Clockwork against Sporadia): by
-    the time a new building's units arrive, the other side's army may be too big to stop. Not tuned.
-    Levers, none tried: a new building's first unit comes sooner (now a full timer after it is built);
-    a better refund for selling (now 50%) so switching costs less; cheaper or faster first upgrades;
-    Strikes coming back over time; a smaller army cap, so a lead stops growing earlier.
+28. **How long until the Strike is back: 5 minutes** (my number; you decided that it comes back). In an
+    11-minute match that is two or three Strikes a side. With it, 1 Hard match in 24 of Clockwork against
+    Animal Kingdom did not end in 45 minutes, despite the double damage from minute 15 (none in the other
+    96 matches measured). Earlier, two beacons at once made matches endless the same way: every push
+    wiped out. If you see that in play: a longer wait, or no more Strikes back after minute 15.
 
 ### D. Phones and platforms
 
@@ -162,6 +161,10 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
   less. Several are allowed. Kept as it is, as an option for the player.
 - Two fixed towers per side, never built: one just in front of the first row of buildings (the open middle, 12 cells, has none), one in front of the
   castle as a last resort.
+- **The own Strike comes back** after it is fired (your answer to reacting being too slow; unit timings
+  stay as they are). 5 minutes is my number. A beacon's extra Strike still comes once.
+- **From minute 15 every building, tower and castle takes double damage**, so full sides do not stall.
+- The Sniper's minimum range of 1.5 cells stays; Easy matches running long is fine.
 - From minute 8 buildings and towers burn down to 10% health, never to zero. The castle does not burn
   (computer matches got about a minute longer for it: medians 11.7 to 13.3 minutes, none unfinished
   in 120).

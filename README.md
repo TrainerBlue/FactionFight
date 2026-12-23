@@ -17,7 +17,7 @@ No build step. Serve the folder and open it:
 npm run serve        # python3 -m http.server 8080
 # open http://localhost:8080
 npm test             # rules, commands, mechanics, every faction's data, the computer, balance of units, dock tap safety, assets
-npm run test:balance # can every plan and every upgrade rush of every faction be beaten? (about 21 minutes)
+npm run test:balance # can every plan and every upgrade rush of every faction be beaten? (about 29 minutes)
 npm run test:browser # the real page in Chromium and WebKit (needs Playwright and its browsers)
 npm run test:smoke   # AI-vs-AI matches drawn in Chromium and WebKit; must end exactly as in Node
 node tools/batch.mjs # AI-vs-AI match lengths for seeds 1-40 (the tuning notes below; any two factions)
@@ -59,7 +59,8 @@ generator or an artist. Sounds are catalogued but not played yet.
   colour. Holding a build or upgrade button (or a right click) opens its full details. Tap your own
   building to upgrade it, sell it (two taps), or cancel construction or an upgrade. Tap anything else to
   see its stats. For the Strike, tap the button, tap your half to aim (the circle can reach past the
-  middle), then tap Fire. One Strike per match, and one more from a Strike Beacon.
+  middle), then tap Fire. Your Strike comes back 5 minutes after you fire it (the button counts down);
+  a Strike Beacon gives one more, once.
 - **Economy:** you start with 350 gold and 1 food, on +10 gold every 10 s. Each finished building adds a
   share of its cost to your income for as long as it stands (unit buildings 2%, siege 1.8%, support
   1.2%, Treasure Box none); a destroyed building takes its income with it. Gold is the only building
@@ -67,7 +68,7 @@ generator or an artist. Sounds are catalogued but not played yet.
   one 15% less), cost 600 gold, and need 3 finished unit buildings standing. Income is taxed
   progressively in 25-gold bands (0%, 10% … up to 80%). The first player to finish a building gets 20
   gold, the second 15.
-- **Strike Beacon:** 400 gold, gives one extra Strike per match. Your own Strike is used first; the
+- **Strike Beacon:** 400 gold, gives one extra Strike per match (this one does not come back). Your own Strike is used first; the
   beacon burns out when its Strike is fired. Destroyed before that, the Strike is lost, but it can be
   built again. One at a time.
 - **Bounties:** killing a unit pays its bounty; destroying a building (even one still being built) pays
@@ -90,6 +91,8 @@ generator or an artist. Sounds are catalogued but not played yet.
   last resort one row in front of the castle, on the two middle squares of the build grid's third row
   (yours to build on once it falls). Nobody builds, sells or rebuilds them, and they pay no bounty. 2200
   HP, Pierce 45 a second at range 2.6, ground and air.
+- **Double damage:** from minute 15 every building, tower and castle takes twice the damage, so a match
+  between two full sides ends.
 - **Burning:** from minute 8 every finished building and tower loses health, on the pace of full
   to 10% in 2 minutes, and stops at 10%. The castle does not burn, and keeps regenerating.
 - **Units:** the first unit comes one full timer after a building is finished. Each later timer is the
@@ -213,12 +216,14 @@ seldom matters: a side is within 4 of the cap 0–1.2% of the time.
 strengths and to the other's weaknesses, and if nothing it does beats everything the other can do.
 > **Open, 23 Dec:** this check **fails in one case** of about 250: nothing Clockwork has clearly beats
 > Sporadia's three Mold Pools upgraded in turn (`Ccc/LRC`); the closest is Coil Lab, two Sniper Nests,
-> then Sniper, Coil, Guard. See question 24 in `docs/open-questions.md`. Since the tables below were
-> measured, the field got longer, the outer towers moved back, the castle stopped burning, Clockwork
-> got the Sniper and Rail Gun and Sporadia's Drifters changed: **the plan tables, win rates and match
-> lengths below are from before all that** and have not been measured again. Measured now, 24 matches
-> each between computers: median 11.7 to 13.3 minutes, none unfinished; the check's median is 11.0
-> minutes and it takes about 21.
+> then Sniper, Coil, Guard. Accepted for now (the Sniper's 1.5-cell minimum range is decided; question
+> 24 in `docs/open-questions.md`). Since the tables below were measured, the field got longer, the
+> outer towers moved back, the castle stopped burning, the Strike comes back, buildings take double
+> damage from minute 15, Clockwork got the Sniper and Rail Gun and Sporadia's Drifters changed: **the
+> plan tables, win rates and match lengths below are from before all that** and have not been measured
+> again. Measured now, 24 matches each between computers: median 11.7 to 13.3 minutes; one Hard match
+> of Clockwork against Animal Kingdom in 24 did not end in 45 minutes. The check's median is 11.7
+> minutes and it takes about 29.
 
 `npm run test:balance` checks that for every pair of factions, with ten fixed build orders, a few
 upgrade rushes each, Clockwork's horses-only plans and Animal Kingdom's Panthers-only plans: every one of them loses to some plan of every faction. "Loses" means in at least 12

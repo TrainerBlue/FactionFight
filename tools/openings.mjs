@@ -5,7 +5,7 @@
 //                                               any plan unbeatable, and does each side have one that wins?
 //   node tools/openings.mjs rush [faction]      upgrading at once, against plans that might answer it
 //   node tools/openings.mjs check [a [b]]       the balance definition (docs/factions.md), all pairs (or only a's plans, against b): fails if
-//                                               a plan or a rush goes unbeaten (about 21 minutes; -v: the answers)
+//                                               a plan or a rush goes unbeaten (about 29 minutes; -v: the answers)
 //   node tools/openings.mjs hard|normal|easy    that level against the openings, all faction pairs
 // An opening is "first buildings/then this over and over": L front line, R ranged, C caster,
 // F flyer, S siege, H the unique unit, N Clockwork's Sniper, U upgrade the oldest building that can be. A small letter

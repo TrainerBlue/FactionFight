@@ -98,7 +98,7 @@ export const towerLine = () => `Shoots units in range ${TOWER.range}: ${LABEL[TO
 // What a building that trains nothing does.
 function purpose(f, d) {
   if (d.box) return `Multiplies your income: +${Math.round(ECON.box.first * 100)}% for the first box, a little less for each one after. Needs ${ECON.box.needs} finished unit buildings first.`;
-  if (d.strike) return 'Gives you one extra Strike, once per match. It burns out when that Strike is fired. If it is destroyed first, the Strike is lost, but you can build it again.';
+  if (d.strike) return 'Gives you one extra Strike, once per match (unlike your own, it does not come back). It burns out when that Strike is fired. If it is destroyed first, the Strike is lost, but you can build it again.';
   if (d.salvage) return `Your machines repair ${Math.round((f.trait.salvage.share + d.salvage) * 100)}% of a fallen ally's HP from its scrap instead of ${Math.round(f.trait.salvage.share * 100)}%. A second one adds nothing.`;
   if (d.evolution) return `Your new animals take ${Math.round((f.trait.evolution.share + d.evolution) * 100)}% less damage from the attack type they evolved against instead of ${Math.round(f.trait.evolution.share * 100)}%. A second one adds nothing.`;
   if (d.division) return `When your units split, each copy has ${Math.round((f.trait.division.share + d.division) * 100)}% of the original's HP and damage instead of ${Math.round(f.trait.division.share * 100)}%. A second one adds nothing.`;

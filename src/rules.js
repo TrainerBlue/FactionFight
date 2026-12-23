@@ -59,7 +59,12 @@ export const ECON = {
   firstBuildBonus: [20, 15],
 };
 
-export const STRIKE = { radius: 2.4, charges: 1 };
+// `recharge`: seconds after your own Strike is fired until you have it again (decided: it comes back,
+// so a side that falls behind gets another reset). A beacon's extra Strike does not come back.
+export const STRIKE = { radius: 2.4, charges: 1, recharge: 300 };
+// From `start` seconds on, every building, tower and castle takes `damage` times the damage (decided:
+// double from minute 15), so a match between two full sides ends.
+export const COLLAPSE = { start: 900, damage: 2 };
 // Every upgrade takes as long, as in the genre. Its price is the only thing in the way of a rush.
 export const UPGRADE = { time: 5 };
 // Units the enemy cannot always hit (flying, or hidden: `hide`) cost this many times what others with
