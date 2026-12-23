@@ -107,13 +107,12 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     With no back-row unit in sight it flies on to a building and drops its copies there. A plan of
     Drifters only beats nothing, as intended; whether a few Drifters are worth adding to an army is
     not measured.
-28. **The returning Strike leaves some computer matches endless.** It is back 5 minutes after it is
-    fired (my number; you decided that it comes back). Measured: on Hard, between different factions, 10
-    of 480 matches did not end in 45 minutes (Clockwork against Sporadia 4 of 80), and computer matches
-    now have medians of 11.3 to 13.1 minutes. With a Strike that never comes back, none of 120 stayed
-    open where 7 do now; stopping its return at minute 15 still left 5; the double damage from minute 15
-    alone does not end them. Options: a longer wait (8 minutes?), a weaker returning Strike, or leave it
-    because a person ends matches the computer cannot. Not tried: the longer wait.
+28. **A few computer matches still do not end.** The Strike now comes back after 6 minutes, twice at
+    most (decided). On Hard between different factions 3 of 480 matches did not end in 45 minutes (10
+    with a Strike back every 5 minutes without limit). The ones left are stand-offs: both computers at
+    the army cap, every square built on, gold unspent, neither able to push; the double damage from
+    minute 15 does not help because nobody reaches a building. A person would sell and rebuild. If it
+    happens to people too: towers that also weaken late, or a computer that sells to change its army.
 
 ### D. Phones and platforms
 
@@ -164,7 +163,8 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 - Two fixed towers per side, never built: one just in front of the first row of buildings (the open middle, 12 cells, has none), one in front of the
   castle as a last resort.
 - **The own Strike comes back** after it is fired (your answer to reacting being too slow; unit timings
-  stay as they are). 5 minutes is my number. A beacon's extra Strike still comes once.
+  stay as they are). 6 minutes, twice at most (decided 23 Dec; 5 minutes without limit left computer matches endless).
+  A beacon's extra Strike still comes once.
 - **From minute 15 every building, tower and castle takes double damage**, so full sides do not stall.
 - The Sniper's minimum range of 1.5 cells stays; Easy matches running long is fine.
 - From minute 8 buildings and towers burn down to 10% health, never to zero. The castle does not burn

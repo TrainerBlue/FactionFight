@@ -12,7 +12,7 @@ import { rng } from './rng.js';
 
 export const BUILDING_R = 0.42;
 // Bump when saved matches can no longer be restored (renamed keys, new state shape).
-export const STATE_VERSION = 10; // 10: Sniper and Rail Gun for Siege Crawler and Steam Rifle, one-shot Drifters (older saved matches are dropped)
+export const STATE_VERSION = 11; // 11: the Strike comes back at most twice (older saved matches are dropped)
 const CASTLE_R = 0.95;
 
 export function newGame({ seed = Date.now() % 2147483647, factions = ['proving', 'proving'], difficulty = 'normal' } = {}) {
@@ -131,7 +131,7 @@ export function step(s, dt = TICK) {
 
   // income, and the own Strike coming back
   for (const p of s.players) {
-    if (p.strikes < STRIKE.charges && s.t >= (p.strikeAt ??= s.t + STRIKE.recharge)) { p.strikes++; delete p.strikeAt; }
+    if (p.strikes < STRIKE.charges && p.strikeAt != null && s.t >= p.strikeAt) { p.strikes++; delete p.strikeAt; p.strikeBacks = (p.strikeBacks ?? 0) + 1; }
     p.incomeT -= dt;
     if (p.incomeT <= 0) {
       const inc = netIncome(p);
@@ -858,8 +858,8 @@ function invest(b, cost, sign) {
 // Strikes a team can fire now: its own, then one from each finished Strike Beacon (`strike`).
 const beacons = (s, team) => s.buildings.filter((b) => b.team === team && b.hp > 0 && b.progress >= 1 && bdef(s, b).strike);
 export const strikesLeft = (s, team) => s.players[team].strikes + beacons(s, team).length;
-// seconds until the team's own Strike is back (0: it has it)
-export const strikeBackIn = (s, team) => (s.players[team].strikes >= STRIKE.charges ? 0 : Math.max(0, (s.players[team].strikeAt ?? s.t + STRIKE.recharge) - s.t));
+// seconds until the team's own Strike is back (0: it has it; Infinity: it has come back as often as it may)
+export const strikeBackIn = (s, team) => { const p = s.players[team]; return p.strikes >= STRIKE.charges ? 0 : p.strikeAt == null ? Infinity : Math.max(0, p.strikeAt - s.t); };
 
 // Why a team may not build this type now, or null. A Treasure Box needs finished unit buildings
 // first. A Strike Beacon gives one extra Strike per match (more made matches endless, every push being
@@ -965,7 +965,7 @@ export function strike(s, team, x, y) {
   const p = s.players[team];
   if (s.over || strikesLeft(s, team) <= 0) return 'no strike left';
   if (!strikeAllowed(team, y, x)) return 'strike must land on your half';
-  if (p.strikes > 0) { p.strikes--; p.strikeAt = s.t + STRIKE.recharge; }
+  if (p.strikes > 0) { p.strikes--; if ((p.strikeBacks ?? 0) < STRIKE.returns) p.strikeAt = s.t + STRIKE.recharge; }
   else { // a beacon burns out with its strike: its square is free again, its income ends
     const b = beacons(s, team)[0];
     p.beaconFired = true;

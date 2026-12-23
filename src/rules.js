@@ -60,8 +60,10 @@ export const ECON = {
 };
 
 // `recharge`: seconds after your own Strike is fired until you have it again (decided: it comes back,
-// so a side that falls behind gets another reset). A beacon's extra Strike does not come back.
-export const STRIKE = { radius: 2.4, charges: 1, recharge: 300 };
+// so a side that falls behind gets another reset), `returns` times at most per match (decided: 6 minutes,
+// twice, so three own Strikes in all and none new after about minute 12; with more, matches between
+// computers did not end). A beacon's extra Strike does not come back.
+export const STRIKE = { radius: 2.4, charges: 1, recharge: 360, returns: 2 };
 // From `start` seconds on, every building, tower and castle takes `damage` times the damage (decided:
 // double from minute 15), so a match between two full sides ends.
 export const COLLAPSE = { start: 900, damage: 2 };

@@ -603,22 +603,32 @@ test('siege does half damage to every unit type and full damage to buildings, to
 });
 
 
-test('the own Strike comes back 5 minutes after it is fired; a beacon Strike does not; from minute 15 buildings take double damage', () => {
-  assert.equal(STRIKE.recharge, 300);
+test('the own Strike comes back 6 minutes after it is fired, twice at most; a beacon Strike does not; from minute 15 buildings take double damage', () => {
+  assert.equal(STRIKE.recharge, 360);
+  assert.equal(STRIKE.returns, 2); // decided
   assert.deepEqual(COLLAPSE, { start: 15 * 60, damage: 2 }); // decided
   const s = newGame({ seed: 61 });
   s.buildings = s.buildings.filter((b) => !b.tower);
   assert.equal(strikeBackIn(s, 0), 0);
   assert.equal(strike(s, 0, 4, 15), null);
   assert.equal(strikesLeft(s, 0), 0);
-  assert.equal(strikeBackIn(s, 0), 300);
+  assert.equal(strikeBackIn(s, 0), 360);
   assert.equal(strike(s, 0, 4, 15), 'no strike left');
-  for (let i = 0; i < 299 / TICK; i++) step(s);
+  for (let i = 0; i < 359 / TICK; i++) step(s);
   assert.equal(strikesLeft(s, 0), 0, 'not yet');
   for (let i = 0; i < 2 / TICK; i++) step(s);
   assert.equal(strikesLeft(s, 0), 1, 'back');
   assert.equal(strikeBackIn(s, 0), 0);
   assert.equal(strikesLeft(s, 1), 1, 'the other side never had more than one');
+  // the second return is the last: three own Strikes in all
+  assert.equal(strike(s, 0, 4, 15), null);
+  for (let i = 0; i < 361 / TICK; i++) step(s);
+  assert.equal(strikesLeft(s, 0), 1, 'back a second time');
+  assert.equal(strike(s, 0, 4, 15), null);
+  assert.equal(strikeBackIn(s, 0), Infinity);
+  for (let i = 0; i < 400 / TICK; i++) step(s);
+  assert.equal(strikesLeft(s, 0), 0, 'no third return');
+  assert.equal(strike(s, 0, 4, 15), 'no strike left');
   // double damage to buildings and the castle from minute 15, not to units
   const hitFor = (t) => {
     const g = newGame({ seed: 62 });

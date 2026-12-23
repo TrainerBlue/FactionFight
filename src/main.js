@@ -1,6 +1,6 @@
 // Boot, game loop, field input, the HUD and the menu screens. The dock is in src/ui/.
 
-import { TICK, ECON, UNIT_CAP, BURN, COLLAPSE } from './rules.js';
+import { TICK, ECON, UNIT_CAP, BURN, COLLAPSE, STRIKE } from './rules.js';
 import {
   newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford, STATE_VERSION, divides,
   faction, bdef, udef, cellAt, buildingAt, unitRadius, armyPop, roomFor, sell, sellLock, sellValue, isHidden,
@@ -93,7 +93,7 @@ function frame(now) {
         acc -= TICK;
         if (t0 <= BURN.start && s.t > BURN.start) toast('Buildings and towers burn now: they lose health. The castles do not');
         if (t0 < COLLAPSE.start && s.t >= COLLAPSE.start) toast('From now on every building, tower and castle takes double damage');
-        if (back0 > 0 && strikeBackIn(s, 0) === 0) toast('Your Strike is back');
+        if (back0 > 0 && strikeBackIn(s, 0) === 0) toast((s.players[0].strikeBacks ?? 0) >= STRIKE.returns ? 'Your Strike is back, for the last time' : 'Your Strike is back');
         for (const p of s.players) if (evolved(s, p.team) && evolved(s, p.team).atk !== evo0[p.team]) toast(`${p.team === 0 ? 'Your' : 'Enemy'} animals evolved: new ones ${evolvedText(evolved(s, p.team)).replace('takes', 'take')}`);
         if (s.over) { gameOver(); break; }
       }
@@ -266,7 +266,7 @@ function refreshDock() {
 
   setDock(armyLine(armySummary(s, 0)) || `Tap a square in your grid to build. Tap any unit or building for details.`, [
     { id: 'intel', label: 'Enemy army', go: () => { clearSel(); ui.mode = 'intel'; refreshDock(); } },
-    { id: 'strike', label: strikesLeft(s, 0) ? `Strike (${strikesLeft(s, 0)})` : `Strike in ${clock(Math.ceil(strikeBackIn(s, 0)))}`, cls: 'danger', disabled: strikesLeft(s, 0) <= 0, go: () => { clearSel(); ui.mode = 'strike'; refreshDock(); } },
+    { id: 'strike', label: strikesLeft(s, 0) ? `Strike (${strikesLeft(s, 0)})` : strikeBackIn(s, 0) === Infinity ? 'No Strike left' : `Strike in ${clock(Math.ceil(strikeBackIn(s, 0)))}`, cls: 'danger', disabled: strikesLeft(s, 0) <= 0, go: () => { clearSel(); ui.mode = 'strike'; refreshDock(); } },
     { id: 'speed', label: `Speed ${speed}×`, go: () => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; refreshDock(); } },
   ]);
 }

@@ -61,7 +61,7 @@ generator or an artist. Sounds are catalogued but not played yet.
   hit flyers, area damage, goes for the back row, special ability. Holding a build or upgrade button (or a right click) opens its full details. Tap your own
   building to upgrade it, sell it (two taps), or cancel construction or an upgrade. Tap anything else to
   see its stats. For the Strike, tap the button, tap your half to aim (the circle can reach past the
-  middle), then tap Fire. Your Strike comes back 5 minutes after you fire it (the button counts down);
+  middle), then tap Fire. Your Strike comes back 6 minutes after you fire it, twice at most (the button counts down);
   a Strike Beacon gives one more, once.
 - **Economy:** you start with 350 gold and 1 food, on +10 gold every 10 s. Each finished building adds a
   share of its cost to your income for as long as it stands (unit buildings 2%, siege 1.8%, support
@@ -187,7 +187,9 @@ later (they will also need the player's commands recorded with their step).
 ## Tuning notes
 
 Every figure says which tool prints it. The tables, and every figure next to a tool's name, were
-measured again on 23 Dec with the rules and stats as they are now. Comparisons of a computer with and
+measured again on 23 Dec with the rules and stats as they are now, except that the Strike then came
+back every 5 minutes without limit (now 6 minutes, twice at most); the match lengths and the Hard column
+of computer against computer were measured after that change. Comparisons of a computer with and
 without something (upgrades, a legendary, siege, a box, horse plans, Evolution) are marked *earlier*:
 they were made on the shorter field, before the Sniper, the returning Strike and the double damage, and
 were not repeated. Each match-based percentage carries noise: about ±10 points or more for the openings
@@ -225,7 +227,7 @@ strengths and to the other's weaknesses, and if nothing it does beats everything
 `npm run test:balance` checks that for every pair of factions, with ten fixed build orders, a few
 upgrade rushes each, Clockwork's horses-only and Sniper-only plans and Animal Kingdom's Panthers-only
 plans: every one of them loses to some plan of every faction. "Loses" means in at least 12 of 20 matches
-on seeds that were not used to find the answer. It takes about 29 minutes.
+on seeds that were not used to find the answer. It takes about 32 minutes.
 
 > **Open:** the check **fails in one case** of about 250. Nothing Clockwork has clearly beats Sporadia
 > upgrading three Mold Pools in turn (`Ccc/LRC`); the closest is Coil Lab, two Sniper Nests, then
@@ -252,11 +254,11 @@ first faction's share of the matches that ended:
 | Match | Normal | Hard |
 |---|---|---|
 | Clockwork, Proving Grounds | 65% | 46% |
-| Sporadia, Clockwork | 48% | 38% |
-| Sporadia, Proving Grounds | 39% | 24% |
-| Animal Kingdom, Clockwork | 24% | 45% |
-| Animal Kingdom, Sporadia | 33% | 57% |
-| Animal Kingdom, Proving Grounds | 20% | 32% |
+| Sporadia, Clockwork | 48% | 40% |
+| Sporadia, Proving Grounds | 39% | 26% |
+| Animal Kingdom, Clockwork | 24% | 46% |
+| Animal Kingdom, Sporadia | 33% | 58% |
+| Animal Kingdom, Proving Grounds | 20% | 28% |
 
 The computer does not play to a faction's strengths, so read that as a fact about the computer: on
 Normal it plays Animal Kingdom badly. On Hard the seat matters a lot (Proving Grounds against itself: 31 to 9
@@ -332,26 +334,26 @@ computer against itself:
 |---|---|---|---|---|
 | Proving Grounds, Easy | 12.5 min | 11.9 | 14.8 | 6 of 40 |
 | Proving Grounds, Normal | 12.4 min | 11.5 | 14.5 | 11 of 40 |
-| Proving Grounds, Hard | 12.0 min | 10.7 | 13.9 | 20 of 40 |
+| Proving Grounds, Hard | 11.8 min | 10.7 | 13.5 | 24 of 40 |
 | Clockwork, Easy | 12.3 min | 11.1 | 14.2 | 15 of 40 |
 | Clockwork, Normal | 12.3 min | 11.0 | 14.3 | 17 of 40 |
-| Clockwork, Hard | 12.0 min | 9.9 | 15.3 | 23 of 40 |
+| Clockwork, Hard | 12.0 min | 9.9 | 15.2 | 23 of 40 |
 | Sporadia, Easy | 12.2 min | 11.6 | 14.3 | 14 of 40 |
-| Sporadia, Normal | 12.5 min | 11.1 | 14.7 | 15 of 40 |
-| Sporadia, Hard | 11.3 min | 10.0 | 14.1 | 25 of 40 |
-| Animal Kingdom, Easy | 13.1 min | 12.0 | 16.3 | 6 of 40 |
-| Animal Kingdom, Normal | 13.0 min | 11.4 | 14.7 | 9 of 40 |
-| Animal Kingdom, Hard | 12.2 min | 10.1 | 15.2 | 19 of 40 |
+| Sporadia, Normal | 12.5 min | 11.1 | 14.6 | 15 of 40 |
+| Sporadia, Hard | 11.1 min | 10.0 | 14.1 | 28 of 40 |
+| Animal Kingdom, Easy | 13.1 min | 12.0 | 15.9 | 6 of 40 |
+| Animal Kingdom, Normal | 13.0 min | 11.4 | 14.6 | 11 of 40 |
+| Animal Kingdom, Hard | 11.9 min | 10.1 | 15.5 | 22 of 40 |
 
-**Matches between computers now run over the target:** medians are 11.3 to 13.1 minutes where they were
+**Matches between computers run over the target:** medians are 11.1 to 13.1 minutes where they were
 10.0 to 12.6 before the longer field, the towers by the buildings, the castle that does not burn and
-the returning Strike. All 480 of these ended. Between different factions on Hard, 10 of 480 did not end
-in 45 minutes (Clockwork against Sporadia 4 of 80, Clockwork against Animal Kingdom 2, Animal Kingdom
-against Sporadia 3, Animal Kingdom against Proving Grounds 1), and Clockwork against Sporadia has a
-median of 15.1 minutes from one seat. The returning Strike is the cause of the endless ones: with a
-Strike that never comes back, none of 120 such matches stayed open (7 with it); stopping its return at
-minute 15 still left 5. Whether a person's matches run long is not known; a person ends a
-match the computer cannot (question 28 in `docs/open-questions.md`).
+the returning Strike. All 480 of these ended. Between different factions on Hard, 3 of 480 did not end
+in 45 minutes (Clockwork against Animal Kingdom 2 of 80, Animal Kingdom against Sporadia 1), and
+Clockwork against Sporadia has a median of 15.0 minutes from one seat. With a Strike that came back
+every 5 minutes without limit it was 10 of 480; with one that never comes back, none of 120 where the
+unlimited one left 7. The ones left are stand-offs: both computers at the army cap with every square
+built on and gold unspent, one tower each still standing, neither army able to push. A person would
+sell and rebuild; the computer does not (question 28 in `docs/open-questions.md`).
 
 **Difficulty.** Every level buys the best-scoring thing it can and saves for it at most a set time;
 the levels differ in how often they think, how much the enemy's army counts, how much chance is in
@@ -376,8 +378,8 @@ same things and the side that thinks first has an edge, so every comparison here
 that does not, wins 31% of 252 matches: the gold is missing on the field at the wrong moment, and tax
 takes a share. Bought late or against someone passive it can still pay. Hard and Normal buy one only
 when it earns its price back soon enough (`payback`), which for Normal is after minute 10. Several
-beacons at once made matches endless (every push was wiped out), hence one extra Strike per beacon. The own Strike that comes back does the
-same on a smaller scale (Match length, above).
+beacons at once made matches endless (every push was wiped out), hence one extra Strike per beacon. The own Strike coming back without limit
+did the same on a smaller scale, hence twice at most (Match length, above).
 
 **Comebacks.** `node tools/comeback.mjs 1 300` (Hard against Hard, Proving Grounds) counts matches where
 one side had at least 1.5 times the other's total unit HP at a checkpoint and then lost: from minute 7
