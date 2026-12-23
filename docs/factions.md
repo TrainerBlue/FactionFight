@@ -338,6 +338,12 @@ hunter should be tested against both.
   faction's trait: a bought Capling splits. Their stats were cut to pay for that trait, so without it
   they would be a bad buy. Measured below.
 
+  Decided for the roster so far (23 Dec; the rest is still being designed): no flyer, and more
+  anti-air than the others to make up for it; units slightly weaker per gold than everyone else's,
+  made good by the bounty; a raider that is invisible until its first attack and visible from then on;
+  the market counts as one of the 12 unit types, and its units become available one at a time on a
+  cooldown.
+
 Ideas for faction 5, not decided:
 
 - **An insect faction** and **a reptile faction** (reptiles up to dinosaurs): your ideas, on hold; other
