@@ -107,11 +107,13 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     With no back-row unit in sight it flies on to a building and drops its copies there. A plan of
     Drifters only beats nothing, as intended; whether a few Drifters are worth adding to an army is
     not measured.
-28. **How long until the Strike is back: 5 minutes** (my number; you decided that it comes back). In an
-    11-minute match that is two or three Strikes a side. With it, 1 Hard match in 24 of Clockwork against
-    Animal Kingdom did not end in 45 minutes, despite the double damage from minute 15 (none in the other
-    96 matches measured). Earlier, two beacons at once made matches endless the same way: every push
-    wiped out. If you see that in play: a longer wait, or no more Strikes back after minute 15.
+28. **The returning Strike leaves some computer matches endless.** It is back 5 minutes after it is
+    fired (my number; you decided that it comes back). Measured: on Hard, between different factions, 10
+    of 480 matches did not end in 45 minutes (Clockwork against Sporadia 4 of 80), and computer matches
+    now have medians of 11.3 to 13.1 minutes. With a Strike that never comes back, none of 120 stayed
+    open where 7 do now; stopping its return at minute 15 still left 5; the double damage from minute 15
+    alone does not end them. Options: a longer wait (8 minutes?), a weaker returning Strike, or leave it
+    because a person ends matches the computer cannot. Not tried: the longer wait.
 
 ### D. Phones and platforms
 
@@ -216,6 +218,10 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
   either way they drop two Cap Bed copies (post-split units, stronger with the Nursery Log).
 - **Looks:** Clockwork steampunk; Sporadia very, very cute; Animal Kingdom cyborg animals; Tide hunters
   humanoid sea creatures as pirates.
+- **Animal Kingdom's units have machine-flavoured names** (Plated Tapir, Quillshot, Gas Skunk, Jet Hawk,
+  Piston Gorilla, Springclaw Panther, The Iron Mammoth and so on); its buildings keep theirs.
+- **Small marks next to a building's price** say what its unit is before any tap: flies, can hit flyers,
+  area damage, goes for the back row, special ability.
 - **The build sheet says what each unit is and does** in a few words (role, flying, area damage,
   abilities) before its numbers; the same line is on the details card.
 - **Clockwork:** Salvage (repair from fallen allies within 1 cell, so it fights in a tight group) and

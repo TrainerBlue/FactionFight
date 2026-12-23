@@ -165,18 +165,18 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | building/sporadia/box (Treasure Box) | placeholder | `assets/building/sporadia/box.png` | 192 x 192 | `assets/building/sporadia/box.team.png` |
 | building/sporadia/beacon (Strike Beacon) | placeholder | `assets/building/sporadia/beacon.png` | 192 x 192 | `assets/building/sporadia/beacon.team.png` |
 | building/sporadia/eldergrove (Elder Grove) | placeholder | `assets/building/sporadia/eldergrove.png` | 192 x 192 | `assets/building/sporadia/eldergrove.team.png` |
-| unit/animal/tapir (Tapir) | placeholder | `assets/unit/animal/tapir.png` | 512 x 128 | `assets/unit/animal/tapir.team.png` |
-| unit/animal/rhino (Rhino) | placeholder | `assets/unit/animal/rhino.png` | 512 x 128 | `assets/unit/animal/rhino.team.png` |
-| unit/animal/porcupine (Porcupine) | placeholder | `assets/unit/animal/porcupine.png` | 512 x 128 | `assets/unit/animal/porcupine.team.png` |
-| unit/animal/crested (Crested Porcupine) | placeholder | `assets/unit/animal/crested.png` | 512 x 128 | `assets/unit/animal/crested.team.png` |
-| unit/animal/skunk (Skunk) | placeholder | `assets/unit/animal/skunk.png` | 512 x 128 | `assets/unit/animal/skunk.team.png` |
-| unit/animal/badger (Stink Badger) | placeholder | `assets/unit/animal/badger.png` | 512 x 128 | `assets/unit/animal/badger.team.png` |
-| unit/animal/hawk (Hawk) | placeholder | `assets/unit/animal/hawk.png` | 512 x 128 | `assets/unit/animal/hawk.team.png` |
-| unit/animal/eagle (Eagle) | placeholder | `assets/unit/animal/eagle.png` | 512 x 128 | `assets/unit/animal/eagle.team.png` |
-| unit/animal/teratorn (Teratorn) | placeholder | `assets/unit/animal/teratorn.png` | 512 x 128 | `assets/unit/animal/teratorn.team.png` |
-| unit/animal/gorilla (Gorilla) | placeholder | `assets/unit/animal/gorilla.png` | 512 x 128 | `assets/unit/animal/gorilla.team.png` |
-| unit/animal/panther (Panther) | placeholder | `assets/unit/animal/panther.png` | 512 x 128 | `assets/unit/animal/panther.team.png` |
-| unit/animal/mammoth (The Mammoth) | placeholder | `assets/unit/animal/mammoth.png` | 512 x 128 | `assets/unit/animal/mammoth.team.png` |
+| unit/animal/tapir (Plated Tapir) | placeholder | `assets/unit/animal/tapir.png` | 512 x 128 | `assets/unit/animal/tapir.team.png` |
+| unit/animal/rhino (Ramhorn Rhino) | placeholder | `assets/unit/animal/rhino.png` | 512 x 128 | `assets/unit/animal/rhino.team.png` |
+| unit/animal/porcupine (Quillshot) | placeholder | `assets/unit/animal/porcupine.png` | 512 x 128 | `assets/unit/animal/porcupine.team.png` |
+| unit/animal/crested (Crested Quillshot) | placeholder | `assets/unit/animal/crested.png` | 512 x 128 | `assets/unit/animal/crested.team.png` |
+| unit/animal/skunk (Gas Skunk) | placeholder | `assets/unit/animal/skunk.png` | 512 x 128 | `assets/unit/animal/skunk.team.png` |
+| unit/animal/badger (Fume Badger) | placeholder | `assets/unit/animal/badger.png` | 512 x 128 | `assets/unit/animal/badger.team.png` |
+| unit/animal/hawk (Jet Hawk) | placeholder | `assets/unit/animal/hawk.png` | 512 x 128 | `assets/unit/animal/hawk.team.png` |
+| unit/animal/eagle (Blade Eagle) | placeholder | `assets/unit/animal/eagle.png` | 512 x 128 | `assets/unit/animal/eagle.team.png` |
+| unit/animal/teratorn (Thunder Teratorn) | placeholder | `assets/unit/animal/teratorn.png` | 512 x 128 | `assets/unit/animal/teratorn.team.png` |
+| unit/animal/gorilla (Piston Gorilla) | placeholder | `assets/unit/animal/gorilla.png` | 512 x 128 | `assets/unit/animal/gorilla.team.png` |
+| unit/animal/panther (Springclaw Panther) | placeholder | `assets/unit/animal/panther.png` | 512 x 128 | `assets/unit/animal/panther.team.png` |
+| unit/animal/mammoth (The Iron Mammoth) | placeholder | `assets/unit/animal/mammoth.png` | 512 x 128 | `assets/unit/animal/mammoth.team.png` |
 | building/animal/wallow (Tapir Wallow) | placeholder | `assets/building/animal/wallow.png` | 192 x 192 | `assets/building/animal/wallow.team.png` |
 | building/animal/rhinoplain (Rhino Plain) | placeholder | `assets/building/animal/rhinoplain.png` | 192 x 192 | `assets/building/animal/rhinoplain.team.png` |
 | building/animal/quillden (Quill Den) | placeholder | `assets/building/animal/quillden.png` | 192 x 192 | `assets/building/animal/quillden.team.png` |
@@ -593,51 +593,51 @@ Match music loop, building tension, 2–3 min. MP3 or OGG, mono, 44.1 kHz; effec
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Very, very cute: small round mushroom creatures with big eyes, soft pastel caps and chubby shapes, with a gentle glow. Even the biggest ones look cuddly. Subject: Ring of ancient giant round mushrooms with golden gills and fireflies; legendary, should look special. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
-### unit/animal/tapir — Tapir
+### unit/animal/tapir — Plated Tapir
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers. Subject: Stocky tapir with steel plates bolted along its back, a metal snout cap and one glowing optic eye, head lowered to charge. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
-### unit/animal/rhino — Rhino
+### unit/animal/rhino — Ramhorn Rhino
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers. Subject: Massive rhinoceros with thick armour plating, a steel-capped horn, hydraulic pistons at the shoulders, charging. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
-### unit/animal/porcupine — Porcupine
+### unit/animal/porcupine — Quillshot
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers. Subject: Small porcupine with metal quills loaded in a launcher rack on its back, a glowing targeting optic, flinging a quill. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
-### unit/animal/crested — Crested Porcupine
+### unit/animal/crested — Crested Quillshot
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers. Subject: Large porcupine with a tall fanned crest of long steel quills, cables along its spine and a glowing optic. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
-### unit/animal/skunk — Skunk
+### unit/animal/skunk — Gas Skunk
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers. Subject: Striped skunk with a mechanical tail tipped with a spray nozzle, gas canisters on its flanks, a green cloud drifting from it. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
-### unit/animal/badger — Stink Badger
+### unit/animal/badger — Fume Badger
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers. Subject: Heavy-set stink badger with a white stripe, a respirator muzzle and twin gas tanks, a thick green cloud around it. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
-### unit/animal/hawk — Hawk
+### unit/animal/hawk — Jet Hawk
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers. Subject: Hawk in a dive with one metal wing, a glowing red optic and steel talons out; reads clearly as airborne. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
-### unit/animal/eagle — Eagle
+### unit/animal/eagle — Blade Eagle
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers. Subject: Large eagle with a white head, wings edged with metal feather blades, a small thruster on its back, steel talons forward; reads clearly as airborne. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
-### unit/animal/teratorn — Teratorn
+### unit/animal/teratorn — Thunder Teratorn
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers. Subject: Enormous prehistoric condor-like bird with a huge wingspan of metal-ribbed wings, twin thrusters and a steel hooked beak; reads clearly as airborne. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
-### unit/animal/gorilla — Gorilla
+### unit/animal/gorilla — Piston Gorilla
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers. Subject: Gorilla standing upright with two huge hydraulic metal arms, hurling a boulder overhead. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
-### unit/animal/panther — Panther
+### unit/animal/panther — Springclaw Panther
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers. Subject: Sleek black panther in mid-leap with spring-loaded mechanical hind legs, steel claws out and glowing eyes. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
-### unit/animal/mammoth — The Mammoth
+### unit/animal/mammoth — The Iron Mammoth
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers. Subject: Legendary woolly mammoth with long steel-capped tusks, armour plates over shaggy fur, glowing optics and a power core on its back; clearly the biggest unit. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 

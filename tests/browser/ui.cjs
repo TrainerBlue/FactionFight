@@ -259,7 +259,7 @@ async function run(engine, url) {
       const [x, y] = cam.toScreen(u.x, u.y - 0.1); return [r.x + x, r.y + y];
     }, unit);
     await p.mouse.click(...at); await wait(p, 100);
-    assert.match(await info(p), /^Your Tapir .*Evolved: takes 15% less Pierce damage\./);
+    assert.match(await info(p), /^Your Plated Tapir .*Evolved: takes 15% less Pierce damage\./);
     await p.waitForFunction(() => /Your animals evolved: new ones take 15% less Magic damage/.test(document.body.textContent), null, { timeout: 5000 });
     assert.deepEqual(p.errs, []);
     await ctx.close();

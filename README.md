@@ -186,9 +186,12 @@ later (they will also need the player's commands recorded with their step).
 
 ## Tuning notes
 
-Every figure here is from the rules and stats as they are now, and says which tool prints it. Each
-match-based percentage carries noise: about ±10 points or more for the openings table, ±3 to 6
-elsewhere.
+Every figure says which tool prints it. The tables, and every figure next to a tool's name, were
+measured again on 23 Dec with the rules and stats as they are now. Comparisons of a computer with and
+without something (upgrades, a legendary, siege, a box, horse plans, Evolution) are marked *earlier*:
+they were made on the shorter field, before the Sniper, the returning Strike and the double damage, and
+were not repeated. Each match-based percentage carries noise: about ±10 points or more for the openings
+table, ±3 to 6 elsewhere.
 
 **Balance.** Units are balanced by value per gold (docs/factions.md, "Keeping it balanced").
 `tests/balance.test.js` fights armies at equal gold in the real simulation (`tools/battle.js`) and
@@ -219,54 +222,66 @@ seldom matters: a side is within 4 of the cap 0–1.2% of the time.
 
 **What balanced means.** Not a 50% win rate. A faction is balanced if it can win by playing to its
 strengths and to the other's weaknesses, and if nothing it does beats everything the other can do.
-> **Open, 23 Dec:** this check **fails in one case** of about 250: nothing Clockwork has clearly beats
-> Sporadia's three Mold Pools upgraded in turn (`Ccc/LRC`); the closest is Coil Lab, two Sniper Nests,
-> then Sniper, Coil, Guard. Accepted for now (the Sniper's 1.5-cell minimum range is decided; question
-> 24 in `docs/open-questions.md`). Since the tables below were measured, the field got longer, the
-> outer towers moved back, the castle stopped burning, the Strike comes back, buildings take double
-> damage from minute 15, Clockwork got the Sniper and Rail Gun and Sporadia's Drifters changed: **the
-> plan tables, win rates and match lengths below are from before all that** and have not been measured
-> again. Measured now, 24 matches each between computers: median 11.7 to 13.3 minutes; one Hard match
-> of Clockwork against Animal Kingdom in 24 did not end in 45 minutes. The check's median is 11.7
-> minutes and it takes about 29.
-
 `npm run test:balance` checks that for every pair of factions, with ten fixed build orders, a few
-upgrade rushes each, Clockwork's horses-only plans and Animal Kingdom's Panthers-only plans: every one of them loses to some plan of every faction. "Loses" means in at least 12
-of 20 matches on seeds that were not used to find the answer. It passes. One rush is close: Sporadia
-upgrading its first Mold Pool at once beats almost everything of Clockwork's; the best answer found
-(`RrRRR/RRR`, one early upgrade and then Rivet Shops only) wins 72% of 40.
+upgrade rushes each, Clockwork's horses-only and Sniper-only plans and Animal Kingdom's Panthers-only
+plans: every one of them loses to some plan of every faction. "Loses" means in at least 12 of 20 matches
+on seeds that were not used to find the answer. It takes about 29 minutes.
+
+> **Open:** the check **fails in one case** of about 250. Nothing Clockwork has clearly beats Sporadia
+> upgrading three Mold Pools in turn (`Ccc/LRC`); the closest is Coil Lab, two Sniper Nests, then
+> Sniper, Coil, Guard. Sporadia upgrading one Mold Pool at once (`Cc/LRC`) is beaten only by plans with
+> Snipers; against the 14 general answers it wins 98%. Accepted for now (question 24 in
+> `docs/open-questions.md`).
 
 Which plan does best on average against the other faction's ten (`node tools/openings.mjs <a> <b>`):
 
 | Match | First | Second |
 |---|---|---|
-| Clockwork, Proving Grounds | Ranged only, 88% | Casters only, 70% |
-| Sporadia, Proving Grounds | front line, Ranged, casters, then upgrades, 85% | Ranged only, 78% |
-| Sporadia, Clockwork | Ranged, then casters, 80% | Ranged only, 85% |
-| Animal Kingdom, Proving Grounds | second building is siege, then everything, 78% | Ranged, then casters, 75% |
-| Animal Kingdom, Clockwork | second building is siege, then everything, 65% | the same, 83% |
-| Animal Kingdom, Sporadia | second building is siege, then everything, 78% | front line, Ranged, casters, then upgrades, 89% |
+| Clockwork, Proving Grounds | second building is siege, then everything, 83% | Casters only, 75% |
+| Sporadia, Proving Grounds | front line, Ranged, casters, then upgrades, 80% | Ranged only, 65% |
+| Sporadia, Clockwork | Casters only, 84% | Siege and front line only, 90% |
+| Animal Kingdom, Proving Grounds | Ranged only, 75% | front line, Ranged, casters, then siege and upgrades, 75% |
+| Animal Kingdom, Clockwork | Casters only (Skunks), 80% | second building is siege, then everything, 85% |
+| Animal Kingdom, Sporadia | second building is siege, then everything, 73% | Grave Callers with a front line and Ranged, 76% |
 
-Computer against computer (80 matches each): Clockwork beats Proving Grounds in 66% on Normal and 48% on
-Hard; Sporadia beats Clockwork in 54% and 48%, and Proving Grounds in 51% and 38%. The computer does not
-play to a faction's strengths, so read that as a fact about the computer.
+In none of these six does a plan go unbeaten by the other side's ten.
+
+Computer against computer (`node tools/batch.mjs 1 40 <level> <a> <b>`, both seats, 80 matches), the
+first faction's share of the matches that ended:
+
+| Match | Normal | Hard |
+|---|---|---|
+| Clockwork, Proving Grounds | 65% | 46% |
+| Sporadia, Clockwork | 48% | 38% |
+| Sporadia, Proving Grounds | 39% | 24% |
+| Animal Kingdom, Clockwork | 24% | 45% |
+| Animal Kingdom, Sporadia | 33% | 57% |
+| Animal Kingdom, Proving Grounds | 20% | 32% |
+
+The computer does not play to a faction's strengths, so read that as a fact about the computer: on
+Normal it plays Animal Kingdom badly. On Hard the seat matters a lot (Proving Grounds against itself: 31 to 9
+for the side that thinks first), so only both seats together say anything.
 
 **Openings.** `node tools/openings.mjs [faction]` plays fixed build orders, which do not react to the
 enemy, against each other. Average win rate against the other nine:
 
 | Opening | Proving Grounds | Clockwork | Sporadia | Animal Kingdom |
 |---|---|---|---|---|
-| Ranged only | 67% | 67% | 75% | 78% |
-| Casters only | 67% | 97% | 19% | 22% |
-| Ranged, then casters | 67% | 72% | 64% | 75% |
-| Front line, Ranged and casters | 58% | 58% | 42% | 69% |
-| Second building is siege, then everything | 61% | 61% | 78% | 81% |
-| Flyers with a front line | 25% | 6% | 39% | 31% |
-| Siege and front line only | 36% | 33% | 56% | 22% |
-| Front line only | 17% | 42% | 25% | 22% |
+| Ranged only | 78% | 39% | 61% | 75% |
+| Casters only | 81% | 97% | 28% | 32% |
+| Ranged, then casters | 44% | 44% | 58% | 61% |
+| Front line, Ranged and casters | 58% | 47% | 50% | 72% |
+| Second building is siege, then everything | 56% | 67% | 61% | 67% |
+| Flyers with a front line | 44% | 36% | 0% | 43% |
+| Siege and front line only | 22% | 61% | 63% | 24% |
+| Front line only | 22% | 25% | 71% | 11% |
+
+Sporadia's flyers win nothing in a mirror because Drifters hurt flyers only and the mirror plans have
+none; they are an answer to flyers, not a plan. Clockwork's plan with a Sniper Nest third (`LLN/LNRC`)
+wins 17% in a mirror: Snipers are an answer to casters, and do little to Heavy front lines.
 
 Casters only is that good in a Clockwork mirror because both its front line and its Ranged units wear
-Heavy armor; casters mixed with Ranged (`CR/CRC`) beat it. An early Workshop is a fair choice, not a
+Heavy armor; casters mixed with Ranged (`CR/CRC`) beat it (*earlier*). An early Workshop is a fair choice, not a
 deciding one: siege has to come within tower range (2.0 to 2.1 cells against the tower's 2.6). Mass
 Ranged is strong if nobody answers it; the Strike, splash and units that reach the back row do (Animal
 Kingdom's Panther, Clockwork's Sniper).
@@ -274,29 +289,30 @@ Kingdom's Panther, Clockwork's Sniper).
 **Upgrades.** The first costs twice what the building did, the second four times (seven times the
 building's price in all), for a unit worth the same per gold. Price is the only brake: upgrading the very
 first building at once is allowed, and it can be punished. Against 14 plans of each faction such rushes win
-11–88% on average, and each loses to some of them, mostly to siege first (`SS`, `SLS`), Ranged only or Ranged
-and casters together (`node tools/openings.mjs rush`). There was a rule that asked for 5 and 8 finished
-unit buildings; it is gone. A Hard computer that may upgrade beats one that never does in 60% of 252
+9–84% on average, and each loses to some of them, mostly to siege first (`SS`, `SLS`), Ranged only or Ranged
+and casters together (`node tools/openings.mjs rush`). The exception is Sporadia's caster rushes against
+Clockwork (98% and 100%, see the open case above). There was a rule that asked for 5 and 8 finished
+unit buildings; it is gone. *Earlier:* a Hard computer that may upgrade beats one that never does in 60% of 252
 matches: 68% with Proving Grounds, 70% with Sporadia, but 43% with Clockwork.
 
 **Legendaries** are worth much more than their price, because only one is alive at a time and the next
-starts training when it dies. A Hard computer that saves for one breaks even with one that never builds
+starts training when it dies. *Earlier:* a Hard computer that saves for one breaks even with one that never builds
 it (52% of 252).
 
-**Siege is not required, but it helps.** A Hard computer that never builds siege wins 35% of 252 matches
+**Siege is not required, but it helps.** *Earlier:* a Hard computer that never builds siege wins 35% of 252 matches
 against one that may.
 
 **Clockwork.** Each unit was first priced like the others, against Proving Grounds with the type
 table and Salvage off (`node tools/calibrate.mjs clockwork`), then cut to pay for Salvage: HP and
 damage by 7–10%, casters 15–18%, siege hardly at all. An all-magic army is its counter. The Trojan Horse
-is a walking trainer: a plan with a Horse Yard as every fourth or fifth building wins 53% against the ten
+is a walking trainer: *earlier,* a plan with a Horse Yard as every fourth or fifth building wins 53% against the ten
 plans of each faction, the same as with a Foundry in its place (54%); plans of nothing but horses 52%.
 
 **Sporadia.** Priced the same way with Division off, then HP and damage cut by 18% on every unit to pay
 for Division, which is worth 1.2 to 1.45 times the gold.
 
 **Animal Kingdom.** Priced the same way with Evolution off, then HP and damage cut by 5% on every unit
-to pay for it: against Proving Grounds' ten plans its own ten win 54% without the trait, 64% with it and
+to pay for it: *earlier,* against Proving Grounds' ten plans its own ten win 54% without the trait, 64% with it and
 49% with it and the cut (measured with an earlier Skunk; fixed plans never change their damage type, so
 this is Evolution at its best).
 The Skunk is the exception. Because clouds do not add up, a cloud alone did next to nothing to one big
@@ -304,9 +320,8 @@ unit, so the Skunk also hits; and it is worth more than its price in an open fig
 because at a fair price there no Animal Kingdom plan beat Clockwork's front-line rushes: its only Magic
 stands in the front row. A plain ranged caster in its place beat them; Heavy or Medium armor, or a reach
 of 1 cell, did not. With the Skunk as it is, every Clockwork plan and rush is beaten by some Animal
-Kingdom plan (`npm run test:balance`), but Clockwork is the harder opponent: Animal Kingdom's ten plans
-win 37% against Clockwork's ten, 42% against Sporadia's and 50% against Proving Grounds'. Its plan with
-Panthers is among its weakest (13–25%): the plans it meets have a front line as well as a back row. The
+Kingdom plan (`npm run test:balance`), and its plan with Panthers is among its weaker ones (40% in a mirror): the plans it meets have a front
+line as well as a back row. The
 Teratorn was set by hand so that it kills an Archer in one hit; a little less damage and it is worth
 far less.
 
@@ -315,21 +330,28 @@ computer against itself:
 
 | Both sides | Median | 10th pct | 90th pct | Inside 8–12 min |
 |---|---|---|---|---|
-| Proving Grounds, Easy | 11.1 min | 10.2 | 12.2 | 32 of 40 |
-| Proving Grounds, Normal | 10.8 min | 9.9 | 12.7 | 31 of 40 |
-| Proving Grounds, Hard | 10.0 min | 9.1 | 11.0 | 37 of 40 |
-| Clockwork, Easy | 10.7 min | 10.2 | 13.5 | 35 of 40 |
-| Clockwork, Normal | 11.2 min | 10.3 | 13.7 | 27 of 40 |
-| Clockwork, Hard | 11.2 min | 9.3 | 12.8 | 32 of 40 |
-| Sporadia, Easy | 11.1 min | 10.3 | 13.1 | 28 of 40 |
-| Sporadia, Normal | 12.6 min | 10.2 | 14.7 | 11 of 40 |
-| Sporadia, Hard | 10.3 min | 9.6 | 13.2 | 32 of 40 |
-| Animal Kingdom, Easy | 11.5 min | 10.5 | 14.8 | 23 of 40 |
-| Animal Kingdom, Normal | 11.2 min | 10.2 | 12.8 | 30 of 40 |
-| Animal Kingdom, Hard | 10.1 min | 9.4 | 12.4 | 34 of 40 |
+| Proving Grounds, Easy | 12.5 min | 11.9 | 14.8 | 6 of 40 |
+| Proving Grounds, Normal | 12.4 min | 11.5 | 14.5 | 11 of 40 |
+| Proving Grounds, Hard | 12.0 min | 10.7 | 13.9 | 20 of 40 |
+| Clockwork, Easy | 12.3 min | 11.1 | 14.2 | 15 of 40 |
+| Clockwork, Normal | 12.3 min | 11.0 | 14.3 | 17 of 40 |
+| Clockwork, Hard | 12.0 min | 9.9 | 15.3 | 23 of 40 |
+| Sporadia, Easy | 12.2 min | 11.6 | 14.3 | 14 of 40 |
+| Sporadia, Normal | 12.5 min | 11.1 | 14.7 | 15 of 40 |
+| Sporadia, Hard | 11.3 min | 10.0 | 14.1 | 25 of 40 |
+| Animal Kingdom, Easy | 13.1 min | 12.0 | 16.3 | 6 of 40 |
+| Animal Kingdom, Normal | 13.0 min | 11.4 | 14.7 | 9 of 40 |
+| Animal Kingdom, Hard | 12.2 min | 10.1 | 15.2 | 19 of 40 |
 
-None ended before minute 8. Sporadia against itself on Normal runs over the target; against the other two
-factions it is about 11 minutes.
+**Matches between computers now run over the target:** medians are 11.3 to 13.1 minutes where they were
+10.0 to 12.6 before the longer field, the towers by the buildings, the castle that does not burn and
+the returning Strike. All 480 of these ended. Between different factions on Hard, 10 of 480 did not end
+in 45 minutes (Clockwork against Sporadia 4 of 80, Clockwork against Animal Kingdom 2, Animal Kingdom
+against Sporadia 3, Animal Kingdom against Proving Grounds 1), and Clockwork against Sporadia has a
+median of 15.1 minutes from one seat. The returning Strike is the cause of the endless ones: with a
+Strike that never comes back, none of 120 such matches stayed open (7 with it); stopping its return at
+minute 15 still left 5. Whether a person's matches run long is not known; a person ends a
+match the computer cannot (question 28 in `docs/open-questions.md`).
 
 **Difficulty.** Every level buys the best-scoring thing it can and saves for it at most a set time;
 the levels differ in how often they think, how much the enemy's army counts, how much chance is in
@@ -339,26 +361,27 @@ matches), and `node tools/ladder.mjs <a> <b>` against another level (80 matches)
 
 | Level | Beats the fixed openings | Beats the level below |
 |---|---|---|
-| Hard | 83% | 96% |
-| Normal | 54% | 94% |
-| Easy | 16% | |
+| Hard | 80% | 85% |
+| Normal | 66% | 88% |
+| Easy | 29% | |
 
-Hard has most trouble with openings that put siege or casters into a front line and Ranged (`LSR/LRCS`
-44%, `LLRC/LRCU` 61%). Left to its scoring, it built no flyers and no Trojan Horse; a small bonus for
-flyers and one horse yard once it has 8 buildings changed that at no measurable cost (51% and 47% against
+Hard has most trouble with a Treasure Box behind two Ranged buildings (`RRB/RUC`, 55%) and with
+Ranged then casters (`RRL/RC`, 66%). Left to its scoring, it built no flyers and no Trojan Horse; a small bonus for
+flyers and one horse yard once it has 8 buildings changed that at no measurable cost (*earlier:* 51% and 47% against
 the version without). That was measured with the horse as it was before it became a walking trainer; the
 computer still builds one yard. In a mirror match both computers see the
 same things and the side that thinks first has an edge, so every comparison here plays both seats.
 
-**Treasure Box and Strike Beacon.** A Hard computer that buys one box as soon as it can, against one
+**Treasure Box and Strike Beacon.** *Earlier:* a Hard computer that buys one box as soon as it can, against one
 that does not, wins 31% of 252 matches: the gold is missing on the field at the wrong moment, and tax
 takes a share. Bought late or against someone passive it can still pay. Hard and Normal buy one only
 when it earns its price back soon enough (`payback`), which for Normal is after minute 10. Several
-beacons at once made matches endless (every push was wiped out), hence one extra Strike per match.
+beacons at once made matches endless (every push was wiped out), hence one extra Strike per beacon. The own Strike that comes back does the
+same on a smaller scale (Match length, above).
 
 **Comebacks.** `node tools/comeback.mjs 1 300` (Hard against Hard, Proving Grounds) counts matches where
 one side had at least 1.5 times the other's total unit HP at a checkpoint and then lost: from minute 7
-19%, from minute 9 9%. Before the rule on finished unit buildings went, it was 42% and 24%; the new
-army cap and flyer prices are part of the drop too. The computer only answers what the enemy's buildings train, so this
+48%, from minute 9 31%, from minute 12 9%. On the shorter field with a single Strike it was 19% and 9%
+from minutes 7 and 9: a lead now runs away much later. The computer only answers what the enemy's buildings train, so this
 measures how far the rules let a lead run between computers, not whether a person with the right counter
 can turn a match.

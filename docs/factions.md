@@ -224,13 +224,16 @@ no difference to who won. How strong it is now: README, Tuning notes (Clockwork)
 
 | Role | Building → unit (upgrades after the arrow) |
 |---|---|
-| Front line | Tapir Wallow: Tapir → Rhino Plain: Rhino |
-| Ranged | Quill Den: Porcupine → Crest Den: Crested Porcupine |
-| Caster | Skunk Burrow: Skunk → Badger Sett: Stink Badger (a wider cloud) |
-| Flyer | Hawk Roost: Hawk → Eagle Eyrie: Eagle → Teratorn Crag: Teratorn (an extinct giant bird; its tier 3) |
-| Siege | Gorilla Grove: Gorilla, throwing boulders (no upgrade for now) |
-| Unique | Panther Lair: Panther |
-| Legendary | Tusk Steppe: The Mammoth |
+| Front line | Tapir Wallow: Plated Tapir → Rhino Plain: Ramhorn Rhino |
+| Ranged | Quill Den: Quillshot (a porcupine) → Crest Den: Crested Quillshot |
+| Caster | Skunk Burrow: Gas Skunk → Badger Sett: Fume Badger (a wider cloud) |
+| Flyer | Hawk Roost: Jet Hawk → Eagle Eyrie: Blade Eagle → Teratorn Crag: Thunder Teratorn (an extinct giant bird; its tier 3) |
+| Siege | Gorilla Grove: Piston Gorilla, throwing boulders (no upgrade for now) |
+| Unique | Panther Lair: Springclaw Panther |
+| Legendary | Tusk Steppe: The Iron Mammoth |
+
+The units carry machine-flavoured names to go with the cyborg look (decided); the text below and the
+other docs mostly use the short animal name (the Panther, the Skunk).
 | Other | Watering Hole, Treasure Box, Strike Beacon |
 
 What kills units, for a sense of what Evolution will pick (40 Hard-vs-Hard matches of Proving Grounds,
