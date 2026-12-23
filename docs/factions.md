@@ -330,7 +330,7 @@ hunter should be tested against both.
 
 ## Factions 4 and 5
 
-- **Tide hunters** (faction 4, decided; working name): humanoid sea creatures, pirate themed (decided). High risk, high reward:
+- **Tidehunters** (faction 4, name decided): humanoid sea creatures, pirate themed (decided). High risk, high reward:
   good only when played well, and otherwise they should lose. **Trait:** more bounty per kill, paid
   for with a little less building income. **Unique building,** in place of a unique unit: a market
   that sells the enemy's unit types (those it has a finished building for, no legendaries) for more
@@ -346,7 +346,7 @@ Ideas for faction 5, not decided:
 - **Ember Caravan:** desert nomads on fire beasts; burn damage over time; fast and fragile.
 - **Starwatch:** astronomer-mages; economy and tech; few elite units; strongest towers.
 
-Measured for the tide hunters (placeholder faction, Hard vs Hard, seeds 1-60 from both seats, one
+Measured for the Tidehunters (placeholder faction, Hard vs Hard, seeds 1-60 from both seats, one
 side has the trait; noise about ±5 points; a trial in a copy, not in the game, before the balance of
 22 December 2026, so measure again when building it):
 

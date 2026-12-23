@@ -21,7 +21,7 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 
 1. **Animal Kingdom** is built. Mine to review: the details of Evolution (C21), the Skunk's numbers
    (C22), and every name, price and stat in `src/factions/animal-kingdom.js`.
-2. **Tide hunters** (faction 4): the final name.
+2. **Tidehunters** (faction 4): roster being designed with you (12 unit types, pirate look).
 3. **Faction 5:** on hold. Your ideas: insects; reptiles up to dinosaurs. Two older ideas are in
    docs/factions.md.
 
@@ -216,7 +216,16 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
   hits air, and its shot goes through to units up to 2 cells behind the first.
 - **Sporadia's Drifters burst once:** flyers only take damage; over a ground army they go to the back row;
   either way they drop two Cap Bed copies (post-split units, stronger with the Nursery Log).
-- **Looks:** Clockwork steampunk; Sporadia very, very cute; Animal Kingdom cyborg animals; Tide hunters
+- **Decided 23 Dec, later:** the Strike is back after 6 minutes, twice at most (a cap on returns, not a
+  cutoff at minute 12). Faction 4 is called Tidehunters. Proving Grounds stays in the menu. Magic that
+  stands in the front row (Gas Skunk) is fine; the Normal computer playing Animal Kingdom badly is fine;
+  the rare computer stand-offs are fine. Clockwork gets no second Sniper type; massing Snipers is a
+  legitimate answer to caster rushes (balance means plausible answers exist, not a 50% win rate).
+- **Mortar Walker stays at 125 damage** (rechecked): in an open fight it is worth about 16% more than
+  its price, and plans with siege are Clockwork's best (83-90% against the others' ten plans), but each
+  is beaten by something. At the old 96 Clockwork won less on Hard against every faction (39-56% where
+  it is 46-60%), and it has only this one siege unit since the Crawler went.
+- **Looks:** Clockwork steampunk; Sporadia very, very cute; Animal Kingdom cyborg animals; Tidehunters
   humanoid sea creatures as pirates.
 - **Animal Kingdom's units have machine-flavoured names** (Plated Tapir, Quillshot, Gas Skunk, Jet Hawk,
   Piston Gorilla, Springclaw Panther, The Iron Mammoth and so on); its buildings keep theirs.
@@ -234,7 +243,7 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
   Rhino, porcupine, hawk, gorilla, mammoth, and a skunk as a bulky melee caster with damage over time in an
   area (a cloud of 3 s that does not add up). Tapir > Rhino, Hawk > Eagle > Teratorn as its tier 3, and a
   Panther that leaps onto the back row as its unique unit. No armor type changed.
-- **Tide hunters** (faction 4): more bounty per kill, a little less building income, and a market that
+- **Tidehunters** (faction 4): more bounty per kill, a little less building income, and a market that
   sells the enemy's unit types at a higher price; bought units keep their faction's trait. High
   risk, high reward: good only when played well.
 
