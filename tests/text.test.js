@@ -21,11 +21,13 @@ test('every card gives the cost, health, damage, range, timer and cap room of wh
       has(card, `Health ${u.hp}, `, name);
       has(card, d.legendary ? `Trains in ${d.every}s` : `Trains every ${d.every}s${d.count > 1 ? ` ×${d.count}` : ' '}`, name);
       has(card, `Army cap takes ${u.pop} of ${UNIT_CAP}`, name);
-      if (u.dmg) has(card, `Attack ${u.dmg} ${LABEL[u.atk]}${u.spread?.shape === 'splash' ? ' splash' : ''} every ${u.cd}s, range ${u.range}`, name);
+      if (u.burst) has(card, `Attack bursts once: ${u.dmg} ${LABEL[u.atk]} splash, flyers only`, name);
+      else if (u.dmg) has(card, `Attack ${u.dmg} ${LABEL[u.atk]}${u.spread?.shape === 'splash' ? ' splash' : ''} every ${u.cd}s, range ${u.range}`, name);
       for (const k of d.upgrades || []) has(card, `Upgrade: ${f.buildings[k].name} ${f.buildings[k].cost.gold}`, name);
       const line = plain(buildSummary(s, 0, key));
       has(line, `${u.name} : ${u.hp} HP`, name);
-      if (u.dmg) has(line, `${u.dmg} damage, range ${u.range}`, name);
+      if (u.burst) has(line, `bursts for ${u.dmg} against flyers only, drops two ${f.units[u.leaves].name} copies`, name);
+      else if (u.dmg) has(line, `${u.dmg} damage, range ${u.range}`, name);
       assert.doesNotMatch(card + line, /undefined|NaN|null|×1\b|×undefined/, name);
     }
   }

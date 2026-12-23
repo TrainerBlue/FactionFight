@@ -286,7 +286,7 @@ async function run(engine, url) {
     assert.match(await info(r.p), /^Your tower: \d+ \/ 2200 HP, Fortified\. Shoots units in range 2\.6/);
     assert.deepEqual(await dock(r.p), ['Close'], 'nothing to sell or upgrade');
     await wait(r.p, 900);
-    assert.match(await r.p.textContent('#toast'), /burns/);
+    assert.match(await r.p.textContent('#toast'), /Buildings and towers burn now.*castles do not/);
     assert.ok(await r.p.evaluate(() => document.getElementById('clock').classList.contains('burn')));
     assert.deepEqual(r.p.errs, []);
     await r.ctx.close();
@@ -324,7 +324,7 @@ async function run(engine, url) {
     assert.match(await p.textContent('#factionNote'), /scrap/);
     await p.tap('#ovButtons button'); await wait(p, 200);
     await p.touchscreen.tap(...(await cellXY(p, 3, 1))); await wait(p, 150);
-    assert.equal((await dock(p)).length, 10, 'ten buildings to place');
+    assert.equal((await dock(p)).length, 11, 'eleven buildings to place (Clockwork: the Sniper Nest is the eleventh)');
     assert.ok((await dock(p)).includes('Horse Yard'));
     const sheet = await p.$$eval('#actions .act', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return [r.width, r.height]; }));
     assert.ok(sheet.every(([w, h]) => w >= 44 && h >= 44), 'buttons big enough to tap');
@@ -386,7 +386,7 @@ async function run(engine, url) {
       assert.deepEqual(before, at, 'the buttons do not move between the two taps');
       assert.equal(await hold(), true);
       assert.equal(await cardShown(), true, 'it stays open after the finger lifts');
-      assert.match(await p.textContent('#card'), /Rivet Gunner.*PierceHeavy.*Strong vs Light, weak to Magic.*Upgrade: Rifle Works/s);
+      assert.match(await p.textContent('#card'), /Rivet Gunner.*PierceHeavy.*Strong vs Light, weak to Magic.*Upgrade: Rail Works/s);
       assert.equal(await gold(p), g, 'the long press did not build');
       await p.click('#card'); await wait(p, 100);
       assert.equal(await cardShown(), false, 'a tap closes it');

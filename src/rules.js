@@ -2,7 +2,7 @@
 // The economy follows the Castle Fight genre's rules (income %, tax bands, boxes),
 // except that gold is the only building resource (the genre also has lumber).
 // Starting gold (genre: 250), base income (genre: 5) and castle HP (genre: 5000) are higher
-// here. Neither castle nor building HP changes match length much: from minute 8 everything burns (BURN).
+// here. Neither castle nor building HP changes match length much: from minute 8 buildings and towers burn (BURN).
 
 // Field layout along the lane (y), from team 1's castle to team 0's:
 //   castle zone (BACK cells) | team 1's grid | open middle (MIDDLE cells) | team 0's grid | castle zone
@@ -35,10 +35,11 @@ export const TOWER_POS = [
   [FRONT[1] + 0.5, GRID_Y[1](2) - 0.5],
 ].map((ys) => ys.map((y) => ({ x: FIELD.w / 2, y })));
 
-// From `start` seconds on, every finished building, tower and castle burns: it loses health
-// steadily, on the pace of full to `floor` (a share of its full health) in `time` seconds, and
-// never below that. It makes a stalled match end. The castle does not regenerate while it burns.
-export const BURN = { start: 480, floor: 0.1, time: 120, castle: true };
+// From `start` seconds on, every finished building and tower burns: it loses health steadily, on
+// the pace of full to `floor` (a share of its full health) in `time` seconds, and never below
+// that, so attacks break through to the castle. The castle itself does not burn (decided) and keeps
+// regenerating.
+export const BURN = { start: 480, floor: 0.1, time: 120, castle: false };
 
 export const TICK = 1 / 20; // simulation step
 

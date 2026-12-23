@@ -136,6 +136,7 @@ function boxPayback(p, d) {
 // How well a unit type of faction f trades against that army, by attack and armor type and who can
 // hit whom: damage it deals over damage it takes. Prices are even, so they do not come into it.
 function worth(f, d, foes) {
+  if (d.burst === 'air') return 0.5 + 2 * foes.reduce((n, [e, share]) => n + (e.fly ? share : 0), 0); // an answer to flyers, little else
   const out = d.spill || d.brood, hits = out ? { ...f.units[out.unit], armor: d.armor } : d; // a carrier fights with what it lets out
   let deals = FRONT_TARGET * DAMAGE[hits.atk].fortified, takes = FRONT_TARGET;
   for (const [e, share] of foes) {

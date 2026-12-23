@@ -17,7 +17,7 @@ No build step. Serve the folder and open it:
 npm run serve        # python3 -m http.server 8080
 # open http://localhost:8080
 npm test             # rules, commands, mechanics, every faction's data, the computer, balance of units, dock tap safety, assets
-npm run test:balance # can every plan and every upgrade rush of every faction be beaten? (about 17 minutes)
+npm run test:balance # can every plan and every upgrade rush of every faction be beaten? (about 21 minutes)
 npm run test:browser # the real page in Chromium and WebKit (needs Playwright and its browsers)
 npm run test:smoke   # AI-vs-AI matches drawn in Chromium and WebKit; must end exactly as in Node
 node tools/batch.mjs # AI-vs-AI match lengths for seeds 1-40 (the tuning notes below; any two factions)
@@ -90,8 +90,8 @@ generator or an artist. Sounds are catalogued but not played yet.
   last resort one row in front of the castle, on the two middle squares of the build grid's third row
   (yours to build on once it falls). Nobody builds, sells or rebuilds them, and they pay no bounty. 2200
   HP, Pierce 45 a second at range 2.6, ground and air.
-- **Burning:** from minute 8 every finished building, tower and castle loses health, on the pace of full
-  to 10% in 2 minutes, and stops at 10%. The castle does not regenerate while it burns.
+- **Burning:** from minute 8 every finished building and tower loses health, on the pace of full
+  to 10% in 2 minutes, and stops at 10%. The castle does not burn, and keeps regenerating.
 - **Units:** the first unit comes one full timer after a building is finished. Each later timer is the
   building's base timer plus 1 s for every 125 s of match time (+4 s at 10 minutes), as in the genre.
   Army cap: 50 per side (our own limit; the genre has none). A unit takes room by its price, from 0.5
@@ -211,12 +211,14 @@ seldom matters: a side is within 4 of the cap 0–1.2% of the time.
 
 **What balanced means.** Not a 50% win rate. A faction is balanced if it can win by playing to its
 strengths and to the other's weaknesses, and if nothing it does beats everything the other can do.
-> **Open, 22 Dec:** on the current field (12-cell middle, outer tower by the first row) this check
-> **fails** in four cases, all the same thing: nothing Clockwork has beats a caster rush (Sporadia's
-> `Cc/LRC`, `Ccc/LRC` and `LLRC/LRC`, Proving Grounds' `Cc/LRC`). The old outer tower used to kill those
-> casters for Clockwork. See question 24 in `docs/open-questions.md`. The plan tables, win rates and
-> match lengths below were measured on the old field (9-cell middle) and have not been measured again;
-> the check's median match length is unchanged at 10.4 minutes, and it now takes about 17 minutes.
+> **Open, 23 Dec:** this check **fails in one case** of about 250: nothing Clockwork has clearly beats
+> Sporadia's three Mold Pools upgraded in turn (`Ccc/LRC`); the closest is Coil Lab, two Sniper Nests,
+> then Sniper, Coil, Guard. See question 24 in `docs/open-questions.md`. Since the tables below were
+> measured, the field got longer, the outer towers moved back, the castle stopped burning, Clockwork
+> got the Sniper and Rail Gun and Sporadia's Drifters changed: **the plan tables, win rates and match
+> lengths below are from before all that** and have not been measured again. Measured now, 24 matches
+> each between computers: median 11.7 to 13.3 minutes, none unfinished; the check's median is 11.0
+> minutes and it takes about 21.
 
 `npm run test:balance` checks that for every pair of factions, with ten fixed build orders, a few
 upgrade rushes each, Clockwork's horses-only plans and Animal Kingdom's Panthers-only plans: every one of them loses to some plan of every faction. "Loses" means in at least 12

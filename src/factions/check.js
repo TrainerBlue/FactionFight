@@ -17,13 +17,13 @@ const UNIT = {
   atk: oneOf(...ATTACK_TYPES), armor: oneOf(...ARMOR_TYPES), armorAmt: num(0), resist: num(0, 0.99),
   air: bool, ground: bool, fly: bool,
   // general mechanics (src/sim/game.js; docs/factions.md, "Mechanics")
-  spread: (v) => !!SPREAD_SHAPES[v?.shape] && shaped(v, SPREAD_SHAPES[v.shape]), shove: (v) => typeof v === 'number' && Number.isFinite(v) && v !== 0,
+  spread: (v) => !!SPREAD_SHAPES[v?.shape] && shaped(v, SPREAD_SHAPES[v.shape], Object.keys(SPREAD_SHAPES[v.shape]).filter((k) => k !== 'share')), shove: (v) => typeof v === 'number' && Number.isFinite(v) && v !== 0,
   hide: (v) => shaped(v, { reveal: oneOf('attack', 'surface'), passUnder: bool, areaSafe: bool }, ['reveal']),
   hunt: oneOf('backrow', 'backrow-only', 'buildings'), pick: oneOf('nearest', 'farthest', 'weakest'),
   minRange: pos, detect: pos, leap: pos,
   cloud: (v) => shaped(v, { radius: pos, lasts: pos, share: pos }),
   brood: (v) => shaped(v, { unit: str, every: pos, within: pos }), standoff: pos,
-  selfDestruct: bool, spill: (v) => shaped(v, { unit: str, count: (n) => Number.isInteger(n) && n >= 1 }),
+  selfDestruct: bool, burst: oneOf('air'), leaves: str, spill: (v) => shaped(v, { unit: str, count: (n) => Number.isInteger(n) && n >= 1 }),
   raise: (v) => shaped(v, { within: pos, share: num(0.01, 1), cooldown: num(0) }),
 };
 // an object with exactly these keys (`need` of them required), each valid
@@ -35,7 +35,7 @@ function shaped(v, spec, need = Object.keys(spec)) {
 const SPREAD_SHAPES = {
   splash: { shape: oneOf('splash'), radius: pos },
   chain: { shape: oneOf('chain'), jumps: (v) => Number.isInteger(v) && v >= 1, range: pos, falloff: num(0.01, 1) },
-  line: { shape: oneOf('line'), length: pos },
+  line: { shape: oneOf('line'), length: pos, share: num(0.01, 1) },
 };
 const BUILDING = {
   name: str, art: str, kind: oneOf('trainer', 'siege', 'support', 'econ'),
@@ -69,6 +69,8 @@ export function checkFaction(f) {
     fields(`${f.id}.units.${key}`, d, UNIT);
     for (const k of REQUIRED_UNIT) if (!Object.hasOwn(d, k)) problems.push(`${f.id}.units.${key}: missing "${k}"`);
     if (d.minRange && d.minRange >= d.range) problems.push(`${f.id}.units.${key}: minRange must be below range`);
+    if (d.leaves && !Object.hasOwn(f.units, d.leaves)) problems.push(`${f.id}.units.${key}: leaves unknown unit "${d.leaves}"`);
+    if (d.burst && !d.selfDestruct) problems.push(`${f.id}.units.${key}: burst needs selfDestruct`);
     if (d.brood && !Object.hasOwn(f.units, d.brood.unit)) problems.push(`${f.id}.units.${key}: lets out unknown unit "${d.brood.unit}"`);
     if (d.spill) { // what comes out must exist and fit in the army cap room the unit frees
       const o = Object.hasOwn(f.units, d.spill.unit) ? f.units[d.spill.unit] : null;

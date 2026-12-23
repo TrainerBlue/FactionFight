@@ -532,7 +532,7 @@ test('an army without siege can break through both towers and win', () => {
   assert.ok(s.over && s.over.winner === 0, `not over after ${s.t} s`);
 });
 
-test('burning: from minute 8 buildings, towers and castles fall to 10% health and stop there', () => {
+test('burning: from minute 8 buildings and towers fall to 10% health and stop there; the castle does not burn', () => {
   assert.equal(BURN.start, 8 * 60); // decided: minute 8, down to 10%
   assert.equal(BURN.floor, 0.1);
   const s = newGame({ seed: 52 });
@@ -549,9 +549,11 @@ test('burning: from minute 8 buildings, towers and castles fall to 10% health an
   s.units = [];
   for (let i = 0; i < (1 + BURN.time / 2) / TICK; i++) { step(s); s.units = []; }
   for (const x of [b, tower]) assert.ok(Math.abs(x.hp / x.max - 0.55) < 0.001, `${x.key} halfway: ${x.hp / x.max}`);
-  assert.ok(castle.hp < castle.max * 0.55, 'the castle burns and does not regenerate');
+  assert.equal(BURN.castle, false); // decided
+  assert.ok(castle.hp > CASTLE.hp - 1000, 'the castle does not burn, and regenerates');
   for (let i = 0; i < BURN.time / TICK; i++) { step(s); s.units = []; }
-  for (const x of [b, tower, castle]) assert.ok(Math.abs(x.hp / x.max - 0.1) < 1e-9, `${x.key} at the floor: ${x.hp / x.max}`);
+  assert.ok(castle.hp >= CASTLE.hp - 1000 && castle.hp <= CASTLE.hp);
+  for (const x of [b, tower]) assert.ok(Math.abs(x.hp / x.max - 0.1) < 1e-9, `${x.key} at the floor: ${x.hp / x.max}`);
   assert.equal(low.hp, TOWER.hp * 0.05, 'already lower: left alone');
   assert.equal(sellLock(s, b), 0, 'burning is not an attack, so it can be sold');
 });

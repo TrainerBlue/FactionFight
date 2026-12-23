@@ -39,7 +39,7 @@ test('the checker knows Division and raising', () => {
 });
 
 test('Division: the first death leaves two copies at 30% HP and damage, half the count and half the bounty; those die for good', () => {
-  for (const key of ['capling', 'drifter', 'blight', 'caller']) {
+  for (const key of ['capling', 'slinger', 'blight', 'caller']) {
     const s = game(), p = s.players[1];
     const u = put(s, 0, key, 4, 10), pop = armyPop(s, 0), gold = p.gold;
     kill(u, 1); step(s);
@@ -169,4 +169,41 @@ test('Division is worth something like a quarter to a half more gold, and a spla
   try { delete magus.spread; single = needs(); } finally { magus.spread = spread; }
   assert.ok(bare / splash > 1.1 && bare / splash < 1.6, `Division is worth x${(bare / splash).toFixed(2)}`);
   assert.ok(splash > 1.5 * single, `${splash.toFixed(2)} against splash, ${single.toFixed(2)} against none`);
+});
+
+test('the Drifter bursts once: it hurts flyers only, and drops two Cap Bed copies wherever it ends', () => {
+  // over a ground army: flies to the back row, bursts, hurts nothing, and leaves two Capling copies there
+  let s = game();
+  let d = put(s, 0, 'drifter', 4, 12, { cd: 0 });
+  const front = put(s, 1, 'soldier', 4, 10.5), back = put(s, 1, 'archer', 4, 8);
+  const castle = s.buildings.find((b) => b.team === 1 && b.castle).hp;
+  for (let i = 0; i < 8 / TICK && s.units.includes(d); i++) step(s); // until it bursts; its copies fight on after that
+  assert.equal(s.units.includes(d), false, 'used itself up');
+  assert.equal(front.hp, FACTIONS.proving.units.soldier.hp, 'the front line is not hurt');
+  const copies = s.units.filter((u) => u.team === 0);
+  assert.deepEqual(copies.map((u) => [u.key, u.copy]), [['capling', SHARE], ['capling', SHARE]]);
+  assert.ok(copies.every((u) => !udef(s, u).fly && Math.abs(u.y - back.y) < 1.2), 'ground units, dropped by the back row');
+  assert.equal(s.buildings.find((b) => b.team === 1 && b.castle).hp, castle);
+  near(udef(s, copies[0]).hp, U.capling.hp * SHARE, 'copies at the Division share');
+
+  // a flyer in sight comes first, and the burst hits every flyer around it, not the ground below
+  s = game();
+  d = put(s, 0, 'drifter', 4, 12, { cd: 0 });
+  const a = put(s, 1, 'skimmer', 4, 9), b = put(s, 1, 'skimmer', 4.3, 9), under = put(s, 1, 'archer', 4, 9.2);
+  put(s, 1, 'archer', 4, 11); // nearer, but not what it is for
+  run(s, 6);
+  assert.ok(a.hp < FACTIONS.proving.units.skimmer.hp && b.hp < FACTIONS.proving.units.skimmer.hp, 'both flyers hurt');
+  assert.equal(under.hp, FACTIONS.proving.units.archer.hp, 'the unit below is not');
+  assert.equal(s.units.filter((u) => u.team === 0 && u.key === 'capling' && u.copy).length, 2);
+
+  // shot down before it bursts: the same two copies; the Storm Drifter leaves Bracket Brutes
+  s = game();
+  d = put(s, 0, 'stormcap', 4, 12);
+  kill(d, 1); step(s);
+  assert.deepEqual(s.units.filter((u) => u.team === 0).map((u) => [u.key, u.copy]), [['bracket', SHARE], ['bracket', SHARE]]);
+  // and those copies die for good
+  for (const u of s.units.filter((u) => u.team === 0)) kill(u, 1);
+  step(s);
+  assert.equal(s.units.filter((u) => u.team === 0).length, 0);
+  assert.match(unitLine(U.drifter, U), /burst: that hurts flyers only.*drops two Capling copies/);
 });

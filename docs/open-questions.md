@@ -56,7 +56,7 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     if it feels final again, I would test slower upgrades (5 s now) before bringing a rule back.*
 14. **What counts as an ability for the army cap:** casters, flying, hiding, leaping, shoving, raising,
     letting others out. They take a quarter more room than their price. Splash, chain hits and Division do
-    not count. Tier 3 units are big: Blight Mother 13 of 50, Siege Crawler and Storm Drifter 7.5.
+    not count. Tier 3 units are big: Blight Mother 13 of 50, Teratorn 17.
 15. **Units that hunt only the back row still attack buildings.** Or should they ignore those too?
 16. **Hiding and moving details** (no unit uses them yet): docs/factions.md, "Mechanics".
 17. **Clockwork's numbers and names:** scrap is shared, worth 40%, and lasts 10 s; a second Scrapyard adds
@@ -87,17 +87,32 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 23. **Animal Kingdom's other numbers and names:** building names, the Watering Hole (150 gold), the Teratorn
     (1040 gold on top of 780, takes 17 of the 50 army cap), the Panther (240 gold, 405 HP, leaps 3 cells).
     The computer builds Skunks and Panthers only because I told it a cloud and a leap are worth extra.
-24. **Clockwork has no answer to a caster rush on the new field.** With the outer tower moved back to the
-    first row, nothing Clockwork builds beats Sporadia's or Proving Grounds' early casters (the balance
-    check fails on four cases). Heavy armor losing to Magic is intended; the gap is that Clockwork has
-    nothing else to switch to: every fighter but the Spark Coil and Gyrocopter is Heavy, and it has no
-    back-row attacker. Measured, same plans, Sporadia's win rate with two casters then upgrade: a
-    Gyrocopter that hunts the back row, no change (96%; casters shoot it down); Gyrocopter in Medium
-    armor, one plan wins; **Rivet Gunner and Steam Rifle in Medium armor, four gunner plans win every
-    match** (and against the other three failing cases). Also tried: 20% magic resist on the Heavy
-    units (one plan wins), Magic against Heavy 1.5 instead of 1.75 (no plan wins). Gunners in Medium
-    would take 1.75 from Normal attacks instead of 1.0, so they would need their front line more.
-    Not changed yet: it alters Clockwork against everyone and needs new numbers.
+24. **Clockwork against caster rushes: answered with the Sniper** (your idea). What I chose around it, for
+    you to check: reach 3 as you said, but 160 HP and 73 damage every 3.8 s for 300 gold, which is 40%
+    below what it is worth one against one. At that open-fight worth, Snipers alone beat 94-100% of all
+    plans of every faction (only flyers stopped them), at reach 2.5 as well. It cannot hit anything
+    closer than 1.5 cells (yours) or flyers. Sniper, then Coil Lab, then Guards beats Sporadia's two-caster
+    rush. **Still open: nothing Clockwork has clearly beats three Mold Pools upgraded in turn** (the one
+    failing case of the balance check). With a minimum range of 1 cell that Sniper plan beat it too; with
+    1.5 it does not. Leave it (heavy armor loses to Magic), go back to 1, or make the Sniper a little
+    stronger?
+25. **Rail Gun:** units behind the target take half the damage (my choice). At full damage, nothing
+    Proving Grounds or Animal Kingdom had beat three Rivet Shops upgraded in turn.
+26. **Mortar Walker hits for 125 instead of 96** (my choice). Without the Siege Crawler, 1 in 24 Hard
+    matches of Clockwork against Animal Kingdom never ended (both sides at the army cap, 70 minutes and
+    counting); with 125, none in 24. That is a small sample, and the real gap is that nothing ends a
+    match when both sides are full. Do you want a late rule for that (for example buildings taking more
+    damage from minute 20)?
+27. **Drifter numbers** (mine, not measurable in an open fight): Gill Loft 180 gold, a Drifter every
+    24 s, 300 HP, burst 170 Pierce to flyers within 0.8; Storm Loft 360, 900 HP, burst 480 within 1.0.
+    With no back-row unit in sight it flies on to a building and drops its copies there. A plan of
+    Drifters only beats nothing, as intended; whether a few Drifters are worth adding to an army is
+    not measured.
+28. **Reacting to the enemy's army is too slow** (your note after playing Clockwork against Sporadia): by
+    the time a new building's units arrive, the other side's army may be too big to stop. Not tuned.
+    Levers, none tried: a new building's first unit comes sooner (now a full timer after it is built);
+    a better refund for selling (now 50%) so switching costs less; cheaper or faster first upgrades;
+    Strikes coming back over time; a smaller army cap, so a lead stops growing earlier.
 
 ### D. Phones and platforms
 
@@ -147,7 +162,9 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
   less. Several are allowed. Kept as it is, as an option for the player.
 - Two fixed towers per side, never built: one just in front of the first row of buildings (the open middle, 12 cells, has none), one in front of the
   castle as a last resort.
-- From minute 8 buildings burn down to 10% health, never to zero.
+- From minute 8 buildings and towers burn down to 10% health, never to zero. The castle does not burn
+  (computer matches got about a minute longer for it: medians 11.7 to 13.3 minutes, none unfinished
+  in 120).
 - Selling pays half the gold, not within 5 s of damage, no bounty for the enemy.
 - Strike Beacon: a building that gives an additional Strike.
 - A full-screen button, where the browser allows it.
@@ -185,7 +202,15 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 **Factions** (details in docs/factions.md)
 - 5 planned, 3 first: Clockwork, Sporadia and Animal Kingdom (all built). Shared roles, tweaked per
   faction, plus a trait and a unique unit. A faction may change the armor type of at most 2 roles.
-- To start with, 10 buildings to place, 5 upgrades and 12 unit types each.
+- To start with, 10 buildings to place, 5 upgrades and 12 unit types each. Every faction trains the
+  same number of unit types, but not the same ones: an extra unit of one kind is fine where the theme
+  fits, a faction with no flyer gets more ground variety, and Clockwork has 11 to place and 4 upgrades.
+- **Clockwork's Sniper** (own building, in place of the Siege Crawler): slow heavy Pierce shots, reach 3
+  (it may outrange the towers, whose armor resists Pierce), back row first, cannot hit flyers, and is
+  back row itself so the Panther and strikes reach it. **Rail Gun** in place of the Steam Rifle: Pierce,
+  hits air, and its shot goes through to units up to 2 cells behind the first.
+- **Sporadia's Drifters burst once:** flyers only take damage; over a ground army they go to the back row;
+  either way they drop two Cap Bed copies (post-split units, stronger with the Nursery Log).
 - **Clockwork:** Salvage (repair from fallen allies within 1 cell, so it fights in a tight group) and
   the Trojan Horse, a walking spawn building: it stops 2 cells short of enemy units and lets out a suicide
   bomber with 1 HP every 6 s; destroyed, it lets out none.

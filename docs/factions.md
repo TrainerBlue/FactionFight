@@ -43,7 +43,10 @@ Linker). The other 4 have one.
 
 Decided for the first playable version of each faction: 6 T1, 1 support, the box, the Strike Beacon and
 1 legendary to place (10 buildings), plus 4 T2 and 1 T3 upgrades; 12 unit types. Later about 15–17
-buildings.
+buildings. Every faction trains the same number of unit types, but they need not match one for one:
+a faction may have an extra unit of one kind (more Magic, more Heavy armor) where its theme fits, a
+faction with no flyer gets more variety on the ground instead, and a unit with no upgrade frees a slot
+for another building (Clockwork: 11 to place, 4 upgrades).
 
 **Universal roles** (every faction has its own themed version of each)
 
@@ -146,7 +149,16 @@ Five factions are planned; these three come first, and all three are built. What
   about 1.4 enemies, its copies included.
 - **Support:** the Nursery Log makes copies 40% of the original instead of 30%.
 - **Roster:** Capling > Bracket Brute; Spore Slinger > Barbcap; Mold Witch > Rot Witch > Blight Mother;
-  Drifter > Storm Drifter; Burstcap (siege); Grave Caller; The Elder Cap (legendary, does not split).
+  Drifter > Storm Drifter (see below); Burstcap (siege); Grave Caller; The Elder Cap (legendary, does not split).
+- **The Drifter and Storm Drifter** (decided) do not fight in the air: each bursts once. The burst hurts
+  flyers only, all of them within its radius, and a Drifter goes for a flyer first. Over a ground army
+  it flies past the front line to the back row (ranged units, casters, siege; with none, to a building)
+  and bursts there, hurting nothing. Wherever it ends, burst or shot down, it drops two copies of the
+  Cap Bed unit (Drifter: Caplings; Storm Drifter: Bracket Brutes) at the Division share, 40% with a
+  Nursery Log, in place of copies of itself. So it is Sporadia's answer to flyers and a way to put
+  troops on the enemy's back row, and Sporadia has no flyer that stays up. Its numbers (Gill Loft 180
+  gold, burst 170 within 0.8; Storm Loft 360, burst 480 within 1.0) are mine and not measured in an
+  open fight, since it does not fight one.
 
 ### Clockwork (tinkerers): built, `src/factions/clockwork.js`
 - **Theme:** the heavy faction: fewer, bigger, more expensive units (against each other on Hard it
@@ -166,9 +178,10 @@ Five factions are planned; these three come first, and all three are built. What
 | Role | Building → unit (upgrades after the arrow) |
 |---|---|
 | Front line | Foundry: Brass Guard → Sentinel Works: Iron Sentinel → Colossus Forge: Colossus |
-| Ranged | Rivet Shop: Rivet Gunner → Rifle Works: Steam Rifle |
+| Ranged | Rivet Shop: Rivet Gunner → Rail Works: Rail Gun (its shot goes through: every enemy on its line, up to 2 cells behind the target, takes half the damage) |
+| Sniper | Sniper Nest: Sniper (slow heavy Pierce shots at reach 3, beyond the towers' 2.6; shoots the back row first; cannot hit flyers or anything closer than 1.5 cells; counts as back row itself) |
 | Caster | Coil Lab: Spark Coil → Storm Lab: Storm Coil (hits jump to 2 more enemies) |
-| Siege | Mortar Pit: Mortar Walker → Crawler Bay: Siege Crawler (neither hits closer than 1 cell) |
+| Siege | Mortar Pit: Mortar Walker (does not hit closer than 1 cell; no upgrade, the Sniper took the Siege Crawler's place, and it hits harder for that: 125) |
 | Flyer | Gyro Hangar: Gyrocopter |
 | Unique | Horse Yard: Trojan Horse |
 | Legendary | Engine Hall: The Great Engine |
@@ -232,7 +245,7 @@ Salvage; no unit in the game uses the others yet:
 |---|---|
 | `hide: { reveal, passUnder, areaSafe }` | **Hiding.** Starts concealed: the enemy cannot target, draw, tap or count it unless one of its detectors is in reach. `reveal: 'attack'`: seen for 1.5 s after each attack (invisibility). `reveal: 'surface'`: comes out for good when its first target is in range, 0.6 s before it can attack (burrowing). `passUnder: true`: while concealed, passes under ground units. `areaSafe: true`: while hidden from the attacker, splash and line hits miss it. Your own concealed units are drawn faded |
 | `detect` (units and buildings) | **Detection.** Reveals hidden enemy units within this many cells; a building only once built. The fixed towers do not detect |
-| `spread: { shape, ... }` | **Extra targets for one hit.** `{ shape: 'splash', radius }`: everything around the impact, in rings (100/65/25%). `{ shape: 'chain', jumps, range, falloff }`: hops from the unit hit to the nearest enemy unit it can see and hit within `range` (centre to edge) that this chain has not hit, `jumps` times, times `falloff` each hop. `{ shape: 'line', length }`: every enemy unit touching the line from the attacker through the target and `length` beyond takes the full damage once |
+| `spread: { shape, ... }` | **Extra targets for one hit** (a line may give `share`: what all but the target take). `{ shape: 'splash', radius }`: everything around the impact, in rings (100/65/25%). `{ shape: 'chain', jumps, range, falloff }`: hops from the unit hit to the nearest enemy unit it can see and hit within `range` (centre to edge) that this chain has not hit, `jumps` times, times `falloff` each hop. `{ shape: 'line', length }`: every enemy unit touching the line from the attacker through the target and `length` beyond takes the full damage once |
 | `shove` | **Forced movement on hit.** Positive: knockback, this many cells away from the attacker. Negative: pull, toward it, stopping when they touch. Not Heavy armor or buildings; magic resist shortens it. Splash and line hits shove every unit they damage; chain hops do not |
 | `leap` | **Self movement.** Once per life, jumps onto the nearest back-row enemy it may attack that is out of attack range but within this many cells (edge to edge), landing beside it; ground units do not block it. Not while waiting to surface |
 | `hunt`, `pick` | **Target preference.** `hunt: 'backrow'` prefers back-row units over anything closer; `'backrow-only'` attacks no front-line units (buildings still); `'buildings'` attacks no units at all. `pick: 'farthest'` (within range) or `'weakest'` (least HP) instead of the nearest |
@@ -240,6 +253,7 @@ Salvage; no unit in the game uses the others yet:
 | `brood: { unit, every, within }`, `standoff` | **A walking trainer.** While an enemy it can see is within `within` cells it lets out one `unit` every `every` seconds, if the army cap has room. `standoff`: stops while an enemy unit is within this many cells |
 | `spill: { unit, count }` | **On death, units come out** where it fell, whoever or whatever killed it. Together they may count no more toward the army cap than it did |
 | `selfDestruct` | **Its attack is itself:** at its target it goes off with its own splash, if any, and dies. The enemy gets no bounty for that |
+| `burst: 'air'`, `leaves` | With `selfDestruct`. `burst: 'air'`: the blast hurts flyers only, and the unit picks a flyer before anything else (with `hunt: 'backrow-only'` it may still attack flyers). `leaves: unit`: under Division its two copies are of that unit type, not its own, also when it used itself up |
 | faction `trait.division: { share }`, building `division` | **Splitting.** On its first death a unit becomes two copies with `share` of its HP and damage, half its bounty and half its count toward the cap. Not legendaries or raised units; a finished support building with `division` adds to the share |
 | `cloud: { radius, lasts, share }` | **A lingering cloud.** Each attack also leaves a cloud on its target's spot for `lasts` seconds, which over that time deals `share` times the unit's damage to every enemy within `radius` that the unit may hit. In several clouds a unit takes the strongest only. The cloud outlives the unit |
 | faction `trait.evolution: { share, every }`, building `evolution` | **Evolution** (Animal Kingdom, above): units trained after each look take `share` less damage from one attack type; a finished support building with `evolution` adds to the share |

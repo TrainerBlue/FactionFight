@@ -12,7 +12,7 @@ import { rng } from './rng.js';
 
 export const BUILDING_R = 0.42;
 // Bump when saved matches can no longer be restored (renamed keys, new state shape).
-export const STATE_VERSION = 9; // 9: longer field, outer towers by the first row (a match saved on the old field is dropped)
+export const STATE_VERSION = 10; // 10: Sniper and Rail Gun for Siege Crawler and Steam Rifle, one-shot Drifters (older saved matches are dropped)
 const CASTLE_R = 0.95;
 
 export function newGame({ seed = Date.now() % 2147483647, factions = ['proving', 'proving'], difficulty = 'normal' } = {}) {
@@ -320,7 +320,7 @@ function canTarget(s, u, d, e) {
   if (e.team === u.team || e.hp <= 0 || !canHit(s, d, e) || isHidden(s, u.team, e)) return false;
   if (d.minRange && reachTo(s, u, d, e) < d.minRange) return false;
   if (d.hunt === 'buildings' && isUnit(e)) return false;
-  if (d.hunt === 'backrow-only' && isUnit(e) && !inBackRow(udef(s, e))) return false;
+  if (d.hunt === 'backrow-only' && isUnit(e) && !inBackRow(udef(s, e)) && !(d.burst === 'air' && isFlying(s, e))) return false;
   return true;
 }
 
@@ -344,6 +344,7 @@ function pickTarget(s, u, d, idx) {
     if (dd > radius) return;
     let pri = priority(e);
     if (d.hunt?.startsWith('backrow') && isUnit(e) && inBackRow(udef(s, e))) pri = 4;
+    if (d.burst === 'air' && isUnit(e) && isFlying(s, e)) pri = 5; // what its blast is for
     const near = -dd;
     let key;
     if (d.pick === 'farthest') { const inRange = reachTo(s, u, d, e) <= d.range; key = [pri, inRange ? 1 : 0, inRange ? dd : near]; }
@@ -509,8 +510,10 @@ function attack(s, src, d, t) {
 
 // Self-destruct (`selfDestruct`): its one attack is itself. It goes off where it stands, with its
 // splash if it has any, and dies. Nobody is paid a bounty for that, only for shooting it first.
+// With `burst: 'air'` the blast hurts flyers only, whatever it went off over.
 function selfDestruct(s, u, d) {
-  if (splashOf(d) && d.dmg) splash(s, { tx: u.x, ty: u.y, team: u.team, atk: d.atk, dmg: d.dmg, splash: splashOf(d), ground: d.ground ?? true, air: d.air ?? false });
+  const airOnly = d.burst === 'air';
+  if (splashOf(d) && d.dmg) splash(s, { tx: u.x, ty: u.y, team: u.team, atk: d.atk, dmg: d.dmg, splash: splashOf(d), ground: !airOnly && (d.ground ?? true), air: airOnly || (d.air ?? false), airOnly });
   u.hp = 0;
   u.gone = true; // used itself up: leaves no scrap
 }
@@ -558,7 +561,7 @@ function splash(s, sh) {
     if (areaSafe(s, sh.team, e)) continue;
     const fly = isFlying(s, e);
     if (fly && !sh.air) continue;
-    if (!fly && !sh.ground && !e.castle) continue;
+    if (!fly && (sh.airOnly || (!sh.ground && !e.castle))) continue;
     const dd = edgeDist(s, p, e);
     const ring = SPLASH.find(([r]) => dd <= r * sh.splash);
     if (ring) { hit(s, sh.team, sh, e, sh.dmg * ring[1]); shove(s, sh, e, sh.o); }
@@ -591,7 +594,7 @@ function shove(s, d, e, o) {
 }
 
 // Line hit: every enemy unit touching the line from the attacker through the target and `length`
-// cells beyond takes the full damage, once.
+// cells beyond takes the damage, once: in full, or `share` of it for all but the target.
 function lineHit(s, team, d, t, dmg, o) {
   const dx = t.x - o.x, dy = t.y - o.y, l = len(dx, dy);
   if (l < 1e-6) return;
@@ -601,7 +604,7 @@ function lineHit(s, team, d, t, dmg, o) {
     if (e === t || e.team === team || e.hp <= 0 || !canHit(s, d, e) || areaSafe(s, team, e)) continue;
     const a = Math.max(0, Math.min(end, (e.x - o.x) * ux + (e.y - o.y) * uy)); // nearest point on the line
     if (len(e.x - (o.x + ux * a), e.y - (o.y + uy * a)) <= unitRadius(udef(s, e))) {
-      hit(s, team, d, e, dmg);
+      hit(s, team, d, e, dmg * (d.spread.share ?? 1));
       shove(s, d, e, o);
     }
   }
@@ -694,11 +697,13 @@ function copyOf(d, share) {
   }));
 }
 const isLegend = (f, key) => Object.values(f.buildings).some((b) => b.legendary && b.unit === key);
-export const divides = (s, e) => !!faction(s, e.team).trait?.division && !e.copy && !e.raised && !e.struck && !e.gone && !isLegend(faction(s, e.team), e.key);
+// A unit that used itself up leaves no copies, unless its type says what it leaves (`leaves`: the
+// copies are of that unit type, not its own; the Drifter drops ground troops this way).
+export const divides = (s, e) => !!faction(s, e.team).trait?.division && !e.copy && !e.raised && !e.struck && (!e.gone || !!udef(s, e).leaves) && !isLegend(faction(s, e.team), e.key);
 function divide(s, e) {
-  const copy = traitShare(s, e.team, 'division');
+  const copy = traitShare(s, e.team, 'division'), key = udef(s, e).leaves || e.key;
   for (const side of [-1, 1]) {
-    const u = { id: s.nextId++, team: e.team, key: e.key, copy, x: Math.max(0.15, Math.min(FIELD.w - 0.15, e.x + side * SPLIT_GAP)), y: e.y, cd: 0.3, target: 0, think: 0 };
+    const u = { id: s.nextId++, team: e.team, key, copy, x: Math.max(0.15, Math.min(FIELD.w - 0.15, e.x + side * SPLIT_GAP)), y: e.y, cd: 0.3, target: 0, think: 0 };
     u.hp = udef(s, u).hp;
     s.units.push(u);
   }

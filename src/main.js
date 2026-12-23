@@ -90,7 +90,7 @@ function frame(now) {
         const t0 = s.t, evo0 = s.players.map((p) => evolved(s, p.team)?.atk);
         step(s, TICK);
         acc -= TICK;
-        if (t0 <= BURN.start && s.t > BURN.start) toast('Everything burns: buildings and castles now lose health');
+        if (t0 <= BURN.start && s.t > BURN.start) toast('Buildings and towers burn now: they lose health. The castles do not');
         for (const p of s.players) if (evolved(s, p.team) && evolved(s, p.team).atk !== evo0[p.team]) toast(`${p.team === 0 ? 'Your' : 'Enemy'} animals evolved: new ones ${evolvedText(evolved(s, p.team)).replace('takes', 'take')}`);
         if (s.over) { gameOver(); break; }
       }

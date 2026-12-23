@@ -239,3 +239,29 @@ test('an all-magic army, Heavy armor\'s counter, beats Clockwork only narrowly w
     assert.ok(r.score > -0.25, `against ${k}: ${r.score.toFixed(2)}`);
   }
 });
+
+test('the Sniper outranges everything, goes for the back row, and cannot hit flyers; the Rail Gun shoots through', () => {
+  // Sniper: an Archer behind a Soldier, both in reach: it shoots the Archer
+  let s = game(['clockwork', 'proving']);
+  const sn = put(s, 0, 'sniper', 4, 13);
+  const front = put(s, 1, 'soldier', 4, 11.2, { cd: 99, speed: 0 }), back = put(s, 1, 'archer', 4, 10.4, { cd: 99 });
+  for (let i = 0; i < 1 / TICK; i++) step(s);
+  assert.equal(sn.target, back.id);
+  assert.ok(back.hp < FACTIONS.proving.units.archer.hp && front.hp === FACTIONS.proving.units.soldier.hp);
+  assert.ok(U.sniper.range > 2.6 && !U.sniper.air && U.sniper.cd >= 3);
+  s = game(['clockwork', 'proving']);
+  const sn2 = put(s, 0, 'sniper', 4, 13), fly = put(s, 1, 'skimmer', 4, 11.5, { cd: 99 });
+  for (let i = 0; i < 1 / TICK; i++) step(s);
+  assert.ok(sn2.target !== fly.id && fly.hp === FACTIONS.proving.units.skimmer.hp, 'flyers are safe from it');
+
+  // Rail Gun: the shot goes on through the first unit and hits those up to 2 cells behind it, in the air too
+  s = game(['clockwork', 'proving']);
+  put(s, 0, 'railgun', 4, 13);
+  const first = put(s, 1, 'soldier', 4, 11.5, { cd: 99 }), second = put(s, 1, 'archer', 4, 10, { cd: 99 }), far = put(s, 1, 'archer', 4, 8.5, { cd: 99 }), side = put(s, 1, 'archer', 5.5, 10.5, { cd: 99 });
+  for (let i = 0; i < 1 / TICK; i++) step(s);
+  const full = (u, k) => u.hp === FACTIONS.proving.units[k].hp;
+  assert.ok(!full(first, 'soldier') && !full(second, 'archer'), 'the unit behind is hit too');
+  assert.ok(full(far, 'archer') && full(side, 'archer'), 'not one farther than 2 cells behind, nor one beside the line');
+  assert.equal(C.buildings.mortarpit.upgrades, undefined);
+  assert.equal(C.buildOrder.includes('snipernest'), true);
+});

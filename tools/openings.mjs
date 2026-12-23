@@ -4,11 +4,11 @@
 //   node tools/openings.mjs <faction> <enemy>   each of one faction's openings against the other's: is
 //                                               any plan unbeatable, and does each side have one that wins?
 //   node tools/openings.mjs rush [faction]      upgrading at once, against plans that might answer it
-//   node tools/openings.mjs check               the balance definition (docs/factions.md), all pairs: fails if
-//                                               a plan or a rush goes unbeaten (about 17 minutes; -v: the answers)
+//   node tools/openings.mjs check [a [b]]       the balance definition (docs/factions.md), all pairs (or only a's plans, against b): fails if
+//                                               a plan or a rush goes unbeaten (about 21 minutes; -v: the answers)
 //   node tools/openings.mjs hard|normal|easy    that level against the openings, all faction pairs
 // An opening is "first buildings/then this over and over": L front line, R ranged, C caster,
-// F flyer, S siege, H the unique unit, U upgrade the oldest building that can be. A small letter
+// F flyer, S siege, H the unique unit, N Clockwork's Sniper, U upgrade the oldest building that can be. A small letter
 // upgrades the oldest building of that line, once it is ready. What cannot be done is skipped. Every
 // pair is played with two seeds from both seats. Runs on all processor cores; about 20 seconds.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -21,19 +21,20 @@ const SEEDS = [1, 2], CAP_MIN = 45;
 const OPENINGS = {
   proving: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'LRC/LRCSU', 'LLR/LRU'],
   sporadia: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLRC/LRCU'],
-  clockwork: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLRC/LRCU'],
+  clockwork: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLN/LNRC'],
   animal: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLRC/LRCU'],
 };
 // upgrades as fast as the gold allows, then a normal army; and plans to punish that with
 const RUSH = { proving: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC'], clockwork: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Lll/LRC'], sporadia: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Ccc/LRC'], animal: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Fff/LRC'] };
 // one unit building and nothing else, where that could be a plan of its own
-const MASS = { clockwork: ['HHH/H', 'HHR/HR'], animal: ['HHH/H', 'HHL/HL'] };
+const MASS = { clockwork: ['HHH/H', 'HHR/HR', 'NNN/N', 'LNN/LN'], animal: ['HHH/H', 'HHL/HL'] };
+const EXTRA = { clockwork: ['LNN/LN', 'NR/LNR', 'NC/NCL', 'CN/CNL', 'NNC/NCL', 'NCC/NCL', 'CNN/NCL'] }; // answers only that faction can give
 const ANSWERS = ['RRR/RU', 'CR/CRC', 'CR/URC', 'SS/LRC', 'SLS/LRC', 'LS/LRS', 'RRC/RU', 'RCR/RCR', 'RC/RRC', 'Cc/LRC', 'Rr/RRL', 'RrRRR/RRR', 'CCL/LRC', 'LSC/SCL'];
 const AGAINST_LEVEL = ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'S/LRS', 'LSR/LRCS', 'LLRC/LRCU', 'RRL/RC', 'RRB/RUC', 'LLRB/LRCSU', 'LLR/LRU'];
 const KEYS = {
   proving: { L: 'barracks', R: 'range', C: 'sanctum', F: 'aerie', S: 'workshop', B: 'box' },
   sporadia: { L: 'capbed', R: 'sporepatch', C: 'moldpool', F: 'gillloft', S: 'burstpit', B: 'box', H: 'gravegarden' },
-  clockwork: { L: 'foundry', R: 'rivetshop', C: 'coillab', F: 'gyrohangar', S: 'mortarpit', B: 'box', H: 'horseyard' },
+  clockwork: { L: 'foundry', R: 'rivetshop', C: 'coillab', F: 'gyrohangar', S: 'mortarpit', B: 'box', H: 'horseyard', N: 'snipernest' },
   animal: { L: 'wallow', R: 'quillden', C: 'burrow', F: 'roost', S: 'grove', B: 'box', H: 'lair' },
 };
 const byCentre = (n, from) => [...Array(n).keys()].sort((a, b) => Math.abs(a - from) - Math.abs(b - from));
@@ -112,8 +113,10 @@ if (!isMainThread) parentPort.on('message', (job) => parentPort.postMessage((wor
 else {
   const [what = 'proving', other] = process.argv.slice(2), factions = Object.keys(OPENINGS), jobs = [];
   const list = other ? null : OPENINGS[what], rush = what === 'rush', check = what === 'check';
+  const pair = process.argv.slice(3).filter((x) => x !== '-v'); // check [attacker [defender]]: only those pairs
   if (check) for (const fa of factions) for (const fb of factions) {
-    for (const a of [...RUSH[fa], ...(MASS[fa] || []), ...OPENINGS[fa]]) jobs.push({ a, fa, fb, foes: [...ANSWERS, ...OPENINGS[fb]].filter((b) => fa !== fb || a !== b) });
+    if ((pair[0] && fa !== pair[0]) || (pair[1] && fb !== pair[1])) continue;
+    for (const a of [...RUSH[fa], ...(MASS[fa] || []), ...OPENINGS[fa]]) jobs.push({ a, fa, fb, foes: [...ANSWERS, ...(EXTRA[fb] || []), ...OPENINGS[fb]].filter((b) => fa !== fb || a !== b) });
   } else if (rush) { for (const fa of other ? [other] : factions) for (const fb of factions) for (const a of RUSH[fa]) for (const b of ANSWERS) jobs.push({ a, b, fa, fb }); }
   else if (other) for (const a of OPENINGS[what]) for (const b of OPENINGS[other]) jobs.push({ a, b, fa: what, fb: other });
   else if (list) list.forEach((a, i) => { for (const b of list.slice(i + 1)) jobs.push({ a, b, fa: what, fb: what }); });

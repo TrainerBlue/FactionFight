@@ -61,8 +61,9 @@ export function abilityText(d, units = {}) {
   if (d.standoff) say.push(`Stops ${d.standoff} cells short of enemy units.`);
   if (d.brood) say.push(`While enemies are near it lets out a ${units[d.brood.unit].name} every ${d.brood.every} s (${unitStats(units[d.brood.unit])}). Destroyed, it lets out none.`);
   if (d.spill) say.push(`Opens at the first building it reaches, or when destroyed, and lets out ${d.spill.count} ${units[d.spill.unit].name}s (${unitStats(units[d.spill.unit])}).`);
+  else if (d.burst === 'air') say.push(`Its one attack is to burst: that hurts flyers only (it goes for them first). Over a ground army it flies past the front line to the ranged units, casters and siege (with none of those, to a building) and bursts there, hurting nothing. Either way, and when shot down, it drops two ${units[d.leaves].name} copies.`);
   else if (d.selfDestruct) say.push('Runs at the nearest enemy and blows up; shoot it first and it does nothing.');
-  if (d.hunt === 'backrow-only') say.push('Attacks only ranged units, casters, siege and buildings.');
+  if (d.hunt === 'backrow-only' && !d.burst) say.push('Attacks only ranged units, casters, siege and buildings.');
   if (d.pick === 'farthest') say.push('Shoots the farthest enemy in range.');
   if (d.pick === 'weakest') say.push('Picks the target with the least HP.');
   if (d.minRange) say.push(`Cannot hit anything closer than ${d.minRange}.`);
@@ -80,7 +81,7 @@ export function abilityText(d, units = {}) {
   if (d.shove) say.push(`Its hits ${d.shove < 0 ? `pull the target ${-d.shove} toward it` : `knock the target back ${d.shove}`} (not Heavy armor; magic resist shortens it).`);
   const sp = d.spread;
   if (sp?.shape === 'chain') say.push(`Each hit jumps on to up to ${sp.jumps} more ${sp.jumps === 1 ? 'enemy' : 'enemies'}, weaker each jump.`);
-  if (sp?.shape === 'line') say.push(`Its attacks hit every enemy on the line through the target and ${sp.length} beyond.`);
+  if (sp?.shape === 'line') say.push(`Its attacks hit every enemy on the line through the target and ${sp.length} beyond${sp.share ? `, the others for ${Math.round(sp.share * 100)}% of the damage` : ''}.`);
   return say.join(' ');
 }
 
@@ -114,7 +115,7 @@ export function buildSummary(s, team, key) {
   if (d.box) return `<b>${d.name}</b>: +${Math.round(ECON.box.first * 100)}% income, less for each more. Needs ${ECON.box.needs} finished unit buildings.`;
   if (d.strike) return `<b>${d.name}</b>: one extra Strike, once per match.`;
   if (!u) return `<b>${d.name}</b>: ${purpose(f, d).split('. ')[0]}.`;
-  const fight = u.dmg ? `${u.dmg} damage, range ${u.range}${u.cloud ? ', leaves a cloud' : ''}` : u.brood ? `lets out a ${f.units[u.brood.unit].name} every ${u.brood.every} s near enemies` : `lets out ${u.spill.count} ${f.units[u.spill.unit].name}s`;
+  const fight = u.burst ? `bursts for ${u.dmg} against flyers only, drops two ${f.units[u.leaves].name} copies` : u.dmg ? `${u.dmg} damage, range ${u.range}${u.cloud ? ', leaves a cloud' : ''}` : u.brood ? `lets out a ${f.units[u.brood.unit].name} every ${u.brood.every} s near enemies` : `lets out ${u.spill.count} ${f.units[u.spill.unit].name}s`;
   return `<b>${u.name}</b>: ${u.hp} HP, ${fight}, ${d.legendary ? `one at a time, ${spawnEvery(s, d)}s to train` : rhythm(s, d)}.`;
 }
 
@@ -130,7 +131,8 @@ export function buildingCard(s, team, key) {
   const stats = [
     row('Trains', d.legendary ? `in ${spawnEvery(s, d)}s` : rhythm(s, d)),
     row('Health', `${u.hp}, ${armorText(u)}`),
-    u.dmg ? row('Attack', `${u.dmg} ${LABEL[u.atk]}${u.spread?.shape === 'splash' ? ' splash' : ''} every ${u.cd}s, range ${u.range}`) : '',
+    u.burst ? row('Attack', `bursts once: ${u.dmg} ${LABEL[u.atk]} splash, flyers only`)
+      : u.dmg ? row('Attack', `${u.dmg} ${LABEL[u.atk]}${u.spread?.shape === 'splash' ? ' splash' : ''} every ${u.cd}s, range ${u.range}`) : '',
     u.dmg ? row('Reach', `${u.fly ? 'flying, ' : ''}${hitsText(u)}`) : '',
     row('Army cap', `takes ${u.pop ?? 1} of ${UNIT_CAP}`),
   ];
