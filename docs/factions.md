@@ -35,8 +35,8 @@ Linker). The other 4 have one.
 | Tier | How you get it | Count per faction | Notes |
 |---|---|---|---|
 | T1 | Build with gold | 6 unit buildings | 5 universal roles + 1 unique |
-| T2 | Upgrade a T1 building with gold | about 5 | stronger unit, longer timer |
-| T3 | Upgrade a T2 building with gold | 1–2 | elite or signature unit |
+| T2 | Upgrade a T1 building with gold | 4 (Clockwork 3) | stronger unit, longer timer |
+| T3 | Upgrade a T2 building with gold | 1 | elite or signature unit |
 | Support buildings | Build with gold | 1–2 | carry the faction's flavour; so far each one strengthens its trait |
 | Treasure Box, Strike Beacon | Universal | 1 type each | same for everyone |
 | Legendary | Build with gold and 1 food | 1 | faction-unique; one unit alive at a time, a full timer after it dies |
@@ -58,7 +58,8 @@ for another building (Clockwork: 11 to place, 4 upgrades).
 | Flyer | Pierce or Magic | Light, flying | melee can't hit it | depends on attack |
 | Siege | Siege, splash, ground only; full damage to buildings, half to units; has to come within tower range | Heavy | breaks buildings and towers | Fortified |
 
-Towers are not a faction role: each side has two fixed ones in the lane, the same for everyone
+Towers are not a faction role: each side has two fixed ones on the lane's centre line (one just in
+front of its first row of buildings, one in front of its castle), the same for everyone
 (`TOWER` in `src/rules.js`). Ranged, Caster, Flyer and the towers hit air; Line and Siege do not,
 unless a unit's card says so. A faction may change the armor type of at most 2 roles, paid for in
 stats.
@@ -134,7 +135,7 @@ Five factions are planned; these three come first, and all three are built. What
 - **Look (decided):** very, very cute. Small round mushroom creatures with big eyes and soft pastel
   caps; even the big ones look cuddly.
 - **Trait, Division:** its units die twice. On its first death a unit splits into two much
-  weaker copies; those die for good. Everything but the legendary splits, flyers included. Each
+  weaker copies; those die for good. Everything but the legendary splits (the Drifters leave ground copies instead, see below). Each
   copy has about 30% of the original's HP and damage and counts as half its pop; the bounty is
   paid as the copies die. That is how it swarms: it does not train cheap units in numbers.
   Copies are smaller, stand 0.36 cells apart and cannot raise. A unit a Strike hits does not split.
@@ -195,8 +196,8 @@ no difference to who won. How strong it is now: README, Tuning notes (Clockwork)
 
 ### Animal Kingdom: built, `src/factions/animal-kingdom.js`
 - **Look (decided):** cyborg animals. Real mammals and birds with machine parts grafted on. The looks
-  are in each faction file (`look`) and go into every image brief (docs/assets.md); the single unit and
-  building briefs were written before the looks and have not been reworded to them yet.
+  are in each faction file (`look`; the Proving Grounds stand-in has none) and go into every image
+  brief (docs/assets.md); the single unit and building briefs are written to them.
 - **Theme (decided):** the balanced faction: mammals and birds. More options than the other factions,
   each weaker than a specialist's. No insects, reptiles or amphibians: those are ideas for factions of
   their own. No armor type changed. Upgrades follow real lines of descent; the names are working names.
@@ -242,10 +243,12 @@ The engine has a few general mechanics, each with settings. A faction picks sett
 them its own name and look: one hiding mechanic can be a burrowing insect, a
 submerged diver or an assassin's cloak. Factions are mostly data, so they stay cheap to change.
 
-**Built** (listed on the unit card; tested with test units in `tests/backline.test.js` and
-`tests/clockwork.test.js`; `tests/sporadia.test.js` for the last two). Sporadia uses splash, Division
-and raising. Clockwork uses splash, chain, `minRange`, `hunt: 'buildings'`, `brood`, `standoff`, `selfDestruct` and
-Salvage; no unit in the game uses the others yet:
+**Built** (listed on the unit card; tested in `tests/backline.test.js`, `tests/clockwork.test.js`,
+`tests/sporadia.test.js` and `tests/animal.test.js`). Sporadia uses splash, Division, raising, `selfDestruct`
+with `burst` and `leaves`, and `hunt: 'backrow-only'`. Clockwork uses splash, chain, line (with `share`),
+`minRange`, `hunt: 'backrow'` and `'buildings'`, `brood`, `standoff`, `selfDestruct` and Salvage. Animal
+Kingdom uses splash, `cloud`, `leap`, `hunt: 'backrow'` and Evolution. No unit uses `hide`, `detect`,
+`shove`, `pick` or `spill` yet:
 
 | Field | Mechanic and settings |
 |---|---|
@@ -274,7 +277,6 @@ until it arrives. The hiding timings are `HIDE` there too (one value for every u
 **Planned, as general mechanics** (from the faction ideas; none built):
 
 - **Restore HP:** medics and repair units (Salvage repairs only from scrap).
-- **Team-wide stat changes during a match:** Evolution.
 - **Aura:** changes a number for own units or buildings within a radius, or next to it on the
   grid.
 - **Toggle:** a player command that switches a building between two settings, also used by the
@@ -283,7 +285,7 @@ until it arrives. The hiding timings are `HIDE` there too (one value for every u
   thorns (attackers take damage back), a one-time escape (a caster that blinks away).
 
 Support buildings are a building kind now. Each one built so far adds to its faction's trait (Scrapyard:
-Salvage, Nursery Log: Division).
+Salvage, Nursery Log: Division, Watering Hole: Evolution).
 
 ## Backline archetypes (decided; built from the mechanics above)
 
@@ -303,21 +305,22 @@ which settings.
 | Archetype | How it gets to the back | Its counter | Made from | Fits |
 |---|---|---|---|---|
 | **Assassin** (the genre has one: invisible, hunts the softest target) | Invisible while moving; ignores front-liners; picks light-armored, low-HP, ranged or caster targets | **Detection** (a building or unit that reveals invisible units nearby); a bodyguard | `hide` (reveal on attack), `hunt`, `pick: 'weakest'`; countered by `detect` | Open |
-| **Sniper** | Very long range; prefers back-row targets over the nearest | Fast divers or flyers that reach it; Heavy armor (Pierce does little to it) | Long `range`, `hunt: 'backrow'` | Open |
+| **Sniper** | Very long range; prefers back-row targets over the nearest | Fast divers or flyers that reach it; Heavy armor (Pierce does little to it) | Long `range`, `hunt: 'backrow'` | Clockwork's Sniper (range 3, nothing closer than 1.5, not flyers) |
 | **Burrower** | Travels underground, cannot be hit, surfaces behind the front line | **Detection** also reveals it; splash where it surfaces; it is fragile once up | `hide` (surface, passUnder, areaSafe); countered by `detect` | An insect faction (idea) |
-| **Leaper** | Once per life, jumps over the front line onto a back-row unit | Stuns or slows; a sturdier back row; it lands alone among enemies | `leap`, `hunt: 'backrow'` | Open |
-| **Lobber** (artillery) | Arcing shot at the farthest enemy in range; cannot hit anything closer than 2 cells | Divers that get inside its minimum range | `minRange`, `pick: 'farthest'` | Clockwork's mortars have the minimum range (1 cell), not the farthest target |
+| **Leaper** | Once per life, jumps over the front line onto a back-row unit | Stuns or slows; a sturdier back row; it lands alone among enemies | `leap`, `hunt: 'backrow'` | Animal Kingdom's Panther (leaps up to 3) |
+| **Lobber** (artillery) | Arcing shot at the farthest enemy in range; cannot hit anything closer than 2 cells | Divers that get inside its minimum range | `minRange`, `pick: 'farthest'` | Clockwork's Mortar Walker has the minimum range (1 cell), not the farthest target |
 | **Hook** | Pulls a back-row unit into its own front line | Heavy units cannot be pulled; magic resist; kill it first | Negative `shove` | Open |
-| **Flyer harasser** | Flies over the fight; attacks only back-row units | Anything that hits air (ranged, towers) | `fly`, `hunt: 'backrow-only'` | Animal Kingdom (birds) |
+| **Flyer harasser** | Flies over the fight; attacks only back-row units | Anything that hits air (ranged, towers) | `fly`, `hunt: 'backrow-only'` | Sporadia's Drifters fly to the back row, but to burst, not to fight; otherwise open |
 | **Chain attack** | Damage jumps from the first target to up to 2 units behind it, weaker each jump | Magic resist (if it is Magic damage) | `spread` chain | Clockwork's Storm Coil has it (2 jumps, to whoever is near, not only behind) |
-| **Piercing shot** | Projectile hits every unit on a line through the target | Armor; few units in a line | `spread` line | Open |
+| **Piercing shot** | Projectile hits every unit on a line through the target | Armor; few units in a line | `spread` line | Clockwork's Rail Gun (2 cells behind the target, half damage to those) |
 
 Counters that work against the whole category, so no single answer covers everything:
 **detection** (assassin, burrower), **bodyguard** (a unit that takes hits aimed at nearby allies
 or forces attackers onto itself), **thorns** (attackers take damage back), and back-row units
 that escape when reached (a caster that blinks away once).
 
-To check when a faction gets a back-row hunter: it is strong only if the back row is a real
+Three factions have a unit that reaches the back row now (Panther, Sniper, Drifters). What to
+check for any further one: it is strong only if the back row is a real
 share of an army. If most armies are mostly front-liners, it has little to hunt. The balance
 test already has mixes with a large back row (Ranged + Caster) and with none (Line alone); a
 hunter should be tested against both.

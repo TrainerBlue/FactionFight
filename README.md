@@ -57,7 +57,8 @@ generator or an artist. Sounds are catalogued but not played yet.
 - **Taps:** tap an empty square, then tap a building twice to build it. Each button shows the attack
   type (dot) and armor type (shield) of what it trains; an attack is strong against shields of its own
   colour. The first tap says what the unit is and does in a few words (its role, flying, area damage,
-  abilities), then its numbers. Holding a build or upgrade button (or a right click) opens its full details. Tap your own
+  abilities), then its numbers. Small marks next to a price say the same before any tap: flies, can
+  hit flyers, area damage, goes for the back row, special ability. Holding a build or upgrade button (or a right click) opens its full details. Tap your own
   building to upgrade it, sell it (two taps), or cancel construction or an upgrade. Tap anything else to
   see its stats. For the Strike, tap the button, tap your half to aim (the circle can reach past the
   middle), then tap Fire. Your Strike comes back 5 minutes after you fire it (the button counts down);
@@ -80,7 +81,7 @@ generator or an artist. Sounds are catalogued but not played yet.
   when that one dies.
 - **Cancel:** cancelling construction refunds the cost times the share of the HP construction has added
   so far that is still there (the 10% a building starts with does not count); cancelling an upgrade
-  refunds it in full. Buildings take 3–6 s to build, every upgrade 5 s. A building does not train while
+  refunds it in full. Buildings take 3–7 s to build, every upgrade 5 s. A building does not train while
   it is being upgraded; it carries on after, at the same share of its timer.
 - **Upgrades:** the first costs twice what the building did, the second four times. Nothing else is
   needed.
@@ -99,13 +100,14 @@ generator or an artist. Sounds are catalogued but not played yet.
 - **Units:** the first unit comes one full timer after a building is finished. Each later timer is the
   building's base timer plus 1 s for every 125 s of match time (+4 s at 10 minutes), as in the genre.
   Army cap: 50 per side (our own limit; the genre has none). A unit takes room by its price, from 0.5
-  (Soldier) to 13 (Blight Mother); units with an ability take a quarter more. The building's card says
+  (Soldier) to 17 (Teratorn); units with an ability take a quarter more. The building's card says
   how much. A building whose next unit does not fit waits. The HUD shows your army against the cap.
 - **Combat:** damage is attack × a multiplier from the attack-vs-armor table in `src/rules.js`, then cut
   by the target's armor amount: 1 / (1 + 0.06 × amount), so 6% less at 1 and 23% at 5. Magic ignores the
   armor amount; a magic resist share cuts it instead. Each unit's card shows both. Buildings have no
   amounts for now. Normal beats Medium, Pierce beats Light, Magic beats Heavy. Siege does full damage to
-  buildings, towers and castles (Fortified), where the others do 40–50%, and half damage to every unit.
+  buildings, towers and castles (Fortified), where Normal, Pierce and Magic do 40–50%, and half damage to every unit. Chaos, the
+  legendaries' attack, does full damage to everything.
   Splash deals 100% within about a quarter of its radius, 65% within about half, and 25% out to the
   edge. Only some attackers can hit flyers (ranged units, casters, flyers and towers); each unit's card
   says what it can hit.
@@ -122,7 +124,7 @@ generator or an artist. Sounds are catalogued but not played yet.
   button breaks it down. It is read off the enemy's unit buildings, not the units on the field, so it
   changes only when they build: shares of the gold in those buildings by attack and armor type and
   flying, what they train, and which of your unit types the attack/armor table favours against that
-  mix (type matchup only, not stats or cost). A building under construction counts already, and one
+  mix (attack and armor types with armor amounts and magic resist; not HP, damage or cost). A building under construction counts already, and one
   being upgraded as what it becomes. The computer opponent reads the same list. Everything goes through
   one visibility check; fog of war can later limit it to what you have scouted.
 - **Buttons:** Speed cycles 1×, 2× and 0.5×. Menu pauses (switching tabs pauses too). The opponent's
@@ -143,6 +145,7 @@ src/factions/               faction data (buildings and units), registered in in
 src/sim/game.js             deterministic simulation: step() and the player commands
 src/sim/opponent.js         computer opponent; uses the same commands as a player
 src/sim/economy.js          income, tax, and Treasure Box formulas
+src/sim/rng.js              the seeded random numbers of a match
 src/sim/intel.js            what a side can see of the enemy army (summary, type matchups)
 src/ui/                     dock (buttons and their tap-safety rules), card text, field
                             input (tap vs drag vs pinch, wheel, minimap)
@@ -150,6 +153,7 @@ src/render/                 canvas drawing
   view.js                   camera: world to screen, pan, zoom, limits
   minimap.js                minimap position, hit test and drawing
   draw.js                   draws the match: image if loaded, else procedural.js
+  palette.js                the colours of teams, attack types and the field
   sprites.js                image loading, team-colour tinting, animation frames
   procedural.js             drawn stand-ins (also used to make the placeholder images)
 src/assets/catalog.js       list of every image and sound, sizes, briefs, status
@@ -263,9 +267,9 @@ enemy, against each other. Average win rate against the other nine:
 
 Casters only is that good in a Clockwork mirror because both its front line and its Ranged units wear
 Heavy armor; casters mixed with Ranged (`CR/CRC`) beat it. An early Workshop is a fair choice, not a
-deciding one: siege has to come within tower range (2.0 to 2.3 cells against the tower's 2.6). Mass
-Ranged is strong if nobody answers it; the Strike, splash and units that reach the back row do (no
-faction built so far has the last).
+deciding one: siege has to come within tower range (2.0 to 2.1 cells against the tower's 2.6). Mass
+Ranged is strong if nobody answers it; the Strike, splash and units that reach the back row do (Animal
+Kingdom's Panther, Clockwork's Sniper).
 
 **Upgrades.** The first costs twice what the building did, the second four times (seven times the
 building's price in all), for a unit worth the same per gold. Price is the only brake: upgrading the very
@@ -330,8 +334,8 @@ factions it is about 11 minutes.
 **Difficulty.** Every level buys the best-scoring thing it can and saves for it at most a set time;
 the levels differ in how often they think, how much the enemy's army counts, how much chance is in
 the choice and how much gold they keep back (`LEVELS` in `src/sim/opponent.js`). None gets extra
-gold. `node tools/openings.mjs <level>` plays it against 12 fixed openings, all faction pairs (432
-matches), and `node tools/ladder.mjs <a> <b>` against another level (50 matches):
+gold. `node tools/openings.mjs <level>` plays it against 12 fixed openings, all faction pairs (768
+matches), and `node tools/ladder.mjs <a> <b>` against another level (80 matches):
 
 | Level | Beats the fixed openings | Beats the level below |
 |---|---|---|
@@ -355,6 +359,6 @@ beacons at once made matches endless (every push was wiped out), hence one extra
 **Comebacks.** `node tools/comeback.mjs 1 300` (Hard against Hard, Proving Grounds) counts matches where
 one side had at least 1.5 times the other's total unit HP at a checkpoint and then lost: from minute 7
 19%, from minute 9 9%. Before the rule on finished unit buildings went, it was 42% and 24%; the new
-army cap and flyer prices are part of the drop too. The computer only answers the army it sees, so this
+army cap and flyer prices are part of the drop too. The computer only answers what the enemy's buildings train, so this
 measures how far the rules let a lead run between computers, not whether a person with the right counter
 can turn a match.

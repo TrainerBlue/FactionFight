@@ -14,7 +14,7 @@ import { loadSprites, whenLoaded } from './render/sprites.js';
 import { FACTIONS } from './factions/index.js';
 import { createDock } from './ui/dock.js';
 import { attachFieldInput } from './ui/field-input.js';
-import { costHTML, unitLine, buildingLine, buildingChips, buildSummary, buildingCard, clock, armyLine, armyHTML, towerLine, divisionText, evolvedText } from './ui/describe.js';
+import { costHTML, unitLine, buildingLine, buildingChips, buildingMarks, marksLegend, buildSummary, buildingCard, clock, armyLine, armyHTML, towerLine, divisionText, evolvedText } from './ui/describe.js';
 import { armySummary, matchups } from './sim/intel.js';
 
 const $ = (id) => document.getElementById(id);
@@ -68,6 +68,7 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   view.resize(r.width, r.height);
 }
+$('marksLegend').innerHTML = `Marks next to a price: ${marksLegend()}. The first tap says it in words.`;
 const ro = new ResizeObserver(resize);
 ro.observe($('stage'));
 // A change of pixel density alone (window moved to another screen, browser zoom) does not resize
@@ -91,7 +92,7 @@ function frame(now) {
         step(s, TICK);
         acc -= TICK;
         if (t0 <= BURN.start && s.t > BURN.start) toast('Buildings and towers burn now: they lose health. The castles do not');
-        if (t0 < COLLAPSE.start && s.t >= COLLAPSE.start) toast('From now on every building and castle takes double damage');
+        if (t0 < COLLAPSE.start && s.t >= COLLAPSE.start) toast('From now on every building, tower and castle takes double damage');
         if (back0 > 0 && strikeBackIn(s, 0) === 0) toast('Your Strike is back');
         for (const p of s.players) if (evolved(s, p.team) && evolved(s, p.team).atk !== evo0[p.team]) toast(`${p.team === 0 ? 'Your' : 'Enemy'} animals evolved: new ones ${evolvedText(evolved(s, p.team)).replace('takes', 'take')}`);
         if (s.over) { gameOver(); break; }
@@ -190,7 +191,7 @@ function refreshDock() {
       const d = f.buildings[k], lock = locked(s, 0, k), ok = !lock && canAfford(p, d.cost);
       return {
         label: d.name, hold: () => openCard(k),
-        sub: buildingChips(f, k) + (ui.card === k ? `<span class="c">${ok ? 'Tap to build' : lock ? 'Locked' : 'Not enough'}</span>` : costHTML(d.cost)), cls: (ui.card === k ? 'sel ' : '') + (ok ? '' : 'short'),
+        sub: `${buildingChips(f, k)}<span class="cr">${ui.card === k ? `<span class="c">${ok ? 'Tap to build' : lock ? 'Locked' : 'Not enough'}</span>` : buildingMarks(f, k) + costHTML(d.cost)}</span>`, // selected: the words above say it cls: (ui.card === k ? 'sel ' : '') + (ok ? '' : 'short'),
         go: () => {
           if (ui.card === k) {
             const err = build(s, 0, k, ui.cell.cx, ui.cell.cy);
@@ -234,7 +235,7 @@ function refreshDock() {
     if (e.team === 0) {
       if (e.progress >= 1 && !e.upgrading) for (const k of d.upgrades || []) {
         const nd = faction(s, 0).buildings[k];
-        acts.push({ label: `Upgrade: ${nd.name}`, sub: buildingChips(faction(s, 0), k) + costHTML(nd.cost), cls: `primary wide${canAfford(p, nd.cost) ? '' : ' short'}`, hold: () => openCard(k),
+        acts.push({ label: `Upgrade: ${nd.name}`, sub: `${buildingChips(faction(s, 0), k)}<span class="cr">${buildingMarks(faction(s, 0), k)}${costHTML(nd.cost)}</span>`, cls: `primary wide${canAfford(p, nd.cost) ? '' : ' short'}`, hold: () => openCard(k),
           go: () => { const err = upgrade(s, 0, e.id, k); if (err) toast(err); refreshDock(); } });
       }
       if (e.progress >= 1 && !e.upgrading) {

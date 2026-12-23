@@ -39,7 +39,7 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 6. **One extra Strike per match** from beacons, for 400 gold, and the beacon burns out when used. With
    several at once, matches became endless.
 7. **The inner tower** stands one row from the castle and takes 2 of the 32 build squares until it
-   falls. Burning also hits towers and castles.
+   falls. Burning also hits towers; the castle does not burn.
 8. **Tap safety in the dock.** A button whose action just changed ignores taps for 350 ms, the dock
    does not change under a finger (up to 3 s), and a press whose button changed is dropped with the
    toast "That button changed. Tap again."
@@ -48,7 +48,7 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 10. **Difficulty** changes how the computer thinks, never its gold or information (README).
 11. **Selling** takes two taps and is not offered during an upgrade (cancel that first, full refund).
     The computer never sells.
-12. **The enemy army breakdown names your best units** against their mix, by attack and armor only.
+12. **The enemy army breakdown names your best units** against their mix, by attack and armor types, armor amounts and magic resist only.
     Helpful while learning, but it does some of the thinking. Keep it, only on Easy, or never?
 13. **Big leads stick more since upgrades need only gold.** Between two Hard computers, a side far ahead at
     minute 9 now loses 9% of the time; before it was 24%. You complained about that once ("no coming
@@ -58,7 +58,7 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     letting others out. They take a quarter more room than their price. Splash, chain hits and Division do
     not count. Tier 3 units are big: Blight Mother 13 of 50, Teratorn 17.
 15. **Units that hunt only the back row still attack buildings.** Or should they ignore those too?
-16. **Hiding and moving details** (no unit uses them yet): docs/factions.md, "Mechanics".
+16. **Hiding and shove details** (no unit uses them yet): docs/factions.md, "Mechanics".
 17. **Clockwork's numbers and names:** scrap is shared, worth 40%, and lasts 10 s; a second Scrapyard adds
     nothing; the horse lets out Bombers while enemies are within 3.2 cells (my number).
 18. **The Trojan Horse's numbers.** Yours: stops 2 cells short, a Bomber every 6 s, 1 HP, none when
@@ -144,7 +144,7 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 3. **A real iPhone in Safari:** the long press on build buttons, double-tap zoom, the toolbar showing
    and hiding, how pinch and drag feel. Tested so far only in Safari's engine on Linux.
 4. **A real mid-range Android phone,** for frame rate.
-5. **Is Hard hard enough, and Easy still easy?** It answers the army it sees but does not plan ahead.
+5. **Is Hard hard enough, and Easy still easy?** It answers what the enemy's buildings train but does not plan ahead.
 
 ## Decided
 

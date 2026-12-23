@@ -1,5 +1,6 @@
 // Computer opponent. It plays through the same commands as a person and sees the same information
-// (enemy units and buildings that are not hidden), with no resource bonus at any level.
+// (it reads the enemy's army off its unit buildings, as the player's summary does; units on the field only
+// to aim the Strike), with no resource bonus at any level.
 //
 // Every `think` seconds it scores everything it could buy and buys the best, as long as it has the
 // gold. It waits for something dearer only if that is a few seconds of income away, so gold does

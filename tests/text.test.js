@@ -98,3 +98,28 @@ test('the build sheet says in a few words what each unit is: role, flying, area 
     }
   }
 });
+
+test('the marks on a build button: flying, hits flyers, area damage, back row, special ability', async () => {
+  const { traitMarks, buildingMarks, marksLegend, MARKS } = await import('../src/ui/describe.js');
+  const m = (f, k) => traitMarks(FACTIONS[f].units[k]).join(' ');
+  assert.equal(m('clockwork', 'guard'), '');
+  assert.equal(m('clockwork', 'gyro'), 'fly air');
+  assert.equal(m('clockwork', 'railgun'), 'air area');
+  assert.equal(m('clockwork', 'mortar'), 'area');
+  assert.equal(m('clockwork', 'sniper'), 'back');
+  assert.equal(m('clockwork', 'horse'), 'special');
+  assert.equal(m('sporadia', 'drifter'), 'fly air special');
+  assert.equal(m('sporadia', 'caller'), 'air special');
+  assert.equal(m('animal', 'skunk'), 'air area');
+  assert.equal(m('animal', 'panther'), 'back');
+  // the marks agree with the simulation: a flyer mark only on flyers, the air mark only on what hits them
+  for (const f of Object.values(FACTIONS)) for (const u of Object.values(f.units)) {
+    const marks = traitMarks(u);
+    assert.equal(marks.includes('fly'), !!u.fly, `${f.id} ${u.name}`);
+    if (marks.includes('air')) assert.ok(u.air, `${f.id} ${u.name}`);
+    for (const k of marks) assert.ok(MARKS[k], k);
+  }
+  assert.equal(buildingMarks(FACTIONS.clockwork, 'box'), '');
+  assert.match(buildingMarks(FACTIONS.clockwork, 'gyrohangar'), /aria-label="Flies".*aria-label="Can hit flyers"/);
+  assert.match(plain(marksLegend()), /flies,.*can hit flyers,.*area damage,.*goes for the back row,.*special ability/);
+});

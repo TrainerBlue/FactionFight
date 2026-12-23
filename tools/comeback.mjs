@@ -2,8 +2,8 @@
 //   node tools/comeback.mjs [firstSeed=1] [lastSeed=60] [difficulty=hard]
 // At each checkpoint minute, the side whose units have more total HP on the field is "ahead";
 // "far ahead" means at least 1.5 times the other side's. Reports how often the side ahead (and far
-// ahead) at that minute went on to lose, plus match lengths. Limits: the computer only answers the
-// army it sees and does not plan ahead, so this measures the rules' snowball, not a person's ability to turn a match.
+// ahead) at that minute went on to lose, plus match lengths. Limits: the computer only answers
+// what the enemy's buildings train and does not plan ahead, so this measures the rules' snowball, not a person's ability to turn a match.
 import { newGame, step } from '../src/sim/game.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 import { TICK, FIELD } from '../src/rules.js';

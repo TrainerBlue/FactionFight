@@ -46,7 +46,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:48px;gap:6px;align-content:start}
 .act{min-height:48px;border-radius:8px;border:1px solid #ffffff1a;background:var(--panel2);padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
 .act .n{font-size:12.5px;font-weight:600;line-height:1.15;overflow-wrap:break-word}
-.act{overflow:hidden}
+.act{overflow:hidden;position:relative}
+.mk{display:inline-flex;gap:2px;vertical-align:-1px}.mk svg{width:11px;height:11px;fill:#e6ebf2}
+.mk .mk-fly{fill:#8fd0ff}.mk .mk-air{fill:#8fd0ff}.mk .mk-area{fill:#ffb057}.mk .mk-back{fill:#ff8a8a}.mk .mk-special{fill:#e9d36b}
+.act .cr{display:flex;align-items:center;gap:6px}
 .act .c{font-size:12px;display:flex;gap:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* two or fewer actions (a selected building, the strike): each takes the whole row, so long labels fit */
 #actions.few .act{grid-column:span 2}

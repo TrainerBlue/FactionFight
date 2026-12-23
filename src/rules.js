@@ -92,8 +92,8 @@ export const SPLASH = [[0.26, 1], [0.57, 0.65], [1, 0.25]];
 export const TUNE = { speed: 0.75, buildingHp: 1 };
 
 // Reaching the back row (docs/factions.md, "Backline archetypes"). A unit is in the back row if
-// its attack range is at least BACK_ROW_RANGE cells: ranged units, casters and siege; not melee
-// (0.45-0.6) or the flyer (1.5). A hidden unit (`hide`) set to reveal on attack shows for
+// its attack range is at least BACK_ROW_RANGE cells: ranged units, standing casters and siege; not melee
+// (0.45-0.8), casters that fight up close (0.5) or flyers (0.3-1.5). A hidden unit (`hide`) set to reveal on attack shows for
 // revealAfterAttack seconds after each attack; one set to surface takes surfaceTime seconds to
 // come out before its first attack. Detection (`detect`, a radius to the centre) shows both.
 export const BACK_ROW_RANGE = 1.8;

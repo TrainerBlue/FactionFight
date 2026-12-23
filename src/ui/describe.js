@@ -27,6 +27,31 @@ export function buildingChips(f, key) {
   return d.unit ? typeChips(f.units[d.unit], f.units) : `<span class="ty">${roleWord(d)}</span>`;
 }
 
+// The small marks on a build button, left of its price: what sets a unit apart, before any tap. Each is a 12 x 12 drawing.
+export const MARKS = {
+  fly: ['Flies', '<path d="M1 9C2 4 6 1 11 1c-1 2-1 3 0 4-2 0-3 1-3 3-2-1-4-1-7 1z"/>'],
+  air: ['Can hit flyers', '<path d="M6 1l4 5H7.5v5h-3V6H2z"/>'],
+  area: ['Area damage', '<path d="M6 0l1.4 3.2L10.2 1.8 8.8 4.6 12 6 8.8 7.4l1.4 2.8-2.8-1.4L6 12 4.6 8.8 1.8 10.2 3.2 7.4 0 6l3.2-1.4L1.8 1.8l2.8 1.4z"/>'],
+  back: ['Goes for the back row', '<path fill-rule="evenodd" d="M5.2 0h1.6v1.6A4.5 4.5 0 0 1 10.4 5.2H12v1.6h-1.6A4.5 4.5 0 0 1 6.8 10.4V12H5.2v-1.6A4.5 4.5 0 0 1 1.6 6.8H0V5.2h1.6A4.5 4.5 0 0 1 5.2 1.6zM6 3.1a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8z"/><circle cx="6" cy="6" r="1.2"/>'],
+  special: ['Special ability', '<path d="M6 0l1.6 4.4L12 6 7.6 7.6 6 12 4.4 7.6 0 6l4.4-1.6z"/>'],
+};
+/** Which marks a unit carries, in a fixed order. A carrier shows what it is, not what it lets out. */
+export function traitMarks(d) {
+  const sp = d.spread?.shape, m = [];
+  if (d.fly) m.push('fly');
+  if (d.dmg && (d.air ?? false) && !d.spill && !d.brood) m.push('air');
+  if (!d.burst && !d.spill && !d.brood && (sp || d.cloud || d.selfDestruct)) m.push('area');
+  if (!d.burst && (d.hunt === 'backrow' || d.hunt === 'backrow-only' || d.leap)) m.push('back');
+  if (d.burst || d.spill || d.brood || d.raise || d.shove || d.hide || d.detect) m.push('special');
+  return m;
+}
+export const markSVG = (k) => `<svg class="mk-${k}" viewBox="0 0 12 12" role="img" aria-label="${MARKS[k][0]}">${MARKS[k][1]}</svg>`;
+const marksHTML = (d) => { const m = traitMarks(d); return m.length ? `<span class="mk">${m.map(markSVG).join('')}</span>` : ''; };
+/** The marks of what a building trains, for its button (empty where it trains nothing or nothing special). */
+export const buildingMarks = (f, key) => (f.buildings[key].unit ? marksHTML(f.units[f.buildings[key].unit]) : '');
+/** The marks with their meaning, for the How to play list. */
+export const marksLegend = () => Object.keys(MARKS).map((k) => `<span class="mk">${markSVG(k)}</span> ${MARKS[k][0].toLowerCase()}`).join(', ');
+
 const cloudText = (d) => Math.round(cloudDamage(d) * 10) / 10;
 /** "Strong vs Medium, weak to Magic." from the damage table (rules.js, counters). Siege says what it
  *  does to units and buildings instead, because its damage number alone would mislead. */
@@ -175,7 +200,7 @@ export function buildingCard(s, team, key) {
     const b = f.buildings[k], v = f.units[b.unit];
     return `<p class="up"><b>Upgrade: ${b.name}</b> ${costHTML(b.cost)}<br>${v.name}, ${v.hp} HP, ${v.dmg} damage, range ${v.range}. ${typeChips(v, f.units)}</p>`;
   });
-  return `<h2>${u.name}</h2><p class="from">${d.name}${d.legendary ? ', legendary (uses food)' : ''}</p>${typeChips(u, f.units)}<p class="what">${traitsText(u, f.units)}</p><dl>${stats.join('')}${own.join('')}</dl>${more.map((t) => `<p>${t}</p>`).join('')}${next.join('')}`;
+  return `<h2>${u.name}</h2><p class="from">${d.name}${d.legendary ? ', legendary (uses food)' : ''}</p>${typeChips(u, f.units)}<p class="what">${marksHTML(u)} ${traitsText(u, f.units)}</p><dl>${stats.join('')}${own.join('')}</dl>${more.map((t) => `<p>${t}</p>`).join('')}${next.join('')}`;
 }
 
 export function buildingLine(s, team, key) {
