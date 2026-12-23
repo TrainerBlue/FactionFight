@@ -21,7 +21,10 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 
 1. **Animal Kingdom** is built. Mine to review: the details of Evolution (C21), the Skunk's numbers
    (C22), and every name, price and stat in `src/factions/animal-kingdom.js`.
-2. **Tidehunters** (faction 4): roster being designed with you (12 unit types, pirate look).
+2. **Tidehunters** (faction 4): roster accepted (docs/factions.md). Open: the market's price and
+   cooldown. Proposed: a unit costs 5 times its bounty (the game has no price per unit; the bounty is
+   its only gold number), one shared cooldown of 6 s per point of army cap the unit takes (4 s at
+   least), market gold raises no income, the market needs 3 finished unit buildings.
 3. **Faction 5:** on hold. Your ideas: insects; reptiles up to dinosaurs. Two older ideas are in
    docs/factions.md.
 

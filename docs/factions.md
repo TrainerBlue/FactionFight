@@ -343,6 +343,13 @@ hunter should be tested against both.
   made good by the bounty; a raider that is invisible until its first attack and visible from then on;
   the market counts as one of the 12 unit types, and its units become available one at a time on a
   cooldown.
+  Roster accepted (23 Dec): Deckhand → Bosun (front line, Medium), Harpooner → Master Harpooner (Ranged,
+  Pierce, the harpoon pulls: not Heavy armor, magic resist shortens it), Tide Caller → Storm Caller
+  (caster, small splash), Powder Monkey (siege, no upgrade), Net Thrower (full damage to flyers, reduced
+  to ground units), Chain-shot Gunner (ranged area damage, air and ground), Cutthroat (the raider; no
+  detectors anywhere: towers reveal it in their range), Black Market, The Kraken (legendary). Starting
+  numbers, to be measured: 50% more bounty, 15% less building income, units about 8% weaker per gold.
+  Market price and cooldown: proposed, not decided (docs/open-questions.md).
 
 Ideas for faction 5, not decided:
 
