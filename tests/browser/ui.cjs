@@ -265,6 +265,46 @@ async function run(engine, url) {
     await ctx.close();
   });
 
+  await check('Tidehunters: the build buttons fit; the Black Market sells the enemy\'s unit type, the unit appears and the market closes for a moment', async () => {
+    const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
+    let data;
+    for (const viewport of [{ width: 568, height: 320 }, { width: 844, height: 390 }]) {
+      const { ctx, p } = await open({ viewport }, hot, ['tide', 'proving']);
+      assert.match(await p.textContent('#factionNote'), /live off plunder/);
+      await p.click('#ovButtons button'); await wait(p, 200);
+      await p.mouse.click(...(await cellXY(p, 3, 1))); await wait(p, 150);
+      assert.equal((await dock(p)).length, 11);
+      const cut = await p.$$eval('#actions .act', (bs) => bs.filter((b) => { const r = b.getBoundingClientRect(); return b.scrollHeight > b.clientHeight || [...b.querySelectorAll('span,i')].some((x) => { const q = x.getBoundingClientRect(); return q.right > r.right || q.left < r.left; }); }).map((b) => b.textContent));
+      assert.deepEqual(cut, [], `text cut off at ${viewport.width}`);
+      data = await p.evaluate(() => window.__snapshot());
+      // the same match with a finished market behind three unit buildings, and an enemy Barracks
+      data.s = await p.evaluate(async (old) => {
+        const { newGame, build } = await import('./src/sim/game.js');
+        const s = newGame({ seed: old.seed, factions: ['tide', 'proving'], difficulty: old.difficulty });
+        const add = (team, key, cx, cy) => { s.players[team].gold = 1e6; const err = build(s, team, key, cx, cy); if (err) throw new Error(`${key}: ${err}`); const b = s.buildings.at(-1); b.progress = 1; b.hp = b.max; };
+        for (let cx = 0; cx < 3; cx++) add(0, 'deck', cx, 0);
+        add(0, 'market', 5, 1); add(1, 'barracks', 0, 3);
+        s.players[0].gold = 500; s.players[1].gold = 0;
+        return JSON.parse(JSON.stringify(s));
+      }, data.s);
+      await ctx.close();
+    }
+    const { ctx, p } = await open({}, { fn: (x) => { window.claude = { hot: { data: x } }; }, arg: data });
+    assert.match(await p.textContent('#ovText'), /^Paused/);
+    await p.click('#ovButtons button'); await wait(p, 100);
+    await p.mouse.click(...(await cellXY(p, 5, 1))); await wait(p, 150);
+    assert.match(await info(p), /Open: tap a unit to buy it\..*5 times their bounty/);
+    assert.deepEqual((await dock(p)).filter((x) => /Buy/.test(x)), ['Buy Soldier']);
+    const before = await gold(p);
+    await wait(p, 400); // the dock ignores taps right after it changes
+    await p.mouse.click(...(await btn(p, 'Buy Soldier'))); await wait(p, 200);
+    assert.ok(before - (await gold(p)) >= 10, `paid: ${before} -> ${await gold(p)}`);
+    assert.match(await info(p), /Closed for \d+s\./);
+    assert.deepEqual((await dock(p)).filter((x) => /Buy/.test(x)), ['[x]Buy Soldier']);
+    assert.deepEqual(p.errs, []);
+    await ctx.close();
+  });
+
   await check('tapping a tower shows its card; minute 8 announces the burning and marks the clock', async () => {
     const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
     const { ctx, p } = await open({}, hot);

@@ -24,6 +24,7 @@ export function afterTax(gross) {
 export function grossIncome(p) { return p.baseIncome * (1 + boxMultiplier(p.boxes)); }
 export function netIncome(p) { return afterTax(grossIncome(p)); }
 
-export function incomeGain(def) {
-  return (def.cost.gold || 0) * (ECON.incomePct[def.kind] ?? 0);
+// `f`: the faction that builds it; one with the Plunder trait gets `income` times as much from buildings.
+export function incomeGain(def, f) {
+  return (def.cost.gold || 0) * (ECON.incomePct[def.kind] ?? 0) * (f?.trait?.plunder?.income ?? 1);
 }

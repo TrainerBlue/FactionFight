@@ -202,13 +202,16 @@ test('invisible units: unseen and untargetable until they attack or are detected
   assert.equal(isHidden(s, 0, sin), false);
 });
 
-test('a tower does not shoot an invisible unit it cannot detect', () => {
+test('a tower sees an invisible unit as far as it shoots, and shoots it; beyond that the unit stays hidden', () => {
   const s = game(true);
   const b = s.buildings.find((x) => x.tower && x.team === 0);
+  const far = put(s, 1, 'assassin', b.x, b.y - 3.2, { cd: 99 });
+  assert.equal(isHidden(s, 0, far), true, 'out of the tower\'s reach');
   const sin = put(s, 1, 'assassin', b.x, b.y - 1.2, { cd: 99 });
+  assert.equal(isHidden(s, 0, sin), false, 'a tower reveals within its range (decided)');
   const hp = sin.hp;
   run(s, 2);
-  assert.equal(sin.hp, hp);
+  assert.ok(sin.hp < hp, 'and shoots it');
 });
 
 test('burrowers: spawn underground, pass under the front line, are safe from splash unless detected, and take time to surface', () => {

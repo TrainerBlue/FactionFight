@@ -15,10 +15,10 @@ const UNIT = {
   name: str, role: str, art: str,
   hp: pos, dmg: num(0), cd: pos, range: pos, speed: num(0), bounty: num(0), size: pos, pop: pos,
   atk: oneOf(...ATTACK_TYPES), armor: oneOf(...ARMOR_TYPES), armorAmt: num(0), resist: num(0, 0.99),
-  air: bool, ground: bool, fly: bool,
+  air: bool, ground: bool, fly: bool, groundShare: num(0.01, 1),
   // general mechanics (src/sim/game.js; docs/factions.md, "Mechanics")
   spread: (v) => !!SPREAD_SHAPES[v?.shape] && shaped(v, SPREAD_SHAPES[v.shape], Object.keys(SPREAD_SHAPES[v.shape]).filter((k) => k !== 'share')), shove: (v) => typeof v === 'number' && Number.isFinite(v) && v !== 0,
-  hide: (v) => shaped(v, { reveal: oneOf('attack', 'surface'), passUnder: bool, areaSafe: bool }, ['reveal']),
+  hide: (v) => shaped(v, { reveal: oneOf('attack', 'surface', 'first'), passUnder: bool, areaSafe: bool, ambush: pos }, ['reveal']),
   hunt: oneOf('backrow', 'backrow-only', 'buildings'), pick: oneOf('nearest', 'farthest', 'weakest'),
   minRange: pos, detect: pos, leap: pos,
   cloud: (v) => shaped(v, { radius: pos, lasts: pos, share: pos }),
@@ -43,10 +43,11 @@ const BUILDING = {
   hp: pos, build: pos, unit: str, every: pos, count: (v) => Number.isInteger(v) && v >= 1,
   upgrades: (v) => Array.isArray(v), upgradeOnly: bool, legendary: bool, box: bool, bounty: num(0),
   detect: pos, salvage: num(0, 1), division: num(0, 1), evolution: num(0, 1), strike: bool,
+  market: (v) => shaped(v, { markup: pos, cooldown: pos, min: num(0), needs: (n) => Number.isInteger(n) && n >= 0 }),
 };
 const FACTION = {
   id: str, name: str, blurb: str, look: str, placeholder: bool, units: (v) => !!v, buildings: (v) => !!v, buildOrder: Array.isArray,
-  trait: (v) => shaped(v, { name: str, salvage: (x) => shaped(x, { share: num(0, 1), reach: pos, lasts: pos }), division: (x) => shaped(x, { share: num(0.01, 1) }), evolution: (x) => shaped(x, { share: num(0.01, 1), every: pos }) }, ['name']),
+  trait: (v) => shaped(v, { name: str, salvage: (x) => shaped(x, { share: num(0, 1), reach: pos, lasts: pos }), division: (x) => shaped(x, { share: num(0.01, 1) }), evolution: (x) => shaped(x, { share: num(0.01, 1), every: pos }), plunder: (x) => shaped(x, { bounty: pos, income: num(0.01, 1) }) }, ['name']),
 };
 const REQUIRED_UNIT = ['name', 'hp', 'atk', 'armor', 'dmg', 'cd', 'range', 'speed'];
 // what a building needs, by what it is (a missing one breaks it in play, e.g. NaN HP)

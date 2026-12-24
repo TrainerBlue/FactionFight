@@ -16,13 +16,14 @@ test('data: every field is one the game reads, with a value it understands', () 
   for (const f of ALL) assert.deepEqual(checkFaction(f), [], f.id);
 });
 
-test('roster (decided): 15 buildings (10 to place and 5 upgrades, or 11 and 4) that train 12 unit types, a trait, and at most 2 roles with another armor type', () => {
+test('roster (decided): 12 unit types (a market counts as one) from 15 buildings (10 to place and 5 upgrades, or 11 and 4; with a market 11 and 3), a trait, and at most 2 roles with another armor type', () => {
   assert.ok(REAL.length >= 2);
   const usual = Object.fromEntries(Object.values(P.units).map((u) => [u.role, u.armor]));
   for (const f of REAL) {
     const ups = Object.values(f.buildings).filter((b) => b.upgradeOnly).length;
-    assert.ok(f.buildOrder.length + ups === 15 && [10, 11].includes(f.buildOrder.length), `${f.id}: ${f.buildOrder.length} to place, ${ups} upgrades`);
-    assert.equal(new Set(Object.values(f.buildings).map((b) => b.unit).filter(Boolean)).size, 12, `${f.id}: every faction trains the same number of unit types`);
+    const market = Object.values(f.buildings).filter((b) => b.market).length; // sells unit types instead of training one
+    assert.ok(f.buildOrder.length + ups === 15 - market && [10, 11].includes(f.buildOrder.length), `${f.id}: ${f.buildOrder.length} to place, ${ups} upgrades`);
+    assert.equal(new Set(Object.values(f.buildings).map((b) => b.unit).filter(Boolean)).size + market, 12, `${f.id}: every faction trains the same number of unit types`);
     assert.deepEqual([...f.buildOrder].sort(), Object.keys(f.buildings).filter((k) => !f.buildings[k].upgradeOnly).sort(), `${f.id}: all can be placed`);
     assert.ok(f.trait, f.id);
     const changed = new Set(Object.values(f.units).filter((u) => usual[u.role] && u.armor !== usual[u.role]).map((u) => u.role));
@@ -52,7 +53,7 @@ test('every building can be built, every upgrade bought, and what each trains ma
     const s = newGame({ seed: 1, factions: [f.id, f.id] });
     s.buildings = s.buildings.filter((b) => !b.tower);
     s.players[0].gold = 1e6;
-    if (f.buildings[key].box) for (let cx = 0; cx < 3; cx++) { build(s, 0, f.buildOrder[0], cx, 0); s.buildings.at(-1).progress = 1; }
+    if (f.buildings[key].box || f.buildings[key].market) for (let cx = 0; cx < 3; cx++) { build(s, 0, f.buildOrder[0], cx, 0); s.buildings.at(-1).progress = 1; }
     assert.equal(build(s, 0, key, 5, 1), null, `${f.id} ${key}`);
     const b = s.buildings.at(-1);
     for (let i = 0; i < 10 / TICK && b.progress < 1; i++) step(s);
@@ -141,12 +142,14 @@ test('whole matches, every faction against every other: they end, and nothing im
 // The gold each unit needs, as a multiple of the average of Proving Grounds' tier 1, with the type
 // table and the trait off. Proving Grounds itself: tests/balance.test.js. [lowest, highest]: above 1
 // is what the trait costs. Flyers and hidden units pay for not being hit on top (decided).
-const CUT = { clockwork: [1, 1.35], sporadia: [1.15, 1.6], animal: [1, 1.35] };
+const CUT = { clockwork: [1, 1.35], sporadia: [1.15, 1.6], animal: [1, 1.35], tide: [1, 1.3] };
 // Worth more than their price in an open fight, on purpose: at that price no Animal Kingdom plan beat
 // Clockwork's front-line rushes, because its only Magic has to stand in the front row (README, Tuning notes).
 // The Sniper the other way: worth less than its price one against one, because reach beyond everything
 // else counts for more in an army. At its open-fight price, Snipers alone won 94-100% against every plan.
-const OWN = { animal: { skunk: [0.6, 1], badger: [0.6, 1] }, clockwork: { sniper: [1.3, 2.6] } };
+// Tidehunters' casters are not cut by 8% like their other units: with no flyer, casters are their only answer
+// to Clockwork's Heavy armor, and cut, nothing they had beat Clockwork's siege behind a front line.
+const OWN = { animal: { skunk: [0.6, 1], badger: [0.6, 1] }, clockwork: { sniper: [1.3, 2.6] }, tide: { tidecaller: [0.8, 1.3], stormcaller: [0.8, 1.3] } };
 test('value per gold: with type table and trait off, each faction pays for its trait on every unit, and flyers pay for flying', () => {
   for (const f of REAL) {
     const all = CUT[f.id] ?? assert.fail(`${f.id}: say here what its trait costs`), { trait } = f;
@@ -155,7 +158,7 @@ test('value per gold: with type table and trait off, each faction pays for its t
       typeBlind(() => {
         for (const k of trained(f)) {
           const u = f.units[k], [lo, hi] = OWN[f.id]?.[k] ?? all;
-          if (u.spill || u.brood || u.leaves || ['siege'].includes(u.role) || Object.values(f.buildings).find((b) => b.unit === k).legendary) continue; // not worth its price in an open fight, on purpose
+          if (u.spill || u.brood || u.leaves || u.groundShare != null || u.hunt === 'backrow-only' || ['siege'].includes(u.role) || Object.values(f.buildings).find((b) => b.unit === k).legendary) continue; // not worth its price in an open fight, on purpose
           // a cloud is worth more against many small units and less against a few big ones: measured against both
           const foes = u.fly ? ['archer', 'adept'] : u.cloud ? ['soldier', 'archer', 'adept', 'veteran', 'marksman', 'magus'] : ['soldier', 'archer', 'adept'], by = evasionOf(u);
           const mean = (ratio) => foes.reduce((n, b) => n + matchup({ [k]: 1 }, { [b]: 1 }, { factionA: f.id, factionB: 'proving', ratio, seeds: 2 }).score, 0) / foes.length;

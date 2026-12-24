@@ -4,7 +4,7 @@ import { TICK, ECON, UNIT_CAP, BURN, COLLAPSE, STRIKE } from './rules.js';
 import {
   newGame, step, build, upgrade, cancel, strike, strikeAllowed, canAfford, STATE_VERSION, divides,
   faction, bdef, udef, cellAt, buildingAt, unitRadius, armyPop, roomFor, sell, sellLock, sellValue, isHidden,
-  isUnit, isFixed, legendaryAlive, locked, strikesLeft, strikeBackIn, evolved,
+  isUnit, isFixed, legendaryAlive, locked, strikesLeft, strikeBackIn, evolved, buy, marketOffers, marketReadyIn,
 } from './sim/game.js';
 import { stepOpponent } from './sim/opponent.js';
 import { netIncome } from './sim/economy.js';
@@ -14,7 +14,7 @@ import { loadSprites, whenLoaded } from './render/sprites.js';
 import { FACTIONS } from './factions/index.js';
 import { createDock } from './ui/dock.js';
 import { attachFieldInput } from './ui/field-input.js';
-import { costHTML, unitLine, buildingLine, buildingChips, buildingMarks, marksLegend, buildSummary, buildingCard, clock, armyLine, armyHTML, towerLine, divisionText, evolvedText } from './ui/describe.js';
+import { costHTML, unitLine, buildingLine, buildingChips, buildingMarks, typeChips, marksHTML, marksLegend, buildSummary, buildingCard, clock, armyLine, armyHTML, towerLine, divisionText, evolvedText } from './ui/describe.js';
 import { armySummary, matchups } from './sim/intel.js';
 
 const $ = (id) => document.getElementById(id);
@@ -208,7 +208,7 @@ function refreshDock() {
     const e = s.buildings.find((x) => x.id === ui.selected) || s.units.find((x) => x.id === ui.selected);
     if (!e || isHidden(s, 0, e)) { clearSel(); return; } // gone, or an enemy that went out of sight
     if (isUnit(e)) {
-      const note = e.raised ? ' Raised from the dead: gone for good when it dies.' : divides(s, e) ? ` ${divisionText(faction(s, e.team))}` : e.evo ? ` Evolved: ${evolvedText(e.evo)}.` : '';
+      const note = (e.bought ? ' Bought at the Black Market.' : '') + (e.raised ? ' Raised from the dead: gone for good when it dies.' : divides(s, e) ? ` ${divisionText(FACTIONS[e.from ?? s.players[e.team].faction])}` : e.evo ? ` Evolved: ${evolvedText(e.evo)}.` : '');
       setDock(`${e.team === 0 ? 'Your' : 'Enemy'} ${unitLine(udef(s, e), FACTIONS[e.from ?? s.players[e.team].faction].units)}${note} Current HP ${Math.ceil(e.hp)}.`, [{ label: 'Close', go: clearSel }]);
       return;
     }
@@ -228,6 +228,10 @@ function refreshDock() {
       if (legendaryAlive(s, e)) status = `Your ${faction(s, 0).units[d.unit].name} is alive. The next one starts when it dies.`;
       else status = waitsForRoom(e) ? `Waiting for room: takes ${faction(s, 0).units[d.unit].pop ?? 1}, your army has ${armyPop(s, 0)} of ${UNIT_CAP}.` : `Next unit in ${Math.ceil(Math.max(0, e.spawnT))}s.`;
     }
+    else if (d.market && e.team === 0) {
+      const wait = marketReadyIn(s, 0);
+      status = wait > 0 ? `Closed for ${Math.ceil(wait)}s.` : marketOffers(s, 0).length ? 'Open: tap a unit to buy it.' : 'Nothing to sell: the enemy has no finished unit building.';
+    }
     else status = '';
     // live status first, so it is never the line cut off at the bottom
     const info = `<b>${e.team === 0 ? '' : 'Enemy · '}HP ${Math.ceil(e.hp)} / ${Math.ceil(e.max)}. ${status}</b><br>${buildingLine(s, e.team, e.key)}`;
@@ -237,6 +241,14 @@ function refreshDock() {
         const nd = faction(s, 0).buildings[k];
         acts.push({ label: `Upgrade: ${nd.name}`, sub: `${buildingChips(faction(s, 0), k)}<span class="cr">${buildingMarks(faction(s, 0), k)}${costHTML(nd.cost)}</span>`, cls: `primary wide${canAfford(p, nd.cost) ? '' : ' short'}`, hold: () => openCard(k),
           go: () => { const err = upgrade(s, 0, e.id, k); if (err) toast(err); refreshDock(); } });
+      }
+      if (d.market && e.progress >= 1) {
+        const closed = marketReadyIn(s, 0) > 0, ef = faction(s, 1);
+        for (const o of marketOffers(s, 0)) {
+          acts.push({ id: `buy-${o.key}`, label: `Buy ${o.def.name}`, sub: `${typeChips(o.def, ef.units)}<span class="cr">${marksHTML(o.def)}${costHTML({ gold: o.price })}</span>`,
+            cls: p.gold >= o.price && !closed ? '' : 'short', disabled: closed,
+            go: () => { const err = buy(s, 0, o.key); if (err) toast(err); refreshDock(); } });
+        }
       }
       if (e.progress >= 1 && !e.upgrading) {
         // two taps, because selling cannot be undone; the label change also makes the dock's tap

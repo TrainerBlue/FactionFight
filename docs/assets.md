@@ -9,7 +9,7 @@ Every image and sound the game uses. Images marked *placeholder* are generated s
 | Kind | final | placeholder | needed | total |
 |---|---:|---:|---:|---:|
 | castle | 0 | 1 | 0 | 1 |
-| building | 0 | 57 | 0 | 57 |
+| building | 0 | 71 | 0 | 71 |
 | ruins | 0 | 1 | 0 | 1 |
 | terrain | 0 | 1 | 0 | 1 |
 | projectile | 0 | 5 | 0 | 5 |
@@ -19,8 +19,8 @@ Every image and sound the game uses. Images marked *placeholder* are generated s
 | logo | 0 | 1 | 0 | 1 |
 | appIcon | 0 | 1 | 0 | 1 |
 | sound | 0 | 0 | 20 | 20 |
-| unit | 0 | 46 | 0 | 46 |
-| **all** | **0** | **121** | **20** | **141** |
+| unit | 0 | 57 | 0 | 57 |
+| **all** | **0** | **146** | **20** | **166** |
 
 Sounds are listed so they can be made, but the game does not play sound yet.
 
@@ -43,6 +43,7 @@ Each faction has its own look, which is part of every brief of its units and bui
 - **Clockwork:** Steampunk: brass, copper and riveted iron, gears, pipes, pressure gauges and puffs of steam, like Victorian workshop machinery.
 - **Sporadia:** Very, very cute: small round mushroom creatures with big eyes, soft pastel caps and chubby shapes, with a gentle glow. Even the biggest ones look cuddly.
 - **Animal Kingdom:** Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers.
+- **Tidehunters:** Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood.
 
 Camera: units, buildings and effects are drawn upright on screen in three-quarter view. Projectiles are turned to point at their target, so they are drawn from directly above. The game is landscape only and never turns the field, so the castle, ruins and terrain are drawn in the same three-quarter view, as seen on screen: the castle gate faces right, toward the lane, and the game mirrors it for the enemy castle on the right.
 
@@ -192,6 +193,31 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | building/animal/box (Treasure Box) | placeholder | `assets/building/animal/box.png` | 192 x 192 | `assets/building/animal/box.team.png` |
 | building/animal/beacon (Strike Beacon) | placeholder | `assets/building/animal/beacon.png` | 192 x 192 | `assets/building/animal/beacon.team.png` |
 | building/animal/steppe (Tusk Steppe) | placeholder | `assets/building/animal/steppe.png` | 192 x 192 | `assets/building/animal/steppe.team.png` |
+| unit/tide/deckhand (Deckhand) | placeholder | `assets/unit/tide/deckhand.png` | 512 x 128 | `assets/unit/tide/deckhand.team.png` |
+| unit/tide/bosun (Bosun) | placeholder | `assets/unit/tide/bosun.png` | 512 x 128 | `assets/unit/tide/bosun.team.png` |
+| unit/tide/harpooner (Harpooner) | placeholder | `assets/unit/tide/harpooner.png` | 512 x 128 | `assets/unit/tide/harpooner.team.png` |
+| unit/tide/master (Master Harpooner) | placeholder | `assets/unit/tide/master.png` | 512 x 128 | `assets/unit/tide/master.team.png` |
+| unit/tide/tidecaller (Tide Caller) | placeholder | `assets/unit/tide/tidecaller.png` | 512 x 128 | `assets/unit/tide/tidecaller.team.png` |
+| unit/tide/stormcaller (Storm Caller) | placeholder | `assets/unit/tide/stormcaller.png` | 512 x 128 | `assets/unit/tide/stormcaller.team.png` |
+| unit/tide/powder (Powder Monkey) | placeholder | `assets/unit/tide/powder.png` | 512 x 128 | `assets/unit/tide/powder.team.png` |
+| unit/tide/netter (Net Thrower) | placeholder | `assets/unit/tide/netter.png` | 512 x 128 | `assets/unit/tide/netter.team.png` |
+| unit/tide/gunner (Chain-shot Gunner) | placeholder | `assets/unit/tide/gunner.png` | 512 x 128 | `assets/unit/tide/gunner.team.png` |
+| unit/tide/cutthroat (Cutthroat) | placeholder | `assets/unit/tide/cutthroat.png` | 512 x 128 | `assets/unit/tide/cutthroat.team.png` |
+| unit/tide/kraken (The Kraken) | placeholder | `assets/unit/tide/kraken.png` | 512 x 128 | `assets/unit/tide/kraken.team.png` |
+| building/tide/deck (Crew Deck) | placeholder | `assets/building/tide/deck.png` | 192 x 192 | `assets/building/tide/deck.team.png` |
+| building/tide/quarterdeck (Quarterdeck) | placeholder | `assets/building/tide/quarterdeck.png` | 192 x 192 | `assets/building/tide/quarterdeck.team.png` |
+| building/tide/rack (Harpoon Rack) | placeholder | `assets/building/tide/rack.png` | 192 x 192 | `assets/building/tide/rack.team.png` |
+| building/tide/whaler (Whaler's Lodge) | placeholder | `assets/building/tide/whaler.png` | 192 x 192 | `assets/building/tide/whaler.team.png` |
+| building/tide/pool (Tide Pool) | placeholder | `assets/building/tide/pool.png` | 192 x 192 | `assets/building/tide/pool.team.png` |
+| building/tide/maelstrom (Maelstrom) | placeholder | `assets/building/tide/maelstrom.png` | 192 x 192 | `assets/building/tide/maelstrom.team.png` |
+| building/tide/powderstore (Powder Store) | placeholder | `assets/building/tide/powderstore.png` | 192 x 192 | `assets/building/tide/powderstore.team.png` |
+| building/tide/netloft (Net Loft) | placeholder | `assets/building/tide/netloft.png` | 192 x 192 | `assets/building/tide/netloft.team.png` |
+| building/tide/gundeck (Gun Deck) | placeholder | `assets/building/tide/gundeck.png` | 192 x 192 | `assets/building/tide/gundeck.team.png` |
+| building/tide/den (Smuggler's Den) | placeholder | `assets/building/tide/den.png` | 192 x 192 | `assets/building/tide/den.team.png` |
+| building/tide/market (Black Market) | placeholder | `assets/building/tide/market.png` | 192 x 192 | `assets/building/tide/market.team.png` |
+| building/tide/box (Treasure Box) | placeholder | `assets/building/tide/box.png` | 192 x 192 | `assets/building/tide/box.team.png` |
+| building/tide/beacon (Strike Beacon) | placeholder | `assets/building/tide/beacon.png` | 192 x 192 | `assets/building/tide/beacon.team.png` |
+| building/tide/deep (Kraken Deep) | placeholder | `assets/building/tide/deep.png` | 192 x 192 | `assets/building/tide/deep.team.png` |
 | unit/proving/soldier (Soldier) | placeholder | `assets/unit/proving/soldier.png` | 512 x 128 | `assets/unit/proving/soldier.team.png` |
 | unit/proving/veteran (Veteran) | placeholder | `assets/unit/proving/veteran.png` | 512 x 128 | `assets/unit/proving/veteran.team.png` |
 | unit/proving/archer (Archer) | placeholder | `assets/unit/proving/archer.png` | 512 x 128 | `assets/unit/proving/archer.team.png` |
@@ -700,6 +726,106 @@ Match music loop, building tension, 2–3 min. MP3 or OGG, mono, 44.1 kHz; effec
 ### building/animal/steppe — Tusk Steppe
 
 > Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers. Subject: Snowy patch of steppe ringed with giant steel-capped tusks and floodlights; legendary, should look special. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/tide/deckhand — Deckhand
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Scrappy fish-folk sailor with a bandana and a notched cutlass, barefoot, a small round buckler of driftwood. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/tide/bosun — Bosun
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Burly shark-folk bosun in a torn coat with a heavy boarding axe and a whistle on a cord. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/tide/harpooner — Harpooner
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Lean eel-folk whaler winding up to throw a barbed harpoon on a coil of rope. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/tide/master — Master Harpooner
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Scarred eel-folk veteran with a tricorn hat and a harpoon gun on a swivel, rope coiled over one shoulder. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/tide/tidecaller — Tide Caller
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Hooded sea witch with fins for ears, a conch shell held high and a swirl of water around it. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/tide/stormcaller — Storm Caller
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Tall sea witch in a captain's coat of kelp with a coral staff, a small waterspout and lightning around it. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/tide/powder — Powder Monkey
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Small crab-folk in a powder-stained vest rolling a keg with a lit fuse, more kegs on a little cart. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/tide/netter — Net Thrower
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Wiry frog-folk fisher swinging a weighted net overhead, eyes on the sky. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/tide/gunner — Chain-shot Gunner
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Stout turtle-folk gunner with a small deck cannon on its shoulder, two cannonballs joined by a chain flying from the barrel. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/tide/cutthroat — Cutthroat
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Slim octopus-folk in a dark hooded cloak with two curved daggers, half faded into mist. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### unit/tide/kraken — The Kraken
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Legendary kraken hauling itself over land on huge tentacles, barnacled and scarred, a wrecked ship's mast and golden treasure stuck in its hide; clearly the biggest unit. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Facing right; the game mirrors it to face left. Animation strip: 4 frames of 128x128 px side by side, 512x128 px in all, in this order: walk 2, attack 2. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/tide/deck — Crew Deck
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Piece of a ship's deck on stilts with hammocks, a rum barrel and a rack of cutlasses. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/tide/quarterdeck — Quarterdeck
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Upgraded crew deck: a raised deck with a ship's wheel, a bell and a tattered flag. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/tide/rack — Harpoon Rack
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Driftwood shed with a rack of barbed harpoons and coils of rope. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/tide/whaler — Whaler's Lodge
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Upgraded harpoon rack: a lodge built from an upturned whaleboat with a harpoon gun on the roof. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/tide/pool — Tide Pool
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Rock pool ringed with shells and candles, the water glowing and swirling. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/tide/maelstrom — Maelstrom
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Upgraded tide pool: a whirlpool between coral pillars with a small storm cloud over it. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/tide/powderstore — Powder Store
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Stone hut half dug into the ground, stacked powder kegs under a tarpaulin, a warning skull painted on the door. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/tide/netloft — Net Loft
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Tall drying frame hung with fishing nets and glass floats, a lookout perch on top. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/tide/gundeck — Gun Deck
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Section of a ship's side with two cannon ports, cannonballs and chains piled beside it. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/tide/den — Smuggler's Den
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Low sea cave with a hidden door behind crates and barrels, a single lantern. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/tide/market — Black Market
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Patchwork tent of sailcloth over a beached rowing boat, crates of stolen goods and cages, a shady lantern-lit counter. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/tide/box — Treasure Box
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Treasure box: a barnacled pirate chest half buried in sand, overflowing with gold coins, on a small plinth. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/tide/beacon — Strike Beacon
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Ship's mast planted in the ground with a crow's nest and a signal lantern on top, ready to call a strike from the sky. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
+
+### building/tide/deep — Kraken Deep
+
+> Original fantasy art for a mobile strategy game; not based on any existing game. Light from the top left. Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering. Faction look: Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Subject: Dark round pool ringed with broken ship timbers and golden treasure, a huge tentacle rising from it; legendary, should look special. Three-quarter top-down view (camera above and in front). Transparent background, subject centred with a little padding. Size: 192x192 px. Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.
 
 ### unit/proving/soldier — Soldier
 

@@ -21,10 +21,13 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 
 1. **Animal Kingdom** is built. Mine to review: the details of Evolution (C21), the Skunk's numbers
    (C22), and every name, price and stat in `src/factions/animal-kingdom.js`.
-2. **Tidehunters** (faction 4): roster accepted (docs/factions.md). Open: the market's price and
-   cooldown. Proposed: a unit costs 5 times its bounty (the game has no price per unit; the bounty is
-   its only gold number), one shared cooldown of 6 s per point of army cap the unit takes (4 s at
-   least), market gold raises no income, the market needs 3 finished unit buildings.
+2. **Tidehunters** are built (faction 4). Yours to settle after playing them: the starting numbers
+   (50% more bounty for units, 15% less building income, units 8% weaker, market at 5 times the
+   bounty with 6 s of waiting per point of army cap). What each is worth is measured in the README
+   (Tuning notes, Tidehunters). Mine to review: C29 to C35. Known and open: the computer plays them
+   badly (38% on Hard over the four other factions, 20% against Proving Grounds), and a Tidehunters
+   mirror between computers runs 12.7 to 14.3 minutes, the longest of any faction. Whether the
+   market's price is right for a person has not been measured.
 3. **Faction 5:** on hold. Your ideas: insects; reptiles up to dinosaurs. Two older ideas are in
    docs/factions.md.
 
@@ -61,7 +64,8 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     letting others out. They take a quarter more room than their price. Splash, chain hits and Division do
     not count. Tier 3 units are big: Blight Mother 13 of 50, Teratorn 17.
 15. **Units that hunt only the back row still attack buildings.** Or should they ignore those too?
-16. **Hiding and shove details** (no unit uses them yet): docs/factions.md, "Mechanics".
+16. **Hiding and shove details:** docs/factions.md, "Mechanics". The Cutthroat hides and the Harpooner pulls;
+    the other kinds of hiding (seen for a moment after each attack, burrowing) are built but unused.
 17. **Clockwork's numbers and names:** scrap is shared, worth 40%, and lasts 10 s; a second Scrapyard adds
     nothing; the horse lets out Bombers while enemies are within 3.2 cells (my number).
 18. **The Trojan Horse's numbers.** Yours: stops 2 cells short, a Bomber every 6 s, 1 HP, none when
@@ -116,6 +120,37 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     the army cap, every square built on, gold unspent, neither able to push; the double damage from
     minute 15 does not help because nobody reaches a building. A person would sell and rebuild. If it
     happens to people too: towers that also weaken late, or a computer that sells to change its army.
+
+29. **Plunder pays for units only,** not for buildings (my reading of "more bounty per kill"). A
+    building's bounty is already large (20% of its gold).
+30. **Tidehunters' numbers and names:** every name, price and stat in `src/factions/tidehunters.js` is
+    mine. The Net Thrower does twice a Harpooner's damage to flyers for the same price (and a quarter
+    of that to anything else, buildings and towers included). The harpoon pulls 0.4 cells (C34). The Cutthroat has Light armor and costs a quarter more for hiding, like every
+    hidden unit. The Kraken is the Iron Mammoth's size, with a reach
+    of 1 cell so that it can hit flyers. The Black Market costs 250 gold and is a support building
+    (1.2% income).
+31. **Their front line wears Medium armor** (the accepted roster). What that does: Normal attacks,
+    which every front line has, do 175% to it, and Pierce does full damage where Heavy takes 70%. A plan
+    of nothing but Crew Decks wins 0 to 13% against the plans of every faction, the mirror
+    included. With Ranged or casters behind them they do well. Fine, or Heavy like the others? (Heavy
+    was tried against Clockwork's three hardest plans and did not answer them either.)
+33. **Tidehunters' casters are not 8% weaker** like the rest (mine). The other factions answer
+    Clockwork's siege and Snipers with flyers, which Tidehunters do not have; casters are their only
+    Magic against Heavy armor. Cut by 8%, nothing they had beat Clockwork's siege behind a front line.
+    Tried and dropped: casters in Medium armor (then eight Tidehunters plans had no answer, because
+    Ranged units no longer countered the casters); a Heavy front line (changed nothing here).
+34. **The harpoon pulls 0.4 cells, and the Master Harpooner is 8% weaker again** (mine). At my first
+    values (0.8 and 1.2 cells), upgrading the first Harpoon Rack at once won 82 to 93% against the
+    general answers of Proving Grounds, Sporadia and Animal Kingdom, and none of them had a plan that
+    beat it; with no pull at all the same rush won 21 to 50%. A pull is worth far more than its
+    distance suggests: it drags units out of their line one at a time.
+35. **The Cutthroat ambushes and ignores the front line** (mine; you decided that it is invisible until
+    its first strike and goes for the back row). Its first attack deals 5 times the damage, and it
+    attacks only ranged units, casters, siege and buildings. Before, it struck the first Guard it met,
+    was seen, and was shot; nothing Tidehunters had beat Clockwork's Guards with Snipers. In a test
+    match Cutthroats killed 26 Snipers as first built, 48 ignoring the front line, 86 with an ambush
+    as well (at 8 times; 5 was enough for the check). Against an army with no back row they walk
+    on to the buildings, where the tower sees them.
 
 ### D. Phones and platforms
 
@@ -246,9 +281,16 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
   Rhino, porcupine, hawk, gorilla, mammoth, and a skunk as a bulky melee caster with damage over time in an
   area (a cloud of 3 s that does not add up). Tapir > Rhino, Hawk > Eagle > Teratorn as its tier 3, and a
   Panther that leaps onto the back row as its unique unit. No armor type changed.
-- **Tidehunters** (faction 4): more bounty per kill, a little less building income, and a market that
-  sells the enemy's unit types at a higher price; bought units keep their faction's trait. High
-  risk, high reward: good only when played well.
+- **Tidehunters** (faction 4, built): more bounty per kill, a little less building income, slightly
+  weaker units, and a market that sells the enemy's unit types (those it has a finished building for,
+  never legendaries) one at a time on a cooldown; bought units keep their faction's trait. High risk,
+  high reward: good only when played well. No flyer, more against flyers instead. Roster: Deckhand >
+  Bosun (Medium armor), Harpooner > Master Harpooner (the harpoon pulls; not Heavy armor), Tide Caller >
+  Storm Caller, Powder Monkey, Net Thrower (a quarter damage to anything but flyers), Chain-shot Gunner,
+  Cutthroat (invisible until its first attack), Black Market, The Kraken (hits flyers). The market
+  counts as one of the 12 unit types. Market price and cooldown accepted in principle, values to be
+  tested.
+- **No detector units.** Towers see hidden units as far as they shoot.
 
 ### Genre rules adopted from its source code
 

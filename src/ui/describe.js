@@ -21,7 +21,7 @@ export function typeChips(d, units = {}) {
 }
 
 /** What a building is for, in the place of the type chips where it trains nothing. */
-const roleWord = (d) => (d.box ? 'Income' : d.strike ? 'Extra Strike' : d.salvage ? 'Better repairs' : d.division ? 'Stronger copies' : d.evolution ? 'Stronger evolution' : '');
+const roleWord = (d) => (d.market ? 'Enemy units' : d.box ? 'Income' : d.strike ? 'Extra Strike' : d.salvage ? 'Better repairs' : d.division ? 'Stronger copies' : d.evolution ? 'Stronger evolution' : '');
 export function buildingChips(f, key) {
   const d = f.buildings[key];
   return d.unit ? typeChips(f.units[d.unit], f.units) : `<span class="ty">${roleWord(d)}</span>`;
@@ -46,7 +46,7 @@ export function traitMarks(d) {
   return m;
 }
 export const markSVG = (k) => `<svg class="mk-${k}" viewBox="0 0 12 12" role="img" aria-label="${MARKS[k][0]}">${MARKS[k][1]}</svg>`;
-const marksHTML = (d) => { const m = traitMarks(d); return m.length ? `<span class="mk">${m.map(markSVG).join('')}</span>` : ''; };
+export const marksHTML = (d) => { const m = traitMarks(d); return m.length ? `<span class="mk">${m.map(markSVG).join('')}</span>` : ''; };
 /** The marks of what a building trains, for its button (empty where it trains nothing or nothing special). */
 export const buildingMarks = (f, key) => (f.buildings[key].unit ? marksHTML(f.units[f.buildings[key].unit]) : '');
 /** The marks with their meaning, for the How to play list. */
@@ -92,9 +92,11 @@ export function abilityText(d, units = {}) {
   if (d.pick === 'farthest') say.push('Shoots the farthest enemy in range.');
   if (d.pick === 'weakest') say.push('Picks the target with the least HP.');
   if (d.minRange) say.push(`Cannot hit anything closer than ${d.minRange}.`);
+  if (d.groundShare != null) say.push(`Made to bring down flyers: everything else takes ${Math.round(d.groundShare * 100)}% of its damage.`);
   const h = d.hide;
   if (h) {
-    say.push(h.reveal === 'surface' ? 'Hidden until it comes out to attack, unless detected.'
+    if (h.ambush) say.push(`Ambush: its first attack from hiding deals ${h.ambush} times the damage.`);
+    say.push(h.reveal === 'first' ? 'Hidden until its first attack, then seen for good. Towers see it within their range.' : h.reveal === 'surface' ? 'Hidden until it comes out to attack, unless detected.'
       : 'Hidden unless detected; seen for a moment after each attack.');
     if (h.passUnder) say.push('Passes under other units while hidden.');
     if (h.areaSafe) say.push('Splash and line hits miss it while hidden.');
@@ -135,10 +137,11 @@ export function traitsText(d, units = {}) {
     if (d.pick === 'farthest') t.push('shoots the farthest enemy');
     if (d.pick === 'weakest') t.push('picks the weakest enemy');
     if (d.minRange) t.push(`cannot hit closer than ${d.minRange}`);
+    if (d.groundShare != null) t.push('made to bring down flyers');
     t.push((d.air ?? false) ? ((d.ground ?? true) ? 'hits air and ground' : 'hits air only') : 'cannot hit flyers');
   }
   if (d.hunt === 'buildings') t.push('ignores units');
-  if (d.hide) t.push('hidden until it attacks');
+  if (d.hide) t.push(d.hide.reveal === 'first' ? `hidden until its first attack${d.hide.ambush ? ', which hits much harder' : ''}` : 'hidden until it attacks');
   if (d.detect) t.push('reveals hidden enemies');
   return `${ROLE[d.role] ?? 'Unit'}: ${t.join(', ')}.`;
 }
@@ -157,6 +160,7 @@ export const towerLine = () => `Shoots units in range ${TOWER.range}: ${LABEL[TO
 function purpose(f, d) {
   if (d.box) return `Multiplies your income: +${Math.round(ECON.box.first * 100)}% for the first box, a little less for each one after. Needs ${ECON.box.needs} finished unit buildings first.`;
   if (d.strike) return 'Gives you one extra Strike, once per match (unlike your own, it does not come back). It burns out when that Strike is fired. If it is destroyed first, the Strike is lost, but you can build it again.';
+  if (d.market) return `Sells you units of the types the enemy trains right now (not legendaries), for ${d.market.markup} times their bounty, one at a time: after each the market is closed for ${d.market.cooldown} s per point of army cap the unit takes (${d.market.min} s at least). A bought unit keeps its own faction's trait (bought animals evolve by what kills them). Tap the finished market to buy. Gold spent here raises no income. Needs ${d.market.needs} finished unit buildings first; a second one adds nothing.`;
   if (d.salvage) return `Your machines repair ${Math.round((f.trait.salvage.share + d.salvage) * 100)}% of a fallen ally's HP from its scrap instead of ${Math.round(f.trait.salvage.share * 100)}%. A second one adds nothing.`;
   if (d.evolution) return `Your new animals take ${Math.round((f.trait.evolution.share + d.evolution) * 100)}% less damage from the attack type they evolved against instead of ${Math.round(f.trait.evolution.share * 100)}%. A second one adds nothing.`;
   if (d.division) return `When your units split, each copy has ${Math.round((f.trait.division.share + d.division) * 100)}% of the original's HP and damage instead of ${Math.round(f.trait.division.share * 100)}%. A second one adds nothing.`;
@@ -184,7 +188,7 @@ export const divisionText = (f) => (f.trait?.division ? `Splits into two copies 
 const row = (name, value) => `<dt>${name}</dt><dd>${value}</dd>`;
 /** The details card of a building: what it trains, in full, and what it can become. */
 export function buildingCard(s, team, key) {
-  const f = faction(s, team), d = f.buildings[key], u = f.units[d.unit], inc = incomeGain(d);
+  const f = faction(s, team), d = f.buildings[key], u = f.units[d.unit], inc = incomeGain(d, f);
   const own = [row('Cost', costHTML(d.cost)), row('Building', `${d.hp} HP${inc ? `, +${inc.toFixed(1)} income` : ''}`)];
   if (!u) return `<h2>${d.name}</h2><dl>${own.join('')}</dl><p>${purpose(f, d)}</p>`;
   const stats = [
@@ -206,7 +210,7 @@ export function buildingCard(s, team, key) {
 export function buildingLine(s, team, key) {
   const f = faction(s, team), d = f.buildings[key];
   const gains = [];
-  const inc = incomeGain(d);
+  const inc = incomeGain(d, f);
   if (inc) gains.push(`+${inc.toFixed(1)} income`);
   if (d.box) gains.push('income ×');
   let what = '';

@@ -9,7 +9,7 @@
 
 import { GRID, DAMAGE, FIELD, ECON } from '../rules.js';
 import {
-  faction, build, upgrade, strike, canAfford, buildingAt, bdef, len, isHidden, isFixed, locked, strikesLeft,
+  faction, build, upgrade, strike, buy, marketOffers, marketReadyIn, canAfford, buildingAt, bdef, len, isHidden, isFixed, locked, strikesLeft,
   canHitType, mitigation, inBackRow,
 } from './game.js';
 import { afterTax, boxMultiplier, netIncome } from './economy.js';
@@ -46,6 +46,9 @@ const FLYER = 1.2;
 const CLOUD = 1.3;
 const LEAP = 0.8; // times the share of the enemy army in the back row
 const BUYS_PER_THINK = 4;
+// A market (Tidehunters): the share of its income the computer may spend there. Market gold raises no
+// income, so more than this and it falls behind in buildings.
+const MARKET_SHARE = 0.2;
 
 export function stepOpponent(s, team, dt) {
   const L = LEVELS[s.difficulty] || LEVELS.normal;
@@ -54,6 +57,7 @@ export function stepOpponent(s, team, dt) {
   if (ai.t > 0 || s.over) return;
   ai.t = L.think * (0.8 + rng(s) * 0.4);
   rescue(s, team, L);
+  shop(s, team, L, ai);
   for (let i = 0; i < BUYS_PER_THINK; i++) {
     if (!buyBest(s, team, L)) break;
     ai.luck = {};
@@ -71,6 +75,23 @@ function rescue(s, team, L) {
     if (hp >= most) { most = hp; best = a; }
   }
   if (best) strike(s, team, best.x, best.y);
+}
+
+// Buys in its market what trades best against the enemy's army (the enemy's own unit types), from an
+// allowance that grows with its income; all it has once nothing is left to build.
+function shop(s, team, L, ai) {
+  const offers = marketOffers(s, team);
+  if (!offers.length) return;
+  const p = s.players[team], idle = freeCells(s, team).length === 0;
+  ai.purse = Math.min(400, (ai.purse || 0) + (netIncome(p) / ECON.incomeInterval) * L.think * (idle ? 1 : MARKET_SHARE));
+  if (marketReadyIn(s, team) > 0) return;
+  const foes = production(s, team), ef = faction(s, 1 - team);
+  let best = null;
+  for (const o of offers) {
+    const score = worth(ef, o.def, foes) * (1 + (rng(s) - 0.5) * L.noise);
+    if (o.price <= ai.purse && o.price <= p.gold - L.reserve && (!best || score > best.score)) best = { ...o, score };
+  }
+  if (best && best.score >= 1 && !buy(s, team, best.key)) ai.purse -= best.price;
 }
 
 // Buys the best thing it can. Returns whether it bought something.
@@ -124,6 +145,7 @@ function choices(s, team, L) {
     } else if (d.strike) {
       if (L.beacon && strikesLeft(s, team) === 0 && !locked(s, team, key) && mine.length >= 6) out.push({ key, score: 2 });
     } else if ((d.salvage || d.division || d.evolution) && !has(key) && mine.length >= 8) out.push({ key, score: 2 });
+    else if (d.market && !has(key) && !locked(s, team, key) && mine.length >= 6) out.push({ key, score: 2 });
   }
   return out;
 }
@@ -136,15 +158,16 @@ function boxPayback(p, d) {
 
 // How well a unit type of faction f trades against that army, by attack and armor type and who can
 // hit whom: damage it deals over damage it takes. Prices are even, so they do not come into it.
+// A unit that attacks only the back row deals nothing to the rest.
 function worth(f, d, foes) {
   if (d.burst === 'air') return 0.5 + 2 * foes.reduce((n, [e, share]) => n + (e.fly ? share : 0), 0); // an answer to flyers, little else
   const out = d.spill || d.brood, hits = out ? { ...f.units[out.unit], armor: d.armor } : d; // a carrier fights with what it lets out
-  let deals = FRONT_TARGET * DAMAGE[hits.atk].fortified, takes = FRONT_TARGET;
+  let deals = FRONT_TARGET * DAMAGE[hits.atk].fortified * (hits.groundShare ?? 1), takes = FRONT_TARGET;
   for (const [e, share] of foes) {
-    if (canHitType(hits, !!e.fly)) deals += share * DAMAGE[hits.atk][e.armor] * mitigation(e, hits.atk);
+    if (canHitType(hits, !!e.fly) && (d.hunt !== 'backrow-only' || inBackRow(e))) deals += share * DAMAGE[hits.atk][e.armor] * mitigation(e, hits.atk) * (e.fly ? 1 : hits.groundShare ?? 1);
     if (canHitType(e, !!d.fly)) takes += share * DAMAGE[e.atk][d.armor] * mitigation(d, e.atk);
   }
-  const backRow = d.leap ? foes.reduce((n, [e, share]) => n + (inBackRow(e) ? share : 0), 0) : 0;
+  const backRow = d.leap || (d.hide && d.hunt?.startsWith('backrow')) ? foes.reduce((n, [e, share]) => n + (inBackRow(e) ? share : 0), 0) : 0;
   return Math.sqrt((deals * (hits.atk === 'siege' ? SIEGE : 1)) / takes) * (d.fly ? FLYER : 1) * (d.cloud ? CLOUD : 1) * (1 + LEAP * backRow);
 }
 

@@ -8,12 +8,13 @@
 //                                               a plan or a rush goes unbeaten (about 32 minutes; -v: the answers)
 //   node tools/openings.mjs hard|normal|easy    that level against the openings, all faction pairs
 // An opening is "first buildings/then this over and over": L front line, R ranged, C caster,
-// F flyer, S siege, H the unique unit, N Clockwork's Sniper, U upgrade the oldest building that can be. A small letter
+// F flyer, S siege, H the unique unit, N Clockwork's Sniper, U upgrade the oldest building that can be. Tidehunters: G Gun Deck,
+// T Net Loft, M the Black Market (builds it; after that, buys the dearest unit on offer). A small letter
 // upgrades the oldest building of that line, once it is ready. What cannot be done is skipped. Every
 // pair is played with two seeds from both seats. Runs on all processor cores; about 20 seconds.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
-import { newGame, step, build, upgrade, strike, canAfford, faction, bdef, buildingAt, locked, isFixed } from '../src/sim/game.js';
+import { newGame, step, build, upgrade, strike, canAfford, faction, bdef, buildingAt, locked, isFixed, buy, marketOffers, marketReadyIn } from '../src/sim/game.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 import { GRID, FIELD, TICK } from '../src/rules.js';
 
@@ -23,12 +24,13 @@ const OPENINGS = {
   sporadia: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLRC/LRCU'],
   clockwork: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLN/LNRC'],
   animal: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLRC/LRCU'],
+  tide: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'GGG/GL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLRM/LRCM'],
 };
 // upgrades as fast as the gold allows, then a normal army; and plans to punish that with
-const RUSH = { proving: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC'], clockwork: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Lll/LRC'], sporadia: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Ccc/LRC'], animal: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Fff/LRC'] };
+const RUSH = { proving: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC'], clockwork: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Lll/LRC'], sporadia: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Ccc/LRC'], animal: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Fff/LRC'], tide: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC'] };
 // one unit building and nothing else, where that could be a plan of its own
-const MASS = { clockwork: ['HHH/H', 'HHR/HR', 'NNN/N', 'LNN/LN'], animal: ['HHH/H', 'HHL/HL'] };
-const EXTRA = { clockwork: ['LNN/LN', 'NR/LNR', 'NC/NCL', 'CN/CNL', 'NNC/NCL', 'NCC/NCL', 'CNN/NCL'] }; // answers only that faction can give
+const MASS = { clockwork: ['HHH/H', 'HHR/HR', 'NNN/N', 'LNN/LN'], animal: ['HHH/H', 'HHL/HL'], tide: ['HHH/H', 'HHL/HL'] };
+const EXTRA = { clockwork: ['LNN/LN', 'NR/LNR', 'NC/NCL', 'CN/CNL', 'NNC/NCL', 'NCC/NCL', 'CNN/NCL'], tide: ['TT/LRT', 'TL/LTC', 'GG/LGC', 'LG/LGR', 'LLRM/LRM', 'CL/CLC', 'CCL/CL', 'HH/LH', 'CH/CHL', 'CCH/CH'] }; // answers only that faction can give
 const ANSWERS = ['RRR/RU', 'CR/CRC', 'CR/URC', 'SS/LRC', 'SLS/LRC', 'LS/LRS', 'RRC/RU', 'RCR/RCR', 'RC/RRC', 'Cc/LRC', 'Rr/RRL', 'RrRRR/RRR', 'CCL/LRC', 'LSC/SCL'];
 const AGAINST_LEVEL = ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'S/LRS', 'LSR/LRCS', 'LLRC/LRCU', 'RRL/RC', 'RRB/RUC', 'LLRB/LRCSU', 'LLR/LRU'];
 const KEYS = {
@@ -36,6 +38,7 @@ const KEYS = {
   sporadia: { L: 'capbed', R: 'sporepatch', C: 'moldpool', F: 'gillloft', S: 'burstpit', B: 'box', H: 'gravegarden' },
   clockwork: { L: 'foundry', R: 'rivetshop', C: 'coillab', F: 'gyrohangar', S: 'mortarpit', B: 'box', H: 'horseyard', N: 'snipernest' },
   animal: { L: 'wallow', R: 'quillden', C: 'burrow', F: 'roost', S: 'grove', B: 'box', H: 'lair' },
+  tide: { L: 'deck', R: 'rack', C: 'pool', S: 'powderstore', B: 'box', H: 'den', G: 'gundeck', T: 'netloft', M: 'market' },
 };
 const byCentre = (n, from) => [...Array(n).keys()].sort((a, b) => Math.abs(a - from) - Math.abs(b - from));
 
@@ -57,6 +60,12 @@ function opening(spec) {
     for (let n = 0; n < 4; n++) {
       const what = i < first.length ? first[i] : loop[(i - first.length) % loop.length];
       const key = KEYS[f.id][what.toUpperCase()];
+      if (!key) { i++; continue; } // this faction has no such building
+      if (what === 'M' && s.buildings.some((b) => b.team === t && b.key === key)) { // the market stands: buy the dearest unit, if it is open
+        const o = marketReadyIn(s, t) > 0 ? null : marketOffers(s, t).sort((x, y) => y.price - x.price)[0];
+        if (o && buy(s, t, o.key) === 'not enough resources') break;
+        i++; continue;
+      }
       if (what === 'U' || !what.match(/[A-Z]/)) { if (upgradeOne(s, t, what === 'U' ? null : chain(f, key)) === 'not enough resources') break; i++; continue; }
       if (locked(s, t, key)) { i++; continue; }
       if (!canAfford(s.players[t], f.buildings[key].cost)) break;

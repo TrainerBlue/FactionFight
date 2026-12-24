@@ -126,9 +126,9 @@ for +40% stats) as long as it still passes. Traits that break this on purpose ar
 somewhere else, and we write down where. `node tools/calibrate.mjs` suggests HP and damage that
 make each unit worth its price.
 
-## The three v1 factions (names are working names)
+## The factions built so far
 
-Five factions are planned; these three come first, and all three are built. What is still open is in
+Five factions are planned; four are built. What is still open is in
 [`open-questions.md`](open-questions.md), section B.
 
 ### Sporadia (fungal colony): built, `src/factions/sporadia.js`
@@ -240,6 +240,65 @@ What kills units, for a sense of what Evolution will pick (40 Hard-vs-Hard match
 taken before the balance of 22 December 2026): Pierce 51%, Magic 18%, Normal 10%, Siege 7%, Chaos 7%,
 the Strike 8%. How strong the trait is: README, Tuning notes (Animal Kingdom).
 
+### Tidehunters: built, `src/factions/tidehunters.js`
+- **Look (decided):** humanoid sea creatures as pirates.
+- **Theme (decided):** high risk, high reward: good only when played well, and otherwise they should
+  lose. No flyer; more that hits flyers instead (decided): Harpooners, both casters, the Net Thrower,
+  the Chain-shot Gunner and the Kraken.
+- **Trait, Plunder** (decided in direction; the numbers are starting values, README, Tuning notes):
+  50% more bounty for every enemy unit killed (not for buildings: my reading of "more bounty per
+  kill"), 15% less income from every building, and units about 8% weaker than their price (HP and
+  damage both cut by 8% from what the price buys in an open fight). **Mine:** the two casters are not
+  cut: with no flyer, casters are its only answer to Clockwork's Heavy armor, and cut by 8% nothing
+  it had beat Clockwork's siege behind a front line.
+- **Black Market** (decided; price and cooldown accepted in principle, to be tested): in place of a
+  unique unit type. Sells the enemy's unit types: those the enemy has a finished building for right
+  now, never its legendary. A unit costs 5 times its bounty. After a purchase every market of that
+  side is closed for 6 s per point of army cap the unit takes, 4 s at least. The unit appears at the
+  market, takes room under the cap, and keeps its own faction's trait: a bought Capling splits, a
+  bought machine repairs from the scrap of bought machines, bought animals are a herd of their own and evolve by what kills them (**mine:** handing
+  on what the enemy's herd evolved to would protect them against the buyer's own attacks). Gold spent there raises no income. Needs 3 finished unit buildings; a second
+  market adds nothing. **Mine:** a unit bought from Tidehunters by Tidehunters is simply the same unit
+  (the trait is the side's, not the unit's); a unit a Mold Shaman raises from a bought unit's body is
+  a raised unit like any other.
+- **The Harpooner** (decided): its harpoon pulls the target toward it. Not Heavy armor; magic resist
+  shortens the pull. **Mine:** 0.4 cells for both, and the Master Harpooner is a further 8% weaker
+  than its price. With pulls of 0.8 and 1.2 cells, upgrading the first Harpoon Rack at once had no
+  answer from three factions (README, Tuning notes).
+- **The Net Thrower** (decided): full damage to flyers, a quarter to everything else, buildings
+  included. Its damage against flyers is about twice a Harpooner's for the same price (mine).
+- **The Chain-shot Gunner** (decided): Normal damage in a small circle, on the ground and in the air.
+- **The Cutthroat** (decided): the raider. Invisible until its first attack, visible for good after;
+  walks through the front line while unseen and goes for the back row. There are no detector units:
+  **towers see hidden units as far as they shoot** (decided), which goes for any hidden unit a later
+  faction gets. **Mine:** it attacks only the back row and buildings, never the front line (it used to
+  take the nearest Guard and be shot); and its first attack is an **ambush** that deals 5 times the
+  damage. Without both, Tidehunters had no answer to Clockwork's Guards with Snipers: the others
+  answer Snipers with flyers.
+- **The Kraken** (legendary; decided that it hits flyers): melee with a long reach, Chaos damage.
+
+| Role | Building → unit (upgrades after the arrow) |
+|---|---|
+| Front line (Medium armor, its armor change) | Crew Deck: Deckhand → Quarterdeck: Bosun |
+| Ranged | Harpoon Rack: Harpooner → Whaler's Lodge: Master Harpooner |
+| Caster (small splash) | Tide Pool: Tide Caller → Maelstrom: Storm Caller |
+| Against flyers | Net Loft: Net Thrower |
+| Area damage | Gun Deck: Chain-shot Gunner |
+| Siege | Powder Store: Powder Monkey (no upgrade) |
+| Raider | Smuggler's Den: Cutthroat |
+| Market | Black Market (counts as the twelfth unit type) |
+| Legendary | Kraken Deep: The Kraken |
+| Other | Treasure Box, Strike Beacon |
+
+11 buildings to place and 3 upgrades: one fewer than the others, because the market stands in for a
+unit building and its upgrade.
+
+An earlier trial, before the faction was built and before the balance of 22 December 2026 (a stand-in
+faction with only the trait, Hard against Hard, seeds 1-60 from both seats): unit bounties x1 / x1.25 /
+x1.5 / x2 / x3 won 50 / 62 / 74 / 80 / 87%; with x1.5 and a market selling one random enemy unit type
+every 10 s at 2 / 4 / 8 times its bounty, 82 / 66 / 32%. What the built faction does: README, Tuning
+notes (Tidehunters).
+
 ## Mechanics: general, with settings (decided)
 
 The engine has a few general mechanics, each with settings. A faction picks settings and gives
@@ -247,20 +306,23 @@ them its own name and look: one hiding mechanic can be a burrowing insect, a
 submerged diver or an assassin's cloak. Factions are mostly data, so they stay cheap to change.
 
 **Built** (listed on the unit card; tested in `tests/backline.test.js`, `tests/clockwork.test.js`,
-`tests/sporadia.test.js` and `tests/animal.test.js`). Sporadia uses splash, Division, raising, `selfDestruct`
+`tests/sporadia.test.js`, `tests/animal.test.js` and `tests/tide.test.js`). Sporadia uses splash, Division, raising, `selfDestruct`
 with `burst` and `leaves`, and `hunt: 'backrow-only'`. Clockwork uses splash, chain, line (with `share`),
 `minRange`, `hunt: 'backrow'` and `'buildings'`, `brood`, `standoff`, `selfDestruct` and Salvage. Animal
-Kingdom uses splash, `cloud`, `leap`, `hunt: 'backrow'` and Evolution. No unit uses `hide`, `detect`,
-`shove`, `pick` or `spill` yet:
+Kingdom uses splash, `cloud`, `leap`, `hunt: 'backrow'` and Evolution. The Tidehunters use splash, `shove`
+(a pull), `hide` (`reveal: 'first'`, `ambush`), `hunt: 'backrow-only'`, `groundShare`, Plunder and the market. No unit
+uses `detect`, `pick` or the other kinds of `hide` yet:
 
 | Field | Mechanic and settings |
 |---|---|
-| `hide: { reveal, passUnder, areaSafe }` | **Hiding.** Starts concealed: the enemy cannot target, draw, tap or count it unless one of its detectors is in reach. `reveal: 'attack'`: seen for 1.5 s after each attack (invisibility). `reveal: 'surface'`: comes out for good when its first target is in range, 0.6 s before it can attack (burrowing). `passUnder: true`: while concealed, passes under ground units. `areaSafe: true`: while hidden from the attacker, splash and line hits miss it. Your own concealed units are drawn faded |
-| `detect` (units and buildings) | **Detection.** Reveals hidden enemy units within this many cells; a building only once built. The fixed towers do not detect |
+| `hide: { reveal, passUnder, areaSafe }` | **Hiding.** Starts concealed: the enemy cannot target, draw, tap or count it unless one of its detectors is in reach. `reveal: 'attack'`: seen for 1.5 s after each attack (invisibility). `reveal: 'first'`: seen for good from its first attack on (the Cutthroat). `ambush: n`: an attack made while concealed deals n times the damage. `reveal: 'surface'`: comes out for good when its first target is in range, 0.6 s before it can attack (burrowing). `passUnder: true`: while concealed, passes under ground units. `areaSafe: true`: while hidden from the attacker, splash and line hits miss it. Your own concealed units are drawn faded |
+| `detect` (units and buildings) | **Detection.** Reveals hidden enemy units within this many cells; a building only once built. The fixed towers detect as far as they shoot (decided: no detector units are needed) |
 | `spread: { shape, ... }` | **Extra targets for one hit** (a line may give `share`: what all but the target take). `{ shape: 'splash', radius }`: everything around the impact, in rings (100/65/25%). `{ shape: 'chain', jumps, range, falloff }`: hops from the unit hit to the nearest enemy unit it can see and hit within `range` (centre to edge) that this chain has not hit, `jumps` times, times `falloff` each hop. `{ shape: 'line', length }`: every enemy unit touching the line from the attacker through the target and `length` beyond takes the full damage once |
 | `shove` | **Forced movement on hit.** Positive: knockback, this many cells away from the attacker. Negative: pull, toward it, stopping when they touch. Not Heavy armor or buildings; magic resist shortens it. Splash and line hits shove every unit they damage; chain hops do not |
 | `leap` | **Self movement.** Once per life, jumps onto the nearest back-row enemy it may attack that is out of attack range but within this many cells (edge to edge), landing beside it; ground units do not block it. Not while waiting to surface |
 | `hunt`, `pick` | **Target preference.** `hunt: 'backrow'` prefers back-row units over anything closer; `'backrow-only'` attacks no front-line units (buildings still); `'buildings'` attacks no units at all. `pick: 'farthest'` (within range) or `'weakest'` (least HP) instead of the nearest |
+| `groundShare` | **Made against flyers.** The share of its damage that anything but a flyer takes (units on the ground, buildings, towers, castles). The Net Thrower: 0.25 |
+| `market: { markup, cooldown, min, needs }` (building) | **Market.** Sells the enemy's unit types; see Tidehunters above |
 | `minRange` | **Minimum range.** Cannot hit closer than this; it holds its ground instead of walking in |
 | `brood: { unit, every, within }`, `standoff` | **A walking trainer.** While an enemy it can see is within `within` cells it lets out one `unit` every `every` seconds, if the army cap has room. `standoff`: stops while an enemy unit is within this many cells |
 | `spill: { unit, count }` | **On death, units come out** where it fell, whoever or whatever killed it. Together they may count no more toward the army cap than it did |
@@ -330,26 +392,7 @@ hunter should be tested against both.
 
 ## Factions 4 and 5
 
-- **Tidehunters** (faction 4, name decided): humanoid sea creatures, pirate themed (decided). High risk, high reward:
-  good only when played well, and otherwise they should lose. **Trait:** more bounty per kill, paid
-  for with a little less building income. **Unique building,** in place of a unique unit: a market
-  that sells the enemy's unit types (those it has a finished building for, no legendaries) for more
-  than the enemy pays, limited by a cooldown and the army cap. A bought unit keeps its
-  faction's trait: a bought Capling splits. Their stats were cut to pay for that trait, so without it
-  they would be a bad buy. Measured below.
-
-  Decided for the roster so far (23 Dec; the rest is still being designed): no flyer, and more
-  anti-air than the others to make up for it; units slightly weaker per gold than everyone else's,
-  made good by the bounty; a raider that is invisible until its first attack and visible from then on;
-  the market counts as one of the 12 unit types, and its units become available one at a time on a
-  cooldown.
-  Roster accepted (23 Dec): Deckhand → Bosun (front line, Medium), Harpooner → Master Harpooner (Ranged,
-  Pierce, the harpoon pulls: not Heavy armor, magic resist shortens it), Tide Caller → Storm Caller
-  (caster, small splash), Powder Monkey (siege, no upgrade), Net Thrower (full damage to flyers, reduced
-  to ground units), Chain-shot Gunner (ranged area damage, air and ground), Cutthroat (the raider; no
-  detectors anywhere: towers reveal it in their range), Black Market, The Kraken (legendary). Starting
-  numbers, to be measured: 50% more bounty, 15% less building income, units about 8% weaker per gold.
-  Market price and cooldown: proposed, not decided (docs/open-questions.md).
+- **Tidehunters** (faction 4): built, see above.
 
 Ideas for faction 5, not decided:
 
@@ -358,21 +401,6 @@ Ideas for faction 5, not decided:
 
 - **Ember Caravan:** desert nomads on fire beasts; burn damage over time; fast and fragile.
 - **Starwatch:** astronomer-mages; economy and tech; few elite units; strongest towers.
-
-Measured for the Tidehunters (placeholder faction, Hard vs Hard, seeds 1-60 from both seats, one
-side has the trait; noise about ±5 points; a trial in a copy, not in the game, before the balance of
-22 December 2026, so measure again when building it):
-
-| Setting | Wins |
-|---|---|
-| Unit bounties x1 / x1.25 / x1.5 / x2 / x3 | 50 / 62 / 74 / 80 / 87% |
-| x1.5, plus a market from 6 buildings on, one random enemy unit type every 10 s, at 2 / 4 / 8 times its bounty (Soldier: 8 / 16 / 32 gold) | 82 / 66 / 32% |
-
-At x1, unit bounties are about 16% of a side's gold. With x1.5 and no market the side wins 74%, so a
-market at 4 times the bounty is slightly worse than buying buildings and at 2 times slightly better.
-The trial's buyer is naive: a person who buys the right counter at the right moment gets more out of
-it. The market needs units that belong to another faction's list; that works now (`from` on a unit, made for
-Sporadia's raiser).
 
 (Beastbound Wilds, tamed beasts that grow with age, was dropped: Animal Kingdom covers it.)
 

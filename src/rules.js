@@ -29,6 +29,7 @@ export const CASTLE = { hp: 8000, regen: 3, armor: 'fortified', w: 2.2, h: 1.2 }
 // squares of the third row until it falls. The same for every faction; they pay no bounty.
 export const TOWER = {
   name: 'Tower', kind: 'tower', armor: 'fortified', hp: 2200, atk: 'pierce', dmg: 45, cd: 1, range: 2.6, air: true,
+  detect: 2.6, // sees hidden units as far as it shoots (decided: no other detectors)
 };
 export const TOWER_POS = [
   [FRONT[0] - 0.5, GRID_Y[0](2) + 0.5],

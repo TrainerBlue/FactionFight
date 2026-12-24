@@ -12,7 +12,7 @@ import { rng } from './rng.js';
 
 export const BUILDING_R = 0.42;
 // Bump when saved matches can no longer be restored (renamed keys, new state shape).
-export const STATE_VERSION = 11; // 11: the Strike comes back at most twice (older saved matches are dropped)
+export const STATE_VERSION = 12; // 12: Tidehunters and markets (older saved matches are dropped)
 const CASTLE_R = 0.95;
 
 export function newGame({ seed = Date.now() % 2147483647, factions = ['proving', 'proving'], difficulty = 'normal' } = {}) {
@@ -52,12 +52,15 @@ export function bdef(s, b) {
   if (b.tower) return TOWER;
   return faction(s, b.team).buildings[b.key];
 }
-// A unit's type. Normally from its side's faction; a raised one (`from`) keeps the faction it came
+// A unit's type. Normally from its side's faction; a raised or bought one (`from`) keeps the faction it came
 // from, and a copy (Division: `copy`, its share) is a weaker, smaller version of its type.
 export function udef(s, u) {
   const d = (u.from ? FACTIONS[u.from] : faction(s, u.team)).units[u.key];
   return u.copy ? copyOf(d, u.copy) : d;
 }
+// The faction whose trait a unit carries: its side's, or for a unit bought in a market (`bought`) the one
+// it was bought from. A raised unit carries none of its old side's (as before markets existed).
+const traitFaction = (s, u) => (u.bought ? FACTIONS[u.from] : faction(s, u.team));
 // a trainer's timer right now: its base plus 1 s per SPAWN_SLOWDOWN seconds of match time
 export const spawnEvery = (s, d) => d.every + (SPAWN_SLOWDOWN ? Math.floor(s.t / SPAWN_SLOWDOWN) : 0);
 // how far a trainer is through its current timer, 0 to 1 (spawnLen: the timer's length when set)
@@ -231,7 +234,7 @@ const cents = (n) => Math.round(n * 100) / 100;
 
 function completed(s, b, d, cost) {
   const p = s.players[b.team];
-  const inc = incomeGain(d);
+  const inc = incomeGain(d, faction(s, b.team));
   p.baseIncome = cents(p.baseIncome + inc);
   b.incomeValue = (b.incomeValue || 0) + inc; // lost again if the building is destroyed
   if (d.box) p.boxes += 1;
@@ -269,6 +272,7 @@ export const inBackRow = (d) => d.range >= BACK_ROW_RANGE;
 //   reveal: 'attack'   stays concealed, but is seen for HIDE.revealAfterAttack s after each attack
 //           'surface'  comes out for good when its first target is in range, HIDE.surfaceTime s
 //                      before it can attack
+//   ambush: n          an attack made while concealed deals n times the damage
 //   passUnder: true    while concealed, passes under ground units (neither pushes the other)
 //   areaSafe: true     while hidden from the attacker, splash and line hits miss it
 // Whether team `viewer` cannot see e right now: an enemy unit that is concealed, with none of
@@ -395,7 +399,7 @@ function stepUnit(s, u, dt, idx, after) {
         if (!d.dmg) return; // nothing to hit with: it stands there
         attack(s, u, d, t);
         u.cd = d.cd;
-        if (u.concealed) after.push(() => { u.revealT = HIDE.revealAfterAttack; });
+        if (u.concealed) after.push(() => { if (d.hide?.reveal === 'first') u.concealed = false; else u.revealT = HIDE.revealAfterAttack; });
       }
       return;
     }
@@ -443,9 +447,9 @@ function brood(s, u, d, dt, after) {
   u.brood = (u.brood ?? b.every) - dt;
   if (u.brood > 1e-9) return;
   u.brood = b.every;
-  const c = faction(s, u.team).units[b.unit];
+  const c = (u.from ? FACTIONS[u.from] : faction(s, u.team)).units[b.unit];
   if (roomFor(s, u.team, c) < 1) return;
-  after.push(() => s.units.push({ id: s.nextId++, team: u.team, key: b.unit, hp: c.hp, cd: 0, target: 0, think: 0, x: u.x, y: u.y + (u.team ? 0.4 : -0.4) }));
+  after.push(() => s.units.push({ id: s.nextId++, team: u.team, key: b.unit, ...kin(u), hp: c.hp, cd: 0, target: 0, think: 0, x: u.x, y: u.y + (u.team ? 0.4 : -0.4) }));
 }
 
 function enemyWithin(s, u, d, r) {
@@ -492,6 +496,8 @@ const splashOf = (d) => (d.spread?.shape === 'splash' ? d.spread.radius : 0);
 const isMelee = (d) => d.range <= 0.8 && !splashOf(d);
 
 function attack(s, src, d, t) {
+  // `hide.ambush`: times the damage of an attack made while still concealed
+  if (src.concealed && d.hide?.ambush) d = { ...d, dmg: d.dmg * d.hide.ambush };
   // where the attack came from: a shove pushes along it, a line hit runs along it
   const o = { x: src.x, y: src.y, r: radiusOf(s, src) };
   if (d.cloud) (s.clouds ??= []).push({ x: t.x, y: t.y, r: d.cloud.radius, team: src.team, atk: d.atk, dps: cloudDamage(d) / d.cloud.lasts, t: d.cloud.lasts, life: d.cloud.lasts, ground: d.ground ?? true, air: d.air ?? false });
@@ -500,6 +506,7 @@ function attack(s, src, d, t) {
     return;
   }
   const sh = { x: src.x, y: src.y, target: t.id, tx: t.x, ty: t.y, team: src.team, atk: d.atk, dmg: d.dmg, splash: splashOf(d), ground: d.ground ?? true, air: d.air ?? false, speed: d.atk === 'siege' ? 5 : 9 };
+  if (d.groundShare != null) sh.groundShare = d.groundShare;
   if (canMark(s, src, d)) sh.mark = { by: src.id, within: d.raise.within };
   if (d.shove || (d.spread && !sh.splash)) { // what the hit carries beyond its damage
     sh.o = o;
@@ -636,7 +643,8 @@ function chainHit(s, team, d, t, dmg) {
 function hit(s, team, d, t, dmg) {
   const mult = DAMAGE[d.atk]?.[armorOf(s, t)] ?? 1, evo = t.evo?.atk === d.atk ? 1 - t.evo.share : 1;
   const late = !isUnit(t) && s.t >= COLLAPSE.start ? COLLAPSE.damage : 1;
-  t.hp -= dmg * mult * mitigation(defOf(s, t), d.atk) * evo * late;
+  const low = d.groundShare != null && !isFlying(s, t) ? d.groundShare : 1; // `groundShare`: its damage to all but flyers
+  t.hp -= dmg * mult * mitigation(defOf(s, t), d.atk) * evo * late * low;
   t.lastAtk = d.atk;
   if (t.cx !== undefined) t.hitAt = s.t; // a building under attack cannot be sold for a while
   if (t.hp <= 0 && !t.killedBy) { t.killedBy = team + 1; t.diedAt = s.t; }
@@ -653,7 +661,7 @@ function onDeath(s, e) {
     bounty = bdef(s, e).bounty ?? (e.invested?.gold || 0) * 0.2;
     loseBuilding(s, e);
   } else {
-    bounty = udef(s, e).bounty || 0;
+    bounty = (udef(s, e).bounty || 0) * (killer !== null ? faction(s, killer).trait?.plunder?.bounty ?? 1 : 1); // Plunder: more for units
     countDeath(s, e);
     if (divides(s, e)) { divide(s, e); bounty = 0; } // paid as the copies die
     else { spill(s, e); leaveScrap(s, e); raise(s, e); }
@@ -674,14 +682,17 @@ function onDeath(s, e) {
 function spill(s, e) {
   const { spill: sp } = udef(s, e);
   if (!sp) return;
-  const d = faction(s, e.team).units[sp.unit];
+  const d = (e.from ? FACTIONS[e.from] : faction(s, e.team)).units[sp.unit];
   for (let i = 0; i < sp.count; i++) {
     s.units.push({
-      id: s.nextId++, team: e.team, key: sp.unit, hp: d.hp, cd: 0, target: 0, think: 0,
+      id: s.nextId++, team: e.team, key: sp.unit, ...kin(e), hp: d.hp, cd: 0, target: 0, think: 0,
       x: Math.max(0.15, Math.min(FIELD.w - 0.15, e.x + (rng(s) - 0.5) * 0.7)), y: e.y + (rng(s) - 0.5) * 0.7,
     });
   }
 }
+
+// what a unit hands on to those that come out of it (copies, bombers): the faction it was raised or bought from
+const kin = (e) => (e.from ? { from: e.from, ...(e.bought ? { bought: true } : {}) } : {});
 
 // ---------- Division (faction trait: { share }) ----------
 // The first death of a unit of a faction with this trait splits it into two copies with `share` of
@@ -701,11 +712,11 @@ function copyOf(d, share) {
 const isLegend = (f, key) => Object.values(f.buildings).some((b) => b.legendary && b.unit === key);
 // A unit that used itself up leaves no copies, unless its type says what it leaves (`leaves`: the
 // copies are of that unit type, not its own; the Drifter drops ground troops this way).
-export const divides = (s, e) => !!faction(s, e.team).trait?.division && !e.copy && !e.raised && !e.struck && (!e.gone || !!udef(s, e).leaves) && !isLegend(faction(s, e.team), e.key);
+export const divides = (s, e) => !!traitFaction(s, e).trait?.division && !e.copy && !e.raised && !e.struck && (!e.gone || !!udef(s, e).leaves) && !isLegend(traitFaction(s, e), e.key);
 function divide(s, e) {
-  const copy = traitShare(s, e.team, 'division'), key = udef(s, e).leaves || e.key;
+  const copy = traitShare(s, e.team, 'division', traitFaction(s, e)), key = udef(s, e).leaves || e.key;
   for (const side of [-1, 1]) {
-    const u = { id: s.nextId++, team: e.team, key, copy, x: Math.max(0.15, Math.min(FIELD.w - 0.15, e.x + side * SPLIT_GAP)), y: e.y, cd: 0.3, target: 0, think: 0 };
+    const u = { id: s.nextId++, team: e.team, key, copy, ...kin(e), x: Math.max(0.15, Math.min(FIELD.w - 0.15, e.x + side * SPLIT_GAP)), y: e.y, cd: 0.3, target: 0, think: 0 };
     u.hp = udef(s, u).hp;
     s.units.push(u);
   }
@@ -759,13 +770,18 @@ function stepClouds(s, dt) {
 // ---------- Evolution (faction trait: { share, every }) ----------
 // Every `every` seconds a faction with this trait looks at which attack type killed the most of its
 // units since the last look. Units trained from then on take `share` less damage from that type, for
-// life. Nothing died: it stays as it is. Not counted: what a Strike killed, and units from elsewhere.
-const evoOf = (s, team) => faction(s, team).trait?.evolution;
+// life. Nothing died: it stays as it is. Not counted: what a Strike killed, and raised units.
+// A side with a market facing such a faction keeps a herd of its own: the animals it buys evolve by
+// what kills the bought ones (not by what the enemy's herd has evolved to, which would be the buyer's
+// own attacks), at the trait's plain share.
+const hasMarket = (f) => Object.values(f.buildings).some((b) => b.market);
+const evoFaction = (s, team) => (faction(s, team).trait?.evolution ? faction(s, team) : faction(s, 1 - team).trait?.evolution && hasMarket(faction(s, team)) ? faction(s, 1 - team) : null);
+const evoOf = (s, team) => evoFaction(s, team)?.trait.evolution;
 const evoState = (s, team) => (s.players[team].evo ??= { next: evoOf(s, team).every, deaths: {}, atk: null });
 // what a team's newly trained units resist now: { atk, share }, or null
-export const evolved = (s, team) => (evoOf(s, team) && s.players[team].evo?.atk ? { atk: s.players[team].evo.atk, share: traitShare(s, team, 'evolution') } : null);
+export const evolved = (s, team) => (evoOf(s, team) && s.players[team].evo?.atk ? { atk: s.players[team].evo.atk, share: traitShare(s, team, 'evolution', evoFaction(s, team)) } : null);
 function countDeath(s, e) {
-  if (!evoOf(s, e.team) || e.from || e.struck || !e.lastAtk) return;
+  if (e.raised || traitFaction(s, e) !== evoFaction(s, e.team) || e.struck || !e.lastAtk) return;
   const { deaths } = evoState(s, e.team);
   deaths[e.lastAtk] = (deaths[e.lastAtk] || 0) + 1;
 }
@@ -790,17 +806,16 @@ function evolve(s, dt) {
 // scrap is used up.
 const REPAIR_EVERY = 0.5;
 const fullHp = (s, u) => u.max ?? udef(s, u).hp;
-const salvageOf = (s, team) => faction(s, team).trait?.salvage;
 function leaveScrap(s, e) {
-  const t = salvageOf(s, e.team);
-  if (t && !e.gone && !udef(s, e).fly) s.scrap.push({ team: e.team, x: e.x, y: e.y, hp: fullHp(s, e), t: t.lasts, next: 0 });
+  const t = traitFaction(s, e).trait?.salvage;
+  if (t && !e.gone && !udef(s, e).fly) s.scrap.push({ team: e.team, x: e.x, y: e.y, hp: fullHp(s, e), t: t.lasts, next: 0, ...(e.bought ? { from: e.from } : {}) });
 }
 // the share of a trait (`salvage`, `division` or `evolution`). A finished support building with a field of that
 // name adds to it; more than one does not add more
-export function traitShare(s, team, trait) {
+export function traitShare(s, team, trait, f = faction(s, team)) {
   let extra = 0;
   for (const b of s.buildings) if (b.team === team && !isFixed(b) && b.progress >= 1) extra = Math.max(extra, bdef(s, b)[trait] || 0);
-  return faction(s, team).trait[trait].share + extra;
+  return f.trait[trait].share + extra;
 }
 function salvage(s, dt) {
   if (!s.scrap.length) return;
@@ -808,16 +823,16 @@ function salvage(s, dt) {
     c.t -= dt;
     c.next -= dt;
     if (c.next > 0) continue;
-    const { reach } = salvageOf(s, c.team);
+    const cf = c.from ? FACTIONS[c.from] : faction(s, c.team), { reach } = cf.trait.salvage;
     let best = null, bd = reach;
-    for (const u of s.units) {
-      if (u.team !== c.team || udef(s, u).fly || u.hp >= fullHp(s, u)) continue;
+    for (const u of s.units) { // machines only: a side's own, or bought ones among another faction's units
+      if (u.team !== c.team || traitFaction(s, u) !== cf || udef(s, u).fly || u.hp >= fullHp(s, u)) continue;
       const dd = dist(u, c);
       if (dd <= reach && (!best || dd < bd)) { bd = dd; best = u; }
     }
     if (!best) continue;
     // c.hp: what is left of the dead unit's HP; the repair uses up its worth of it
-    const share = traitShare(s, c.team, 'salvage'), fix = Math.min(fullHp(s, best) - best.hp, c.hp * share);
+    const share = traitShare(s, c.team, 'salvage', cf), fix = Math.min(fullHp(s, best) - best.hp, c.hp * share);
     best.hp += fix;
     c.hp -= fix / share;
     c.next = REPAIR_EVERY;
@@ -861,6 +876,52 @@ export const strikesLeft = (s, team) => s.players[team].strikes + beacons(s, tea
 // seconds until the team's own Strike is back (0: it has it; Infinity: it has come back as often as it may)
 export const strikeBackIn = (s, team) => { const p = s.players[team]; return p.strikes >= STRIKE.charges ? 0 : p.strikeAt == null ? Infinity : Math.max(0, p.strikeAt - s.t); };
 
+// ---------- the market (`market`: { markup, cooldown, min, needs } on a building) ----------
+// A side with a finished market may buy units of the types the enemy trains right now (a finished
+// building for each; no legendaries). A unit costs `markup` times its bounty. After a purchase the
+// market is closed for `cooldown` seconds per point of army cap the unit takes, `min` at least; one
+// timer for all of a side's markets. The unit appears at the market and keeps the faction it is from:
+// its stats, and its trait (it splits, repairs from scrap of its kind, or evolves with the other
+// animals its side has bought). Gold spent here raises no income.
+const marketOf = (s, team) => s.buildings.find((b) => b.team === team && b.hp > 0 && b.progress >= 1 && !isFixed(b) && bdef(s, b).market);
+export const marketPrice = (m, d) => Math.ceil(m.markup * (d.bounty || 0));
+export const marketWait = (m, d) => Math.max(m.min, m.cooldown * popOf(d));
+// seconds until the team's market sells again (0: open now)
+export const marketReadyIn = (s, team) => Math.max(0, (s.players[team].marketAt ?? 0) - s.t);
+// what the team's market offers: [{ key, def, price, wait }], in the enemy's build order; [] without a market
+export function marketOffers(s, team) {
+  const mb = marketOf(s, team);
+  if (!mb) return [];
+  const m = bdef(s, mb).market, ef = faction(s, 1 - team), seen = new Set(), out = [];
+  for (const b of s.buildings) {
+    if (b.team === team || isFixed(b) || b.progress < 1 || b.hp <= 0) continue;
+    const d = ef.buildings[b.key];
+    if (d.unit && !d.legendary) seen.add(d.unit);
+  }
+  for (const [key, def] of Object.entries(ef.units)) if (seen.has(key) && def.bounty > 0) out.push({ key, def, price: marketPrice(m, def), wait: marketWait(m, def) });
+  return out;
+}
+export function buy(s, team, key) {
+  if (team !== 0 && team !== 1 || s.over) return 'not now';
+  const mb = marketOf(s, team), p = s.players[team];
+  if (!mb) return 'no market';
+  const o = marketOffers(s, team).find((x) => x.key === key);
+  if (!o) return 'not on offer';
+  if (marketReadyIn(s, team) > 0) return 'the market is closed for a moment';
+  if (roomFor(s, team, o.def) < 1) return 'no room under the army cap';
+  if (p.gold < o.price) return 'not enough resources';
+  p.gold -= o.price;
+  p.marketAt = s.t + o.wait;
+  const dir = team === 0 ? -1 : 1, from = s.players[1 - team].faction;
+  const u = { id: s.nextId++, team, key, from, bought: true, x: mb.x + (rng(s) - 0.5) * 0.5, y: mb.y + dir * 0.55, hp: o.def.hp, cd: rng(s) * 0.5, target: 0, think: rng(s) * AI_RANGES.think };
+  if (o.def.hide) u.concealed = true;
+  const evo = FACTIONS[from].trait?.evolution && evolved(s, team);
+  if (evo) u.evo = evo; // an animal comes with what the buyer's bought animals have evolved to
+  s.units.push(u);
+  p.spawned++;
+  return null;
+}
+
 // Why a team may not build this type now, or null. A Treasure Box needs finished unit buildings
 // first. A Strike Beacon gives one extra Strike per match (more made matches endless, every push being
 // wiped out): one at a time, and none after its Strike was fired. One lost unused can be rebuilt.
@@ -870,8 +931,8 @@ export function locked(s, team, key) {
     if (s.players[team].beaconFired) return 'only one extra Strike per match';
     return s.buildings.some((b) => b.team === team && bdef(s, b).strike) ? 'you already have one' : null;
   }
-  if (!d.box) return null;
-  const { needs } = ECON.box;
+  if (!d.box && !d.market) return null;
+  const needs = d.market ? d.market.needs : ECON.box.needs;
   const n = s.buildings.filter((b) => b.team === team && b.progress >= 1 && bdef(s, b).unit).length;
   return n < needs ? `needs ${needs} finished unit buildings first` : null;
 }
