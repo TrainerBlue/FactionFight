@@ -15,7 +15,7 @@ export const provingGrounds = {
     adept: { name: 'Adept', role: 'caster', hp: 276, armor: 'light', resist: 0.15, atk: 'magic', dmg: 23, cd: 1.6, range: 1.8, speed: 0.9, air: true, pop: 1, bounty: 6, art: 'Young mage in a simple robe holding a glowing orb.' },
     magus: { name: 'Magus', role: 'caster', hp: 710, armor: 'light', resist: 0.25, atk: 'magic', dmg: 47, cd: 1.7, range: 2.0, speed: 0.9, air: true, spread: { shape: 'splash', radius: 0.7 }, pop: 4, bounty: 16, art: 'Senior mage in a tall-collared robe with a staff crackling with arcane energy.' },
     skimmer: { name: 'Skimmer', role: 'flyer', hp: 421, armor: 'light', armorAmt: 1, atk: 'pierce', dmg: 22, cd: 1.3, range: 1.5, speed: 1.15, fly: true, air: true, pop: 1.5, bounty: 7, art: 'Small flying glider creature or winged scout, light and fast; reads clearly as airborne.' },
-    catapult: { name: 'Catapult', role: 'siege', hp: 320, armor: 'heavy', armorAmt: 2, atk: 'siege', dmg: 72, cd: 3.4, range: 2, speed: 0.75, spread: { shape: 'splash', radius: 0.8 }, ground: true, air: false, pop: 1.5, bounty: 10, art: 'Wooden siege catapult on wheels with a loaded stone.' },
+    catapult: { name: 'Catapult', role: 'siege', hp: 320, armor: 'heavy', armorAmt: 2, atk: 'siege', dmg: 72, cd: 3.4, range: 2, minRange: 1, speed: 0.75, spread: { shape: 'splash', radius: 0.8 }, ground: true, air: false, pop: 1.5, bounty: 10, art: 'Wooden siege catapult on wheels with a loaded stone.' },
     champion: { name: 'Champion', role: 'melee', hp: 3800, armor: 'heavy', armorAmt: 4, resist: 0.25, atk: 'chaos', dmg: 140, cd: 1.4, range: 0.6, speed: 0.9, pop: 3.5, bounty: 60, size: 1.6, art: 'Legendary hero: large armoured champion with a great weapon and a cape; clearly the biggest unit.' },
   },
 

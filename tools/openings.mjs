@@ -30,7 +30,7 @@ const OPENINGS = {
 const RUSH = { proving: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC'], clockwork: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Lll/LRC'], sporadia: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Ccc/LRC'], animal: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Fff/LRC'], tide: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC'] };
 // one unit building and nothing else, where that could be a plan of its own
 const MASS = { clockwork: ['HHH/H', 'HHR/HR', 'NNN/N', 'LNN/LN'], animal: ['HHH/H', 'HHL/HL'], tide: ['HHH/H', 'HHL/HL'] };
-const EXTRA = { clockwork: ['LNN/LN', 'NR/LNR', 'NC/NCL', 'CN/CNL', 'NNC/NCL', 'NCC/NCL', 'CNN/NCL'], tide: ['TT/LRT', 'TL/LTC', 'GG/LGC', 'LG/LGR', 'LLRM/LRM', 'CL/CLC', 'CCL/CL', 'HH/LH', 'CH/CHL', 'CCH/CH', 'CHH/CH'] }; // answers only that faction can give
+const EXTRA = { clockwork: ['LNN/LN', 'NR/LNR', 'NC/NCL', 'CN/CNL', 'NNC/NCL', 'NCC/NCL', 'CNN/NCL'], tide: ['TT/LRT', 'TL/LTC', 'GG/LGC', 'LG/LGR', 'LLRM/LRM', 'CL/CLC', 'CCL/CL', 'HH/LH', 'CH/CHL', 'CCH/CH', 'CHH/CH', 'CC/CU', 'CCC/CCU'] }; // answers only that faction can give
 const ANSWERS = ['RRR/RU', 'CR/CRC', 'CR/URC', 'SS/LRC', 'SLS/LRC', 'LS/LRS', 'RRC/RU', 'RCR/RCR', 'RC/RRC', 'Cc/LRC', 'Rr/RRL', 'RrRRR/RRR', 'CCL/LRC', 'LSC/SCL'];
 const AGAINST_LEVEL = ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'S/LRS', 'LSR/LRCS', 'LLRC/LRCU', 'RRL/RC', 'RRB/RUC', 'LLRB/LRCSU', 'LLR/LRU'];
 const KEYS = {
@@ -60,7 +60,7 @@ function opening(spec) {
     for (let n = 0; n < 4; n++) {
       const what = i < first.length ? first[i] : loop[(i - first.length) % loop.length];
       const key = KEYS[f.id][what.toUpperCase()];
-      if (!key) { i++; continue; } // this faction has no such building
+      if (!key && what !== 'U') { i++; continue; } // this faction has no such building
       if (what === 'M' && s.buildings.some((b) => b.team === t && b.key === key)) { // the market stands: buy the dearest unit, if it is open
         const o = marketReadyIn(s, t) > 0 ? null : marketOffers(s, t).sort((x, y) => y.price - x.price)[0];
         if (o && buy(s, t, o.key) === 'not enough resources') break;
@@ -120,6 +120,11 @@ function judge({ a, fa, fb, foes }) {
 
 if (!isMainThread) parentPort.on('message', (job) => parentPort.postMessage((workerData.what === 'check' ? judge : versus)(job)));
 else {
+  { // every step of a plan must do something: 'U' was once skipped without a word, and weeks of numbers were wrong
+    const s = newGame({ seed: 1, factions: ['proving', 'proving'] }), p = opening('L/U');
+    while (s.t < 240) { p(s, 0); step(s); }
+    if (!s.buildings.some((b) => b.team === 0 && b.key === 'hall')) throw new Error("plan step 'U' did not upgrade anything");
+  }
   const [what = 'proving', other] = process.argv.slice(2), factions = Object.keys(OPENINGS), jobs = [];
   const list = other ? null : OPENINGS[what], rush = what === 'rush', check = what === 'check';
   const pair = process.argv.slice(3).filter((x) => x !== '-v'); // check [attacker [defender]]: only those pairs

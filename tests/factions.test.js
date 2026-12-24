@@ -2,7 +2,7 @@
 // is checked without anybody adding it. Its own mechanics have a file of their own (tests/clockwork.test.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, step, build, upgrade, udef, armyPop } from '../src/sim/game.js';
+import { newGame, step, build, upgrade, udef, armyPop, mitigation, inBackRow, canHitType } from '../src/sim/game.js';
 import { stepOpponent } from '../src/sim/opponent.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { checkFaction } from '../src/factions/check.js';
@@ -147,9 +147,11 @@ const CUT = { clockwork: [1, 1.35], sporadia: [1.15, 1.6], animal: [1, 1.35], ti
 // Clockwork's front-line rushes, because its only Magic has to stand in the front row (README, Tuning notes).
 // The Sniper the other way: worth less than its price one against one, because reach beyond everything
 // else counts for more in an army. At its open-fight price, Snipers alone won 94-100% against every plan.
+// The Tidehunters' casters do not pay for Plunder: they are the faction's only Magic against Heavy armor, and
+// cut by 8% nothing it had beat Clockwork's Rail Guns.
 // The Master Harpooner is weaker than its price in an open fight, where its pull counts for little: at 8%
 // weaker, upgrading the first Harpoon Rack at once had only thin answers from Animal Kingdom.
-const OWN = { animal: { skunk: [0.6, 1], badger: [0.6, 1] }, clockwork: { sniper: [1.3, 2.6] }, tide: { master: [1.1, 1.7] } };
+const OWN = { animal: { skunk: [0.6, 1], badger: [0.6, 1] }, clockwork: { sniper: [1.3, 2.6] }, tide: { master: [1.1, 1.7], tidecaller: [0.9, 1.2], stormcaller: [0.9, 1.2] } };
 test('value per gold: with type table and trait off, each faction pays for its trait on every unit, and flyers pay for flying', () => {
   for (const f of REAL) {
     const all = CUT[f.id] ?? assert.fail(`${f.id}: say here what its trait costs`), { trait } = f;
@@ -185,4 +187,22 @@ test('a legendary unit is clearly worth more than its price, because only one ca
 test('flying and hiding cost a quarter more (decided)', () => {
   assert.equal(EVASION_PRICE, 1.25);
   assert.equal(evasionOf({ fly: true }), 1.25); assert.equal(evasionOf({ hide: { reveal: 'attack' } }), 1.25); assert.equal(evasionOf({}), 1);
+});
+
+// Decided: no unit kills another of its own tier or a higher one in a single hit, unless it blows up doing
+// so. A tier 3 unit killing a tier 1 unit in one hit is scale, not burst; legendaries are left out.
+test('no unit kills a unit of its own tier or above in one hit, unless it blows up', () => {
+  const tier = (f, key) => { let n = 1, b = Object.entries(f.buildings).find(([, x]) => x.unit === key)?.[0]; for (let p; b && (p = Object.entries(f.buildings).find(([, x]) => x.upgrades?.includes(b))); b = p[0]) n++; return n; };
+  const legendary = (f, key) => Object.values(f.buildings).some((b) => b.unit === key && b.legendary);
+  for (const fa of REAL) for (const ka of trained(fa)) {
+    const a = fa.units[ka];
+    if (!a.dmg || a.burst || a.selfDestruct || legendary(fa, ka)) continue;
+    for (const fb of REAL) for (const kb of trained(fb)) {
+      const b = fb.units[kb];
+      if (legendary(fb, kb) || tier(fa, ka) > tier(fb, kb) || !canHitType(a, !!b.fly)) continue;
+      if (a.hunt === 'backrow-only' && !inBackRow(b)) continue;
+      const hit = a.dmg * (a.hide?.ambush ?? 1) * DAMAGE[a.atk][b.armor] * mitigation(b, a.atk) * (b.fly ? 1 : a.groundShare ?? 1);
+      assert.ok(hit < b.hp, `${fa.id} ${ka} kills ${fb.id} ${kb} in one hit (${hit.toFixed(0)} of ${b.hp})`);
+    }
+  }
 });

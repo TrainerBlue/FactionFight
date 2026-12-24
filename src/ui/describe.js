@@ -89,7 +89,7 @@ export function abilityText(d, units = {}) {
   else if (d.burst === 'air') say.push(`Its one attack is to burst: that hurts flyers only (it goes for them first). Over a ground army it flies past the front line to the ranged units, casters and siege (with none of those, to a building) and bursts there, hurting nothing. Either way, and when shot down, it drops two ${units[d.leaves].name} copies.`);
   else if (d.selfDestruct) say.push('Runs at the nearest enemy and blows up; shoot it first and it does nothing.');
   if (d.hunt === 'backrow-only' && !d.burst) say.push('Attacks only ranged units, casters, siege and buildings.');
-  if (d.pick === 'farthest') say.push('Shoots the farthest enemy in range.');
+  if (d.pick === 'farthest') say.push(d.shove ? 'Shoots the farthest enemy in range that it can move.' : 'Shoots the farthest enemy in range.');
   if (d.pick === 'weakest') say.push('Picks the target with the least HP.');
   if (d.minRange) say.push(`Cannot hit anything closer than ${d.minRange}.`);
   if (d.groundShare != null) say.push(`Made to bring down flyers: everything else takes ${Math.round(d.groundShare * 100)}% of its damage.`);
@@ -134,7 +134,7 @@ export function traitsText(d, units = {}) {
     if (d.leap) t.push('leaps onto the back row');
     if (d.raise) t.push('brings enemies it marked back on your side');
     if (d.shove) t.push(d.shove < 0 ? 'pulls its target in' : 'knocks its target back');
-    if (d.pick === 'farthest') t.push('shoots the farthest enemy');
+    if (d.pick === 'farthest') t.push(d.shove ? 'shoots the farthest enemy it can move' : 'shoots the farthest enemy');
     if (d.pick === 'weakest') t.push('picks the weakest enemy');
     if (d.minRange) t.push(`cannot hit closer than ${d.minRange}`);
     if (d.groundShare != null) t.push('made to bring down flyers');

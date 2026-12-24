@@ -338,7 +338,7 @@ function keepsTarget(s, u, d, t) {
 // Target choice, when it has none. Highest priority first: units and towers (3) over other
 // buildings (1), and for a unit that hunts the back row, back-row units above both (4). Among
 // equals, by its `pick`: nearest (the default, as in the genre), farthest within attack range (then
-// nearest), or weakest (least HP, then nearest).
+// nearest; a unit with a shove counts only what it can move as far), or weakest (least HP, then nearest).
 function pickTarget(s, u, d, idx) {
   if (keepsTarget(s, u, d, idx.get(u.target))) return;
   const radius = Math.max(AI_RANGES.acquire, d.range + 0.3);
@@ -352,7 +352,7 @@ function pickTarget(s, u, d, idx) {
     if (d.burst === 'air' && isUnit(e) && isFlying(s, e)) pri = 5; // what its blast is for
     const near = -dd;
     let key;
-    if (d.pick === 'farthest') { const inRange = reachTo(s, u, d, e) <= d.range; key = [pri, inRange ? 1 : 0, inRange ? dd : near]; }
+    if (d.pick === 'farthest') { const inRange = reachTo(s, u, d, e) <= d.range && (!d.shove || moves(s, e)); key = [pri, inRange ? 1 : 0, inRange ? dd : near]; }
     else if (d.pick === 'weakest') key = [pri, -e.hp, near];
     else key = [pri, near];
     if (!bestKey || greater(key, bestKey)) { bestKey = key; best = e; }
@@ -592,10 +592,10 @@ function strikeTarget(s, team, d, t, dmg, o) {
 // (knockback), or toward it if negative (pull), stopping when they touch. Units only, not Heavy
 // armor; magic resist shortens it. Splash and line hits shove every unit they damage; chain jumps
 // do not.
+const moves = (s, e) => isUnit(e) && udef(s, e).armor !== 'heavy';
 function shove(s, d, e, o) {
-  if (!d.shove || !o || !isUnit(e) || e.hp <= 0) return;
+  if (!d.shove || !o || !moves(s, e) || e.hp <= 0) return;
   const ed = udef(s, e);
-  if (ed.armor === 'heavy') return;
   const dx = e.x - o.x, dy = e.y - o.y, l = len(dx, dy), far = Math.abs(d.shove) * (1 - (ed.resist || 0));
   if (d.shove < 0) startDash(e, -dx, -dy, Math.min(far, l - o.r - unitRadius(ed)), false);
   else startDash(e, dx, dy, far, false);

@@ -24,10 +24,10 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 2. **Tidehunters** are built (faction 4). Yours to settle after playing them: the starting numbers
    (50% more bounty for units, 15% less building income, units 8% weaker, market at 5 times the
    bounty with 6 s of waiting per point of army cap). What each is worth is measured in the README
-   (Tuning notes, Tidehunters). Mine to review: C29, C30, C34 to C38. The computer plays them
-   badly (25% on Hard over the four other factions, 13% against Proving Grounds): **accepted (decided)**,
+   (Tuning notes, Tidehunters). Mine to review: C26, C30, C34, C35, C38 (to confirm), C39, C40. The computer plays them
+   badly (29% on Hard over the four other factions, 15% against Proving Grounds): **accepted (decided)**,
    this is meant to be a faction with a high skill ceiling. Still open: a Tidehunters
-   mirror between computers runs 12.7 to 14.2 minutes, the longest of any faction. Whether the
+   mirror between computers runs 13.1 to 13.9 minutes, the longest of any faction. Whether the
    market's price is right for a person has not been measured.
 3. **Faction 5:** on hold. Your ideas: insects; reptiles up to dinosaurs (one cheap basic dinosaur
    from every building, cheaper upgrades along a path chosen per building that change its damage or
@@ -109,8 +109,11 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 25. **Rail Gun:** units behind the target take half the damage (my choice). At full damage, nothing
     Proving Grounds or Animal Kingdom had beat three Rivet Shops upgraded in turn.
 26. **The Mortar Walker is back at 96 damage** (was 125, my choice, which you had me recheck once
-    and I kept). See C37 for why. The reason it was raised, rare matches between computers that never
-    ended, is now handled by the double damage from minute 15.
+    and I kept): 96 is what its price buys, and you found siege too strong. **Not verified:** the
+    numbers that made me lower it (Tidehunters had no answer to two Clockwork siege plans at 125)
+    came from the faulty tool; at 96 all pairings pass, and 125 was not tried again. The reason it
+    was raised, rare matches between computers that never ended, is now handled by the double
+    damage from minute 15.
 27. **Drifter numbers** (mine, not measurable in an open fight): Gill Loft 180 gold, a Drifter every
     24 s, 300 HP, burst 170 Pierce to flyers within 0.8; Storm Loft 360, 900 HP, burst 480 within 1.0.
     With no back-row unit in sight it flies on to a building and drops its copies there. A plan of
@@ -123,19 +126,19 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     minute 15 does not help because nobody reaches a building. A person would sell and rebuild. If it
     happens to people too: towers that also weaken late, or a computer that sells to change its army.
 
-29. **Plunder pays for units only,** not for buildings (my reading of "more bounty per kill"). A
-    building's bounty is already large (20% of its gold).
 30. **Tidehunters' numbers and names:** every name, price and stat in `src/factions/tidehunters.js` is
     mine. The Net Thrower does twice a Harpooner's damage to flyers for the same price (and a quarter
-    of that to anything else, buildings and towers included). The harpoon pulls 0.4 cells. The Master Harpooner is about 14% weaker than its price where you accepted 8%: at 8% Animal Kingdom's best answer to the Harpoon Rack rush won 75% in one sample and failed the check; now four of its plans win 75 to 80%. The Cutthroat has Light armor and costs a quarter more for hiding, like every
+    of that to anything else, buildings and towers included). The harpoon and the Master Harpooner: C34. The Cutthroat has Light armor and costs a quarter more for hiding, like every
     hidden unit. The Kraken is the Iron Mammoth's size, with a reach
     of 1 cell so that it can hit flyers. The Black Market costs 250 gold and is a support building
     (1.2% income).
-34. **Should Harpooners shoot the farthest enemy in reach?** You meant the pull to help against the
-    back row by dragging it in. Now they shoot the nearest enemy like everyone else, so they mostly pull
-    front-liners (which still breaks a line up). The game has a setting for "farthest enemy in range";
-    with it a Harpooner would drag ranged units and casters forward 0.4 cells a hit. Snipers and siege
-    wear Heavy armor and cannot be pulled. Not measured yet; it needs the full check.
+34. **The harpoon's pull is 0.3 cells and the Master Harpooner is 14% weaker than its price** (mine;
+    you accepted 0.4 cells and 8% when Harpooners still shot the nearest enemy). You decided that they
+    pull the farthest enemy in reach, which makes upgrading the first Harpoon Rack at once stronger.
+    Best answer of Sporadia and of Animal Kingdom to that rush, 20 matches a plan:
+    0.4 cells and 8%: 70% and 35%. 0.3 and 8%: 85% and 65%. 0.4 and 14%: 60% and 40%.
+    0.3 and 14% (now): 85% and 75%. Also mine: they pull the farthest enemy *they can move* and shoot
+    the nearest otherwise; shooting the farthest Heavy unit only spread their shots.
 35. **The Cutthroat** (yours: invisible until its first strike, goes for the back row, must not kill a
     back-row unit in one hit). Mine, to judge after playing: it attacks only ranged units, casters,
     siege and buildings; it deals Magic damage; its first attack from hiding deals 3 times the damage.
@@ -143,38 +146,30 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     Harpooners, Net Throwers and Sporadia's Slingers in one hit, and its best plan against Clockwork's
     Guards with Snipers won 68% of 20 matches; now two plans win all 20. Against an army with no back
     row it walks on to the buildings, where the tower sees it.
-36. **Which units may kill another in one hit?** You said you see no good reason for any. With the
-    Cutthroat changed, what is left (legendaries and the Strike aside): tier 3 units against tier 1
-    units (Brass Colossus, 980 gold in all, against seven kinds of 100 to 170 gold; the Teratorn, 1820
-    gold, against thirteen kinds, set that way on purpose so that it kills an Archer in one hit; the
-    Blight Mother against the Sniper), and things that blow up once (Bombers, Drifters). No unit kills
-    one of its own tier in one hit. *Lean: leave these. A unit that costs 6 to 18 times as much killing
-    a small one in a hit is scale, not burst, and the Teratorn loses most of its worth otherwise.*
+38. **The Tidehunters' casters are back at full value** (mine, against your "cut them too"; please
+    confirm). Cut by 8%, nothing Tidehunters have beats Clockwork's Rivet Gunners upgrading to Rail
+    Guns: the best of some twenty build orders won a third of 24 matches. At full value, two Tide
+    Pools and then casters and upgrades in turn win all 24. Half the cut: 50%. When I told you that
+    siege was the real problem and the cut was affordable, my numbers were wrong (see the tool fault
+    under Decided); the Sniper plan I asked you to accept as a gap has an answer after all.
+39. **Free unit for a killed building (your idea, not built).** When Tidehunters destroy a building
+    that trains a unit, they get one free purchase of that unit. In gold: a unit costs 5 times its
+    bounty at the market, 20 gold for a Soldier to 80 for a Magus, where the building's own bounty is
+    20 to 150 gold (20% of what was put into it). So it adds roughly half again to a building's
+    bounty, and one unit is what that building trained in 20 to 30 seconds. Not too much gold. The
+    cost is elsewhere: buildings fall when a side is already winning, so it helps the leader. *Lean:
+    fine to add, without legendary buildings; it should not need the Black Market to stand, or it is
+    worth nothing to most players.*
 
-37. **Siege against units: half damage now; cut it further?** You suspected siege was why the
-    Tidehunters' casters had to stay uncut, and it was, but only Clockwork's. With the casters cut,
-    the best Tidehunters plan won 50% against Clockwork's siege behind a front line and 58% against
-    its siege-second plan (12 matches a plan); the siege plans of the other three factions all had
-    answers. Two fixes measured the same way:
-    - Mortar Walker at 96 damage (its fair price; I had it at 125): 100% and 100%. **Done,** because
-      it touches only Clockwork.
-    - Siege at 35% against units for everyone: 100% and 88%. **Not done:** it changes every faction,
-      and when siege was weak against units before, never building it was the better play.
-    How Warcraft 3 does it: siege is not cut against units across the board. In The Frozen Throne's
-    table it does 150% to buildings, 50% to Medium armor and to heroes and full damage to most other
-    armor (sources differ on Light). It is held back by other things, which I state from memory: few
-    and dear units, a minimum range, no shots at flyers, and shells that land where the target was.
-    Ours already do half to every unit, cannot hit flyers and must come within tower range.
-    *Lean: leave the half as it is now that the Mortar Walker is fixed; if siege still feels too
-    strong when you play, try shells that miss moving units before a lower number.*
-
-38. **One Clockwork plan has no clear Tidehunters answer** since the casters were cut: two Foundries,
-    a Sniper Nest, then everything (`LLN/LNRC`). The closest, a caster rush, wins 55% of 20 matches
-    where the check asks for 60%; Cutthroat plans win none, because that army also has Rivet Gunners
-    and Coil casters to shoot them. Leaving the upgraded Storm Caller uncut did not help (40%). It
-    passed before only by the uncut casters, and thinly. Options: accept it as an even fight, as with
-    Clockwork against Sporadia's three Mold Pools; give the casters their 8% back; or another
-    Tidehunters source of Magic (not designed). *Lean: accept for now and see how it plays.*
+40. **Evolution is too strong as a pure gain (your play, 24 Dec).** Your idea: an adapting animal changes
+    its armor type, so the enemy has a counter, where now it takes 15% less from one attack type at no
+    cost. Read as "the armor that type is worst against": killed by Pierce, Heavy (then Magic does
+    175%); by Normal, Light (then Pierce); by Magic, Medium (then Normal). That is not weaker but
+    swingier: up to 60% less damage from an army of one type, a loss against a mixed one. Not built.
+    Open: every animal trained afterwards or only the type that died most (*lean: every animal*);
+    no change after Siege or Chaos deaths (*lean: yes*); what the Watering Hole then does (*lean: the
+    herd looks every 40 s instead of 60*); the price animals pay for the trait today would go; Heavy
+    animals cannot be pulled by harpoons.
 
 ### D. Phones and platforms
 
@@ -284,10 +279,22 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
   the rare computer stand-offs are fine. Clockwork gets no second Sniper type; massing Snipers is a
   legitimate answer to caster rushes (balance means plausible answers exist, not a 50% win rate).
 - **Tidehunters, decided 24 Dec:** the computer winning little with them is fine (a faction with a
-  high skill ceiling). The front line stays in Medium armor. The harpoon pulls 0.4 cells and the Master
-  Harpooner is weaker than the rest (8% accepted; it is about 14% now, C30). The casters are cut by 8% like the other units. Bought animals
+  high skill ceiling). The front line stays in Medium armor. Harpooners pull the farthest enemy in reach (0.3 cells, C34) and the Master
+  Harpooner is weaker than the rest (8% accepted; it is about 14% now, C30). The casters are not cut (C38, to confirm). Bought animals
   are a herd of their own and evolve by what kills them. The Cutthroat must not kill a back-row unit
-  in one hit.
+  in one hit. Plunder pays extra for units only, not buildings.
+- **A fault in the balance tool, found and fixed 24 Dec.** From the commit that added the Tidehunters
+  until then, `tools/openings.mjs` skipped the plan step "upgrade the oldest building", so every plan
+  with it never upgraded. The game was not affected; every plan measurement and balance check made in
+  between was. All 25 pairings were checked again after the fix. The tool now stops if that step
+  does nothing.
+- **One-hit kills (24 Dec):** no unit kills a unit of its own tier or above in one hit, unless it blows
+  up doing so (Bombers, Drifters). A tier 3 unit killing a tier 1 unit in one hit is fine: that is
+  scale, judged by relative gold, not burst. A test holds this (`tests/factions.test.js`).
+- **Siege (24 Dec):** stays at half damage to units, and every siege unit has a minimum range (1 cell;
+  the Mortar Walker had it already). Clockwork's Mortar Walker hits for 96, not 125 (C26). Warcraft 3 for comparison: siege is not cut
+  against units across the board (150% to buildings, 50% to Medium armor and heroes, full to most
+  other armor in The Frozen Throne).
 - **Looks:** Clockwork steampunk; Sporadia very, very cute; Animal Kingdom cyborg animals; Tidehunters
   humanoid sea creatures as pirates.
 - **Animal Kingdom's units have machine-flavoured names** (Plated Tapir, Quillshot, Gas Skunk, Jet Hawk,

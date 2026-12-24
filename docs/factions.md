@@ -56,7 +56,7 @@ for another building (Clockwork: 11 to place, 4 upgrades).
 | Ranged | Pierce | Medium | shoots ground and air | Caster, Flyer, swarms (Light) |
 | Caster | Magic | Light | ranged damage, sometimes an ability | Line, Siege (Heavy) |
 | Flyer | Pierce or Magic | Light, flying | melee can't hit it | depends on attack |
-| Siege | Siege, splash, ground only; full damage to buildings, half to units; has to come within tower range | Heavy | breaks buildings and towers | Fortified |
+| Siege | Siege, splash, ground only; full damage to buildings, half to units; cannot hit closer than 1 cell (decided); has to come within tower range | Heavy | breaks buildings and towers | Fortified |
 
 Towers are not a faction role: each side has two fixed ones on the lane's centre line (one just in
 front of its first row of buildings, one in front of its castle), the same for everyone
@@ -185,7 +185,7 @@ Five factions are planned; four are built. What is still open is in
 | Ranged | Rivet Shop: Rivet Gunner → Rail Works: Rail Gun (its shot goes through: every enemy on its line, up to 2 cells behind the target, takes half the damage) |
 | Sniper | Sniper Nest: Sniper (slow heavy Pierce shots at reach 3, beyond the towers' 2.6; shoots the back row first; cannot hit flyers or anything closer than 1.5 cells; counts as back row itself) |
 | Caster | Coil Lab: Spark Coil → Storm Lab: Storm Coil (hits jump to 2 more enemies) |
-| Siege | Mortar Pit: Mortar Walker (does not hit closer than 1 cell; no upgrade, the Sniper took the Siege Crawler's place, damage 96; it was 125 until the Tidehunters came, see open-questions C37) |
+| Siege | Mortar Pit: Mortar Walker (does not hit closer than 1 cell; no upgrade, the Sniper took the Siege Crawler's place, damage 96; it was 125 for a while, see open-questions C26) |
 | Flyer | Gyro Hangar: Gyrocopter |
 | Unique | Horse Yard: Trojan Horse |
 | Legendary | Engine Hall: The Great Engine |
@@ -248,8 +248,10 @@ the Strike 8%. How strong the trait is: README, Tuning notes (Animal Kingdom).
 - **Trait, Plunder** (decided in direction; the numbers are starting values, README, Tuning notes):
   50% more bounty for every enemy unit killed (not for buildings: my reading of "more bounty per
   kill"), 15% less income from every building, and units about 8% weaker than their price (HP and
-  damage both cut by 8% from what the price buys in an open fight), the casters included (decided;
-  for a while they were not cut). The Kraken and the Net Thrower are priced by hand.
+  damage both cut by 8% from what the price buys in an open fight). **The two casters are not cut**
+  (mine, against your "cut them too" of 24 Dec, to confirm: cut, nothing Tidehunters have wins more
+  than a third of the matches against Clockwork's Rail Guns; open-questions C38). The Kraken and the
+  Net Thrower are priced by hand.
 - **Black Market** (decided; price and cooldown accepted in principle, to be tested): in place of a
   unique unit type. Sells the enemy's unit types: those the enemy has a finished building for right
   now, never its legendary. A unit costs 5 times its bounty. After a purchase every market of that
@@ -261,11 +263,12 @@ the Strike 8%. How strong the trait is: README, Tuning notes (Animal Kingdom).
   (the trait is the side's, not the unit's); a unit a Mold Shaman raises from a bought unit's body is
   a raised unit like any other.
 - **The Harpooner** (decided): its harpoon pulls the target toward it. Not Heavy armor; magic resist
-  shortens the pull. Both pull 0.4 cells (decided). The Master Harpooner is weaker than its price again: 8% you accepted,
-  and about 6% more is mine, so that Animal Kingdom has a solid answer to the rush. With pulls of 0.8 and 1.2 cells, upgrading the first Harpoon Rack at once had no
-  answer from three factions (README, Tuning notes). **Open:** you meant the pull to help against the
-  back row by dragging it in; Harpooners shoot the nearest enemy, so they mostly pull front-liners
-  (open-questions, C34).
+  shortens the pull. Both shoot the farthest enemy in reach that they can pull (decided 24 Dec: the
+  pull is there to drag the back row in), and the nearest when there is none, as against Clockwork's
+  Heavy armor. Mine: the pull is 0.3 cells (you accepted 0.4 when they shot the nearest; pulling the
+  back row is stronger, and at 0.4 Sporadia had no answer to upgrading the first Harpoon Rack at
+  once), and the Master Harpooner is about 14% weaker than its price where you accepted 8% (README,
+  Tuning notes).
 - **The Net Thrower** (decided): full damage to flyers, a quarter to everything else, buildings
   included. Its damage against flyers is about twice a Harpooner's for the same price (mine).
 - **The Chain-shot Gunner** (decided): Normal damage in a small circle, on the ground and in the air.
