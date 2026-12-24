@@ -24,8 +24,9 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 2. **Tidehunters** are built (faction 4). Yours to settle after playing them: the starting numbers
    (50% more bounty for units, 15% less building income, units 8% weaker, market at 5 times the
    bounty with 6 s of waiting per point of army cap). What each is worth is measured in the README
-   (Tuning notes, Tidehunters). Mine to review: C29 to C35. Known and open: the computer plays them
-   badly (38% on Hard over the four other factions, 20% against Proving Grounds), and a Tidehunters
+   (Tuning notes, Tidehunters). Mine to review: C29 to C35. The computer plays them
+   badly (38% on Hard over the four other factions, 20% against Proving Grounds): **accepted (decided)**,
+   this is meant to be a faction with a high skill ceiling. Still open: a Tidehunters
    mirror between computers runs 12.7 to 14.3 minutes, the longest of any faction. Whether the
    market's price is right for a person has not been measured.
 3. **Faction 5:** on hold. Your ideas: insects; reptiles up to dinosaurs. Two older ideas are in

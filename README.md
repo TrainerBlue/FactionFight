@@ -377,7 +377,7 @@ rush against Clockwork, which casters with Ranged or two Sniper Nests beat).
 The computer plays them badly: 20 to 58% on Hard (38% of 160), and on Normal it beats Animal Kingdom
 (83%) and loses to the rest. It does not hold units back to deny bounty or choose what to buy by what
 the enemy fields beyond its usual scoring. Tidehunters are meant to lose when played without a plan,
-so this is the intended direction; how far is too far needs a person playing them.
+and the low win rates are accepted: this is the faction with the high skill ceiling.
 
 **Match length,** aimed at 8–12 minutes. `node tools/batch.mjs 1 40 <level> <faction>` plays the
 computer against itself:
