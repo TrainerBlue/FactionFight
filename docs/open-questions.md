@@ -29,7 +29,9 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
    this is meant to be a faction with a high skill ceiling. Still open: a Tidehunters
    mirror between computers runs 12.7 to 14.3 minutes, the longest of any faction. Whether the
    market's price is right for a person has not been measured.
-3. **Faction 5:** on hold. Your ideas: insects; reptiles up to dinosaurs. Two older ideas are in
+3. **Faction 5:** on hold. Your ideas: insects; reptiles up to dinosaurs (one cheap basic dinosaur
+   from every building, cheaper upgrades along a path chosen per building that change its damage or
+   armor type; noted in docs/factions.md with what is not settled). Two older ideas are in
    docs/factions.md.
 
 ### C. Choices I made (review or override)

@@ -396,8 +396,17 @@ hunter should be tested against both.
 
 Ideas for faction 5, not decided:
 
-- **An insect faction** and **a reptile faction** (reptiles up to dinosaurs): your ideas, on hold; other
-  factions may come first.
+- **An insect faction:** your idea, on hold.
+- **A reptile faction, reptiles up to dinosaurs** (your idea, on hold; your note of 24 Dec):
+  - The gimmick is evolution. Every base building trains the same basic dinosaur, cheaply.
+  - Upgrades are cheaper than elsewhere, but the player has to choose an upgrade path: each building
+    can go a different way, to deal with different situations.
+  - An upgrade changes the damage type or the armor type of the unit that building trains, with a
+    boost that keeps it worth its gold.
+  - Not settled yet (to ask when the faction is taken up): how many paths and how deep; whether a
+    path can be changed later; what "cheaper" is against the usual 2 times and 4 times; how this
+    fits the rule of 12 unit types per faction; where flyers, siege, a back-row unit and the legendary
+    come from; and a name for the trait, since Animal Kingdom's is already called Evolution.
 
 - **Ember Caravan:** desert nomads on fire beasts; burn damage over time; fast and fragile.
 - **Starwatch:** astronomer-mages; economy and tech; few elite units; strongest towers.
