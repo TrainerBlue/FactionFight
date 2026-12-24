@@ -147,9 +147,9 @@ const CUT = { clockwork: [1, 1.35], sporadia: [1.15, 1.6], animal: [1, 1.35], ti
 // Clockwork's front-line rushes, because its only Magic has to stand in the front row (README, Tuning notes).
 // The Sniper the other way: worth less than its price one against one, because reach beyond everything
 // else counts for more in an army. At its open-fight price, Snipers alone won 94-100% against every plan.
-// Tidehunters' casters are not cut by 8% like their other units: with no flyer, casters are their only answer
-// to Clockwork's Heavy armor, and cut, nothing they had beat Clockwork's siege behind a front line.
-const OWN = { animal: { skunk: [0.6, 1], badger: [0.6, 1] }, clockwork: { sniper: [1.3, 2.6] }, tide: { tidecaller: [0.8, 1.3], stormcaller: [0.8, 1.3] } };
+// The Master Harpooner is weaker than its price in an open fight, where its pull counts for little: at 8%
+// weaker, upgrading the first Harpoon Rack at once had only thin answers from Animal Kingdom.
+const OWN = { animal: { skunk: [0.6, 1], badger: [0.6, 1] }, clockwork: { sniper: [1.3, 2.6] }, tide: { master: [1.1, 1.7] } };
 test('value per gold: with type table and trait off, each faction pays for its trait on every unit, and flyers pay for flying', () => {
   for (const f of REAL) {
     const all = CUT[f.id] ?? assert.fail(`${f.id}: say here what its trait costs`), { trait } = f;

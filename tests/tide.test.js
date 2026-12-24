@@ -172,21 +172,21 @@ test('the Net Thrower does its damage to flyers and a quarter of it to everythin
 });
 
 test('the Cutthroat is hidden until its first attack, which is an ambush, then seen for good; it ignores the front line; a tower sees it within its range', () => {
-  assert.deepEqual(U.cutthroat.hide, { reveal: 'first', passUnder: true, ambush: 5 });
+  assert.deepEqual(U.cutthroat.hide, { reveal: 'first', passUnder: true, ambush: 3 });
   assert.equal(U.cutthroat.hunt, 'backrow-only');
-  { // the ambush: 5 times the damage once, the plain damage after; a Soldier next to it is left alone
+  { // the ambush: 3 times the damage once, the plain damage after; a Soldier next to it is left alone
     const g = game(), M = FACTIONS.proving.units.marksman;
     const c = put(g, 0, 'cutthroat', 4, 11.5, { concealed: true, cd: 0 });
     const soldier = put(g, 1, 'soldier', 4.5, 11.5), mark = put(g, 1, 'marksman', 4, 11.0);
     const hold = () => { for (const e of [soldier, mark]) e.cd = 99; mark.x = 4; mark.y = 11.0; soldier.x = 4.5; soldier.y = 11.5; c.x = 4; c.y = 11.5; };
     hold(); step(g);
-    near(M.hp - mark.hp, taken(U.cutthroat, M, U.cutthroat.dmg * 5), 'the first strike');
+    near(M.hp - mark.hp, taken(U.cutthroat, M, U.cutthroat.dmg * 3), 'the first strike');
     assert.equal(c.concealed, false);
     const hp = mark.hp;
     for (let i = 0; i < 1.05 / TICK; i++) { hold(); step(g); }
     near(hp - mark.hp, taken(U.cutthroat, M, U.cutthroat.dmg), 'the second');
     assert.equal(soldier.hp, FACTIONS.proving.units.soldier.hp, 'the front line is ignored');
-    assert.match(unitLine(U.cutthroat, U), /Ambush: its first attack from hiding deals 5 times the damage/);
+    assert.match(unitLine(U.cutthroat, U), /Ambush: its first attack from hiding deals 3 times the damage/);
   }
   const s = game();
   const c = put(s, 0, 'cutthroat', 4, 11.5, { concealed: true, cd: 0 });

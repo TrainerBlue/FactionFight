@@ -30,7 +30,7 @@ const OPENINGS = {
 const RUSH = { proving: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC'], clockwork: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Lll/LRC'], sporadia: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Ccc/LRC'], animal: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Fff/LRC'], tide: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC'] };
 // one unit building and nothing else, where that could be a plan of its own
 const MASS = { clockwork: ['HHH/H', 'HHR/HR', 'NNN/N', 'LNN/LN'], animal: ['HHH/H', 'HHL/HL'], tide: ['HHH/H', 'HHL/HL'] };
-const EXTRA = { clockwork: ['LNN/LN', 'NR/LNR', 'NC/NCL', 'CN/CNL', 'NNC/NCL', 'NCC/NCL', 'CNN/NCL'], tide: ['TT/LRT', 'TL/LTC', 'GG/LGC', 'LG/LGR', 'LLRM/LRM', 'CL/CLC', 'CCL/CL', 'HH/LH', 'CH/CHL', 'CCH/CH'] }; // answers only that faction can give
+const EXTRA = { clockwork: ['LNN/LN', 'NR/LNR', 'NC/NCL', 'CN/CNL', 'NNC/NCL', 'NCC/NCL', 'CNN/NCL'], tide: ['TT/LRT', 'TL/LTC', 'GG/LGC', 'LG/LGR', 'LLRM/LRM', 'CL/CLC', 'CCL/CL', 'HH/LH', 'CH/CHL', 'CCH/CH', 'CHH/CH'] }; // answers only that faction can give
 const ANSWERS = ['RRR/RU', 'CR/CRC', 'CR/URC', 'SS/LRC', 'SLS/LRC', 'LS/LRS', 'RRC/RU', 'RCR/RCR', 'RC/RRC', 'Cc/LRC', 'Rr/RRL', 'RrRRR/RRR', 'CCL/LRC', 'LSC/SCL'];
 const AGAINST_LEVEL = ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'S/LRS', 'LSR/LRCS', 'LLRC/LRCU', 'RRL/RC', 'RRB/RUC', 'LLRB/LRCSU', 'LLR/LRU'];
 const KEYS = {

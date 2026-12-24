@@ -185,7 +185,7 @@ Five factions are planned; four are built. What is still open is in
 | Ranged | Rivet Shop: Rivet Gunner → Rail Works: Rail Gun (its shot goes through: every enemy on its line, up to 2 cells behind the target, takes half the damage) |
 | Sniper | Sniper Nest: Sniper (slow heavy Pierce shots at reach 3, beyond the towers' 2.6; shoots the back row first; cannot hit flyers or anything closer than 1.5 cells; counts as back row itself) |
 | Caster | Coil Lab: Spark Coil → Storm Lab: Storm Coil (hits jump to 2 more enemies) |
-| Siege | Mortar Pit: Mortar Walker (does not hit closer than 1 cell; no upgrade, the Sniper took the Siege Crawler's place, and it hits harder for that: 125) |
+| Siege | Mortar Pit: Mortar Walker (does not hit closer than 1 cell; no upgrade, the Sniper took the Siege Crawler's place, damage 96; it was 125 until the Tidehunters came, see open-questions C37) |
 | Flyer | Gyro Hangar: Gyrocopter |
 | Unique | Horse Yard: Trojan Horse |
 | Legendary | Engine Hall: The Great Engine |
@@ -248,38 +248,40 @@ the Strike 8%. How strong the trait is: README, Tuning notes (Animal Kingdom).
 - **Trait, Plunder** (decided in direction; the numbers are starting values, README, Tuning notes):
   50% more bounty for every enemy unit killed (not for buildings: my reading of "more bounty per
   kill"), 15% less income from every building, and units about 8% weaker than their price (HP and
-  damage both cut by 8% from what the price buys in an open fight). **Mine:** the two casters are not
-  cut: with no flyer, casters are its only answer to Clockwork's Heavy armor, and cut by 8% nothing
-  it had beat Clockwork's siege behind a front line.
+  damage both cut by 8% from what the price buys in an open fight), the casters included (decided;
+  for a while they were not cut). The Kraken and the Net Thrower are priced by hand.
 - **Black Market** (decided; price and cooldown accepted in principle, to be tested): in place of a
   unique unit type. Sells the enemy's unit types: those the enemy has a finished building for right
   now, never its legendary. A unit costs 5 times its bounty. After a purchase every market of that
   side is closed for 6 s per point of army cap the unit takes, 4 s at least. The unit appears at the
   market, takes room under the cap, and keeps its own faction's trait: a bought Capling splits, a
-  bought machine repairs from the scrap of bought machines, bought animals are a herd of their own and evolve by what kills them (**mine:** handing
+  bought machine repairs from the scrap of bought machines, bought animals are a herd of their own and evolve by what kills them (decided: handing
   on what the enemy's herd evolved to would protect them against the buyer's own attacks). Gold spent there raises no income. Needs 3 finished unit buildings; a second
   market adds nothing. **Mine:** a unit bought from Tidehunters by Tidehunters is simply the same unit
   (the trait is the side's, not the unit's); a unit a Mold Shaman raises from a bought unit's body is
   a raised unit like any other.
 - **The Harpooner** (decided): its harpoon pulls the target toward it. Not Heavy armor; magic resist
-  shortens the pull. **Mine:** 0.4 cells for both, and the Master Harpooner is a further 8% weaker
-  than its price. With pulls of 0.8 and 1.2 cells, upgrading the first Harpoon Rack at once had no
-  answer from three factions (README, Tuning notes).
+  shortens the pull. Both pull 0.4 cells (decided). The Master Harpooner is weaker than its price again: 8% you accepted,
+  and about 6% more is mine, so that Animal Kingdom has a solid answer to the rush. With pulls of 0.8 and 1.2 cells, upgrading the first Harpoon Rack at once had no
+  answer from three factions (README, Tuning notes). **Open:** you meant the pull to help against the
+  back row by dragging it in; Harpooners shoot the nearest enemy, so they mostly pull front-liners
+  (open-questions, C34).
 - **The Net Thrower** (decided): full damage to flyers, a quarter to everything else, buildings
   included. Its damage against flyers is about twice a Harpooner's for the same price (mine).
 - **The Chain-shot Gunner** (decided): Normal damage in a small circle, on the ground and in the air.
 - **The Cutthroat** (decided): the raider. Invisible until its first attack, visible for good after;
   walks through the front line while unseen and goes for the back row. There are no detector units:
   **towers see hidden units as far as they shoot** (decided), which goes for any hidden unit a later
-  faction gets. **Mine:** it attacks only the back row and buildings, never the front line (it used to
-  take the nearest Guard and be shot); and its first attack is an **ambush** that deals 5 times the
-  damage. Without both, Tidehunters had no answer to Clockwork's Guards with Snipers: the others
-  answer Snipers with flyers.
+  faction gets. **It must not kill a back-row unit in one hit** (decided). **Mine,** to judge after
+  playing: it attacks only the back row and buildings, never the front line; it deals Magic damage (a
+  poisoned blade), which is strong against Heavy armor; and its first attack is an **ambush** of 3
+  times the damage. The hardest it can hit is 69% of a Clockwork Sniper's HP. This is the
+  Tidehunters' answer to Snipers: the others answer them with flyers.
 - **The Kraken** (legendary; decided that it hits flyers): melee with a long reach, Chaos damage.
 
 | Role | Building → unit (upgrades after the arrow) |
 |---|---|
-| Front line (Medium armor, its armor change) | Crew Deck: Deckhand → Quarterdeck: Bosun |
+| Front line (Medium armor, its armor change; decided) | Crew Deck: Deckhand → Quarterdeck: Bosun |
 | Ranged | Harpoon Rack: Harpooner → Whaler's Lodge: Master Harpooner |
 | Caster (small splash) | Tide Pool: Tide Caller → Maelstrom: Storm Caller |
 | Against flyers | Net Loft: Net Thrower |

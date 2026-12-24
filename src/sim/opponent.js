@@ -158,13 +158,18 @@ function boxPayback(p, d) {
 
 // How well a unit type of faction f trades against that army, by attack and armor type and who can
 // hit whom: damage it deals over damage it takes. Prices are even, so they do not come into it.
-// A unit that attacks only the back row deals nothing to the rest.
+// A unit that attacks only the back row hits nothing else: it is worth its full damage once that much of
+// the enemy's army is back row.
+const HUNTER_NEEDS = 0.3;
 function worth(f, d, foes) {
   if (d.burst === 'air') return 0.5 + 2 * foes.reduce((n, [e, share]) => n + (e.fly ? share : 0), 0); // an answer to flyers, little else
   const out = d.spill || d.brood, hits = out ? { ...f.units[out.unit], armor: d.armor } : d; // a carrier fights with what it lets out
+  // all its hits land on the back row; with little back row to find it is worth less
+  const hunter = d.hunt === 'backrow-only' ? foes.reduce((n, [e, share]) => n + (inBackRow(e) ? share : 0), 0) : 0;
+  if (d.hunt === 'backrow-only' && !hunter) return 0.3;
   let deals = FRONT_TARGET * DAMAGE[hits.atk].fortified * (hits.groundShare ?? 1), takes = FRONT_TARGET;
   for (const [e, share] of foes) {
-    if (canHitType(hits, !!e.fly) && (d.hunt !== 'backrow-only' || inBackRow(e))) deals += share * DAMAGE[hits.atk][e.armor] * mitigation(e, hits.atk) * (e.fly ? 1 : hits.groundShare ?? 1);
+    if (canHitType(hits, !!e.fly) && (!hunter || inBackRow(e))) deals += (hunter ? share / hunter * Math.min(1, hunter / HUNTER_NEEDS) : share) * DAMAGE[hits.atk][e.armor] * mitigation(e, hits.atk) * (e.fly ? 1 : hits.groundShare ?? 1);
     if (canHitType(e, !!d.fly)) takes += share * DAMAGE[e.atk][d.armor] * mitigation(d, e.atk);
   }
   const backRow = d.leap || (d.hide && d.hunt?.startsWith('backrow')) ? foes.reduce((n, [e, share]) => n + (inBackRow(e) ? share : 0), 0) : 0;

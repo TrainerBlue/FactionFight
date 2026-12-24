@@ -237,7 +237,7 @@ on seeds that were not used to find the answer. With five factions it takes well
 nine pairings with Tidehunters alone took 50 minutes); `node tools/openings.mjs check <a> [<b>]` checks
 one faction's plans, or one pairing.
 
-> **Open:** the check **fails in one case** of about 400. Nothing Clockwork has clearly beats Sporadia
+> **Open:** the check **fails in two cases** of about 400 (the second is in the Tidehunters' tuning note). Nothing Clockwork has clearly beats Sporadia
 > upgrading three Mold Pools in turn (`Ccc/LRC`); the closest is Coil Lab, two Sniper Nests, then
 > Sniper, Coil, Guard. Sporadia upgrading one Mold Pool at once (`Cc/LRC`) is beaten only by plans with
 > Snipers; against the 14 general answers it wins 98%. Accepted for now (question 24 in
@@ -253,13 +253,16 @@ Which plan does best on average against the other faction's ten (`node tools/ope
 | Animal Kingdom, Proving Grounds | Ranged only, 75% | front line, Ranged, casters, then siege and upgrades, 75% |
 | Animal Kingdom, Clockwork | Casters only (Skunks), 80% | second building is siege, then everything, 85% |
 | Animal Kingdom, Sporadia | second building is siege, then everything, 73% | Grave Callers with a front line and Ranged, 76% |
-| Tidehunters, Proving Grounds | Ranged, then casters, 83% | second building is siege, then everything, 73% |
-| Tidehunters, Clockwork | Casters only, 90% | Siege and front line only, 90% |
-| Tidehunters, Sporadia | Gunners only, 85% | second building is siege, then everything, 78% |
-| Tidehunters, Animal Kingdom | front line, Ranged, casters, 80% | second building is siege, then everything, 80% |
+| Tidehunters, Proving Grounds | second building is siege, then everything, 60% | second building is siege, then everything, 90% |
+| Tidehunters, Clockwork | Casters only, 75% | front line, a Sniper Nest, then everything, 95% |
+| Tidehunters, Sporadia | Gunners only, 85% | second building is siege, then everything, 90% |
+| Tidehunters, Animal Kingdom | Ranged only, 65% | second building is siege, then everything, 100% |
 
-In none of these ten does a plan go unbeaten by the other side's ten. The Tidehunters' rows were
-measured on 24 Dec with the Strike as it is now.
+In nine of these ten no plan goes unbeaten by the other side's ten; Animal Kingdom's siege-second plan
+beats all ten Tidehunters plans (they answer it with other build orders, which the check tries). The
+Tidehunters' rows were measured on 24 Dec with the Strike as it is now. **Clockwork's rows against the
+other three were measured with the Mortar Walker at 125 damage** and not repeated; so were its rows in
+the tables below.
 
 Computer against computer (`node tools/batch.mjs 1 40 <level> <a> <b>`, both seats, 80 matches), the
 first faction's share of the matches that ended:
@@ -272,10 +275,10 @@ first faction's share of the matches that ended:
 | Animal Kingdom, Clockwork | 24% | 46% |
 | Animal Kingdom, Sporadia | 33% | 58% |
 | Animal Kingdom, Proving Grounds | 20% | 28% |
-| Tidehunters, Proving Grounds | 28% | 20% |
-| Tidehunters, Clockwork | 23% | 25% |
-| Tidehunters, Sporadia | 33% | 58% |
-| Tidehunters, Animal Kingdom | 83% | 48% |
+| Tidehunters, Proving Grounds | 15% | 13% |
+| Tidehunters, Clockwork | 5% | 18% |
+| Tidehunters, Sporadia | 30% | 25% |
+| Tidehunters, Animal Kingdom | 75% | 45% |
 
 The computer does not play to a faction's strengths, so read that as a fact about the computer: on
 Normal it plays Animal Kingdom badly, and it plays the Tidehunters badly on both levels (see their tuning note). On Hard the seat matters a lot (Proving Grounds against itself: 31 to 9
@@ -345,39 +348,52 @@ Teratorn was set by hand so that it kills an Archer in one hit; a little less da
 far less.
 
 **Tidehunters.** Priced the same way with Plunder off, then HP and damage cut by 8% on every unit but
-the Kraken, the Net Thrower and the two casters; Plunder gives half more bounty for units killed and
-15% less income from buildings. What the measurements said (Hard computer, 160 matches against the
-other four factions from both seats, `tools/batch.mjs`, noise about ±6 points; made with the first
-values, before the changes below, with a copy of the files changed by hand for each line):
+the Kraken and the Net Thrower; Plunder gives half more bounty for units killed and 15% less income
+from buildings. What the measurements said (Hard computer, 160 matches against the other four
+factions from both seats, `tools/batch.mjs`, noise about ±6 points; made with the first values,
+before the changes below, with a copy of the files changed by hand for each line):
 
 - The bounty share matters most: at +25% the computer won 21%, at +50% 33%, at +75% 39%. The lower
   income costs about 10 points (43% without it).
 - The Black Market's price hardly matters to the computer (4, 5 or 7 times the bounty: 36%, 33%, 33%;
   no market at all: 38%). It spends a fifth of its income there. Whether 5 times is right for a
   person who buys the one unit that answers the enemy has **not been measured**; it needs play.
-- Deckhands alone lose to everything (0–13%): Medium armor takes 175% from Normal attacks.
+- Deckhands alone lose to everything (0–10%): Medium armor takes 175% from Normal attacks.
 
-Three things had to change before every plan had an answer (`npm run test:balance`):
+What had to change before plans had answers (`npm run test:balance`):
 
 - **The harpoon.** With pulls of 0.8 and 1.2 cells, upgrading the first Harpoon Rack at once won 82 to
   93% against the general answers of Proving Grounds, Sporadia and Animal Kingdom, and nothing they
-  had beat it; with no pull, 21 to 50%. Now both pull 0.4 cells and the Master Harpooner is another
-  8% weaker: 63 to 73%, and each has an answer.
-- **The casters** are not cut by 8%. Cut, nothing beat Clockwork's siege behind a front line.
-  Tidehunters have no flyer, so casters are their only Magic against Heavy armor.
-- **The Cutthroat** attacks only the back row and buildings, and its first attack from hiding deals 5
-  times the damage. Before, it struck the first Guard it met and was shot, and nothing beat
-  Clockwork's Guards with Snipers. Casters with Cutthroats do now (`CH/CHL`, `CCH/CH`).
+  had beat it; with no pull, 21 to 50%. Now both pull 0.4 cells and the Master Harpooner is about 14%
+  weaker than its price: 43 to 48%. At 8% weaker Animal Kingdom's answers were thin (one plan at 75%
+  of 20 matches, and the check failed); now four of its plans win 75 to 80%.
+- **The Cutthroat** attacks only the back row and buildings, deals Magic damage, and its first attack
+  from hiding deals 3 times the damage. It is the answer to Clockwork's Guards with Snipers, which
+  the other factions answer with flyers: casters with Cutthroats win all of 20 matches (`CCH/CH`,
+  `CHH/CH`). Before these, it struck the first Guard it met and was shot. A first version with Normal
+  damage and 5 times won 68% and killed Harpooners, Net Throwers and Slingers in one hit; Magic with
+  2 times won 70 to 78%, with none 0.
+- **Clockwork's Mortar Walker** hits for 96 again (125 since the Sniper replaced the Siege Crawler).
+  With the Tidehunters' casters cut like their other units, their best plan won 50% against
+  Clockwork's siege behind a front line and 58% against its siege-second plan (12 matches each). At
+  96 it wins all of them; so it does with siege at 35% against units for everyone (100% and 88%),
+  which was not done because it changes every faction.
 
-Tried and dropped: casters in Medium armor (eight Tidehunters plans then had no answer), a Heavy front
-line, a Cutthroat with more HP or damage. After these changes all nine pairings with Tidehunters pass
-the check in both directions; their rushes win 30 to 84% against the general answers (84%: the caster
-rush against Clockwork, which casters with Ranged or two Sniper Nests beat).
+Tried and dropped: casters in Medium armor (eight Tidehunters plans then had no answer), casters not
+cut (in the game for a day; it carried the answer to the Sniper plan by a thin margin), a Heavy front
+line, a Cutthroat with more HP or damage.
 
-The computer plays them badly: 20 to 58% on Hard (38% of 160), and on Normal it beats Animal Kingdom
-(83%) and loses to the rest. It does not hold units back to deny bounty or choose what to buy by what
-the enemy fields beyond its usual scoring. Tidehunters are meant to lose when played without a plan,
-and the low win rates are accepted: this is the faction with the high skill ceiling.
+> **Open:** all pairings with Tidehunters or Clockwork were checked again after these changes (16 of
+> the 25). One case fails besides the old one: nothing Tidehunters have clearly beats Clockwork's
+> two Foundries, a Sniper Nest, then everything (`LLN/LNRC`). The closest, a caster rush, wins 55% of
+> 20 matches; leaving the Storm Caller uncut did not change that (question 38 in
+> `docs/open-questions.md`).
+
+Their rushes win 20 to 61% against the general answers. The computer plays them badly: 13 to 45% on
+Hard (25% of 158 matches that ended), and on Normal it beats Animal Kingdom (75%) and loses to the
+rest, Clockwork nearly always (5%). It does not hold units back to deny bounty or choose what to buy
+by what the enemy fields beyond its usual scoring. Tidehunters are meant to lose when played without a
+plan, and the low win rates are accepted: this is the faction with the high skill ceiling.
 
 **Match length,** aimed at 8–12 minutes. `node tools/batch.mjs 1 40 <level> <faction>` plays the
 computer against itself:
@@ -396,16 +412,16 @@ computer against itself:
 | Animal Kingdom, Easy | 13.1 min | 12.0 | 15.9 | 6 of 40 |
 | Animal Kingdom, Normal | 13.0 min | 11.4 | 14.6 | 11 of 40 |
 | Animal Kingdom, Hard | 11.9 min | 10.1 | 15.5 | 22 of 40 |
-| Tidehunters, Easy | 14.3 min | 12.4 | 16.4 | 1 of 40 |
-| Tidehunters, Normal | 13.7 min | 12.5 | 16.2 | 1 of 40 |
-| Tidehunters, Hard | 12.7 min | 11.2 | 16.3 | 11 of 40 |
+| Tidehunters, Easy | 14.2 min | 12.5 | 16.1 | 1 of 40 |
+| Tidehunters, Normal | 13.5 min | 12.0 | 15.4 | 3 of 40 |
+| Tidehunters, Hard | 12.7 min | 11.3 | 15.3 | 16 of 40 |
 
 **Matches between computers run over the target:** medians are 11.1 to 13.1 minutes where they were
 10.0 to 12.6 before the longer field, the towers by the buildings, the castle that does not burn and
-the returning Strike. A Tidehunters mirror runs longest of all, 12.7 to 14.3 minutes: their units are
+the returning Strike. A Tidehunters mirror runs longest of all, 12.7 to 14.2 minutes: their units are
 weaker for their price and neither side has a flyer. All 600 of these ended. Between different factions on Hard, 3 of 480 did not end
-in 45 minutes (Clockwork against Animal Kingdom 2 of 80, Animal Kingdom against Sporadia 1; all 320
-with Tidehunters ended), and
+in 45 minutes (Clockwork against Animal Kingdom 2 of 80, Animal Kingdom against Sporadia 1), and 2 of the 320
+with Tidehunters (both against Animal Kingdom), and
 Clockwork against Sporadia has a median of 15.0 minutes from one seat. With a Strike that came back
 every 5 minutes without limit it was 10 of 480; with one that never comes back, none of 120 where the
 unlimited one left 7. The ones left are stand-offs: both computers at the army cap with every square
