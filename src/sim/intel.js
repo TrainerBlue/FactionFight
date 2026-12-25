@@ -11,15 +11,18 @@ export const visible = (s, viewer, e) => !isHidden(s, viewer, e);
 
 // What the enemy trains, as [unit type, share, building]: each of its unit buildings, weighted by the
 // gold put into it. One being built counts already, and one being upgraded as what it becomes.
+// Evolved animals (Animal Kingdom) are listed with the armor the new ones wear.
 export function production(s, viewer) {
   const list = [], f = faction(s, 1 - viewer);
+  const evo = f.trait?.evolution ? evolved(s, 1 - viewer) : null; // what its buildings train from now on wears this
   let total = 0;
   for (const b of s.buildings) {
     if (b.team === viewer || isFixed(b) || !visible(s, viewer, b)) continue;
     const d = b.upgrading ? f.buildings[b.upgrading.key] : bdef(s, b);
     if (!d.unit) continue;
     const gold = b.invested.gold || 0;
-    list.push([f.units[d.unit], gold, d]);
+    const u = f.units[d.unit];
+    list.push([evo && !(u.fly && evo.armor === 'heavy') ? { ...u, armor: evo.armor } : u, gold, d]); // as evolvedFor() in game.js
     total += gold;
   }
   return list.map(([d, g, b]) => [d, g / total, b]);

@@ -14,7 +14,7 @@ import { loadSprites, whenLoaded } from './render/sprites.js';
 import { FACTIONS } from './factions/index.js';
 import { createDock } from './ui/dock.js';
 import { attachFieldInput } from './ui/field-input.js';
-import { costHTML, unitLine, buildingLine, buildingChips, buildingMarks, typeChips, marksHTML, marksLegend, buildSummary, buildingCard, clock, armyLine, armyHTML, towerLine, divisionText, evolvedText } from './ui/describe.js';
+import { costHTML, unitLine, buildingLine, buildingChips, buildingMarks, typeChips, marksHTML, marksLegend, buildSummary, buildingCard, clock, armyLine, armyHTML, towerLine, divisionText, evolvedText, herdText } from './ui/describe.js';
 import { armySummary, matchups } from './sim/intel.js';
 
 const $ = (id) => document.getElementById(id);
@@ -94,7 +94,7 @@ function frame(now) {
         if (t0 <= BURN.start && s.t > BURN.start) toast('Buildings and towers burn now: they lose health. The castles do not');
         if (t0 < COLLAPSE.start && s.t >= COLLAPSE.start) toast('From now on every building, tower and castle takes double damage');
         if (back0 > 0 && strikeBackIn(s, 0) === 0) toast((s.players[0].strikeBacks ?? 0) >= STRIKE.returns ? 'Your Strike is back, for the last time' : 'Your Strike is back');
-        for (const p of s.players) if (evolved(s, p.team) && evolved(s, p.team).atk !== evo0[p.team]) toast(`${p.team === 0 ? 'Your' : 'Enemy'} animals evolved: new ones ${evolvedText(evolved(s, p.team)).replace('takes', 'take')}`);
+        for (const p of s.players) if (evolved(s, p.team) && evolved(s, p.team).atk !== evo0[p.team]) toast(`${p.team === 0 ? 'Your' : 'Enemy'} animals evolved: new ones ${herdText(evolved(s, p.team))}`);
         if (s.over) { gameOver(); break; }
       }
     }
@@ -391,17 +391,18 @@ document.querySelector('#diffRow').addEventListener('click', (e) => {
 });
 
 // ---------- faction picker ----------
-$('factionRows').innerHTML = ['Your faction', 'Enemy faction'].map((who, team) => `<div class="pick" role="group" aria-label="${who}"><span>${who}</span>${
-  Object.values(FACTIONS).map((f) => `<button data-team="${team}" data-faction="${f.id}">${f.name}</button>`).join('')}</div>`).join('');
-$('factionRows').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-faction]');
+// one list per side (the phone's own chooser): five names do not fit a phone's row, and more will come
+$('factionRows').innerHTML = ['Your faction', 'Enemy faction'].map((who, team) => `<label class="choose"><span>${who}</span><select data-team="${team}">${
+  Object.values(FACTIONS).map((f) => `<option value="${f.id}">${f.name}</option>`).join('')}</select></label>`).join('');
+$('factionRows').addEventListener('change', (e) => {
+  const b = e.target.closest('select[data-team]');
   if (!b) return;
-  picked[+b.dataset.team] = b.dataset.faction;
-  save(FACTION_KEYS[+b.dataset.team], b.dataset.faction);
+  picked[+b.dataset.team] = b.value;
+  save(FACTION_KEYS[+b.dataset.team], b.value);
   showPicked();
 });
 function showPicked() {
-  for (const b of $('factionRows').querySelectorAll('button')) b.setAttribute('aria-pressed', String(picked[+b.dataset.team] === b.dataset.faction));
+  for (const b of $('factionRows').querySelectorAll('select')) b.value = picked[+b.dataset.team];
   const later = s && !s.over && s.players.some((p, i) => p.faction !== picked[i]);
   $('factionNote').textContent = (later ? 'Used from the next match. ' : '') + FACTIONS[picked[0]].blurb;
 }

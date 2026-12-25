@@ -101,6 +101,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #ovButtons button{min-height:48px;border-radius:10px;border:0;background:var(--blue);font-weight:700;font-size:16px}
 #ovButtons button.alt{background:var(--panel2)}
 #factionRows{display:grid;gap:8px}
+.choose{display:grid;gap:3px;min-width:0}
+.choose span{color:var(--mute);font-size:13px}
+.choose select{min-height:44px;width:100%;min-width:0;padding:0 28px 0 10px;border-radius:8px;border:1px solid var(--gold);background:#4a3d14 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;color:inherit;font:inherit;appearance:none;-webkit-appearance:none;text-overflow:ellipsis}
 .pick{display:flex;gap:6px;flex-wrap:wrap}
 .pick span{color:var(--mute);font-size:13px;flex:0 0 100%;margin-bottom:-3px}
 .pick button{flex:1 1 0;min-height:44px;padding:0 8px;border-radius:8px;border:1px solid #ffffff22;background:var(--panel2)}

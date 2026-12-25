@@ -79,7 +79,8 @@ generator or an artist. Sounds are catalogued but not played yet.
   The unit appears at the market and keeps its own faction's trait. Market gold raises no income.
 - **Bounties:** killing a unit pays its bounty; destroying a building (even one still being built) pays
   20% of the gold put into it, or its own bounty if it has one (Treasure Box: 100). Both are cut by the
-  same share as your income tax.
+  same share as your income tax. Tidehunters get half more for units, and one free unit of the type
+  a finished building trained when they destroy it (not legendaries).
 - **Food:** the legendary building costs 1 food, and you have 1. Cancelling, selling or losing it
   (finished or not) gives the food back. It trains one unit at a time: the timer for the next one starts
   when that one dies.
@@ -197,7 +198,9 @@ back every 5 minutes without limit (now 6 minutes, twice at most); the match len
 of computer against computer were measured after that change, and everything about the Tidehunters on
 24 Dec. **Not measured again:** since 24 Dec every siege unit has a minimum range of 1 cell, Clockwork's
 Mortar Walker hits for 96 and Harpooners shoot differently; the rows without Tidehunters are from
-before (the balance check itself was run again on all 25 pairings). Comparisons of a computer with and
+before. Since 25 Dec Evolution changes armor, animals are about 2.5% weaker again and Tidehunters get
+a free unit for a destroyed building: **no row with Animal Kingdom or Tidehunters was measured
+again after that** (the balance check itself was: see "What balanced means"). Comparisons of a computer with and
 without something (upgrades, a legendary, siege, a box, horse plans, Evolution) are marked *earlier*:
 they were made on the shorter field, before the Sniper, the returning Strike and the double damage, and
 were not repeated. Each match-based percentage carries noise: about ±10 points or more for the openings
@@ -234,12 +237,14 @@ seldom matters: a side is within 4 of the cap 0–1.2% of the time.
 strengths and to the other's weaknesses, and if nothing it does beats everything the other can do.
 `npm run test:balance` checks that for every pair of factions, with ten fixed build orders, a few
 upgrade rushes each, Clockwork's horses-only and Sniper-only plans, Animal Kingdom's Panthers-only
-plans and the Tidehunters' Cutthroat plans: every one of them loses to some plan of every faction. "Loses" means in at least 12 of 20 matches
+plans and the Tidehunters' Cutthroat plans (and, as answers to Animal Kingdom, five plans that react
+to the armor its animals have grown): every one of them loses to some plan of every faction. "Loses" means in at least 12 of 20 matches
 on seeds that were not used to find the answer. With five factions it takes well over an hour (the
 nine pairings with Tidehunters alone took 50 minutes); `node tools/openings.mjs check <a> [<b>]` checks
 one faction's plans, or one pairing.
 
-> **Open:** the check **fails in one case** of about 400 (all 25 pairings run again on 24 Dec). Nothing Clockwork has clearly beats Sporadia
+> **Open:** the check **fails in one case** of about 400 (the 16 pairings with Animal Kingdom or Tidehunters run again on 25 Dec, after Evolution
+> changed and the Tidehunters got their free unit; the other 9 on 24 Dec). Nothing Clockwork has clearly beats Sporadia
 > upgrading three Mold Pools in turn (`Ccc/LRC`); the closest is Coil Lab, two Sniper Nests, then
 > Sniper, Coil, Guard. Sporadia upgrading one Mold Pool at once (`Cc/LRC`) is beaten only by plans with
 > Snipers; against the 14 general answers it wins 98%. Accepted for now (question 24 in
@@ -336,7 +341,28 @@ for Division, which is worth 1.2 to 1.45 times the gold.
 **Animal Kingdom.** Priced the same way with Evolution off, then HP and damage cut by 5% on every unit
 to pay for it: *earlier,* against Proving Grounds' ten plans its own ten win 54% without the trait, 64% with it and
 49% with it and the cut (measured with an earlier Skunk; fixed plans never change their damage type, so
-this is Evolution at its best).
+this is Evolution at its best). **That was the old Evolution** (15% less damage from one attack
+type). Since 24 Dec it changes the armor of new animals instead, and the cut is about 7.5% (the
+values of the 5% cut times 0.974, rounded). Measured with `tools/openings.mjs check`:
+- With the armor change at the old 5%, Clockwork had no answer to two Skunk plans and Proving
+  Grounds none to two Ranged plans. With Evolution switched off both had answers to everything, so
+  the trait was the cause. Looking every 90 s or 120 s instead of 60 did not close the gaps.
+- At 10% those gaps closed, but Animal Kingdom itself had no answer to two Sporadia plans and one
+  Tidehunters rush.
+- A plan in that tool never changes, so it cannot do what the trait asks of an enemy: switch attack
+  types. The tool now also tries five plans that react (`A`: build whichever of front line, Ranged
+  and caster hits the armor the enemy trains now hardest), as answers to Animal Kingdom only. At 5%
+  they closed one gap of two for each of Clockwork and Proving Grounds.
+- Flyers never grow Heavy armor. With it, against Animal Kingdom's flyer rush eleven of twelve
+  Tidehunters plans won 0 of 24 matches and the best won half; without it the harpoon rush won all
+  24.
+- At 7.5%, with the reacting plans and that flyer rule, all nine pairings with Animal Kingdom pass
+  (25 Dec). Two of Proving Grounds' answers are reacting plans. Animal Kingdom's answer to
+  Clockwork's front-line rush to tier 3 used to be flyers alone, which grew Heavy armor; now it is
+  Skunks with Hawks (`CF/CFC`, 80% of 40 matches), a plan added to the tool for it. Three of the
+  nine (Animal Kingdom's plans against Clockwork, Proving Grounds and Sporadia) were last run before
+  the flyer rule, which can only make those plans weaker.
+How the trait plays against a person who switches attack types is not measured.
 The Skunk is the exception. Because clouds do not add up, a cloud alone did next to nothing to one big
 unit, so the Skunk also hits; and it is worth more than its price in an open fight (about 40% more),
 because at a fair price there no Animal Kingdom plan beat Clockwork's front-line rushes: its only Magic
@@ -348,7 +374,8 @@ Teratorn was set by hand so that it kills an Archer in one hit; a little less da
 far less.
 
 **Tidehunters.** Priced the same way with Plunder off, then HP and damage cut by 8% on every unit but
-the Kraken and the Net Thrower; Plunder gives half more bounty for units killed and 15% less income
+the Kraken, the Net Thrower and the two casters; Plunder gives half more bounty for units killed, a
+free unit for each destroyed building that trains one (added 24 Dec, after the variants below) and 15% less income
 from buildings. What the measurements said (Hard computer, 160 matches against the other four
 factions from both seats, `tools/batch.mjs`, noise about ±6 points; made with the first values,
 before the changes below, with a copy of the files changed by hand for each line):

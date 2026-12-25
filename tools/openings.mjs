@@ -9,13 +9,15 @@
 //   node tools/openings.mjs hard|normal|easy    that level against the openings, all faction pairs
 // An opening is "first buildings/then this over and over": L front line, R ranged, C caster,
 // F flyer, S siege, H the unique unit, N Clockwork's Sniper, U upgrade the oldest building that can be. Tidehunters: G Gun Deck,
-// T Net Loft, M the Black Market (builds it; after that, buys the dearest unit on offer). A small letter
+// A whichever of L, R, C hits the enemy's current armor hardest (a player who reacts; only an answer to Animal Kingdom). T Net Loft, M the Black Market (builds it; after that, buys the dearest unit on offer). A small letter
 // upgrades the oldest building of that line, once it is ready. What cannot be done is skipped. Every
 // pair is played with two seeds from both seats. Runs on all processor cores; about 20 seconds.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { newGame, step, build, upgrade, strike, canAfford, faction, bdef, buildingAt, locked, isFixed, buy, marketOffers, marketReadyIn } from '../src/sim/game.js';
 import { stepOpponent } from '../src/sim/opponent.js';
+import { armySummary, matchups } from '../src/sim/intel.js';
+import { FACTIONS } from '../src/factions/index.js';
 import { GRID, FIELD, TICK } from '../src/rules.js';
 
 const SEEDS = [1, 2], CAP_MIN = 45;
@@ -27,10 +29,20 @@ const OPENINGS = {
   tide: ['LLL/LU', 'RRR/RU', 'CCC/CU', 'GGG/GL', 'SLS/SL', 'LSR/LRCS', 'LLRC/LRC', 'RRL/RC', 'HLR/LRCH', 'LLRM/LRCM'],
 };
 // upgrades as fast as the gold allows, then a normal army; and plans to punish that with
+// 'A' in a plan: a player who reads the enemy-army summary. Builds whichever of front line, Ranged
+// and caster hits the armor the enemy trains right now hardest (evolved animals in their new armor);
+// with nothing to go by, the front line. Only an answer to a faction that changes its armor.
+const REACT = ['A/A', 'LA/A', 'LAA/A', 'AA/AU', 'LA/AAU'];
+function react(s, t) {
+  const sum = armySummary(s, t), f = faction(s, t);
+  if (!sum.buildings) return 'L';
+  const by = new Map(matchups(s, t, sum).map((m) => [m.key, m.offence]));
+  return ['L', 'R', 'C'].map((x) => [x, by.get(f.buildings[KEYS[f.id][x]]?.unit) ?? 0]).sort((a, b) => b[1] - a[1])[0][0];
+}
 const RUSH = { proving: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC'], clockwork: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Lll/LRC'], sporadia: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Ccc/LRC'], animal: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC', 'Ff/LRC', 'Fff/LRC'], tide: ['Ll/LRC', 'Rr/LRC', 'Cc/LRC'] };
 // one unit building and nothing else, where that could be a plan of its own
 const MASS = { clockwork: ['HHH/H', 'HHR/HR', 'NNN/N', 'LNN/LN'], animal: ['HHH/H', 'HHL/HL'], tide: ['HHH/H', 'HHL/HL'] };
-const EXTRA = { clockwork: ['LNN/LN', 'NR/LNR', 'NC/NCL', 'CN/CNL', 'NNC/NCL', 'NCC/NCL', 'CNN/NCL'], tide: ['TT/LRT', 'TL/LTC', 'GG/LGC', 'LG/LGR', 'LLRM/LRM', 'CL/CLC', 'CCL/CL', 'HH/LH', 'CH/CHL', 'CCH/CH', 'CHH/CH', 'CC/CU', 'CCC/CCU'] }; // answers only that faction can give
+const EXTRA = { animal: ['CF/CFC', 'CR/CRC'], clockwork: ['LNN/LN', 'NR/LNR', 'NC/NCL', 'CN/CNL', 'NNC/NCL', 'NCC/NCL', 'CNN/NCL'], tide: ['TT/LRT', 'TL/LTC', 'GG/LGC', 'LG/LGR', 'LLRM/LRM', 'CL/CLC', 'CCL/CL', 'HH/LH', 'CH/CHL', 'CCH/CH', 'CHH/CH', 'CC/CU', 'CCC/CCU'] }; // answers only that faction can give
 const ANSWERS = ['RRR/RU', 'CR/CRC', 'CR/URC', 'SS/LRC', 'SLS/LRC', 'LS/LRS', 'RRC/RU', 'RCR/RCR', 'RC/RRC', 'Cc/LRC', 'Rr/RRL', 'RrRRR/RRR', 'CCL/LRC', 'LSC/SCL'];
 const AGAINST_LEVEL = ['LLL/LU', 'RRR/RU', 'CCC/CU', 'FFF/FL', 'SLS/SL', 'S/LRS', 'LSR/LRCS', 'LLRC/LRCU', 'RRL/RC', 'RRB/RUC', 'LLRB/LRCSU', 'LLR/LRU'];
 const KEYS = {
@@ -58,7 +70,8 @@ function opening(spec) {
   return (s, t) => {
     const f = faction(s, t);
     for (let n = 0; n < 4; n++) {
-      const what = i < first.length ? first[i] : loop[(i - first.length) % loop.length];
+      let what = i < first.length ? first[i] : loop[(i - first.length) % loop.length];
+      if (what === 'A') what = react(s, t);
       const key = KEYS[f.id][what.toUpperCase()];
       if (!key && what !== 'U') { i++; continue; } // this faction has no such building
       if (what === 'M' && s.buildings.some((b) => b.team === t && b.key === key)) { // the market stands: buy the dearest unit, if it is open
@@ -130,7 +143,7 @@ else {
   const pair = process.argv.slice(3).filter((x) => x !== '-v'); // check [attacker [defender]]: only those pairs
   if (check) for (const fa of factions) for (const fb of factions) {
     if ((pair[0] && fa !== pair[0]) || (pair[1] && fb !== pair[1])) continue;
-    for (const a of [...RUSH[fa], ...(MASS[fa] || []), ...OPENINGS[fa]]) jobs.push({ a, fa, fb, foes: [...ANSWERS, ...(EXTRA[fb] || []), ...OPENINGS[fb]].filter((b) => fa !== fb || a !== b) });
+    for (const a of [...RUSH[fa], ...(MASS[fa] || []), ...OPENINGS[fa]]) jobs.push({ a, fa, fb, foes: [...ANSWERS, ...(EXTRA[fb] || []), ...OPENINGS[fb], ...(FACTIONS[fa].trait?.evolution ? REACT : [])].filter((b) => fa !== fb || a !== b) });
   } else if (rush) { for (const fa of other ? [other] : factions) for (const fb of factions) for (const a of RUSH[fa]) for (const b of ANSWERS) jobs.push({ a, b, fa, fb }); }
   else if (other) for (const a of OPENINGS[what]) for (const b of OPENINGS[other]) jobs.push({ a, b, fa: what, fb: other });
   else if (list) list.forEach((a, i) => { for (const b of list.slice(i + 1)) jobs.push({ a, b, fa: what, fb: what }); });

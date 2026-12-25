@@ -201,12 +201,19 @@ no difference to who won. How strong it is now: README, Tuning notes (Clockwork)
 - **Theme (decided):** the balanced faction: mammals and birds. More options than the other factions,
   each weaker than a specialist's. No insects, reptiles or amphibians: those are ideas for factions of
   their own. No armor type changed. Upgrades follow real lines of descent; the names are working names.
-- **Trait, Evolution** (the idea is decided, the details are mine): every 60 s the faction looks at
-  which attack type killed the most of its units since the last look. Animals trained from then on
-  take 15% less damage from that type, for life; those already out stay as they were. A minute in
-  which nothing died changes nothing; what a Strike killed is not counted; a tie goes to the type
-  listed first (Normal, Pierce, Magic, Siege, Chaos). The enemy is told what the animals evolved
-  against (a message, and a line in the army summary), because the answer is to switch damage types.
+- **Trait, Evolution** (decided 24 Dec; it used to be 15% less damage from one attack type, which
+  was too strong as a gain with no cost): every 60 s the faction looks at which attack type killed
+  the most of its units since the last look. Every animal trained from then on wears the armor
+  that type is worst against, for life: killed by Pierce, Heavy (weak to Magic); by Normal, Light
+  (weak to Pierce); by Magic, Medium (weak to Normal). Those already out stay as they were. Siege
+  and Chaos deaths change nothing; neither does a minute in which nothing died. What a Strike killed
+  is not counted; a tie goes to the type listed first. Animals in Heavy armor cannot be pulled by
+  harpoons. Flyers never grow Heavy armor (mine: almost only Pierce reaches a flyer, so a Heavy one
+  had next to no answer; Tidehunters won 0 of 24 with most plans against a flyer rush): after Pierce
+  deaths a bird is born as it is. The enemy is told what the new animals wear (a message, and a line in the army
+  summary, which lists the animals in the armor the new ones wear; the computer reads the same).
+  Mine: every animal pays about 7.5% of its HP and damage for the trait (5% before). At 5% other
+  factions lacked answers to it, at 10% Animal Kingdom lacked answers itself: README, Tuning notes.
 - **The Skunk** (decided: a melee caster that soaks damage and makes the ground around it hostile, not
   one that deals a lot of damage; the cloud lasts 3 s and clouds do not add up). Each of its hits also leaves a cloud on its target's
   spot, which over 3 s deals one and a half times the hit to every enemy within 0.5 cells, in the air
@@ -219,8 +226,8 @@ no difference to who won. How strong it is now: README, Tuning notes (Clockwork)
 - **Unique unit, the Panther** (decided): leaps onto the back row once (`leap`, `hunt: 'backrow'`).
   Its Normal attack is strong against the Medium armor of Ranged units, so it is an answer to mass
   Ranged, next to a Heavy front line, which Pierce does little to.
-- **Watering Hole** (support, decided): raises Evolution from 15% to 20% for animals trained while it
-  stands. A second one adds nothing.
+- **Watering Hole** (support, decided): the herd looks every 40 s instead of every 60 while it
+  stands (decided: 40 if balance holds, else 45). A second one adds nothing.
 
 | Role | Building → unit (upgrades after the arrow) |
 |---|---|
@@ -246,10 +253,11 @@ the Strike 8%. How strong the trait is: README, Tuning notes (Animal Kingdom).
   lose. No flyer; more that hits flyers instead (decided): Harpooners, both casters, the Net Thrower,
   the Chain-shot Gunner and the Kraken.
 - **Trait, Plunder** (decided in direction; the numbers are starting values, README, Tuning notes):
-  50% more bounty for every enemy unit killed (not for buildings: my reading of "more bounty per
-  kill"), 15% less income from every building, and units about 8% weaker than their price (HP and
+  50% more bounty for every enemy unit killed (not for buildings, decided), one free unit for every
+  finished enemy building they destroy that trains one (decided 24 Dec: not legendaries; it joins
+  them where the building stood, as if bought, if there is room under the army cap), 15% less income from every building, and units about 8% weaker than their price (HP and
   damage both cut by 8% from what the price buys in an open fight). **The two casters are not cut**
-  (mine, against your "cut them too" of 24 Dec, to confirm: cut, nothing Tidehunters have wins more
+  (decided 24 Dec, after you had first said to cut them: cut, nothing Tidehunters have wins more
   than a third of the matches against Clockwork's Rail Guns; open-questions C38). The Kraken and the
   Net Thrower are priced by hand.
 - **Black Market** (decided; price and cooldown accepted in principle, to be tested): in place of a
@@ -335,7 +343,7 @@ uses `detect`, `pick` or the other kinds of `hide` yet:
 | `burst: 'air'`, `leaves` | With `selfDestruct`. `burst: 'air'`: the blast hurts flyers only, and the unit picks a flyer before anything else (with `hunt: 'backrow-only'` it may still attack flyers). `leaves: unit`: under Division its two copies are of that unit type, not its own, also when it used itself up |
 | faction `trait.division: { share }`, building `division` | **Splitting.** On its first death a unit becomes two copies with `share` of its HP and damage, half its bounty and half its count toward the cap. Not legendaries or raised units; a finished support building with `division` adds to the share |
 | `cloud: { radius, lasts, share }` | **A lingering cloud.** Each attack also leaves a cloud on its target's spot for `lasts` seconds, which over that time deals `share` times the unit's damage to every enemy within `radius` that the unit may hit. In several clouds a unit takes the strongest only. The cloud outlives the unit |
-| faction `trait.evolution: { share, every }`, building `evolution` | **Evolution** (Animal Kingdom, above): units trained after each look take `share` less damage from one attack type; a finished support building with `evolution` adds to the share |
+| faction `trait.evolution: { every }`, building `evolution: { every }` | **Evolution** (Animal Kingdom, above): units trained after each look wear the armor that the attack type which killed the most is worst against; a finished support building with `evolution` makes the looks come that often |
 | `raise: { within, share, cooldown }` | **Raising.** Its shot marks the unit it hits (dashed ring). If that one dies within `within` seconds it comes back on the raiser's side with `share` of its HP, then the raiser waits `cooldown` seconds |
 | faction `trait.salvage: { share, reach, lasts }`, building `salvage` | **Scrap** that repairs nearby allies (Clockwork, above); a finished support building with `salvage` adds to the share |
 

@@ -7,10 +7,10 @@ export const tidehunters = {
   id: 'tide',
   name: 'Tidehunters',
   look: 'Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood.',
-  blurb: 'Sea-folk pirates who live off plunder: half again the bounty for every unit they kill, but less income from buildings and slightly weaker units. Their Black Market sells the enemy\'s own unit types. No flyers, but plenty that shoots them down. Good only if you keep killing.',
+  blurb: 'Sea-folk pirates who live off plunder: half again the bounty for every unit they kill, but less income from buildings and slightly weaker units. When they destroy a building that trains a unit, one of that unit joins them. Their Black Market sells the enemy\'s own unit types. No flyers, but plenty that shoots them down. Good only if you keep killing.',
 
   // bounty: times the bounty for each enemy unit killed. income: times the income a building adds.
-  trait: { name: 'Plunder', plunder: { bounty: 1.5, income: 0.85 } },
+  trait: { name: 'Plunder', plunder: { bounty: 1.5, income: 0.85, crew: true } },
 
   units: {
     deckhand: { name: 'Deckhand', role: 'melee', hp: 174, armor: 'medium', armorAmt: 1, atk: 'normal', dmg: 10, cd: 1.2, range: 0.45, speed: 0.95, pop: 0.5, bounty: 4, art: 'Scrappy fish-folk sailor with a bandana and a notched cutlass, barefoot, a small round buckler of driftwood.' },

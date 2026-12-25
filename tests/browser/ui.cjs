@@ -71,6 +71,17 @@ async function run(engine, url) {
   const gold = async (p) => +(await p.textContent('#gold')).replace(/\D/g, '');
   const wait = (p, ms) => p.waitForTimeout(ms);
 
+  await check('the menu fits a small phone: no faction or level name is cut off', async () => {
+    for (const [width, height] of [[568, 320], [690, 317], [844, 390]]) {
+      const { ctx, p } = await open({ viewport: { width, height } });
+      const cut = await p.evaluate(() => { const bad = [], meter = document.createElement('canvas').getContext('2d');
+        for (const b of document.querySelectorAll('.pick button')) if (b.scrollWidth > b.clientWidth + 1) bad.push(b.textContent);
+        for (const sel of document.querySelectorAll('.choose select')) { const cs = getComputedStyle(sel); meter.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const room = sel.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); for (const o of sel.options) if (meter.measureText(o.textContent).width > room + 1) bad.push(o.textContent); }
+        return bad; });
+      assert.deepEqual(cut, [], `${width}x${height}`);
+      await ctx.close();
+    }
+  });
   await check('boots, starts a match, builds with two taps, cancels for a full refund (touch)', async () => {
     const { ctx, p } = await open({ hasTouch: true, isMobile: true });
     await p.tap('#ovButtons button'); await wait(p, 200);
@@ -232,7 +243,7 @@ async function run(engine, url) {
     await bad.ctx.close();
   });
 
-  await check('Animal Kingdom: its build buttons fit; a match with a cloud and an evolved animal comes back, the card says what it resists, and the minute announces it', async () => {
+  await check('Animal Kingdom: its build buttons fit; a match with a cloud and an evolved animal comes back, the card says what it wears, and the minute announces it', async () => {
     const hot = { fn: () => { window.claude = { hot: { snapshot(f) { window.__snapshot = f; } } }; } };
     let data;
     for (const viewport of [{ width: 568, height: 320 }, { width: 844, height: 390 }]) {
@@ -246,9 +257,9 @@ async function run(engine, url) {
       data = await p.evaluate(() => window.__snapshot());
       await ctx.close();
     }
-    const unit = { team: 0, cd: 9, target: 0, think: 9, id: 9001, key: 'tapir', x: 4, y: 13, hp: 150, evo: { atk: 'pierce', share: 0.15 } };
+    const unit = { team: 0, cd: 9, target: 0, think: 9, id: 9001, key: 'tapir', x: 4, y: 13, hp: 150, evo: { atk: 'pierce', armor: 'heavy' } };
     const cloud = { x: 4, y: 11, r: 0.7, team: 0, atk: 'magic', dps: 10, t: 2.5, life: 3, ground: true, air: true };
-    const players = data.s.players.map((q, i) => (i ? q : { ...q, evo: { next: 0.6, deaths: { magic: 2, pierce: 1 }, atk: 'pierce' } }));
+    const players = data.s.players.map((q, i) => (i ? q : { ...q, evo: { since: 59.4, deaths: { magic: 2, pierce: 1 }, atk: 'pierce' } }));
     const d = { ...data, s: { ...data.s, units: [unit], clouds: [cloud], players } };
     const { ctx, p } = await open({}, { fn: (x) => { window.claude = { hot: { data: x } }; }, arg: d });
     assert.match(await p.textContent('#ovText'), /^Paused/);
@@ -259,8 +270,8 @@ async function run(engine, url) {
       const [x, y] = cam.toScreen(u.x, u.y - 0.1); return [r.x + x, r.y + y];
     }, unit);
     await p.mouse.click(...at); await wait(p, 100);
-    assert.match(await info(p), /^Your Plated Tapir .*Evolved: takes 15% less Pierce damage\./);
-    await p.waitForFunction(() => /Your animals evolved: new ones take 15% less Magic damage/.test(document.body.textContent), null, { timeout: 5000 });
+    assert.match(await info(p), /^Your Plated Tapir .*Evolved: wears Heavy armor, grown against Pierce attacks\./);
+    await p.waitForFunction(() => /Your animals evolved: new ones wear Medium armor, grown against Magic attacks/.test(document.body.textContent), null, { timeout: 5000 });
     assert.deepEqual(p.errs, []);
     await ctx.close();
   });
@@ -359,7 +370,7 @@ async function run(engine, url) {
 
   await check('faction picker: defaults to Clockwork against Proving Grounds, remembers a choice, and a match uses it', async () => {
     const { ctx, p } = await open({ hasTouch: true, isMobile: true }, null, null);
-    const chosen = () => p.$$eval('#factionRows [aria-pressed=true]', (bs) => bs.map((b) => b.textContent));
+    const chosen = () => p.$$eval('#factionRows select', (bs) => bs.map((b) => b.selectedOptions[0].textContent));
     assert.deepEqual(await chosen(), ['Clockwork', 'Proving Grounds']);
     assert.match(await p.textContent('#factionNote'), /scrap/);
     await p.tap('#ovButtons button'); await wait(p, 200);
@@ -369,7 +380,7 @@ async function run(engine, url) {
     const sheet = await p.$$eval('#actions .act', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return [r.width, r.height]; }));
     assert.ok(sheet.every(([w, h]) => w >= 44 && h >= 44), 'buttons big enough to tap');
     await p.tap('#menuBtn'); await wait(p, 150);
-    await p.tap('[data-team="0"][data-faction=proving]'); await p.tap('[data-team="1"][data-faction=clockwork]');
+    await p.selectOption('select[data-team="0"]', 'proving'); await p.selectOption('select[data-team="1"]', 'clockwork');
     assert.match(await p.textContent('#factionNote'), /^Used from the next match\./);
     await p.tap('#ovButtons button.alt'); await wait(p, 200); // restart
     await p.touchscreen.tap(...(await cellXY(p, 3, 1))); await wait(p, 150);
@@ -383,7 +394,7 @@ async function run(engine, url) {
   await check('menu: Start, both factions and the computer level are on screen without scrolling, also on small phones', async () => {
     for (const [width, height] of [[568, 320], [667, 331], [844, 390], [1280, 720]]) {
       const { ctx, p } = await open({ viewport: { width, height } }, null, null);
-      const out = await p.$$eval('#ovButtons button, #menuSetup button', (bs) => bs.filter((b) => {
+      const out = await p.$$eval('#ovButtons button, #menuSetup button, #menuSetup select', (bs) => bs.filter((b) => {
         const r = b.getBoundingClientRect(), box = document.querySelector('.panel').getBoundingClientRect();
         return r.height < 44 || r.top < box.top || r.bottom > box.bottom || r.right > box.right;
       }).map((b) => b.textContent));

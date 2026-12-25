@@ -142,7 +142,7 @@ test('whole matches, every faction against every other: they end, and nothing im
 // The gold each unit needs, as a multiple of the average of Proving Grounds' tier 1, with the type
 // table and the trait off. Proving Grounds itself: tests/balance.test.js. [lowest, highest]: above 1
 // is what the trait costs. Flyers and hidden units pay for not being hit on top (decided).
-const CUT = { clockwork: [1, 1.35], sporadia: [1.15, 1.6], animal: [1, 1.35], tide: [1, 1.3] };
+const CUT = { clockwork: [1, 1.35], sporadia: [1.15, 1.6], animal: [1.05, 1.5], tide: [1, 1.3] };
 // Worth more than their price in an open fight, on purpose: at that price no Animal Kingdom plan beat
 // Clockwork's front-line rushes, because its only Magic has to stand in the front row (README, Tuning notes).
 // The Sniper the other way: worth less than its price one against one, because reach beyond everything

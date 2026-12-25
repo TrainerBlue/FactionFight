@@ -21,7 +21,7 @@ export function typeChips(d, units = {}) {
 }
 
 /** What a building is for, in the place of the type chips where it trains nothing. */
-const roleWord = (d) => (d.market ? 'Enemy units' : d.box ? 'Income' : d.strike ? 'Extra Strike' : d.salvage ? 'Better repairs' : d.division ? 'Stronger copies' : d.evolution ? 'Stronger evolution' : '');
+const roleWord = (d) => (d.market ? 'Enemy units' : d.box ? 'Income' : d.strike ? 'Extra Strike' : d.salvage ? 'Better repairs' : d.division ? 'Stronger copies' : d.evolution ? 'Faster evolution' : '');
 export function buildingChips(f, key) {
   const d = f.buildings[key];
   return d.unit ? typeChips(f.units[d.unit], f.units) : `<span class="ty">${roleWord(d)}</span>`;
@@ -162,7 +162,7 @@ function purpose(f, d) {
   if (d.strike) return 'Gives you one extra Strike, once per match (unlike your own, it does not come back). It burns out when that Strike is fired. If it is destroyed first, the Strike is lost, but you can build it again.';
   if (d.market) return `Sells you units of the types the enemy trains right now (not legendaries), for ${d.market.markup} times their bounty, one at a time: after each the market is closed for ${d.market.cooldown} s per point of army cap the unit takes (${d.market.min} s at least). A bought unit keeps its own faction's trait (bought animals evolve by what kills them). Tap the finished market to buy. Gold spent here raises no income. Needs ${d.market.needs} finished unit buildings first; a second one adds nothing.`;
   if (d.salvage) return `Your machines repair ${Math.round((f.trait.salvage.share + d.salvage) * 100)}% of a fallen ally's HP from its scrap instead of ${Math.round(f.trait.salvage.share * 100)}%. A second one adds nothing.`;
-  if (d.evolution) return `Your new animals take ${Math.round((f.trait.evolution.share + d.evolution) * 100)}% less damage from the attack type they evolved against instead of ${Math.round(f.trait.evolution.share * 100)}%. A second one adds nothing.`;
+  if (d.evolution) return `Your herd looks at what killed it every ${d.evolution.every} s instead of every ${f.trait.evolution.every} s, so new animals change their armor sooner. A second one adds nothing.`;
   if (d.division) return `When your units split, each copy has ${Math.round((f.trait.division.share + d.division) * 100)}% of the original's HP and damage instead of ${Math.round(f.trait.division.share * 100)}%. A second one adds nothing.`;
   return '';
 }
@@ -183,7 +183,9 @@ export function buildSummary(s, team, key) {
 }
 
 /** What a unit born after its side evolved carries (`evo` on the unit). */
-export const evolvedText = (evo) => `takes ${Math.round(evo.share * 100)}% less ${LABEL[evo.atk]} damage`;
+export const evolvedText = (evo) => `wears ${LABEL[evo.armor]} armor, grown against ${LABEL[evo.atk]} attacks`;
+// the same for a whole herd's new animals; flyers never grow Heavy armor (game.js, evolvedFor)
+export const herdText = (evo) => evolvedText(evo).replace('wears', 'wear') + (evo.armor === 'heavy' ? ' (flyers stay as they are)' : '');
 export const divisionText = (f) => (f.trait?.division ? `Splits into two copies on its first death, each with ${Math.round(f.trait.division.share * 100)}% of its HP and damage.` : '');
 const row = (name, value) => `<dt>${name}</dt><dd>${value}</dd>`;
 /** The details card of a building: what it trains, in full, and what it can become. */
@@ -230,7 +232,7 @@ const top = (m) => LABEL[Object.entries(m).sort((a, b) => b[1] - a[1])[0][0]];
 /** One line for the dock when nothing is selected; empty while the enemy has no unit buildings. */
 export function armyLine(sum) {
   if (!sum.buildings) return '';
-  return `Enemy trains mostly ${top(sum.attack)} attack and ${top(sum.armor)} armor (${sum.buildings} unit building${sum.buildings === 1 ? '' : 's'}).${sum.evolved ? ` Their new animals ${evolvedText(sum.evolved).replace('takes', 'take')}.` : ''}`;
+  return `Enemy trains mostly ${top(sum.attack)} attack and ${top(sum.armor)} armor (${sum.buildings} unit building${sum.buildings === 1 ? '' : 's'}).${sum.evolved ? ` Their new animals ${herdText(sum.evolved)}.` : ''}`;
 }
 
 /** The full breakdown, and which of your unit types the type table favours against it. */
@@ -243,7 +245,7 @@ export function armyHTML(sum, picks) {
     `Attack: ${shares(sum.attack)}.`,
     `Armor: ${shares(sum.armor)}${sum.flying ? `. Flying: ${pct(sum.flying)}` : ''}.`,
     `Trains (buildings): ${counts(sum.trains)}.`,
-    sum.evolved ? `Evolved: their new animals ${evolvedText(sum.evolved).replace('takes', 'take')}. Another attack type gets past that.` : '',
+    sum.evolved ? `Evolved: their new animals ${herdText(sum.evolved)}. Hit that armor with what it is weak to.` : '',
     best ? `By attack and armor alone (not HP, damage or cost), your units that hit them hardest: ${best}. That take the least from them: ${tough}.`
       : `None of your unit types can hit this army (by attack and air/ground alone). That take the least from them: ${tough}.`,
   ].filter(Boolean).join('<br>');

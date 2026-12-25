@@ -12,7 +12,7 @@ import { rng } from './rng.js';
 
 export const BUILDING_R = 0.42;
 // Bump when saved matches can no longer be restored (renamed keys, new state shape).
-export const STATE_VERSION = 12; // 12: Tidehunters and markets (older saved matches are dropped)
+export const STATE_VERSION = 13; // 13: Evolution changes armor (older saved matches are dropped)
 const CASTLE_R = 0.95;
 
 export function newGame({ seed = Date.now() % 2147483647, factions = ['proving', 'proving'], difficulty = 'normal' } = {}) {
@@ -80,7 +80,7 @@ const defOf = (s, e) => (isUnit(e) ? udef(s, e) : bdef(s, e));
 // the share of an attack of type `atk` that gets past d's armor amount or magic resist (rules.js)
 export const mitigation = (d, atk) =>
   atk === 'magic' ? 1 - (d.resist || 0) : 1 / (1 + ARMOR_PER_POINT * Math.max(0, d.armorAmt || 0));
-const armorOf = (s, e) => (isUnit(e) ? udef(s, e).armor : 'fortified');
+export const armorOf = (s, e) => (isUnit(e) ? e.evo?.armor ?? udef(s, e).armor : 'fortified'); // an evolved animal wears another armor
 const isFlying = (s, e) => isUnit(e) && !!udef(s, e).fly;
 
 export function cellCenter(team, cx, cy) {
@@ -255,7 +255,7 @@ function spawnUnit(s, b, key, idx) {
     hp: d.hp, cd: rng(s) * 0.5, target: 0, think: rng(s) * AI_RANGES.think,
   };
   if (d.hide) u.concealed = true;
-  const evo = evolved(s, b.team);
+  const evo = evolvedFor(s, b.team, d);
   if (evo) u.evo = evo; // born with it, keeps it for life
   s.units.push(u);
   idx.set(u.id, u); // so a unit that picks it as a target this step finds it
@@ -592,7 +592,7 @@ function strikeTarget(s, team, d, t, dmg, o) {
 // (knockback), or toward it if negative (pull), stopping when they touch. Units only, not Heavy
 // armor; magic resist shortens it. Splash and line hits shove every unit they damage; chain jumps
 // do not.
-const moves = (s, e) => isUnit(e) && udef(s, e).armor !== 'heavy';
+const moves = (s, e) => isUnit(e) && armorOf(s, e) !== 'heavy';
 function shove(s, d, e, o) {
   if (!d.shove || !o || !moves(s, e) || e.hp <= 0) return;
   const ed = udef(s, e);
@@ -641,10 +641,10 @@ function chainHit(s, team, d, t, dmg) {
 }
 
 function hit(s, team, d, t, dmg) {
-  const mult = DAMAGE[d.atk]?.[armorOf(s, t)] ?? 1, evo = t.evo?.atk === d.atk ? 1 - t.evo.share : 1;
+  const mult = DAMAGE[d.atk]?.[armorOf(s, t)] ?? 1;
   const late = !isUnit(t) && s.t >= COLLAPSE.start ? COLLAPSE.damage : 1;
   const low = d.groundShare != null && !isFlying(s, t) ? d.groundShare : 1; // `groundShare`: its damage to all but flyers
-  t.hp -= dmg * mult * mitigation(defOf(s, t), d.atk) * evo * late * low;
+  t.hp -= dmg * mult * mitigation(defOf(s, t), d.atk) * late * low;
   t.lastAtk = d.atk;
   if (t.cx !== undefined) t.hitAt = s.t; // a building under attack cannot be sold for a while
   if (t.hp <= 0 && !t.killedBy) { t.killedBy = team + 1; t.diedAt = s.t; }
@@ -659,6 +659,7 @@ function onDeath(s, e) {
     // a building's own bounty if its faction file sets one, else 20% of the gold put into it (the
     // genre sets each by hand; 20% is what most of its base buildings pay). Paid even mid-construction.
     bounty = bdef(s, e).bounty ?? (e.invested?.gold || 0) * 0.2;
+    if (killer !== null && killer !== e.team) pressCrew(s, killer, e);
     loseBuilding(s, e);
   } else {
     bounty = (udef(s, e).bounty || 0) * (killer !== null ? faction(s, killer).trait?.plunder?.bounty ?? 1 : 1); // Plunder: more for units
@@ -767,19 +768,37 @@ function stepClouds(s, dt) {
   s.clouds = s.clouds.filter((c) => c.t > 1e-9);
 }
 
-// ---------- Evolution (faction trait: { share, every }) ----------
+// ---------- Evolution (faction trait: { every }) ----------
 // Every `every` seconds a faction with this trait looks at which attack type killed the most of its
-// units since the last look. Units trained from then on take `share` less damage from that type, for
-// life. Nothing died: it stays as it is. Not counted: what a Strike killed, and raised units.
+// units since the last look. Units trained from then on wear the armor type that attack is worst
+// against, for life (decided: a change of armor, which the enemy can answer, not a plain gain). Siege
+// and Chaos are the same against every armor: they change nothing. Flyers never grow Heavy armor. Nothing died: it stays as it is.
+// Not counted: what a Strike killed, and raised units. A finished support building with
+// `evolution: { every }` makes the looks come that often.
 // A side with a market facing such a faction keeps a herd of its own: the animals it buys evolve by
 // what kills the bought ones (not by what the enemy's herd has evolved to, which would be the buyer's
-// own attacks), at the trait's plain share.
+// own attacks), at the trait's plain pace.
 const hasMarket = (f) => Object.values(f.buildings).some((b) => b.market);
 const evoFaction = (s, team) => (faction(s, team).trait?.evolution ? faction(s, team) : faction(s, 1 - team).trait?.evolution && hasMarket(faction(s, team)) ? faction(s, 1 - team) : null);
 const evoOf = (s, team) => evoFaction(s, team)?.trait.evolution;
-const evoState = (s, team) => (s.players[team].evo ??= { next: evoOf(s, team).every, deaths: {}, atk: null });
-// what a team's newly trained units resist now: { atk, share }, or null
-export const evolved = (s, team) => (evoOf(s, team) && s.players[team].evo?.atk ? { atk: s.players[team].evo.atk, share: traitShare(s, team, 'evolution', evoFaction(s, team)) } : null);
+const UNIT_ARMORS = ['light', 'medium', 'heavy'];
+// the armor an attack type is worst against, or null if it is the same against all (Siege, Chaos)
+export function armorAgainst(atk) {
+  const by = UNIT_ARMORS.map((a) => DAMAGE[atk][a]), least = Math.min(...by);
+  return by.every((x) => x === least) ? null : UNIT_ARMORS[by.indexOf(least)];
+}
+// what a unit of type d is born with: flyers never grow Heavy armor (almost only Pierce reaches a
+// flyer, so a Heavy one would have next to no answer); they are born as they are instead
+export const evolvedFor = (s, team, d) => { const evo = evolved(s, team); return evo && !(d.fly && evo.armor === 'heavy') ? evo : null; };
+// seconds between two looks: the trait's, or a finished support building's if that is shorter (own faction only)
+export function evoEvery(s, team) {
+  let every = evoOf(s, team).every;
+  if (faction(s, team).trait?.evolution) for (const b of s.buildings) if (b.team === team && !isFixed(b) && b.progress >= 1 && bdef(s, b).evolution) every = Math.min(every, bdef(s, b).evolution.every);
+  return every;
+}
+const evoState = (s, team) => (s.players[team].evo ??= { since: 0, deaths: {}, atk: null });
+// what a team's newly trained units have evolved to: { atk, armor }, or null
+export const evolved = (s, team) => (evoOf(s, team) && s.players[team].evo?.atk ? { atk: s.players[team].evo.atk, armor: armorAgainst(s.players[team].evo.atk) } : null);
 function countDeath(s, e) {
   if (e.raised || traitFaction(s, e) !== evoFaction(s, e.team) || e.struck || !e.lastAtk) return;
   const { deaths } = evoState(s, e.team);
@@ -789,13 +808,13 @@ function evolve(s, dt) {
   for (const p of s.players) {
     if (!evoOf(s, p.team)) continue;
     const e = evoState(s, p.team);
-    e.next -= dt;
-    if (e.next > 1e-9) continue;
-    e.next += evoOf(s, p.team).every;
+    e.since = (e.since ?? 0) + dt;
+    if (e.since < evoEvery(s, p.team) - 1e-9) continue;
+    e.since = 0;
     let top = null;
     for (const a of ATTACK_TYPES) if ((e.deaths[a] || 0) > (e.deaths[top] || 0)) top = a;
     e.deaths = {};
-    if (top) e.atk = top;
+    if (top && armorAgainst(top)) e.atk = top;
   }
 }
 
@@ -810,7 +829,7 @@ function leaveScrap(s, e) {
   const t = traitFaction(s, e).trait?.salvage;
   if (t && !e.gone && !udef(s, e).fly) s.scrap.push({ team: e.team, x: e.x, y: e.y, hp: fullHp(s, e), t: t.lasts, next: 0, ...(e.bought ? { from: e.from } : {}) });
 }
-// the share of a trait (`salvage`, `division` or `evolution`). A finished support building with a field of that
+// the share of a trait (`salvage` or `division`). A finished support building with a field of that
 // name adds to it; more than one does not add more
 export function traitShare(s, team, trait, f = faction(s, team)) {
   let extra = 0;
@@ -901,6 +920,25 @@ export function marketOffers(s, team) {
   for (const [key, def] of Object.entries(ef.units)) if (seen.has(key) && def.bounty > 0) out.push({ key, def, price: marketPrice(m, def), wait: marketWait(m, def) });
   return out;
 }
+// Plunder with `crew`: when such a side destroys a finished building that trains a unit (not a
+// legendary), one of that unit joins it where the building stood, as if bought. No room under the
+// army cap: nothing.
+function pressCrew(s, team, b) {
+  const d = bdef(s, b);
+  if (!faction(s, team).trait?.plunder?.crew || b.progress < 1 || !d.unit || d.legendary) return;
+  const from = s.players[b.team].faction, def = FACTIONS[from].units[d.unit];
+  if (roomFor(s, team, def) < 1) return;
+  joinBought(s, team, d.unit, from, b.x, b.y);
+}
+function joinBought(s, team, key, from, x, y) {
+  const def = FACTIONS[from].units[key];
+  const u = { id: s.nextId++, team, key, from, bought: true, x, y, hp: def.hp, cd: rng(s) * 0.5, target: 0, think: rng(s) * AI_RANGES.think };
+  if (def.hide) u.concealed = true;
+  const evo = FACTIONS[from].trait?.evolution && evolvedFor(s, team, def);
+  if (evo) u.evo = evo; // an animal comes with what the buyer's bought animals have evolved to
+  s.units.push(u);
+  s.players[team].spawned++;
+}
 export function buy(s, team, key) {
   if (team !== 0 && team !== 1 || s.over) return 'not now';
   const mb = marketOf(s, team), p = s.players[team];
@@ -913,12 +951,7 @@ export function buy(s, team, key) {
   p.gold -= o.price;
   p.marketAt = s.t + o.wait;
   const dir = team === 0 ? -1 : 1, from = s.players[1 - team].faction;
-  const u = { id: s.nextId++, team, key, from, bought: true, x: mb.x + (rng(s) - 0.5) * 0.5, y: mb.y + dir * 0.55, hp: o.def.hp, cd: rng(s) * 0.5, target: 0, think: rng(s) * AI_RANGES.think };
-  if (o.def.hide) u.concealed = true;
-  const evo = FACTIONS[from].trait?.evolution && evolved(s, team);
-  if (evo) u.evo = evo; // an animal comes with what the buyer's bought animals have evolved to
-  s.units.push(u);
-  p.spawned++;
+  joinBought(s, team, key, from, mb.x + (rng(s) - 0.5) * 0.5, mb.y + dir * 0.55);
   return null;
 }
 

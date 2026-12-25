@@ -24,7 +24,7 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 2. **Tidehunters** are built (faction 4). Yours to settle after playing them: the starting numbers
    (50% more bounty for units, 15% less building income, units 8% weaker, market at 5 times the
    bounty with 6 s of waiting per point of army cap). What each is worth is measured in the README
-   (Tuning notes, Tidehunters). Mine to review: C26, C30, C34, C35, C38 (to confirm), C39, C40. The computer plays them
+   (Tuning notes, Tidehunters). Mine to review: C30, C34, C35, C36. The computer plays them
    badly (29% on Hard over the four other factions, 15% against Proving Grounds): **accepted (decided)**,
    this is meant to be a faction with a high skill ceiling. Still open: a Tidehunters
    mirror between computers runs 13.1 to 13.9 minutes, the longest of any faction. Whether the
@@ -81,10 +81,14 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     neither splits nor gets up; a raised unit does not split.
 20. **Sporadia against Sporadia on Normal lasts 12.6 minutes** (median), over the 8 to 12 you asked for.
     Fine?
-21. **Evolution's details** (you decided the idea; these are mine): it counts the last minute only, not
-    the whole match; the full 15% at once, not growing; only units trained afterwards, for life; a minute
-    without deaths changes nothing; a Strike's kills are not counted; the enemy is told what the animals
-    evolved against. Every unit's HP and damage is 5% lower to pay for it.
+21. **Evolution's details** (you decided the armor change, every animal, nothing after Siege or Chaos,
+    the Watering Hole's faster look; these are mine): it counts the time since the last look only,
+    not the whole match; only units trained afterwards, for life; a look without deaths changes
+    nothing; a Strike's kills are not counted; the enemy is told what the new animals wear; **flyers
+    never grow Heavy armor** (against your "every animal": a Heavy flyer had next to no answer,
+    see docs/factions.md). Every
+    unit's HP and damage is about 7.5% lower to pay for the trait (was 5%; mine, measured: README,
+    Tuning notes). The enemy-army summary and the computer count evolved animals in their new armor.
 22. **The Skunk hits as well as leaving its cloud** (my addition; you agreed: it soaks damage and makes
     the ground hostile, it is not there to deal a lot of damage). Because clouds do
     not add up, Skunks with a cloud alone did almost nothing to one big unit, and Animal Kingdom has no
@@ -108,8 +112,8 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     stronger? *You: 1.5 is good; the case stays open.*
 25. **Rail Gun:** units behind the target take half the damage (my choice). At full damage, nothing
     Proving Grounds or Animal Kingdom had beat three Rivet Shops upgraded in turn.
-26. **The Mortar Walker is back at 96 damage** (was 125, my choice, which you had me recheck once
-    and I kept): 96 is what its price buys, and you found siege too strong. **Not verified:** the
+26. **The Mortar Walker stays at 96 damage** (decided 24 Dec; it was 125 for a while, my choice):
+    96 is what its price buys, and you found siege too strong. **Not verified:** the
     numbers that made me lower it (Tidehunters had no answer to two Clockwork siege plans at 125)
     came from the faulty tool; at 96 all pairings pass, and 125 was not tried again. The reason it
     was raised, rare matches between computers that never ended, is now handled by the double
@@ -146,30 +150,24 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     Harpooners, Net Throwers and Sporadia's Slingers in one hit, and its best plan against Clockwork's
     Guards with Snipers won 68% of 20 matches; now two plans win all 20. Against an army with no back
     row it walks on to the buildings, where the tower sees it.
-38. **The Tidehunters' casters are back at full value** (mine, against your "cut them too"; please
-    confirm). Cut by 8%, nothing Tidehunters have beats Clockwork's Rivet Gunners upgrading to Rail
-    Guns: the best of some twenty build orders won a third of 24 matches. At full value, two Tide
-    Pools and then casters and upgrades in turn win all 24. Half the cut: 50%. When I told you that
-    siege was the real problem and the cut was affordable, my numbers were wrong (see the tool fault
-    under Decided); the Sniper plan I asked you to accept as a gap has an answer after all.
-39. **Free unit for a killed building (your idea, not built).** When Tidehunters destroy a building
-    that trains a unit, they get one free purchase of that unit. In gold: a unit costs 5 times its
-    bounty at the market, 20 gold for a Soldier to 80 for a Magus, where the building's own bounty is
-    20 to 150 gold (20% of what was put into it). So it adds roughly half again to a building's
-    bounty, and one unit is what that building trained in 20 to 30 seconds. Not too much gold. The
-    cost is elsewhere: buildings fall when a side is already winning, so it helps the leader. *Lean:
-    fine to add, without legendary buildings; it should not need the Black Market to stand, or it is
-    worth nothing to most players.*
+36. **The free unit for a destroyed building, details** (you decided: automatic, no legendaries; these
+    are mine): only a finished building gives one (not one still being built, though it pays
+    bounty); the unit is what the building trained when it fell (an upgraded building gives the
+    upgraded unit); it appears where the building stood, with full health, and counts as bought (it
+    keeps its own faction's trait); no room under the army cap, no unit; a building that burned
+    down gives none. Its effect on win rates is not measured beyond the balance check.
+37. **The menu's faction choice is two lists** (mine, 25 Dec, after your screenshot of cut-off names):
+    one drop-down for you and one for the enemy, each opening the phone's own chooser. Five names in
+    a row did not fit a phone, and two rows pushed the computer level off the screen. A browser
+    check now fails if a name does not fit at 568, 690 or 844 points wide.
+38. **Pixel art samples** (yours to judge): six Clockwork units drawn by hand in code,
+    `docs/art-samples/` (made by `tools/pixel-samples.py`). The game does not use them.
 
-40. **Evolution is too strong as a pure gain (your play, 24 Dec).** Your idea: an adapting animal changes
-    its armor type, so the enemy has a counter, where now it takes 15% less from one attack type at no
-    cost. Read as "the armor that type is worst against": killed by Pierce, Heavy (then Magic does
-    175%); by Normal, Light (then Pierce); by Magic, Medium (then Normal). That is not weaker but
-    swingier: up to 60% less damage from an army of one type, a loss against a mixed one. Not built.
-    Open: every animal trained afterwards or only the type that died most (*lean: every animal*);
-    no change after Siege or Chaos deaths (*lean: yes*); what the Watering Hole then does (*lean: the
-    herd looks every 40 s instead of 60*); the price animals pay for the trait today would go; Heavy
-    animals cannot be pulled by harpoons.
+39. **The balance check now has plans that react** (mine): five build orders that build whichever
+    of front line, Ranged and caster hits the armor the enemy trains now hardest. They count as
+    answers to Animal Kingdom only, because switching attack types is the answer its trait asks for
+    and a fixed plan cannot do it. Without them, at the old price of the trait, Clockwork and
+    Proving Grounds each lacked answers to two Animal Kingdom plans (README, Tuning notes).
 
 ### D. Phones and platforms
 
@@ -280,7 +278,7 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
   legitimate answer to caster rushes (balance means plausible answers exist, not a 50% win rate).
 - **Tidehunters, decided 24 Dec:** the computer winning little with them is fine (a faction with a
   high skill ceiling). The front line stays in Medium armor. Harpooners pull the farthest enemy in reach (0.3 cells, C34) and the Master
-  Harpooner is weaker than the rest (8% accepted; it is about 14% now, C30). The casters are not cut (C38, to confirm). Bought animals
+  Harpooner is weaker than the rest (8% accepted; it is about 14% now, C30). The casters are not cut (decided: cut, nothing they had beat Clockwork's Rail Guns). Bought animals
   are a herd of their own and evolve by what kills them. The Cutthroat must not kill a back-row unit
   in one hit. Plunder pays extra for units only, not buildings.
 - **A fault in the balance tool, found and fixed 24 Dec.** From the commit that added the Tidehunters
@@ -288,6 +286,9 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
   with it never upgraded. The game was not affected; every plan measurement and balance check made in
   between was. All 25 pairings were checked again after the fix. The tool now stops if that step
   does nothing.
+- **Decided 24 Dec, second round:** Evolution changes armor (C21). Tidehunters get one free unit for
+  every finished building they destroy that trains one. The Mortar Walker stays at 96 damage. Pixel
+  art: samples drawn by Claude first.
 - **One-hit kills (24 Dec):** no unit kills a unit of its own tier or above in one hit, unless it blows
   up doing so (Bombers, Drifters). A tier 3 unit killing a tier 1 unit in one hit is fine: that is
   scale, judged by relative gold, not burst. A test holds this (`tests/factions.test.js`).
@@ -308,8 +309,9 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
   bomber with 1 HP every 6 s; destroyed, it lets out none.
 - **Sporadia:** Division (everything but the legendary splits in two on its first death) and the raiser
   (marked enemies that die within about 3 s come back on its side at half HP; not legendaries).
-- **Animal Kingdom:** mammals and birds only. Evolution (up to about 15% less damage from the attack type
-  that has killed the most, rechecked every minute, new units only; a support building raises it to 20%).
+- **Animal Kingdom:** mammals and birds only. Evolution (new animals wear the armor that the attack type which
+  killed the most is worst against, rechecked every minute; a support building makes that every 40 s).
+ 
   Rhino, porcupine, hawk, gorilla, mammoth, and a skunk as a bulky melee caster with damage over time in an
   area (a cloud of 3 s that does not add up). Tapir > Rhino, Hawk > Eagle > Teratorn as its tier 3, and a
   Panther that leaps onto the back row as its unique unit. No armor type changed.

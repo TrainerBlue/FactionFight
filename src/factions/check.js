@@ -42,12 +42,12 @@ const BUILDING = {
   cost: (v) => !!v && typeof v === 'object' && Object.entries(v).every(([k, x]) => ['gold', 'cheese'].includes(k) && num(0)(x)),
   hp: pos, build: pos, unit: str, every: pos, count: (v) => Number.isInteger(v) && v >= 1,
   upgrades: (v) => Array.isArray(v), upgradeOnly: bool, legendary: bool, box: bool, bounty: num(0),
-  detect: pos, salvage: num(0, 1), division: num(0, 1), evolution: num(0, 1), strike: bool,
+  detect: pos, salvage: num(0, 1), division: num(0, 1), evolution: (x) => shaped(x, { every: pos }), strike: bool,
   market: (v) => shaped(v, { markup: pos, cooldown: pos, min: num(0), needs: (n) => Number.isInteger(n) && n >= 0 }),
 };
 const FACTION = {
   id: str, name: str, blurb: str, look: str, placeholder: bool, units: (v) => !!v, buildings: (v) => !!v, buildOrder: Array.isArray,
-  trait: (v) => shaped(v, { name: str, salvage: (x) => shaped(x, { share: num(0, 1), reach: pos, lasts: pos }), division: (x) => shaped(x, { share: num(0.01, 1) }), evolution: (x) => shaped(x, { share: num(0.01, 1), every: pos }), plunder: (x) => shaped(x, { bounty: pos, income: num(0.01, 1) }) }, ['name']),
+  trait: (v) => shaped(v, { name: str, salvage: (x) => shaped(x, { share: num(0, 1), reach: pos, lasts: pos }), division: (x) => shaped(x, { share: num(0.01, 1) }), evolution: (x) => shaped(x, { every: pos }), plunder: (x) => shaped(x, { bounty: pos, income: num(0.01, 1), crew: bool }) }, ['name']),
 };
 const REQUIRED_UNIT = ['name', 'hp', 'atk', 'armor', 'dmg', 'cd', 'range', 'speed'];
 // what a building needs, by what it is (a missing one breaks it in play, e.g. NaN HP)

@@ -35,7 +35,7 @@ const withMarket = (s) => { for (let cx = 0; cx < 3; cx++) add(s, 0, 'deck', cx,
 
 test('the faction file is sound; no flyer, and four unit types that hit flyers besides the legendary (decided)', () => {
   assert.deepEqual(checkFaction(T), []);
-  assert.deepEqual(T.trait.plunder, { bounty: 1.5, income: 0.85 });
+  assert.deepEqual(T.trait.plunder, { bounty: 1.5, income: 0.85, crew: true });
   const trained = Object.values(T.buildings).filter((b) => b.unit && !b.legendary).map((b) => U[b.unit]);
   assert.ok(trained.every((u) => !u.fly), 'no flyer');
   assert.deepEqual(Object.entries(U).filter(([, u]) => u.air).map(([k]) => k).sort(), ['gunner', 'harpooner', 'kraken', 'master', 'netter', 'stormcaller', 'tidecaller']);
@@ -134,10 +134,10 @@ test('a bought unit keeps its faction\'s trait: a Capling splits, a machine repa
   assert.ok(hurt.hp > FACTIONS.clockwork.units.guard.hp - 100, 'the bought machine repaired');
   assert.ok(hand.hp <= U.deckhand.hp - 100, 'the Deckhand did not');
   // Animal Kingdom: the bought animals are a herd of their own. What the enemy's herd evolved to (against
-  // the buyer's attacks) is not handed on; what kills bought animals is counted, and the next one resists it
+  // the buyer's attacks) is not handed on; what kills bought animals is counted, and the next one wears the armor against it
   const a = game(['tide', 'animal']);
   withMarket(a); add(a, 1, 'wallow', 0, 0);
-  a.players[1].evo = { next: 60, deaths: {}, atk: 'pierce' };
+  a.players[1].evo = { since: 0, deaths: {}, atk: 'pierce' };
   assert.equal(buy(a, 0, 'tapir'), null);
   const first = a.units.at(-1);
   assert.equal(first.evo, undefined, 'nothing has killed a bought animal yet');
@@ -147,9 +147,9 @@ test('a bought unit keeps its faction\'s trait: a Capling splits, a machine repa
   run(a, 2);
   assert.ok(!a.units.includes(first) && !a.units.includes(own));
   assert.deepEqual(a.players[0].evo.deaths, { normal: 1 }, 'the bought Tapir counts, the Deckhand does not');
-  a.players[0].evo.next = 0.05; a.players[0].marketAt = 0;
+  a.players[0].evo.since = FACTIONS.animal.trait.evolution.every - 0.05; a.players[0].marketAt = 0;
   run(a, 0.2);
-  assert.deepEqual(evolved(a, 0), { atk: 'normal', share: FACTIONS.animal.trait.evolution.share });
+  assert.deepEqual(evolved(a, 0), { atk: 'normal', armor: 'light' });
   assert.equal(buy(a, 0, 'tapir'), null);
   assert.deepEqual(a.units.at(-1).evo, evolved(a, 0));
   // against anyone else Tidehunters have no such state
@@ -241,4 +241,23 @@ test('the market card says what it does; the computer builds a market and buys t
   }
   assert.ok(markets >= 2, `a market in ${markets} of 3 matches`);
   assert.ok(bought >= 1, `bought units in ${bought} of 3 matches`);
+});
+
+test('Plunder: when Tidehunters destroy a finished building that trains a unit, one of that unit joins them where it stood', () => {
+  const s = game(['tide', 'proving']);
+  const fall = (key, extra = {}) => { const b = add(s, 1, 'barracks', 2, 1); Object.assign(b, { key, hp: 0, killedBy: 1 }, extra); const n = s.units.length; step(s); return s.units.slice(n).filter((u) => u.team === 0); };
+  const got = fall('barracks');
+  assert.equal(got.length, 1);
+  assert.equal(got[0].key, 'soldier'); assert.equal(got[0].from, 'proving'); assert.ok(got[0].bought);
+  assert.equal(got[0].hp, FACTIONS.proving.units.soldier.hp);
+  assert.equal(fall('hall')[0].key, 'veteran', 'what the building trained when it fell');
+  assert.equal(fall('arena').length, 0, 'not a legendary');
+  assert.equal(fall('barracks', { progress: 0.5 }).length, 0, 'not an unfinished building');
+  assert.equal(fall('barracks', { killedBy: 0 }).length, 0, 'not one that burned down');
+  for (let i = 0; i < 120; i++) put(s, 0, 'deckhand', 1 + (i % 6), 18);
+  assert.equal(fall('barracks').length, 0, 'no room under the army cap');
+  // nobody else gets one
+  const p = game(['proving', 'tide']), b = add(p, 1, 'deck', 2, 1); b.hp = 0; b.killedBy = 1;
+  const n = p.units.length; step(p);
+  assert.equal(p.units.length, n);
 });
