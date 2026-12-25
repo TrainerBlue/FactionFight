@@ -24,7 +24,7 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 2. **Tidehunters** are built (faction 4). Yours to settle after playing them: the starting numbers
    (50% more bounty for units, 15% less building income, units 8% weaker, market at 5 times the
    bounty with 6 s of waiting per point of army cap). What each is worth is measured in the README
-   (Tuning notes, Tidehunters). Mine to review: C30, C34, C35, C36. The computer plays them
+   (Tuning notes, Tidehunters). Mine to review: C30, C34, C35. The computer plays them
    badly (29% on Hard over the four other factions, 15% against Proving Grounds): **accepted (decided)**,
    this is meant to be a faction with a high skill ceiling. Still open: a Tidehunters
    mirror between computers runs 13.1 to 13.9 minutes, the longest of any faction. Whether the
@@ -86,7 +86,7 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     not the whole match; only units trained afterwards, for life; a look without deaths changes
     nothing; a Strike's kills are not counted; the enemy is told what the new animals wear; **flyers
     never grow Heavy armor** (against your "every animal": a Heavy flyer had next to no answer,
-    see docs/factions.md). Every
+    see docs/factions.md). *You: fine, it fits the theme.* Every
     unit's HP and damage is about 7.5% lower to pay for the trait (was 5%; mine, measured: README,
     Tuning notes). The enemy-army summary and the computer count evolved animals in their new armor.
 22. **The Skunk hits as well as leaving its cloud** (my addition; you agreed: it soaks damage and makes
@@ -150,24 +150,15 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     Harpooners, Net Throwers and Sporadia's Slingers in one hit, and its best plan against Clockwork's
     Guards with Snipers won 68% of 20 matches; now two plans win all 20. Against an army with no back
     row it walks on to the buildings, where the tower sees it.
-36. **The free unit for a destroyed building, details** (you decided: automatic, no legendaries; these
-    are mine): only a finished building gives one (not one still being built, though it pays
-    bounty); the unit is what the building trained when it fell (an upgraded building gives the
-    upgraded unit); it appears where the building stood, with full health, and counts as bought (it
-    keeps its own faction's trait); no room under the army cap, no unit; a building that burned
-    down gives none. Its effect on win rates is not measured beyond the balance check.
-37. **The menu's faction choice is two lists** (mine, 25 Dec, after your screenshot of cut-off names):
-    one drop-down for you and one for the enemy, each opening the phone's own chooser. Five names in
-    a row did not fit a phone, and two rows pushed the computer level off the screen. A browser
-    check now fails if a name does not fit at 568, 690 or 844 points wide.
-38. **Pixel art samples** (yours to judge): six Clockwork units drawn by hand in code,
-    `docs/art-samples/` (made by `tools/pixel-samples.py`). The game does not use them.
-
-39. **The balance check now has plans that react** (mine): five build orders that build whichever
-    of front line, Ranged and caster hits the armor the enemy trains now hardest. They count as
-    answers to Animal Kingdom only, because switching attack types is the answer its trait asks for
-    and a fixed plan cannot do it. Without them, at the old price of the trait, Clockwork and
-    Proving Grounds each lacked answers to two Animal Kingdom plans (README, Tuning notes).
+36. **Pixel art samples** (yours to judge; you have not yet said yes or no to size, palette and
+    outline): `docs/art-samples/` (made by `tools/pixel-samples.py`): six Clockwork units, and one
+    front-line unit of each faction in its faction colours and both team colours. The game does not
+    use them. **Open:** at game size the faction reads at once, the team colour hardly does.
+37. **The balance check has plans that react** (mine): five build orders that build whichever of
+    front line, Ranged and caster hits the armor the enemy trains now hardest. They count as answers
+    to Animal Kingdom only, because switching attack types is the answer its trait asks for and a
+    fixed plan cannot do it. Without them, at the old price of the trait, Clockwork and Proving
+    Grounds each lacked answers to two Animal Kingdom plans (README, Tuning notes).
 
 ### D. Phones and platforms
 
@@ -289,6 +280,15 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 - **Decided 24 Dec, second round:** Evolution changes armor (C21). Tidehunters get one free unit for
   every finished building they destroy that trains one. The Mortar Walker stays at 96 damage. Pixel
   art: samples drawn by Claude first.
+- **Decided 25 Dec:** flyers never grow Heavy armor (you: it fits the theme, though you dislike
+  exceptions to rules in general). The free unit for a destroyed building: only a finished building
+  gives one; it is what the building trained when it fell; it appears where the building stood, at
+  full health, as if bought; no room under the army cap, no unit; a building that burned down gives
+  none. The menu chooses factions from two lists, each with one line on what sets the chosen faction
+  apart (`quirk` in the faction file, 34 characters at most). Every faction has its own colour
+  scheme so that its units stand out in a mixed fight (in each faction file's `look`): Clockwork
+  brass and steel, Sporadia pink and cream, Animal Kingdom grey with neon green, Tidehunters teal
+  with sand.
 - **One-hit kills (24 Dec):** no unit kills a unit of its own tier or above in one hit, unless it blows
   up doing so (Bombers, Drifters). A tier 3 unit killing a tier 1 unit in one hit is fine: that is
   scale, judged by relative gold, not burst. A test holds this (`tests/factions.test.js`).

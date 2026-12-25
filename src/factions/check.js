@@ -46,7 +46,7 @@ const BUILDING = {
   market: (v) => shaped(v, { markup: pos, cooldown: pos, min: num(0), needs: (n) => Number.isInteger(n) && n >= 0 }),
 };
 const FACTION = {
-  id: str, name: str, blurb: str, look: str, placeholder: bool, units: (v) => !!v, buildings: (v) => !!v, buildOrder: Array.isArray,
+  id: str, name: str, blurb: str, quirk: (v) => typeof v === 'string' && v.length > 0 && v.length <= 34, look: str, placeholder: bool, units: (v) => !!v, buildings: (v) => !!v, buildOrder: Array.isArray,
   trait: (v) => shaped(v, { name: str, salvage: (x) => shaped(x, { share: num(0, 1), reach: pos, lasts: pos }), division: (x) => shaped(x, { share: num(0.01, 1) }), evolution: (x) => shaped(x, { every: pos }), plunder: (x) => shaped(x, { bounty: pos, income: num(0.01, 1), crew: bool }) }, ['name']),
 };
 const REQUIRED_UNIT = ['name', 'hp', 'atk', 'armor', 'dmg', 'cd', 'range', 'speed'];

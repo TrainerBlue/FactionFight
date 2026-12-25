@@ -6,7 +6,8 @@
 export const tidehunters = {
   id: 'tide',
   name: 'Tidehunters',
-  look: 'Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood.',
+  look: 'Humanoid sea creatures as pirates: fish-folk, eel-folk and crab-folk in tattered coats, bandanas and tricorn hats, with cutlasses, harpoons, barnacles, rope and driftwood. Its own colours, so its units stand out in a mixed fight: teal skin with sand and bone.',
+  quirk: 'more bounty, less income', // the menu's one line: what sets the faction apart
   blurb: 'Sea-folk pirates who live off plunder: half again the bounty for every unit they kill, but less income from buildings and slightly weaker units. When they destroy a building that trains a unit, one of that unit joins them. Their Black Market sells the enemy\'s own unit types. No flyers, but plenty that shoots them down. Good only if you keep killing.',
 
   // bounty: times the bounty for each enemy unit killed. income: times the income a building adds.

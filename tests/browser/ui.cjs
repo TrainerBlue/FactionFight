@@ -76,6 +76,8 @@ async function run(engine, url) {
       const { ctx, p } = await open({ viewport: { width, height } });
       const cut = await p.evaluate(() => { const bad = [], meter = document.createElement('canvas').getContext('2d');
         for (const b of document.querySelectorAll('.pick button')) if (b.scrollWidth > b.clientWidth + 1) bad.push(b.textContent);
+        // the one line on what sets the chosen faction apart: tried with every faction, never cut short
+        for (const sel of document.querySelectorAll('.choose select')) for (const o of sel.options) { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); const line = sel.parentNode.querySelector('span'); if (!line.querySelector('b').textContent || line.scrollWidth > line.clientWidth + 1) bad.push(`line for ${o.textContent}`); }
         for (const sel of document.querySelectorAll('.choose select')) { const cs = getComputedStyle(sel); meter.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const room = sel.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); for (const o of sel.options) if (meter.measureText(o.textContent).width > room + 1) bad.push(o.textContent); }
         return bad; });
       assert.deepEqual(cut, [], `${width}x${height}`);

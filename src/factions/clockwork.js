@@ -5,7 +5,8 @@
 export const clockwork = {
   id: 'clockwork',
   name: 'Clockwork',
-  look: 'Steampunk: brass, copper and riveted iron, gears, pipes, pressure gauges and puffs of steam, like Victorian workshop machinery.',
+  look: 'Steampunk: brass, copper and riveted iron, gears, pipes, pressure gauges and puffs of steam, like Victorian workshop machinery. Its own colours, so its units stand out in a mixed fight: warm brass and copper with steel grey.',
+  quirk: 'repairs from scrap of the fallen', // the menu's one line: what sets the faction apart
   blurb: 'Heavy machines: few, big and costly. A wounded machine within 1 cell of a fallen one repairs itself with the scrap, so they do best fighting in a group. Magic is their weakness.',
 
   // each fallen ground unit leaves scrap for `lasts` s; the nearest wounded ground ally within

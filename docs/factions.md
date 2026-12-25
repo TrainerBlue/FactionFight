@@ -208,7 +208,7 @@ no difference to who won. How strong it is now: README, Tuning notes (Clockwork)
   (weak to Pierce); by Magic, Medium (weak to Normal). Those already out stay as they were. Siege
   and Chaos deaths change nothing; neither does a minute in which nothing died. What a Strike killed
   is not counted; a tie goes to the type listed first. Animals in Heavy armor cannot be pulled by
-  harpoons. Flyers never grow Heavy armor (mine: almost only Pierce reaches a flyer, so a Heavy one
+  harpoons. Flyers never grow Heavy armor (decided 25 Dec; why: almost only Pierce reaches a flyer, so a Heavy one
   had next to no answer; Tidehunters won 0 of 24 with most plans against a flyer rush): after Pierce
   deaths a bird is born as it is. The enemy is told what the new animals wear (a message, and a line in the army
   summary, which lists the animals in the armor the new ones wear; the computer reads the same).

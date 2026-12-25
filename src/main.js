@@ -392,7 +392,7 @@ document.querySelector('#diffRow').addEventListener('click', (e) => {
 
 // ---------- faction picker ----------
 // one list per side (the phone's own chooser): five names do not fit a phone's row, and more will come
-$('factionRows').innerHTML = ['Your faction', 'Enemy faction'].map((who, team) => `<label class="choose"><span>${who}</span><select data-team="${team}">${
+$('factionRows').innerHTML = ['Your faction', 'Enemy faction'].map((who, team) => `<label class="choose"><span>${team ? 'Enemy' : 'You'} · <b></b></span><select data-team="${team}" aria-label="${who}">${
   Object.values(FACTIONS).map((f) => `<option value="${f.id}">${f.name}</option>`).join('')}</select></label>`).join('');
 $('factionRows').addEventListener('change', (e) => {
   const b = e.target.closest('select[data-team]');
@@ -402,7 +402,7 @@ $('factionRows').addEventListener('change', (e) => {
   showPicked();
 });
 function showPicked() {
-  for (const b of $('factionRows').querySelectorAll('select')) b.value = picked[+b.dataset.team];
+  for (const b of $('factionRows').querySelectorAll('select')) { b.value = picked[+b.dataset.team]; b.parentNode.querySelector('b').textContent = FACTIONS[b.value].quirk; }
   const later = s && !s.over && s.players.some((p, i) => p.faction !== picked[i]);
   $('factionNote').textContent = (later ? 'Used from the next match. ' : '') + FACTIONS[picked[0]].blurb;
 }

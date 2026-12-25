@@ -5,7 +5,8 @@
 export const animalKingdom = {
   id: 'animal',
   name: 'Animal Kingdom',
-  look: 'Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers.',
+  look: 'Cyborg animals: real mammals and birds with machine parts grafted on, such as metal plating, glowing optics, cables and pistons over fur and feathers. Its own colours, so its units stand out in a mixed fight: grey hide and dark steel with neon green lights.',
+  quirk: 'armor adapts to what kills them', // the menu's one line: what sets the faction apart
   blurb: 'Mammals and birds with a bit of everything. Once a minute they evolve: new animals grow the armor that is best against the attack type that killed the most of them, and are weak to another, so their enemy has to keep changing its army. Their Panthers leap onto the back row.',
 
   // every `every` s: units trained from then on wear the armor that the attack type which killed the

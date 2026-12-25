@@ -5,6 +5,7 @@ export const provingGrounds = {
   id: 'proving',
   name: 'Proving Grounds',
   placeholder: true,
+  quirk: 'plain units, no trait', // the menu's one line: what sets the faction apart
   blurb: 'A plain stand-in to practise against: one of each kind of unit, no faction trait.',
 
   units: {
