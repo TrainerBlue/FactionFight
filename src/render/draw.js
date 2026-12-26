@@ -5,7 +5,7 @@
 
 import { FIELD, GRID, CASTLE, CASTLE_POS, TOWER, STRIKE, UPGRADE } from '../rules.js';
 import { bdef, udef, faction, cellCenter, buildingAt, unitRadius, seenUnits, isCloaked, spawnProgress } from '../sim/game.js';
-import { TEAM, TEAM_DARK, ATK, TEXT, GOLD, RAISE, CLOUD } from './palette.js';
+import { TEAM, TEAM_DARK, FACTION, ATK, TEXT, GOLD, RAISE, CLOUD } from './palette.js';
 import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape, scrapShape } from './procedural.js';
 import { drawSprite, drawField } from './sprites.js';
 import { drawMinimap } from './minimap.js';
@@ -170,6 +170,10 @@ function drawUnit(ctx, v, s, u, selected, byId) {
   const [x, y0] = v.toScreen(u.x, u.y);
   const r = unitRadius(d) * k;
   let y = y0;
+  // whose it is: a ring on the ground in the team colour (decided), under flyers too
+  ctx.fillStyle = TEAM[u.team]; ctx.strokeStyle = TEAM[u.team]; ctx.lineWidth = Math.max(1.5, r * 0.16);
+  ctx.beginPath(); ctx.ellipse(x, y0 + r * 0.55, r * 1.05, r * 0.5, 0, 0, Math.PI * 2);
+  ctx.globalAlpha = 0.28; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
   if (d.fly || u.dash?.air) { // flying, or in the middle of a leap
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.beginPath(); ctx.ellipse(x, y0 + r * 0.6, r * 0.9, r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
@@ -193,7 +197,7 @@ function drawUnit(ctx, v, s, u, selected, byId) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(Math.atan2(fy - y0, fx - x) + Math.PI / 2);
-    unitShape(ctx, d.role, r, { main: TEAM[u.team], atk: ATK[d.atk] });
+    unitShape(ctx, d.role, r, { main: FACTION[u.from ?? s.players[u.team].faction], outline: TEAM[u.team], atk: ATK[d.atk] });
     ctx.restore();
   }
   // marked by a raiser: a ring until the mark ends; raised: a small stalk on its head

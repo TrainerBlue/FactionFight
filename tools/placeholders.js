@@ -1,11 +1,12 @@
 // Renders a placeholder PNG (and team mask) for every image in the asset catalog, using the
 // same procedural drawings the game falls back to. Run through tools/make-placeholders.cjs.
-// Placeholders are grey where team colour goes; the game tints them through the mask.
+// Placeholders are grey where team colour goes; the game tints them through the mask. Units are in
+// their faction's colour, with only the outline in the team colour.
 
 import { catalog, strip } from '../src/assets/catalog.js';
 import { FACTIONS } from '../src/factions/index.js';
 import { unitShape, buildingShape, castleShape, ruinsShape, fieldShape, scrapShape } from '../src/render/procedural.js';
-import { ATK, GOLD } from '../src/render/palette.js';
+import { ATK, GOLD, FACTION } from '../src/render/palette.js';
 import { UNIT_ART_SCALE } from '../src/render/draw.js';
 import { CASTLE, FIELD, TOWER } from '../src/rules.js';
 
@@ -18,7 +19,8 @@ function drawFrame(g, a, name, j, n, mask) {
     case 'unit': {
       const d = FACTIONS[a.faction].units[a.key];
       if (name === 'walk' && j === 1) g.translate(0, -h * 0.04);
-      unitShape(g, d.role, w / (2 * UNIT_ART_SCALE), { ...pal, atk: mask ? '#000' : ATK[d.atk] }, name === 'attack' ? (j === 0 ? 1.6 : 1.25) : 1);
+      // the body in the faction's colour; only the outline takes the team colour
+      unitShape(g, d.role, w / (2 * UNIT_ART_SCALE), mask ? { main: '#000', outline: '#fff', atk: '#000' } : { main: FACTION[a.faction], outline: '#e8e8e8', atk: ATK[d.atk] }, name === 'attack' ? (j === 0 ? 1.6 : 1.25) : 1);
       break;
     }
     case 'building': {

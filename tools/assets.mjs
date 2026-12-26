@@ -93,7 +93,7 @@ export function renderDoc(list) {
   out.push("4. Mark it `'final'` in `STATUS` in `src/assets/catalog.js` (placeholder generation then skips it).");
   out.push('5. Run `node tools/assets.mjs` to check sizes and refresh this page, then `npm test`.', '');
   out.push('A wrong size or missing file is reported by `node tools/assets.mjs` and by `npm test`. In the game, an image that fails to load falls back to the drawn stand-in rather than breaking.', '');
-  out.push('## Art direction (not final)', '', ART_STYLE, '');
+  out.push('## Art direction', '', ART_STYLE, '');
   out.push('Each faction has its own look, which is part of every brief of its units and buildings (`look` in its faction file):', '', ...Object.values(FACTIONS).filter((f) => f.look).map((f) => `- **${f.name}:** ${f.look}`), '');
   out.push('Camera: units, buildings and effects are drawn upright on screen in three-quarter view. Projectiles are turned to point at their target, so they are drawn from directly above. The game is landscape only and never turns the field, so the castle, ruins and terrain are drawn in the same three-quarter view, as seen on screen: the castle gate faces right, toward the lane, and the game mirrors it for the enemy castle on the right.', '');
   out.push('## Team colour', '', TEAM_RULE, '');

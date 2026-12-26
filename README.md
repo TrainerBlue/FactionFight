@@ -38,9 +38,11 @@ one scene twice, from the drawn stand-ins and from the image files, side by side
 ## Art and sound
 
 Every image and sound is listed in `src/assets/catalog.js`; units and buildings take their
-description from the `art` field in the faction file. The images in `assets/` are placeholders
-generated from the same shapes the game draws when an image is missing, so the game runs with
-or without them. [`docs/assets.md`](docs/assets.md) is the tracker: status of each asset, exact
+description from the `art` field in the faction file. Fifteen units are hand-drawn pixel art
+(`tools/pixel_sprites.py` holds the drawings, `python3 tools/pixel-art.py` writes the images); the
+other images in `assets/` are placeholders generated from the same shapes the game draws when an
+image is missing, so the game runs with or without them. A ring on the ground under each unit
+shows its team; its body is in its faction's colours. [`docs/assets.md`](docs/assets.md) is the tracker: status of each asset, exact
 pixel sizes, the team-colour mask rule, and a ready-to-use brief per asset for an image
 generator or an artist. Sounds are catalogued but not played yet.
 
@@ -163,9 +165,9 @@ src/render/                 canvas drawing
   sprites.js                image loading, team-colour tinting, animation frames
   procedural.js             drawn stand-ins (also used to make the placeholder images)
 src/assets/catalog.js       list of every image and sound, sizes, briefs, status
-assets/                     image files (placeholders for now)
+assets/                     image files (15 units drawn, the rest placeholders)
 tools/                      AI-vs-AI measures (batch, ladder, comeback, openings), balance (battle.js,
-                            matrix, calibrate), asset audit, placeholders
+                            matrix, calibrate), asset audit, placeholders, pixel art
 src/main.js                 loop, field input, HUD, menu screens
 tests/                      unit tests (node --test); tests/browser/ drives the real page
 ```

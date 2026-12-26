@@ -150,10 +150,13 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     Harpooners, Net Throwers and Sporadia's Slingers in one hit, and its best plan against Clockwork's
     Guards with Snipers won 68% of 20 matches; now two plans win all 20. Against an army with no back
     row it walks on to the buildings, where the tower sees it.
-36. **Pixel art samples** (yours to judge; you have not yet said yes or no to size, palette and
-    outline): `docs/art-samples/` (made by `tools/pixel-samples.py`): six Clockwork units, and one
-    front-line unit of each faction in its faction colours and both team colours. The game does not
-    use them. **Open:** at game size the faction reads at once, the team colour hardly does.
+36. **The hand-drawn pixel units** (yours to judge, one by one): 15 of the 57 units are drawn and in
+    the game: Clockwork's Brass Guard, Rivet Gunner, Sniper, Spark Coil, Mortar Walker and
+    Gyrocopter; Sporadia's Capling, Spore Slinger and Mold Witch; Animal Kingdom's Plated Tapir,
+    Quillshot and Gas Skunk; Tidehunters' Deckhand, Harpooner and Tide Caller. The other 42 units
+    and all buildings are still the drawn stand-ins (units in their faction's colour). The sprites
+    are rows of letters in `tools/pixel_sprites.py`; `tools/pixel-art.py` writes the images. The
+    walk and attack frames only shift the one drawing (a bob, a lunge): no real animation yet.
 37. **The balance check has plans that react** (mine): five build orders that build whichever of
     front line, Ranged and caster hits the armor the enemy trains now hardest. They count as answers
     to Animal Kingdom only, because switching attack types is the answer its trait asks for and a
@@ -175,13 +178,13 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 
 ### E. Art and sound (tracker: docs/assets.md)
 
-1. **Art style:** original fantasy, bold silhouettes, flat colours, dark outline, light from the top
-   left. Confirm or change.
-2. **Team colour** by tinting light grey parts through a mask, one image per unit. Confirm.
+1. **Art style:** decided 26 Dec, see Decided. Buildings, castle and field are not drawn yet: pixel
+   art too? (I assume yes.)
+2. **Team colour:** decided 26 Dec, see Decided.
 3. **Animation:** units have 2 walk and 2 attack frames, effects 4. Enough?
 4. **One shared castle, or one per faction?**
 5. **Sound in v1?** 20 sounds are listed; the game plays none.
-6. **Image generator or artist?** Either way, check the licence allows shipping the art in an app.
+6. **Image generator or artist?** Decided 26 Dec: drawn by hand, by me, for now.
 
 ### F. Checks only you can do
 
@@ -280,6 +283,12 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
 - **Decided 24 Dec, second round:** Evolution changes armor (C21). Tidehunters get one free unit for
   every finished building they destroy that trains one. The Mortar Walker stays at 96 damage. Pixel
   art: samples drawn by Claude first.
+- **Decided 26 Dec:** pixel art drawn by hand, about 20 pixels tall with a dark outline, each unit
+  as distinctive in shape as it can be. Whose a unit is shows as a ring on the ground under it in
+  the team colour (blue yours, red the enemy's); its body is in its faction's colours, and only
+  small trim takes the team colour. The stand-ins for units not drawn yet are in their faction's
+  colour too, with a team-coloured outline. Animal Kingdom's price for Evolution (units 7.5% below
+  their price) is judged by playing.
 - **Decided 25 Dec:** flyers never grow Heavy armor (you: it fits the theme, though you dislike
   exceptions to rules in general). The free unit for a destroyed building: only a finished building
   gives one; it is what the building trained when it fell; it appears where the building stood, at

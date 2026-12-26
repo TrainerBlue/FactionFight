@@ -9,18 +9,21 @@
 import { FACTIONS } from '../factions/index.js';
 import { FIELD, CASTLE } from '../rules.js';
 
-// Global art direction, added to every generator prompt. Not decided yet (docs/open-questions.md).
+// Global art direction, added to every generator prompt.
 // Camera angle depends on how the game draws the image, so prompt() adds it per kind.
 export const ART_STYLE = [
   'Original fantasy art for a mobile strategy game; not based on any existing game.',
+  'Pixel art, drawn by hand (decided): units about 20 pixels tall, scaled up without smoothing, with a dark outline.',
   'Light from the top left.',
-  'Must read at small size: bold silhouette, few flat colours, dark outline, no text or lettering.',
+  'Must read at small size: bold silhouette, few flat colours, no text or lettering. Make each unit distinctive in shape.',
+  'Each faction keeps to its own colours (in its brief), so its units stand out in a mixed fight.',
 ].join(' ');
 
 // How an artist supplies team colour: one sprite, plus an optional mask the same size.
 export const TEAM_RULE =
   'Paint parts that should take the team colour (banners, trim, cloth, crystals) in neutral light grey (#e8e8e8 lit, #8f8f8f shaded) ' +
-  'and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red.';
+  'and supply a mask PNG of the same size: white where team colour goes, transparent elsewhere. The game tints those parts blue or red. ' +
+  'Keep those parts small on a unit: the game shows whose a unit is with a ring on the ground under it, and its body is in its faction\'s colours.';
 
 // Pixel size and drawing rules by kind. `frames` are laid out left to right in one strip, in this order.
 // align: 'upright' = drawn upright on screen (flipped to face left or right);
@@ -77,7 +80,13 @@ const SHARED = [
 
 // Asset status: 'placeholder' (generated stand-in, shipped), 'final' (real art), 'needed' (no file yet).
 // Anything not listed here is a placeholder if it is an image, and needed if it is a sound.
-export const STATUS = {};
+export const STATUS = {
+  // hand-drawn pixel art (tools/pixel-art.py)
+  ...Object.fromEntries(['guard', 'gunner', 'sniper', 'spark', 'mortar', 'gyro'].map((k) => [`unit/clockwork/${k}`, 'final'])),
+  'unit/sporadia/capling': 'final', 'unit/animal/tapir': 'final', 'unit/tide/deckhand': 'final',
+  'unit/sporadia/slinger': 'final', 'unit/sporadia/moldling': 'final', 'unit/animal/porcupine': 'final', 'unit/animal/skunk': 'final',
+  'unit/tide/harpooner': 'final', 'unit/tide/tidecaller': 'final',
+};
 
 export function catalog() {
   const list = [...SHARED];
