@@ -84,9 +84,7 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
 21. **Evolution's details** (you decided the armor change, every animal, nothing after Siege or Chaos,
     the Watering Hole's faster look; these are mine): it counts the time since the last look only,
     not the whole match; only units trained afterwards, for life; a look without deaths changes
-    nothing; a Strike's kills are not counted; the enemy is told what the new animals wear; **flyers
-    never grow Heavy armor** (against your "every animal": a Heavy flyer had next to no answer,
-    see docs/factions.md). *You: fine, it fits the theme.* Every
+    nothing; a Strike's kills are not counted; the enemy is told what the new animals wear. Every
     unit's HP and damage is about 7.5% lower to pay for the trait (was 5%; mine, measured: README,
     Tuning notes). The enemy-army summary and the computer count evolved animals in their new armor.
 22. **The Skunk hits as well as leaving its cloud** (my addition; you agreed: it soaks damage and makes
@@ -131,8 +129,8 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     happens to people too: towers that also weaken late, or a computer that sells to change its army.
 
 30. **Tidehunters' numbers and names:** every name, price and stat in `src/factions/tidehunters.js` is
-    mine. The Net Thrower does twice a Harpooner's damage to flyers for the same price (and a quarter
-    of that to anything else, buildings and towers included). The harpoon and the Master Harpooner: C34. The Cutthroat has Light armor and costs a quarter more for hiding, like every
+    mine. The Net Thrower's attack is Chaos, 36 (was Pierce, 26; changed 26 Dec so that evolved birds
+    have an answer: yours to confirm), a quarter of it to anything but a flyer, buildings and towers included. The harpoon and the Master Harpooner: C34. The Cutthroat has Light armor and costs a quarter more for hiding, like every
     hidden unit. The Kraken is the Iron Mammoth's size, with a reach
     of 1 cell so that it can hit flyers. The Black Market costs 250 gold and is a support building
     (1.2% income).
@@ -150,10 +148,12 @@ stays if you say nothing), the options, and a lean where there is one. Answer by
     Harpooners, Net Throwers and Sporadia's Slingers in one hit, and its best plan against Clockwork's
     Guards with Snipers won 68% of 20 matches; now two plans win all 20. Against an army with no back
     row it walks on to the buildings, where the tower sees it.
-36. **The hand-drawn pixel units** (yours to judge, one by one): 15 of the 57 units are drawn and in
+36. **The hand-drawn pixel units** (yours to judge, one by one): 21 of the 57 units are drawn and in
     the game: Clockwork's Brass Guard, Rivet Gunner, Sniper, Spark Coil, Mortar Walker and
-    Gyrocopter; Sporadia's Capling, Spore Slinger and Mold Witch; Animal Kingdom's Plated Tapir,
-    Quillshot and Gas Skunk; Tidehunters' Deckhand, Harpooner and Tide Caller. The other 42 units
+    Gyrocopter; Sporadia's Capling, Spore Slinger, Mold Witch, Drifter and Burstcap; Animal
+    Kingdom's Plated Tapir, Quillshot, Gas Skunk, Jet Hawk and Piston Gorilla; Tidehunters'
+    Deckhand, Harpooner, Tide Caller, Powder Monkey and Net Thrower. They are first passes; the
+    Burstcap and the Gorilla are the weakest. The other 36 units
     and all buildings are still the drawn stand-ins (units in their faction's colour). The sprites
     are rows of letters in `tools/pixel_sprites.py`; `tools/pixel-art.py` writes the images. The
     walk and attack frames only shift the one drawing (a bob, a lunge): no real animation yet.
@@ -289,8 +289,13 @@ Real art later, placeholders until then. Validate, then merge as we go. No envir
   small trim takes the team colour. The stand-ins for units not drawn yet are in their faction's
   colour too, with a team-coloured outline. Animal Kingdom's price for Evolution (units 7.5% below
   their price) is judged by playing.
-- **Decided 25 Dec:** flyers never grow Heavy armor (you: it fits the theme, though you dislike
-  exceptions to rules in general). The free unit for a destroyed building: only a finished building
+- **Flyers evolve like every other animal (26 Dec):** no exception for birds (you: rather that
+  than a rule with exceptions, if balance holds). It held with one change, which is mine and yours
+  to confirm: the Net Thrower's attack became Chaos, 36 (was Pierce, 26). Without it Tidehunters
+  had no answer to Animal Kingdom's flyer rush once the birds grew Heavy armor (README, Tuning
+  notes). The computer now counts a Net Thrower's damage as 2.75 times what its price buys
+  elsewhere (36 against a Harpooner's 13); without that it stopped building Net Lofts.
+- **Decided 25 Dec:** The free unit for a destroyed building: only a finished building
   gives one; it is what the building trained when it fell; it appears where the building stood, at
   full health, as if bought; no room under the army cap, no unit; a building that burned down gives
   none. The menu chooses factions from two lists, each with one line on what sets the chosen faction

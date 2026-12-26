@@ -44,6 +44,9 @@ const FLYER = 1.2;
 // What else the matchup does not show: a cloud hurts everything in it, and a leaper is worth more the
 // more of the enemy stands in the back row. Without these it never builds either.
 const CLOUD = 1.3;
+// a unit made against flyers (`groundShare`) does about that many times the damage its price buys
+// elsewhere: the Net Thrower's 36 against 13 for a Harpooner at the same price
+const ANTI_AIR = 2.75;
 const LEAP = 0.8; // times the share of the enemy army in the back row
 const BUYS_PER_THINK = 4;
 // A market (Tidehunters): the share of its income the computer may spend there. Market gold raises no
@@ -173,7 +176,7 @@ function worth(f, d, foes) {
     if (canHitType(e, !!d.fly)) takes += share * DAMAGE[e.atk][d.armor] * mitigation(d, e.atk);
   }
   const backRow = d.leap || (d.hide && d.hunt?.startsWith('backrow')) ? foes.reduce((n, [e, share]) => n + (inBackRow(e) ? share : 0), 0) : 0;
-  return Math.sqrt((deals * (hits.atk === 'siege' ? SIEGE : 1)) / takes) * (d.fly ? FLYER : 1) * (d.cloud ? CLOUD : 1) * (1 + LEAP * backRow);
+  return Math.sqrt((deals * (hits.atk === 'siege' ? SIEGE : 1) * (hits.groundShare != null ? ANTI_AIR : 1)) / takes) * (d.fly ? FLYER : 1) * (d.cloud ? CLOUD : 1) * (1 + LEAP * backRow);
 }
 
 function freeCells(s, team) {

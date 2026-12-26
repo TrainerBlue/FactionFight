@@ -772,7 +772,7 @@ function stepClouds(s, dt) {
 // Every `every` seconds a faction with this trait looks at which attack type killed the most of its
 // units since the last look. Units trained from then on wear the armor type that attack is worst
 // against, for life (decided: a change of armor, which the enemy can answer, not a plain gain). Siege
-// and Chaos are the same against every armor: they change nothing. Flyers never grow Heavy armor. Nothing died: it stays as it is.
+// and Chaos are the same against every armor: they change nothing. Flyers evolve like the rest (decided: no exceptions). Nothing died: it stays as it is.
 // Not counted: what a Strike killed, and raised units. A finished support building with
 // `evolution: { every }` makes the looks come that often.
 // A side with a market facing such a faction keeps a herd of its own: the animals it buys evolve by
@@ -787,9 +787,8 @@ export function armorAgainst(atk) {
   const by = UNIT_ARMORS.map((a) => DAMAGE[atk][a]), least = Math.min(...by);
   return by.every((x) => x === least) ? null : UNIT_ARMORS[by.indexOf(least)];
 }
-// what a unit of type d is born with: flyers never grow Heavy armor (almost only Pierce reaches a
-// flyer, so a Heavy one would have next to no answer); they are born as they are instead
-export const evolvedFor = (s, team, d) => { const evo = evolved(s, team); return evo && !(d.fly && evo.armor === 'heavy') ? evo : null; };
+// what a unit is born with: every animal alike, flyers too
+export const evolvedFor = (s, team) => evolved(s, team);
 // seconds between two looks: the trait's, or a finished support building's if that is shorter (own faction only)
 export function evoEvery(s, team) {
   let every = evoOf(s, team).every;

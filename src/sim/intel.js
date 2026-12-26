@@ -22,7 +22,7 @@ export function production(s, viewer) {
     if (!d.unit) continue;
     const gold = b.invested.gold || 0;
     const u = f.units[d.unit];
-    list.push([evo && !(u.fly && evo.armor === 'heavy') ? { ...u, armor: evo.armor } : u, gold, d]); // as evolvedFor() in game.js
+    list.push([evo ? { ...u, armor: evo.armor } : u, gold, d]); // as evolvedFor() in game.js
     total += gold;
   }
   return list.map(([d, g, b]) => [d, g / total, b]);

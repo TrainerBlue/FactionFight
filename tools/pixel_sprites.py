@@ -167,6 +167,19 @@ MORE['unit/tide/harpooner']=(T_,[             # lean eel-folk, a long harpoon he
 ".oaoxxoaaan...",".oaoxxo.oon...",".ooodddo..n...","...oaao...n...","...oaao...n...","...oaao...n...","...oaaoo..o...","...oaaao......","...ooooo......"])
 MORE['unit/tide/tidecaller']=(T_,mirror([     # hooded sea witch, fin ears, a conch held up
 ".....ooo","....oddd","..o.oddd",".oAooddd",".oaoodea","..oooaaa","....oott","...odddd","..oddddx","..odddxx",".odddddx",".odddddd","odddAddd","oddddddd",".ooooooo"]))
+MORE['unit/animal/hawk']=(A_,[                # in flight, facing right: one metal wing up, yellow beak and talons
+"......oo..........",".....oAAo.........","....oAxAAo........","....oAxxAAo.......",".....oAxxAAo..oo..","..oo..oAxxAoonnwo.",
+".onnooonnnnnnneyyo","onnnnnnnnnnntTnoo.",".oonnnnnnnnnnno...","...ooonnnnnoo.....",".....oyoyo........",".....o.o.o........"])
+MORE['unit/sporadia/drifter']=(S_,mirror([    # a floating puffball with big eyes, on a string
+"....ooooo","..ooaaAAa",".oaaAAaaa",".oaAaaaaa","oaaaaaaaa","oaaawwaaa","oaaaweaaa","oaaaaaaaa","oaddaaaao",".oaaaaatT",".oaaaaaaa","..ooaaaaa","....ooooo",".......oo","........x","........x"]))
+MORE['unit/sporadia/burstcap']=(S_,mirror([   # squat, four legs, a crater in its shell
+"......ooo","....oodee","...oaadde","..oaAaaad",".oaAaaawa",".oaaaaaaa","oadaaaaaa","ooooooooo","oxxexxxxx","oxxxxttTt",".oxxooxxo",".ooo.ooo."]))
+MORE['unit/animal/gorilla']=(A_,mirror([      # upright, two huge metal arms holding a boulder overhead
+".....oooo","....onnnn","....onndn",".oo..oooo","oAAo.okkk","oAxo.okee","oAxookkkk","oAxxokkkk",".oAxxkkkk","..oxkkttT","...okkkkk","...okkkkk","...okkook","...okko.o","...oooo.."]))
+MORE['unit/tide/powder']=(T_,[                # small crab-folk rolling a keg with a lit fuse
+"..o..o..........",".oeo.oeo....y...","..o...o....o....",".oaaaaao..onno..","oaAaaaaaoonnnno.","oattTtaaoxnnnnxo","oaaaaaaaoxnnnnxo",".oadddaoaonnnno.","o.o.o.o.o.onno..","..........oo...."])
+MORE['unit/tide/netter']=(T_,mirror([         # frog-folk, a net swung overhead
+"..ooooox",".oxoxoxo","..ooooox",".o...ooo",".o..oaAa",".o.oawea",".oooaaaa","..oattTt","...oaxxx","...oaxxx","...oaaaa","..oaao.o","..oooo.."]))
 # which unit of the game each sprite is
 IDS={'Brass Guard':'unit/clockwork/guard','Rivet Gunner':'unit/clockwork/gunner','Sniper':'unit/clockwork/sniper','Spark Coil':'unit/clockwork/spark','Mortar Walker':'unit/clockwork/mortar','Gyrocopter':'unit/clockwork/gyro'}
 FACTION_IDS={'Sporadia: pink and cream':'unit/sporadia/capling','Animal Kingdom: grey and neon green':'unit/animal/tapir','Tidehunters: teal and sand':'unit/tide/deckhand'}

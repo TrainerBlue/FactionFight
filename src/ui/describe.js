@@ -184,8 +184,8 @@ export function buildSummary(s, team, key) {
 
 /** What a unit born after its side evolved carries (`evo` on the unit). */
 export const evolvedText = (evo) => `wears ${LABEL[evo.armor]} armor, grown against ${LABEL[evo.atk]} attacks`;
-// the same for a whole herd's new animals; flyers never grow Heavy armor (game.js, evolvedFor)
-export const herdText = (evo) => evolvedText(evo).replace('wears', 'wear') + (evo.armor === 'heavy' ? ' (flyers stay as they are)' : '');
+// the same for a whole herd's new animals
+export const herdText = (evo) => evolvedText(evo).replace('wears', 'wear');
 export const divisionText = (f) => (f.trait?.division ? `Splits into two copies on its first death, each with ${Math.round(f.trait.division.share * 100)}% of its HP and damage.` : '');
 const row = (name, value) => `<dt>${name}</dt><dd>${value}</dd>`;
 /** The details card of a building: what it trains, in full, and what it can become. */

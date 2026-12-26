@@ -10,7 +10,7 @@ export const animalKingdom = {
   blurb: 'Mammals and birds with a bit of everything. Once a minute they evolve: new animals grow the armor that is best against the attack type that killed the most of them, and are weak to another, so their enemy has to keep changing its army. Their Panthers leap onto the back row.',
 
   // every `every` s: units trained from then on wear the armor that the attack type which killed the
-  // most of its units since the last look is worst against (flyers never Heavy)
+  // most of its units since the last look is worst against
   trait: { name: 'Evolution', evolution: { every: 60 } },
 
   units: {

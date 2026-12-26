@@ -19,8 +19,8 @@ Every image and sound the game uses. Images marked *placeholder* are generated s
 | logo | 0 | 1 | 0 | 1 |
 | appIcon | 0 | 1 | 0 | 1 |
 | sound | 0 | 0 | 20 | 20 |
-| unit | 15 | 42 | 0 | 57 |
-| **all** | **15** | **131** | **20** | **166** |
+| unit | 21 | 36 | 0 | 57 |
+| **all** | **21** | **125** | **20** | **166** |
 
 Sounds are listed so they can be made, but the game does not play sound yet.
 
@@ -146,9 +146,9 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | unit/sporadia/moldling (Mold Witch) | final | `assets/unit/sporadia/moldling.png` | 512 x 128 | `assets/unit/sporadia/moldling.team.png` |
 | unit/sporadia/rotwitch (Rot Witch) | placeholder | `assets/unit/sporadia/rotwitch.png` | 512 x 128 | `assets/unit/sporadia/rotwitch.team.png` |
 | unit/sporadia/blight (Blight Mother) | placeholder | `assets/unit/sporadia/blight.png` | 512 x 128 | `assets/unit/sporadia/blight.team.png` |
-| unit/sporadia/drifter (Drifter) | placeholder | `assets/unit/sporadia/drifter.png` | 512 x 128 | `assets/unit/sporadia/drifter.team.png` |
+| unit/sporadia/drifter (Drifter) | final | `assets/unit/sporadia/drifter.png` | 512 x 128 | `assets/unit/sporadia/drifter.team.png` |
 | unit/sporadia/stormcap (Storm Drifter) | placeholder | `assets/unit/sporadia/stormcap.png` | 512 x 128 | `assets/unit/sporadia/stormcap.team.png` |
-| unit/sporadia/burstcap (Burstcap) | placeholder | `assets/unit/sporadia/burstcap.png` | 512 x 128 | `assets/unit/sporadia/burstcap.team.png` |
+| unit/sporadia/burstcap (Burstcap) | final | `assets/unit/sporadia/burstcap.png` | 512 x 128 | `assets/unit/sporadia/burstcap.team.png` |
 | unit/sporadia/caller (Grave Caller) | placeholder | `assets/unit/sporadia/caller.png` | 512 x 128 | `assets/unit/sporadia/caller.team.png` |
 | unit/sporadia/elder (The Elder Cap) | placeholder | `assets/unit/sporadia/elder.png` | 512 x 128 | `assets/unit/sporadia/elder.team.png` |
 | building/sporadia/capbed (Cap Bed) | placeholder | `assets/building/sporadia/capbed.png` | 192 x 192 | `assets/building/sporadia/capbed.team.png` |
@@ -172,10 +172,10 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | unit/animal/crested (Crested Quillshot) | placeholder | `assets/unit/animal/crested.png` | 512 x 128 | `assets/unit/animal/crested.team.png` |
 | unit/animal/skunk (Gas Skunk) | final | `assets/unit/animal/skunk.png` | 512 x 128 | `assets/unit/animal/skunk.team.png` |
 | unit/animal/badger (Fume Badger) | placeholder | `assets/unit/animal/badger.png` | 512 x 128 | `assets/unit/animal/badger.team.png` |
-| unit/animal/hawk (Jet Hawk) | placeholder | `assets/unit/animal/hawk.png` | 512 x 128 | `assets/unit/animal/hawk.team.png` |
+| unit/animal/hawk (Jet Hawk) | final | `assets/unit/animal/hawk.png` | 512 x 128 | `assets/unit/animal/hawk.team.png` |
 | unit/animal/eagle (Blade Eagle) | placeholder | `assets/unit/animal/eagle.png` | 512 x 128 | `assets/unit/animal/eagle.team.png` |
 | unit/animal/teratorn (Thunder Teratorn) | placeholder | `assets/unit/animal/teratorn.png` | 512 x 128 | `assets/unit/animal/teratorn.team.png` |
-| unit/animal/gorilla (Piston Gorilla) | placeholder | `assets/unit/animal/gorilla.png` | 512 x 128 | `assets/unit/animal/gorilla.team.png` |
+| unit/animal/gorilla (Piston Gorilla) | final | `assets/unit/animal/gorilla.png` | 512 x 128 | `assets/unit/animal/gorilla.team.png` |
 | unit/animal/panther (Springclaw Panther) | placeholder | `assets/unit/animal/panther.png` | 512 x 128 | `assets/unit/animal/panther.team.png` |
 | unit/animal/mammoth (The Iron Mammoth) | placeholder | `assets/unit/animal/mammoth.png` | 512 x 128 | `assets/unit/animal/mammoth.team.png` |
 | building/animal/wallow (Tapir Wallow) | placeholder | `assets/building/animal/wallow.png` | 192 x 192 | `assets/building/animal/wallow.team.png` |
@@ -199,8 +199,8 @@ Paint parts that should take the team colour (banners, trim, cloth, crystals) in
 | unit/tide/master (Master Harpooner) | placeholder | `assets/unit/tide/master.png` | 512 x 128 | `assets/unit/tide/master.team.png` |
 | unit/tide/tidecaller (Tide Caller) | final | `assets/unit/tide/tidecaller.png` | 512 x 128 | `assets/unit/tide/tidecaller.team.png` |
 | unit/tide/stormcaller (Storm Caller) | placeholder | `assets/unit/tide/stormcaller.png` | 512 x 128 | `assets/unit/tide/stormcaller.team.png` |
-| unit/tide/powder (Powder Monkey) | placeholder | `assets/unit/tide/powder.png` | 512 x 128 | `assets/unit/tide/powder.team.png` |
-| unit/tide/netter (Net Thrower) | placeholder | `assets/unit/tide/netter.png` | 512 x 128 | `assets/unit/tide/netter.team.png` |
+| unit/tide/powder (Powder Monkey) | final | `assets/unit/tide/powder.png` | 512 x 128 | `assets/unit/tide/powder.team.png` |
+| unit/tide/netter (Net Thrower) | final | `assets/unit/tide/netter.png` | 512 x 128 | `assets/unit/tide/netter.team.png` |
 | unit/tide/gunner (Chain-shot Gunner) | placeholder | `assets/unit/tide/gunner.png` | 512 x 128 | `assets/unit/tide/gunner.team.png` |
 | unit/tide/cutthroat (Cutthroat) | placeholder | `assets/unit/tide/cutthroat.png` | 512 x 128 | `assets/unit/tide/cutthroat.team.png` |
 | unit/tide/kraken (The Kraken) | placeholder | `assets/unit/tide/kraken.png` | 512 x 128 | `assets/unit/tide/kraken.team.png` |

@@ -200,12 +200,12 @@ test('the army summary and the computer see evolved animals in the armor the new
   assert.equal(U.porcupine.armor, 'medium', 'the faction file is untouched');
 });
 
-test('flyers never grow Heavy armor: after Pierce deaths a Hawk is born as it is and a Quillshot in Heavy; after Magic deaths the Hawk in Medium', () => {
+test('flyers evolve like every other animal: after Pierce deaths a Hawk and a Quillshot are born in Heavy; after Magic deaths the Hawk in Medium', () => {
   const s = game(), roost = add(s, 0, 'roost', 3, 1), den = add(s, 0, 'quillden', 4, 1);
   roost.spawnT = den.spawnT = 1e6;
   die(s, 'tapir', 'pierce');
   run(s, EVO.every + 0.1);
-  assert.equal(born(s, roost).evo, undefined); roost.spawnT = 1e6;
+  assert.equal(born(s, roost).evo.armor, 'heavy'); roost.spawnT = 1e6;
   assert.equal(born(s, den).evo.armor, 'heavy'); den.spawnT = 1e6;
   die(s, 'tapir', 'magic'); die(s, 'tapir', 'magic');
   run(s, EVO.every);

@@ -86,6 +86,8 @@ export const STATUS = {
   'unit/sporadia/capling': 'final', 'unit/animal/tapir': 'final', 'unit/tide/deckhand': 'final',
   'unit/sporadia/slinger': 'final', 'unit/sporadia/moldling': 'final', 'unit/animal/porcupine': 'final', 'unit/animal/skunk': 'final',
   'unit/tide/harpooner': 'final', 'unit/tide/tidecaller': 'final',
+  'unit/animal/hawk': 'final', 'unit/animal/gorilla': 'final', 'unit/sporadia/drifter': 'final', 'unit/sporadia/burstcap': 'final',
+  'unit/tide/powder': 'final', 'unit/tide/netter': 'final',
 };
 
 export function catalog() {

@@ -208,9 +208,8 @@ no difference to who won. How strong it is now: README, Tuning notes (Clockwork)
   (weak to Pierce); by Magic, Medium (weak to Normal). Those already out stay as they were. Siege
   and Chaos deaths change nothing; neither does a minute in which nothing died. What a Strike killed
   is not counted; a tie goes to the type listed first. Animals in Heavy armor cannot be pulled by
-  harpoons. Flyers never grow Heavy armor (decided 25 Dec; why: almost only Pierce reaches a flyer, so a Heavy one
-  had next to no answer; Tidehunters won 0 of 24 with most plans against a flyer rush): after Pierce
-  deaths a bird is born as it is. The enemy is told what the new animals wear (a message, and a line in the army
+  harpoons. Flyers evolve like every other animal (decided 26 Dec: no exceptions; a day earlier they
+  never grew Heavy armor). The enemy is told what the new animals wear (a message, and a line in the army
   summary, which lists the animals in the armor the new ones wear; the computer reads the same).
   Mine: every animal pays about 7.5% of its HP and damage for the trait (5% before). At 5% other
   factions lacked answers to it, at 10% Animal Kingdom lacked answers itself: README, Tuning notes.
@@ -278,7 +277,10 @@ the Strike 8%. How strong the trait is: README, Tuning notes (Animal Kingdom).
   once), and the Master Harpooner is about 14% weaker than its price where you accepted 8% (README,
   Tuning notes).
 - **The Net Thrower** (decided): full damage to flyers, a quarter to everything else, buildings
-  included. Its damage against flyers is about twice a Harpooner's for the same price (mine).
+  included. Its attack is Chaos, 36 (mine, 26 Dec; it was Pierce, 26): a net does not care what
+  armor a flyer wears, so birds that evolved Heavy armor against arrows can still be brought down.
+  Against a Light flyer that is about a fifth less than before (36, was 45.5), against a Heavy one
+  twice as much (36, was 18).
 - **The Chain-shot Gunner** (decided): Normal damage in a small circle, on the ground and in the air.
 - **The Cutthroat** (decided): the raider. Invisible until its first attack, visible for good after;
   walks through the front line while unseen and goes for the back row. There are no detector units:

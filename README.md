@@ -38,7 +38,7 @@ one scene twice, from the drawn stand-ins and from the image files, side by side
 ## Art and sound
 
 Every image and sound is listed in `src/assets/catalog.js`; units and buildings take their
-description from the `art` field in the faction file. Fifteen units are hand-drawn pixel art
+description from the `art` field in the faction file. Twenty-one units are hand-drawn pixel art
 (`tools/pixel_sprites.py` holds the drawings, `python3 tools/pixel-art.py` writes the images); the
 other images in `assets/` are placeholders generated from the same shapes the game draws when an
 image is missing, so the game runs with or without them. A ring on the ground under each unit
@@ -165,7 +165,7 @@ src/render/                 canvas drawing
   sprites.js                image loading, team-colour tinting, animation frames
   procedural.js             drawn stand-ins (also used to make the placeholder images)
 src/assets/catalog.js       list of every image and sound, sizes, briefs, status
-assets/                     image files (15 units drawn, the rest placeholders)
+assets/                     image files (21 units drawn, the rest placeholders)
 tools/                      AI-vs-AI measures (batch, ladder, comeback, openings), balance (battle.js,
                             matrix, calibrate), asset audit, placeholders, pixel art
 src/main.js                 loop, field input, HUD, menu screens
@@ -355,15 +355,18 @@ values of the 5% cut times 0.974, rounded). Measured with `tools/openings.mjs ch
   types. The tool now also tries five plans that react (`A`: build whichever of front line, Ranged
   and caster hits the armor the enemy trains now hardest), as answers to Animal Kingdom only. At 5%
   they closed one gap of two for each of Clockwork and Proving Grounds.
-- Flyers never grow Heavy armor. With it, against Animal Kingdom's flyer rush eleven of twelve
-  Tidehunters plans won 0 of 24 matches and the best won half; without it the harpoon rush won all
-  24.
-- At 7.5%, with the reacting plans and that flyer rule, all nine pairings with Animal Kingdom pass
-  (25 Dec). Two of Proving Grounds' answers are reacting plans. Animal Kingdom's answer to
-  Clockwork's front-line rush to tier 3 used to be flyers alone, which grew Heavy armor; now it is
-  Skunks with Hawks (`CF/CFC`, 80% of 40 matches), a plan added to the tool for it. Three of the
-  nine (Animal Kingdom's plans against Clockwork, Proving Grounds and Sporadia) were last run before
-  the flyer rule, which can only make those plans weaker.
+- Flyers evolve like every other animal (26 Dec; for one day they never grew Heavy armor). Birds in
+  Heavy armor left Tidehunters with no answer to Animal Kingdom's flyer rush: eleven of twelve
+  plans won 0 of 24 matches, the best won half, and a rush of Net Throwers won 0 of 20, because
+  nearly all that reaches a flyer was Pierce. The Net Thrower's attack is therefore Chaos, 36 (was
+  Pierce, 26): with it Net Throwers alone (`TT/TU`, a plan added to the tool) won all 12 against
+  both flyer plans.
+- At 7.5%, with the reacting plans, evolving flyers and that Net Thrower, the check passes for
+  Animal Kingdom's plans against all five factions, and for Tidehunters' plans against Animal
+  Kingdom, Clockwork, Sporadia and Proving Grounds (26 Dec), as it does for Clockwork's, Sporadia's
+  and Proving Grounds' plans against Tidehunters. Those three factions' plans against Animal
+  Kingdom were last run with the flyer exception (25 Dec, all passed); without it Animal Kingdom's
+  answers can only be stronger.
 How the trait plays against a person who switches attack types is not measured.
 The Skunk is the exception. Because clouds do not add up, a cloud alone did next to nothing to one big
 unit, so the Skunk also hits; and it is worth more than its price in an open fight (about 40% more),
